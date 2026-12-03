@@ -34,6 +34,6 @@ flutter {
 }
 
 dependencies {
-    androidTestImplementation("androidx.test:runner:1.7.0")
-    androidTestImplementation("androidx.test:rules:1.7.0")
+    // The test runner and the tested app must use Flutter’s same AndroidX versions.
+    androidTestImplementation(project(":integration_test"))
 }
