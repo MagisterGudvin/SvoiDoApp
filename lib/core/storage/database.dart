@@ -1,0 +1,60 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart';
+import 'package:uuid/uuid.dart';
+
+part 'database.g.dart';
+
+@DriftDatabase(include: {'schema.drift'})
+class WorkspaceDatabase extends _$WorkspaceDatabase {
+  WorkspaceDatabase(super.executor);
+
+  @override
+  int get schemaVersion => 1;
+
+  @override
+  MigrationStrategy get migration => MigrationStrategy(
+    beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
+  );
+
+  Future<LocalIdentityData> createLocalProfile() => transaction(() async {
+    final current = await select(localIdentity).getSingleOrNull();
+    if (current != null) return current;
+    final id = const Uuid();
+    return into(localIdentity).insertReturning(
+      LocalIdentityCompanion.insert(
+        slot: const Value(1),
+        profileId: id.v4(),
+        deviceId: id.v4(),
+      ),
+    );
+  });
+
+  /// Commits the entity change, device counter and immutable operation together.
+  Future<void> recordChange({
+    required String entityType,
+    required String entityId,
+    required Map<String, Object?> fields,
+    required Future<void> Function() write,
+  }) => transaction(() async {
+    final identity = await select(localIdentity).getSingle();
+    await write();
+    final clock = identity.logicalClock + 1;
+    await into(syncOperations).insert(
+      SyncOperationsCompanion.insert(
+        deviceId: identity.deviceId,
+        seq: identity.nextSeq,
+        clock: clock,
+        entityType: entityType,
+        entityId: entityId,
+        fields: jsonEncode(fields),
+      ),
+    );
+    await update(localIdentity).write(
+      LocalIdentityCompanion(
+        nextSeq: Value(identity.nextSeq + 1),
+        logicalClock: Value(clock),
+      ),
+    );
+  });
+}

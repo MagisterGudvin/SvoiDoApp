@@ -1,0 +1,2308 @@
+// GENERATED CODE - DO NOT MODIFY BY HAND
+
+part of 'database.dart';
+
+// ignore_for_file: type=lint
+class LocalIdentity extends Table
+    with TableInfo<LocalIdentity, LocalIdentityData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  LocalIdentity(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _slotMeta = const VerificationMeta('slot');
+  late final GeneratedColumn<int> slot = GeneratedColumn<int>(
+    'slot',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (slot = 1)',
+  );
+  static const VerificationMeta _profileIdMeta = const VerificationMeta(
+    'profileId',
+  );
+  late final GeneratedColumn<String> profileId = GeneratedColumn<String>(
+    'profile_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL UNIQUE',
+  );
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _displayNameMeta = const VerificationMeta(
+    'displayName',
+  );
+  late final GeneratedColumn<String> displayName = GeneratedColumn<String>(
+    'display_name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'\'',
+    defaultValue: const CustomExpression('\'\''),
+  );
+  static const VerificationMeta _themeMeta = const VerificationMeta('theme');
+  late final GeneratedColumn<String> theme = GeneratedColumn<String>(
+    'theme',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'system\'',
+    defaultValue: const CustomExpression('\'system\''),
+  );
+  static const VerificationMeta _languageMeta = const VerificationMeta(
+    'language',
+  );
+  late final GeneratedColumn<String> language = GeneratedColumn<String>(
+    'language',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'system\'',
+    defaultValue: const CustomExpression('\'system\''),
+  );
+  static const VerificationMeta _nextSeqMeta = const VerificationMeta(
+    'nextSeq',
+  );
+  late final GeneratedColumn<int> nextSeq = GeneratedColumn<int>(
+    'next_seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 1 CHECK (next_seq > 0)',
+    defaultValue: const CustomExpression('1'),
+  );
+  static const VerificationMeta _logicalClockMeta = const VerificationMeta(
+    'logicalClock',
+  );
+  late final GeneratedColumn<int> logicalClock = GeneratedColumn<int>(
+    'logical_clock',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0 CHECK (logical_clock >= 0)',
+    defaultValue: const CustomExpression('0'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    slot,
+    profileId,
+    deviceId,
+    displayName,
+    theme,
+    language,
+    nextSeq,
+    logicalClock,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_identity';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalIdentityData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('slot')) {
+      context.handle(
+        _slotMeta,
+        slot.isAcceptableOrUnknown(data['slot']!, _slotMeta),
+      );
+    }
+    if (data.containsKey('profile_id')) {
+      context.handle(
+        _profileIdMeta,
+        profileId.isAcceptableOrUnknown(data['profile_id']!, _profileIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_profileIdMeta);
+    }
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('display_name')) {
+      context.handle(
+        _displayNameMeta,
+        displayName.isAcceptableOrUnknown(
+          data['display_name']!,
+          _displayNameMeta,
+        ),
+      );
+    }
+    if (data.containsKey('theme')) {
+      context.handle(
+        _themeMeta,
+        theme.isAcceptableOrUnknown(data['theme']!, _themeMeta),
+      );
+    }
+    if (data.containsKey('language')) {
+      context.handle(
+        _languageMeta,
+        language.isAcceptableOrUnknown(data['language']!, _languageMeta),
+      );
+    }
+    if (data.containsKey('next_seq')) {
+      context.handle(
+        _nextSeqMeta,
+        nextSeq.isAcceptableOrUnknown(data['next_seq']!, _nextSeqMeta),
+      );
+    }
+    if (data.containsKey('logical_clock')) {
+      context.handle(
+        _logicalClockMeta,
+        logicalClock.isAcceptableOrUnknown(
+          data['logical_clock']!,
+          _logicalClockMeta,
+        ),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {slot};
+  @override
+  LocalIdentityData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalIdentityData(
+      slot: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}slot'],
+      )!,
+      profileId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}profile_id'],
+      )!,
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      displayName: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}display_name'],
+      )!,
+      theme: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}theme'],
+      )!,
+      language: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}language'],
+      )!,
+      nextSeq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}next_seq'],
+      )!,
+      logicalClock: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}logical_clock'],
+      )!,
+    );
+  }
+
+  @override
+  LocalIdentity createAlias(String alias) {
+    return LocalIdentity(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class LocalIdentityData extends DataClass
+    implements Insertable<LocalIdentityData> {
+  final int slot;
+  final String profileId;
+  final String deviceId;
+  final String displayName;
+  final String theme;
+  final String language;
+  final int nextSeq;
+  final int logicalClock;
+  const LocalIdentityData({
+    required this.slot,
+    required this.profileId,
+    required this.deviceId,
+    required this.displayName,
+    required this.theme,
+    required this.language,
+    required this.nextSeq,
+    required this.logicalClock,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['slot'] = Variable<int>(slot);
+    map['profile_id'] = Variable<String>(profileId);
+    map['device_id'] = Variable<String>(deviceId);
+    map['display_name'] = Variable<String>(displayName);
+    map['theme'] = Variable<String>(theme);
+    map['language'] = Variable<String>(language);
+    map['next_seq'] = Variable<int>(nextSeq);
+    map['logical_clock'] = Variable<int>(logicalClock);
+    return map;
+  }
+
+  LocalIdentityCompanion toCompanion(bool nullToAbsent) {
+    return LocalIdentityCompanion(
+      slot: Value(slot),
+      profileId: Value(profileId),
+      deviceId: Value(deviceId),
+      displayName: Value(displayName),
+      theme: Value(theme),
+      language: Value(language),
+      nextSeq: Value(nextSeq),
+      logicalClock: Value(logicalClock),
+    );
+  }
+
+  factory LocalIdentityData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalIdentityData(
+      slot: serializer.fromJson<int>(json['slot']),
+      profileId: serializer.fromJson<String>(json['profile_id']),
+      deviceId: serializer.fromJson<String>(json['device_id']),
+      displayName: serializer.fromJson<String>(json['display_name']),
+      theme: serializer.fromJson<String>(json['theme']),
+      language: serializer.fromJson<String>(json['language']),
+      nextSeq: serializer.fromJson<int>(json['next_seq']),
+      logicalClock: serializer.fromJson<int>(json['logical_clock']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'slot': serializer.toJson<int>(slot),
+      'profile_id': serializer.toJson<String>(profileId),
+      'device_id': serializer.toJson<String>(deviceId),
+      'display_name': serializer.toJson<String>(displayName),
+      'theme': serializer.toJson<String>(theme),
+      'language': serializer.toJson<String>(language),
+      'next_seq': serializer.toJson<int>(nextSeq),
+      'logical_clock': serializer.toJson<int>(logicalClock),
+    };
+  }
+
+  LocalIdentityData copyWith({
+    int? slot,
+    String? profileId,
+    String? deviceId,
+    String? displayName,
+    String? theme,
+    String? language,
+    int? nextSeq,
+    int? logicalClock,
+  }) => LocalIdentityData(
+    slot: slot ?? this.slot,
+    profileId: profileId ?? this.profileId,
+    deviceId: deviceId ?? this.deviceId,
+    displayName: displayName ?? this.displayName,
+    theme: theme ?? this.theme,
+    language: language ?? this.language,
+    nextSeq: nextSeq ?? this.nextSeq,
+    logicalClock: logicalClock ?? this.logicalClock,
+  );
+  LocalIdentityData copyWithCompanion(LocalIdentityCompanion data) {
+    return LocalIdentityData(
+      slot: data.slot.present ? data.slot.value : this.slot,
+      profileId: data.profileId.present ? data.profileId.value : this.profileId,
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      displayName: data.displayName.present
+          ? data.displayName.value
+          : this.displayName,
+      theme: data.theme.present ? data.theme.value : this.theme,
+      language: data.language.present ? data.language.value : this.language,
+      nextSeq: data.nextSeq.present ? data.nextSeq.value : this.nextSeq,
+      logicalClock: data.logicalClock.present
+          ? data.logicalClock.value
+          : this.logicalClock,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalIdentityData(')
+          ..write('slot: $slot, ')
+          ..write('profileId: $profileId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('displayName: $displayName, ')
+          ..write('theme: $theme, ')
+          ..write('language: $language, ')
+          ..write('nextSeq: $nextSeq, ')
+          ..write('logicalClock: $logicalClock')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    slot,
+    profileId,
+    deviceId,
+    displayName,
+    theme,
+    language,
+    nextSeq,
+    logicalClock,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalIdentityData &&
+          other.slot == this.slot &&
+          other.profileId == this.profileId &&
+          other.deviceId == this.deviceId &&
+          other.displayName == this.displayName &&
+          other.theme == this.theme &&
+          other.language == this.language &&
+          other.nextSeq == this.nextSeq &&
+          other.logicalClock == this.logicalClock);
+}
+
+class LocalIdentityCompanion extends UpdateCompanion<LocalIdentityData> {
+  final Value<int> slot;
+  final Value<String> profileId;
+  final Value<String> deviceId;
+  final Value<String> displayName;
+  final Value<String> theme;
+  final Value<String> language;
+  final Value<int> nextSeq;
+  final Value<int> logicalClock;
+  const LocalIdentityCompanion({
+    this.slot = const Value.absent(),
+    this.profileId = const Value.absent(),
+    this.deviceId = const Value.absent(),
+    this.displayName = const Value.absent(),
+    this.theme = const Value.absent(),
+    this.language = const Value.absent(),
+    this.nextSeq = const Value.absent(),
+    this.logicalClock = const Value.absent(),
+  });
+  LocalIdentityCompanion.insert({
+    this.slot = const Value.absent(),
+    required String profileId,
+    required String deviceId,
+    this.displayName = const Value.absent(),
+    this.theme = const Value.absent(),
+    this.language = const Value.absent(),
+    this.nextSeq = const Value.absent(),
+    this.logicalClock = const Value.absent(),
+  }) : profileId = Value(profileId),
+       deviceId = Value(deviceId);
+  static Insertable<LocalIdentityData> custom({
+    Expression<int>? slot,
+    Expression<String>? profileId,
+    Expression<String>? deviceId,
+    Expression<String>? displayName,
+    Expression<String>? theme,
+    Expression<String>? language,
+    Expression<int>? nextSeq,
+    Expression<int>? logicalClock,
+  }) {
+    return RawValuesInsertable({
+      if (slot != null) 'slot': slot,
+      if (profileId != null) 'profile_id': profileId,
+      if (deviceId != null) 'device_id': deviceId,
+      if (displayName != null) 'display_name': displayName,
+      if (theme != null) 'theme': theme,
+      if (language != null) 'language': language,
+      if (nextSeq != null) 'next_seq': nextSeq,
+      if (logicalClock != null) 'logical_clock': logicalClock,
+    });
+  }
+
+  LocalIdentityCompanion copyWith({
+    Value<int>? slot,
+    Value<String>? profileId,
+    Value<String>? deviceId,
+    Value<String>? displayName,
+    Value<String>? theme,
+    Value<String>? language,
+    Value<int>? nextSeq,
+    Value<int>? logicalClock,
+  }) {
+    return LocalIdentityCompanion(
+      slot: slot ?? this.slot,
+      profileId: profileId ?? this.profileId,
+      deviceId: deviceId ?? this.deviceId,
+      displayName: displayName ?? this.displayName,
+      theme: theme ?? this.theme,
+      language: language ?? this.language,
+      nextSeq: nextSeq ?? this.nextSeq,
+      logicalClock: logicalClock ?? this.logicalClock,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (slot.present) {
+      map['slot'] = Variable<int>(slot.value);
+    }
+    if (profileId.present) {
+      map['profile_id'] = Variable<String>(profileId.value);
+    }
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (displayName.present) {
+      map['display_name'] = Variable<String>(displayName.value);
+    }
+    if (theme.present) {
+      map['theme'] = Variable<String>(theme.value);
+    }
+    if (language.present) {
+      map['language'] = Variable<String>(language.value);
+    }
+    if (nextSeq.present) {
+      map['next_seq'] = Variable<int>(nextSeq.value);
+    }
+    if (logicalClock.present) {
+      map['logical_clock'] = Variable<int>(logicalClock.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalIdentityCompanion(')
+          ..write('slot: $slot, ')
+          ..write('profileId: $profileId, ')
+          ..write('deviceId: $deviceId, ')
+          ..write('displayName: $displayName, ')
+          ..write('theme: $theme, ')
+          ..write('language: $language, ')
+          ..write('nextSeq: $nextSeq, ')
+          ..write('logicalClock: $logicalClock')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class ListGroups extends Table with TableInfo<ListGroups, ListGroup> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  ListGroups(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 160)',
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT FALSE',
+    defaultValue: const CustomExpression('FALSE'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, name, position, deleted];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'list_groups';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ListGroup> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ListGroup map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ListGroup(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+    );
+  }
+
+  @override
+  ListGroups createAlias(String alias) {
+    return ListGroups(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class ListGroup extends DataClass implements Insertable<ListGroup> {
+  final String id;
+  final String name;
+  final int position;
+  final bool deleted;
+  const ListGroup({
+    required this.id,
+    required this.name,
+    required this.position,
+    required this.deleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    map['position'] = Variable<int>(position);
+    map['deleted'] = Variable<bool>(deleted);
+    return map;
+  }
+
+  ListGroupsCompanion toCompanion(bool nullToAbsent) {
+    return ListGroupsCompanion(
+      id: Value(id),
+      name: Value(name),
+      position: Value(position),
+      deleted: Value(deleted),
+    );
+  }
+
+  factory ListGroup.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ListGroup(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      position: serializer.fromJson<int>(json['position']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'position': serializer.toJson<int>(position),
+      'deleted': serializer.toJson<bool>(deleted),
+    };
+  }
+
+  ListGroup copyWith({
+    String? id,
+    String? name,
+    int? position,
+    bool? deleted,
+  }) => ListGroup(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    position: position ?? this.position,
+    deleted: deleted ?? this.deleted,
+  );
+  ListGroup copyWithCompanion(ListGroupsCompanion data) {
+    return ListGroup(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      position: data.position.present ? data.position.value : this.position,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ListGroup(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('position: $position, ')
+          ..write('deleted: $deleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, position, deleted);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ListGroup &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.position == this.position &&
+          other.deleted == this.deleted);
+}
+
+class ListGroupsCompanion extends UpdateCompanion<ListGroup> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<int> position;
+  final Value<bool> deleted;
+  final Value<int> rowid;
+  const ListGroupsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.position = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ListGroupsCompanion.insert({
+    required String id,
+    required String name,
+    this.position = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name);
+  static Insertable<ListGroup> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<int>? position,
+    Expression<bool>? deleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (position != null) 'position': position,
+      if (deleted != null) 'deleted': deleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ListGroupsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<int>? position,
+    Value<bool>? deleted,
+    Value<int>? rowid,
+  }) {
+    return ListGroupsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      position: position ?? this.position,
+      deleted: deleted ?? this.deleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ListGroupsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('position: $position, ')
+          ..write('deleted: $deleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class TaskLists extends Table with TableInfo<TaskLists, TaskList> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TaskLists(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _nameMeta = const VerificationMeta('name');
+  late final GeneratedColumn<String> name = GeneratedColumn<String>(
+    'name',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (length(trim(name)) BETWEEN 1 AND 160)',
+  );
+  static const VerificationMeta _groupIdMeta = const VerificationMeta(
+    'groupId',
+  );
+  late final GeneratedColumn<String> groupId = GeneratedColumn<String>(
+    'group_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'REFERENCES list_groups(id)',
+  );
+  static const VerificationMeta _symbolMeta = const VerificationMeta('symbol');
+  late final GeneratedColumn<String> symbol = GeneratedColumn<String>(
+    'symbol',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'\'',
+    defaultValue: const CustomExpression('\'\''),
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT FALSE',
+    defaultValue: const CustomExpression('FALSE'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    name,
+    groupId,
+    symbol,
+    position,
+    deleted,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'task_lists';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaskList> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('name')) {
+      context.handle(
+        _nameMeta,
+        name.isAcceptableOrUnknown(data['name']!, _nameMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_nameMeta);
+    }
+    if (data.containsKey('group_id')) {
+      context.handle(
+        _groupIdMeta,
+        groupId.isAcceptableOrUnknown(data['group_id']!, _groupIdMeta),
+      );
+    }
+    if (data.containsKey('symbol')) {
+      context.handle(
+        _symbolMeta,
+        symbol.isAcceptableOrUnknown(data['symbol']!, _symbolMeta),
+      );
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  TaskList map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskList(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      name: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}name'],
+      )!,
+      groupId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}group_id'],
+      ),
+      symbol: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}symbol'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+    );
+  }
+
+  @override
+  TaskLists createAlias(String alias) {
+    return TaskLists(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TaskList extends DataClass implements Insertable<TaskList> {
+  final String id;
+  final String name;
+  final String? groupId;
+  final String symbol;
+  final int position;
+  final bool deleted;
+  const TaskList({
+    required this.id,
+    required this.name,
+    this.groupId,
+    required this.symbol,
+    required this.position,
+    required this.deleted,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['name'] = Variable<String>(name);
+    if (!nullToAbsent || groupId != null) {
+      map['group_id'] = Variable<String>(groupId);
+    }
+    map['symbol'] = Variable<String>(symbol);
+    map['position'] = Variable<int>(position);
+    map['deleted'] = Variable<bool>(deleted);
+    return map;
+  }
+
+  TaskListsCompanion toCompanion(bool nullToAbsent) {
+    return TaskListsCompanion(
+      id: Value(id),
+      name: Value(name),
+      groupId: groupId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(groupId),
+      symbol: Value(symbol),
+      position: Value(position),
+      deleted: Value(deleted),
+    );
+  }
+
+  factory TaskList.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskList(
+      id: serializer.fromJson<String>(json['id']),
+      name: serializer.fromJson<String>(json['name']),
+      groupId: serializer.fromJson<String?>(json['group_id']),
+      symbol: serializer.fromJson<String>(json['symbol']),
+      position: serializer.fromJson<int>(json['position']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'name': serializer.toJson<String>(name),
+      'group_id': serializer.toJson<String?>(groupId),
+      'symbol': serializer.toJson<String>(symbol),
+      'position': serializer.toJson<int>(position),
+      'deleted': serializer.toJson<bool>(deleted),
+    };
+  }
+
+  TaskList copyWith({
+    String? id,
+    String? name,
+    Value<String?> groupId = const Value.absent(),
+    String? symbol,
+    int? position,
+    bool? deleted,
+  }) => TaskList(
+    id: id ?? this.id,
+    name: name ?? this.name,
+    groupId: groupId.present ? groupId.value : this.groupId,
+    symbol: symbol ?? this.symbol,
+    position: position ?? this.position,
+    deleted: deleted ?? this.deleted,
+  );
+  TaskList copyWithCompanion(TaskListsCompanion data) {
+    return TaskList(
+      id: data.id.present ? data.id.value : this.id,
+      name: data.name.present ? data.name.value : this.name,
+      groupId: data.groupId.present ? data.groupId.value : this.groupId,
+      symbol: data.symbol.present ? data.symbol.value : this.symbol,
+      position: data.position.present ? data.position.value : this.position,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskList(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('groupId: $groupId, ')
+          ..write('symbol: $symbol, ')
+          ..write('position: $position, ')
+          ..write('deleted: $deleted')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, name, groupId, symbol, position, deleted);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskList &&
+          other.id == this.id &&
+          other.name == this.name &&
+          other.groupId == this.groupId &&
+          other.symbol == this.symbol &&
+          other.position == this.position &&
+          other.deleted == this.deleted);
+}
+
+class TaskListsCompanion extends UpdateCompanion<TaskList> {
+  final Value<String> id;
+  final Value<String> name;
+  final Value<String?> groupId;
+  final Value<String> symbol;
+  final Value<int> position;
+  final Value<bool> deleted;
+  final Value<int> rowid;
+  const TaskListsCompanion({
+    this.id = const Value.absent(),
+    this.name = const Value.absent(),
+    this.groupId = const Value.absent(),
+    this.symbol = const Value.absent(),
+    this.position = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TaskListsCompanion.insert({
+    required String id,
+    required String name,
+    this.groupId = const Value.absent(),
+    this.symbol = const Value.absent(),
+    this.position = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       name = Value(name);
+  static Insertable<TaskList> custom({
+    Expression<String>? id,
+    Expression<String>? name,
+    Expression<String>? groupId,
+    Expression<String>? symbol,
+    Expression<int>? position,
+    Expression<bool>? deleted,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (name != null) 'name': name,
+      if (groupId != null) 'group_id': groupId,
+      if (symbol != null) 'symbol': symbol,
+      if (position != null) 'position': position,
+      if (deleted != null) 'deleted': deleted,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TaskListsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? name,
+    Value<String?>? groupId,
+    Value<String>? symbol,
+    Value<int>? position,
+    Value<bool>? deleted,
+    Value<int>? rowid,
+  }) {
+    return TaskListsCompanion(
+      id: id ?? this.id,
+      name: name ?? this.name,
+      groupId: groupId ?? this.groupId,
+      symbol: symbol ?? this.symbol,
+      position: position ?? this.position,
+      deleted: deleted ?? this.deleted,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (name.present) {
+      map['name'] = Variable<String>(name.value);
+    }
+    if (groupId.present) {
+      map['group_id'] = Variable<String>(groupId.value);
+    }
+    if (symbol.present) {
+      map['symbol'] = Variable<String>(symbol.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskListsCompanion(')
+          ..write('id: $id, ')
+          ..write('name: $name, ')
+          ..write('groupId: $groupId, ')
+          ..write('symbol: $symbol, ')
+          ..write('position: $position, ')
+          ..write('deleted: $deleted, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class Tasks extends Table with TableInfo<Tasks, Task> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  Tasks(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _listIdMeta = const VerificationMeta('listId');
+  late final GeneratedColumn<String> listId = GeneratedColumn<String>(
+    'list_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'REFERENCES task_lists(id)',
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 500)',
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'\'',
+    defaultValue: const CustomExpression('\'\''),
+  );
+  static const VerificationMeta _importantMeta = const VerificationMeta(
+    'important',
+  );
+  late final GeneratedColumn<bool> important = GeneratedColumn<bool>(
+    'important',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT FALSE',
+    defaultValue: const CustomExpression('FALSE'),
+  );
+  static const VerificationMeta _completedMeta = const VerificationMeta(
+    'completed',
+  );
+  late final GeneratedColumn<bool> completed = GeneratedColumn<bool>(
+    'completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT FALSE',
+    defaultValue: const CustomExpression('FALSE'),
+  );
+  static const VerificationMeta _deletedMeta = const VerificationMeta(
+    'deleted',
+  );
+  late final GeneratedColumn<bool> deleted = GeneratedColumn<bool>(
+    'deleted',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT FALSE',
+    defaultValue: const CustomExpression('FALSE'),
+  );
+  static const VerificationMeta _dueDayMeta = const VerificationMeta('dueDay');
+  late final GeneratedColumn<String> dueDay = GeneratedColumn<String>(
+    'due_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _myDayMeta = const VerificationMeta('myDay');
+  late final GeneratedColumn<String> myDay = GeneratedColumn<String>(
+    'my_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  late final GeneratedColumn<int> createdAt = GeneratedColumn<int>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _positionMeta = const VerificationMeta(
+    'position',
+  );
+  late final GeneratedColumn<int> position = GeneratedColumn<int>(
+    'position',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    listId,
+    title,
+    note,
+    important,
+    completed,
+    deleted,
+    dueDay,
+    myDay,
+    createdAt,
+    position,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'tasks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<Task> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('list_id')) {
+      context.handle(
+        _listIdMeta,
+        listId.isAcceptableOrUnknown(data['list_id']!, _listIdMeta),
+      );
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    }
+    if (data.containsKey('important')) {
+      context.handle(
+        _importantMeta,
+        important.isAcceptableOrUnknown(data['important']!, _importantMeta),
+      );
+    }
+    if (data.containsKey('completed')) {
+      context.handle(
+        _completedMeta,
+        completed.isAcceptableOrUnknown(data['completed']!, _completedMeta),
+      );
+    }
+    if (data.containsKey('deleted')) {
+      context.handle(
+        _deletedMeta,
+        deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
+      );
+    }
+    if (data.containsKey('due_day')) {
+      context.handle(
+        _dueDayMeta,
+        dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
+      );
+    }
+    if (data.containsKey('my_day')) {
+      context.handle(
+        _myDayMeta,
+        myDay.isAcceptableOrUnknown(data['my_day']!, _myDayMeta),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('position')) {
+      context.handle(
+        _positionMeta,
+        position.isAcceptableOrUnknown(data['position']!, _positionMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  Task map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return Task(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      listId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}list_id'],
+      ),
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      important: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}important'],
+      )!,
+      completed: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}completed'],
+      )!,
+      deleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}deleted'],
+      )!,
+      dueDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}due_day'],
+      ),
+      myDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}my_day'],
+      ),
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}created_at'],
+      )!,
+      position: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}position'],
+      )!,
+    );
+  }
+
+  @override
+  Tasks createAlias(String alias) {
+    return Tasks(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class Task extends DataClass implements Insertable<Task> {
+  final String id;
+  final String? listId;
+  final String title;
+  final String note;
+  final bool important;
+  final bool completed;
+  final bool deleted;
+  final String? dueDay;
+  final String? myDay;
+  final int createdAt;
+  final int position;
+  const Task({
+    required this.id,
+    this.listId,
+    required this.title,
+    required this.note,
+    required this.important,
+    required this.completed,
+    required this.deleted,
+    this.dueDay,
+    this.myDay,
+    required this.createdAt,
+    required this.position,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    if (!nullToAbsent || listId != null) {
+      map['list_id'] = Variable<String>(listId);
+    }
+    map['title'] = Variable<String>(title);
+    map['note'] = Variable<String>(note);
+    map['important'] = Variable<bool>(important);
+    map['completed'] = Variable<bool>(completed);
+    map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || dueDay != null) {
+      map['due_day'] = Variable<String>(dueDay);
+    }
+    if (!nullToAbsent || myDay != null) {
+      map['my_day'] = Variable<String>(myDay);
+    }
+    map['created_at'] = Variable<int>(createdAt);
+    map['position'] = Variable<int>(position);
+    return map;
+  }
+
+  TasksCompanion toCompanion(bool nullToAbsent) {
+    return TasksCompanion(
+      id: Value(id),
+      listId: listId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(listId),
+      title: Value(title),
+      note: Value(note),
+      important: Value(important),
+      completed: Value(completed),
+      deleted: Value(deleted),
+      dueDay: dueDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDay),
+      myDay: myDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(myDay),
+      createdAt: Value(createdAt),
+      position: Value(position),
+    );
+  }
+
+  factory Task.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return Task(
+      id: serializer.fromJson<String>(json['id']),
+      listId: serializer.fromJson<String?>(json['list_id']),
+      title: serializer.fromJson<String>(json['title']),
+      note: serializer.fromJson<String>(json['note']),
+      important: serializer.fromJson<bool>(json['important']),
+      completed: serializer.fromJson<bool>(json['completed']),
+      deleted: serializer.fromJson<bool>(json['deleted']),
+      dueDay: serializer.fromJson<String?>(json['due_day']),
+      myDay: serializer.fromJson<String?>(json['my_day']),
+      createdAt: serializer.fromJson<int>(json['created_at']),
+      position: serializer.fromJson<int>(json['position']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'list_id': serializer.toJson<String?>(listId),
+      'title': serializer.toJson<String>(title),
+      'note': serializer.toJson<String>(note),
+      'important': serializer.toJson<bool>(important),
+      'completed': serializer.toJson<bool>(completed),
+      'deleted': serializer.toJson<bool>(deleted),
+      'due_day': serializer.toJson<String?>(dueDay),
+      'my_day': serializer.toJson<String?>(myDay),
+      'created_at': serializer.toJson<int>(createdAt),
+      'position': serializer.toJson<int>(position),
+    };
+  }
+
+  Task copyWith({
+    String? id,
+    Value<String?> listId = const Value.absent(),
+    String? title,
+    String? note,
+    bool? important,
+    bool? completed,
+    bool? deleted,
+    Value<String?> dueDay = const Value.absent(),
+    Value<String?> myDay = const Value.absent(),
+    int? createdAt,
+    int? position,
+  }) => Task(
+    id: id ?? this.id,
+    listId: listId.present ? listId.value : this.listId,
+    title: title ?? this.title,
+    note: note ?? this.note,
+    important: important ?? this.important,
+    completed: completed ?? this.completed,
+    deleted: deleted ?? this.deleted,
+    dueDay: dueDay.present ? dueDay.value : this.dueDay,
+    myDay: myDay.present ? myDay.value : this.myDay,
+    createdAt: createdAt ?? this.createdAt,
+    position: position ?? this.position,
+  );
+  Task copyWithCompanion(TasksCompanion data) {
+    return Task(
+      id: data.id.present ? data.id.value : this.id,
+      listId: data.listId.present ? data.listId.value : this.listId,
+      title: data.title.present ? data.title.value : this.title,
+      note: data.note.present ? data.note.value : this.note,
+      important: data.important.present ? data.important.value : this.important,
+      completed: data.completed.present ? data.completed.value : this.completed,
+      deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
+      myDay: data.myDay.present ? data.myDay.value : this.myDay,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      position: data.position.present ? data.position.value : this.position,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('Task(')
+          ..write('id: $id, ')
+          ..write('listId: $listId, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('important: $important, ')
+          ..write('completed: $completed, ')
+          ..write('deleted: $deleted, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('myDay: $myDay, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('position: $position')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    listId,
+    title,
+    note,
+    important,
+    completed,
+    deleted,
+    dueDay,
+    myDay,
+    createdAt,
+    position,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is Task &&
+          other.id == this.id &&
+          other.listId == this.listId &&
+          other.title == this.title &&
+          other.note == this.note &&
+          other.important == this.important &&
+          other.completed == this.completed &&
+          other.deleted == this.deleted &&
+          other.dueDay == this.dueDay &&
+          other.myDay == this.myDay &&
+          other.createdAt == this.createdAt &&
+          other.position == this.position);
+}
+
+class TasksCompanion extends UpdateCompanion<Task> {
+  final Value<String> id;
+  final Value<String?> listId;
+  final Value<String> title;
+  final Value<String> note;
+  final Value<bool> important;
+  final Value<bool> completed;
+  final Value<bool> deleted;
+  final Value<String?> dueDay;
+  final Value<String?> myDay;
+  final Value<int> createdAt;
+  final Value<int> position;
+  final Value<int> rowid;
+  const TasksCompanion({
+    this.id = const Value.absent(),
+    this.listId = const Value.absent(),
+    this.title = const Value.absent(),
+    this.note = const Value.absent(),
+    this.important = const Value.absent(),
+    this.completed = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.dueDay = const Value.absent(),
+    this.myDay = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TasksCompanion.insert({
+    required String id,
+    this.listId = const Value.absent(),
+    required String title,
+    this.note = const Value.absent(),
+    this.important = const Value.absent(),
+    this.completed = const Value.absent(),
+    this.deleted = const Value.absent(),
+    this.dueDay = const Value.absent(),
+    this.myDay = const Value.absent(),
+    required int createdAt,
+    this.position = const Value.absent(),
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       title = Value(title),
+       createdAt = Value(createdAt);
+  static Insertable<Task> custom({
+    Expression<String>? id,
+    Expression<String>? listId,
+    Expression<String>? title,
+    Expression<String>? note,
+    Expression<bool>? important,
+    Expression<bool>? completed,
+    Expression<bool>? deleted,
+    Expression<String>? dueDay,
+    Expression<String>? myDay,
+    Expression<int>? createdAt,
+    Expression<int>? position,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (listId != null) 'list_id': listId,
+      if (title != null) 'title': title,
+      if (note != null) 'note': note,
+      if (important != null) 'important': important,
+      if (completed != null) 'completed': completed,
+      if (deleted != null) 'deleted': deleted,
+      if (dueDay != null) 'due_day': dueDay,
+      if (myDay != null) 'my_day': myDay,
+      if (createdAt != null) 'created_at': createdAt,
+      if (position != null) 'position': position,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TasksCompanion copyWith({
+    Value<String>? id,
+    Value<String?>? listId,
+    Value<String>? title,
+    Value<String>? note,
+    Value<bool>? important,
+    Value<bool>? completed,
+    Value<bool>? deleted,
+    Value<String?>? dueDay,
+    Value<String?>? myDay,
+    Value<int>? createdAt,
+    Value<int>? position,
+    Value<int>? rowid,
+  }) {
+    return TasksCompanion(
+      id: id ?? this.id,
+      listId: listId ?? this.listId,
+      title: title ?? this.title,
+      note: note ?? this.note,
+      important: important ?? this.important,
+      completed: completed ?? this.completed,
+      deleted: deleted ?? this.deleted,
+      dueDay: dueDay ?? this.dueDay,
+      myDay: myDay ?? this.myDay,
+      createdAt: createdAt ?? this.createdAt,
+      position: position ?? this.position,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (listId.present) {
+      map['list_id'] = Variable<String>(listId.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (important.present) {
+      map['important'] = Variable<bool>(important.value);
+    }
+    if (completed.present) {
+      map['completed'] = Variable<bool>(completed.value);
+    }
+    if (deleted.present) {
+      map['deleted'] = Variable<bool>(deleted.value);
+    }
+    if (dueDay.present) {
+      map['due_day'] = Variable<String>(dueDay.value);
+    }
+    if (myDay.present) {
+      map['my_day'] = Variable<String>(myDay.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<int>(createdAt.value);
+    }
+    if (position.present) {
+      map['position'] = Variable<int>(position.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TasksCompanion(')
+          ..write('id: $id, ')
+          ..write('listId: $listId, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('important: $important, ')
+          ..write('completed: $completed, ')
+          ..write('deleted: $deleted, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('myDay: $myDay, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('position: $position, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class SyncOperations extends Table
+    with TableInfo<SyncOperations, SyncOperation> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  SyncOperations(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _deviceIdMeta = const VerificationMeta(
+    'deviceId',
+  );
+  late final GeneratedColumn<String> deviceId = GeneratedColumn<String>(
+    'device_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _seqMeta = const VerificationMeta('seq');
+  late final GeneratedColumn<int> seq = GeneratedColumn<int>(
+    'seq',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _clockMeta = const VerificationMeta('clock');
+  late final GeneratedColumn<int> clock = GeneratedColumn<int>(
+    'clock',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _entityTypeMeta = const VerificationMeta(
+    'entityType',
+  );
+  late final GeneratedColumn<String> entityType = GeneratedColumn<String>(
+    'entity_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _entityIdMeta = const VerificationMeta(
+    'entityId',
+  );
+  late final GeneratedColumn<String> entityId = GeneratedColumn<String>(
+    'entity_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _fieldsMeta = const VerificationMeta('fields');
+  late final GeneratedColumn<String> fields = GeneratedColumn<String>(
+    'fields',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    deviceId,
+    seq,
+    clock,
+    entityType,
+    entityId,
+    fields,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'sync_operations';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<SyncOperation> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('device_id')) {
+      context.handle(
+        _deviceIdMeta,
+        deviceId.isAcceptableOrUnknown(data['device_id']!, _deviceIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_deviceIdMeta);
+    }
+    if (data.containsKey('seq')) {
+      context.handle(
+        _seqMeta,
+        seq.isAcceptableOrUnknown(data['seq']!, _seqMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_seqMeta);
+    }
+    if (data.containsKey('clock')) {
+      context.handle(
+        _clockMeta,
+        clock.isAcceptableOrUnknown(data['clock']!, _clockMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_clockMeta);
+    }
+    if (data.containsKey('entity_type')) {
+      context.handle(
+        _entityTypeMeta,
+        entityType.isAcceptableOrUnknown(data['entity_type']!, _entityTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityTypeMeta);
+    }
+    if (data.containsKey('entity_id')) {
+      context.handle(
+        _entityIdMeta,
+        entityId.isAcceptableOrUnknown(data['entity_id']!, _entityIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_entityIdMeta);
+    }
+    if (data.containsKey('fields')) {
+      context.handle(
+        _fieldsMeta,
+        fields.isAcceptableOrUnknown(data['fields']!, _fieldsMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_fieldsMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {deviceId, seq};
+  @override
+  SyncOperation map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return SyncOperation(
+      deviceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}device_id'],
+      )!,
+      seq: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}seq'],
+      )!,
+      clock: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}clock'],
+      )!,
+      entityType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_type'],
+      )!,
+      entityId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}entity_id'],
+      )!,
+      fields: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}fields'],
+      )!,
+    );
+  }
+
+  @override
+  SyncOperations createAlias(String alias) {
+    return SyncOperations(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const ['PRIMARY KEY(device_id, seq)'];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class SyncOperation extends DataClass implements Insertable<SyncOperation> {
+  final String deviceId;
+  final int seq;
+  final int clock;
+  final String entityType;
+  final String entityId;
+  final String fields;
+  const SyncOperation({
+    required this.deviceId,
+    required this.seq,
+    required this.clock,
+    required this.entityType,
+    required this.entityId,
+    required this.fields,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['device_id'] = Variable<String>(deviceId);
+    map['seq'] = Variable<int>(seq);
+    map['clock'] = Variable<int>(clock);
+    map['entity_type'] = Variable<String>(entityType);
+    map['entity_id'] = Variable<String>(entityId);
+    map['fields'] = Variable<String>(fields);
+    return map;
+  }
+
+  SyncOperationsCompanion toCompanion(bool nullToAbsent) {
+    return SyncOperationsCompanion(
+      deviceId: Value(deviceId),
+      seq: Value(seq),
+      clock: Value(clock),
+      entityType: Value(entityType),
+      entityId: Value(entityId),
+      fields: Value(fields),
+    );
+  }
+
+  factory SyncOperation.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return SyncOperation(
+      deviceId: serializer.fromJson<String>(json['device_id']),
+      seq: serializer.fromJson<int>(json['seq']),
+      clock: serializer.fromJson<int>(json['clock']),
+      entityType: serializer.fromJson<String>(json['entity_type']),
+      entityId: serializer.fromJson<String>(json['entity_id']),
+      fields: serializer.fromJson<String>(json['fields']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'device_id': serializer.toJson<String>(deviceId),
+      'seq': serializer.toJson<int>(seq),
+      'clock': serializer.toJson<int>(clock),
+      'entity_type': serializer.toJson<String>(entityType),
+      'entity_id': serializer.toJson<String>(entityId),
+      'fields': serializer.toJson<String>(fields),
+    };
+  }
+
+  SyncOperation copyWith({
+    String? deviceId,
+    int? seq,
+    int? clock,
+    String? entityType,
+    String? entityId,
+    String? fields,
+  }) => SyncOperation(
+    deviceId: deviceId ?? this.deviceId,
+    seq: seq ?? this.seq,
+    clock: clock ?? this.clock,
+    entityType: entityType ?? this.entityType,
+    entityId: entityId ?? this.entityId,
+    fields: fields ?? this.fields,
+  );
+  SyncOperation copyWithCompanion(SyncOperationsCompanion data) {
+    return SyncOperation(
+      deviceId: data.deviceId.present ? data.deviceId.value : this.deviceId,
+      seq: data.seq.present ? data.seq.value : this.seq,
+      clock: data.clock.present ? data.clock.value : this.clock,
+      entityType: data.entityType.present
+          ? data.entityType.value
+          : this.entityType,
+      entityId: data.entityId.present ? data.entityId.value : this.entityId,
+      fields: data.fields.present ? data.fields.value : this.fields,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncOperation(')
+          ..write('deviceId: $deviceId, ')
+          ..write('seq: $seq, ')
+          ..write('clock: $clock, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('fields: $fields')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(deviceId, seq, clock, entityType, entityId, fields);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is SyncOperation &&
+          other.deviceId == this.deviceId &&
+          other.seq == this.seq &&
+          other.clock == this.clock &&
+          other.entityType == this.entityType &&
+          other.entityId == this.entityId &&
+          other.fields == this.fields);
+}
+
+class SyncOperationsCompanion extends UpdateCompanion<SyncOperation> {
+  final Value<String> deviceId;
+  final Value<int> seq;
+  final Value<int> clock;
+  final Value<String> entityType;
+  final Value<String> entityId;
+  final Value<String> fields;
+  final Value<int> rowid;
+  const SyncOperationsCompanion({
+    this.deviceId = const Value.absent(),
+    this.seq = const Value.absent(),
+    this.clock = const Value.absent(),
+    this.entityType = const Value.absent(),
+    this.entityId = const Value.absent(),
+    this.fields = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  SyncOperationsCompanion.insert({
+    required String deviceId,
+    required int seq,
+    required int clock,
+    required String entityType,
+    required String entityId,
+    required String fields,
+    this.rowid = const Value.absent(),
+  }) : deviceId = Value(deviceId),
+       seq = Value(seq),
+       clock = Value(clock),
+       entityType = Value(entityType),
+       entityId = Value(entityId),
+       fields = Value(fields);
+  static Insertable<SyncOperation> custom({
+    Expression<String>? deviceId,
+    Expression<int>? seq,
+    Expression<int>? clock,
+    Expression<String>? entityType,
+    Expression<String>? entityId,
+    Expression<String>? fields,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (deviceId != null) 'device_id': deviceId,
+      if (seq != null) 'seq': seq,
+      if (clock != null) 'clock': clock,
+      if (entityType != null) 'entity_type': entityType,
+      if (entityId != null) 'entity_id': entityId,
+      if (fields != null) 'fields': fields,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  SyncOperationsCompanion copyWith({
+    Value<String>? deviceId,
+    Value<int>? seq,
+    Value<int>? clock,
+    Value<String>? entityType,
+    Value<String>? entityId,
+    Value<String>? fields,
+    Value<int>? rowid,
+  }) {
+    return SyncOperationsCompanion(
+      deviceId: deviceId ?? this.deviceId,
+      seq: seq ?? this.seq,
+      clock: clock ?? this.clock,
+      entityType: entityType ?? this.entityType,
+      entityId: entityId ?? this.entityId,
+      fields: fields ?? this.fields,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (deviceId.present) {
+      map['device_id'] = Variable<String>(deviceId.value);
+    }
+    if (seq.present) {
+      map['seq'] = Variable<int>(seq.value);
+    }
+    if (clock.present) {
+      map['clock'] = Variable<int>(clock.value);
+    }
+    if (entityType.present) {
+      map['entity_type'] = Variable<String>(entityType.value);
+    }
+    if (entityId.present) {
+      map['entity_id'] = Variable<String>(entityId.value);
+    }
+    if (fields.present) {
+      map['fields'] = Variable<String>(fields.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('SyncOperationsCompanion(')
+          ..write('deviceId: $deviceId, ')
+          ..write('seq: $seq, ')
+          ..write('clock: $clock, ')
+          ..write('entityType: $entityType, ')
+          ..write('entityId: $entityId, ')
+          ..write('fields: $fields, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+abstract class _$WorkspaceDatabase extends GeneratedDatabase {
+  _$WorkspaceDatabase(QueryExecutor e) : super(e);
+  late final LocalIdentity localIdentity = LocalIdentity(this);
+  late final ListGroups listGroups = ListGroups(this);
+  late final TaskLists taskLists = TaskLists(this);
+  late final Tasks tasks = Tasks(this);
+  late final Index tasksByList = Index(
+    'tasks_by_list',
+    'CREATE INDEX tasks_by_list ON tasks (list_id, deleted, completed, position)',
+  );
+  late final Index tasksByDue = Index(
+    'tasks_by_due',
+    'CREATE INDEX tasks_by_due ON tasks (deleted, due_day)',
+  );
+  late final Index tasksByDay = Index(
+    'tasks_by_day',
+    'CREATE INDEX tasks_by_day ON tasks (deleted, my_day)',
+  );
+  late final SyncOperations syncOperations = SyncOperations(this);
+  @override
+  Iterable<TableInfo<Table, Object?>> get allTables =>
+      allSchemaEntities.whereType<TableInfo<Table, Object?>>();
+  @override
+  List<DatabaseSchemaEntity> get allSchemaEntities => [
+    localIdentity,
+    listGroups,
+    taskLists,
+    tasks,
+    tasksByList,
+    tasksByDue,
+    tasksByDay,
+    syncOperations,
+  ];
+}
