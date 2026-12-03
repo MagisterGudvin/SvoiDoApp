@@ -44,6 +44,32 @@ jobs:
           path: build/app/outputs/flutter-apk/app-debug.apk
           if-no-files-found: error
           retention-days: 7
+      - name: Build x86_64 Flutter integration test and instrumentation APKs
+        run: |
+          flutter build apk --debug --no-pub --target-platform android-x64 --target integration_test/launch_test.dart
+          android/gradlew -p android :app:assembleDebugAndroidTest -Ptarget="$PWD/integration_test/launch_test.dart" -Ptarget-platform=android-x64
+          mkdir -p build/device-tests
+          cp build/app/outputs/apk/debug/app-debug.apk build/device-tests/app.apk
+          cp build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk build/device-tests/tests.apk
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: svoido-instrumentation
+          path: build/device-tests/*.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  device:
+    needs: verify
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
+        with:
+          name: svoido-instrumentation
+          path: device-tests
       - name: Enable the Android emulator on the Linux runner
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -56,4 +82,4 @@ jobs:
           arch: x86_64
           target: google_apis
           disable-animations: true
-          script: flutter test integration_test --no-pub -d emulator-5554
+          script: scripts/run_instrumentation.sh device-tests
