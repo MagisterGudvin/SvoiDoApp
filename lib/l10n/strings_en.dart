@@ -29,8 +29,7 @@ class StringsEn extends Strings {
   String get cloudTitle => 'Yandex Disk';
 
   @override
-  String get cloudBody =>
-      'Your personal cloud. Connection is unavailable in this build.';
+  String get cloudBody => 'Sync with Yandex Disk is currently unavailable.';
 
   @override
   String get cloudMessage =>
@@ -270,4 +269,95 @@ class StringsEn extends Strings {
 
   @override
   String get edit => 'Edit';
+
+  @override
+  String get getStarted => 'Get started';
+
+  @override
+  String get chooseProfile => 'Choose a profile';
+
+  @override
+  String get cloudProfile => 'Cloud profile';
+
+  @override
+  String get worksOffline => 'Works offline';
+
+  @override
+  String get noAccountNeeded => 'No account needed';
+
+  @override
+  String get storedOnDevice => 'Your tasks stay on this device.';
+
+  @override
+  String get cloudDetails => 'About cloud sync';
+
+  @override
+  String get manageLists => 'Manage lists';
+
+  @override
+  String get finishManagingLists => 'Finish editing lists';
+
+  @override
+  String get accent => 'Accent colour';
+
+  @override
+  String get background => 'Background';
+
+  @override
+  String get cardOpacity => 'Card opacity';
+
+  @override
+  String get inheritAppearance => 'Use app appearance';
+
+  @override
+  String get listAppearance => 'List appearance';
+
+  @override
+  String get theme => 'Theme';
+
+  @override
+  String get lavender => 'Lavender';
+
+  @override
+  String get blue => 'Blue';
+
+  @override
+  String get mint => 'Mint';
+
+  @override
+  String get amber => 'Amber';
+
+  @override
+  String get coral => 'Coral';
+
+  @override
+  String get orchid => 'Orchid';
+
+  @override
+  String get leaves => 'Leaves';
+
+  @override
+  String get stars => 'Stars';
+
+  @override
+  String get contours => 'Contours';
+
+  @override
+  String get mountains => 'Mountains';
+
+  @override
+  String get orbits => 'Orbits';
+
+  @override
+  String get plain => 'Solid colour';
+
+  @override
+  String dayHeadingDate(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMEEEEd(
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
 }

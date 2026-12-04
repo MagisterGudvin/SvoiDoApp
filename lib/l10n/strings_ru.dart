@@ -29,8 +29,7 @@ class StringsRu extends Strings {
   String get cloudTitle => 'Яндекс Диск';
 
   @override
-  String get cloudBody =>
-      'Ваше личное облако. Подключение в этой сборке пока недоступно.';
+  String get cloudBody => 'Синхронизация через Яндекс Диск пока недоступна.';
 
   @override
   String get cloudMessage =>
@@ -270,4 +269,95 @@ class StringsRu extends Strings {
 
   @override
   String get edit => 'Изменить';
+
+  @override
+  String get getStarted => 'Начать';
+
+  @override
+  String get chooseProfile => 'Выберите профиль';
+
+  @override
+  String get cloudProfile => 'Облачный профиль';
+
+  @override
+  String get worksOffline => 'Работает офлайн';
+
+  @override
+  String get noAccountNeeded => 'Без регистрации';
+
+  @override
+  String get storedOnDevice => 'Ваши задачи хранятся на этом устройстве.';
+
+  @override
+  String get cloudDetails => 'О синхронизации';
+
+  @override
+  String get manageLists => 'Управлять списками';
+
+  @override
+  String get finishManagingLists => 'Завершить редактирование списков';
+
+  @override
+  String get accent => 'Цветовой акцент';
+
+  @override
+  String get background => 'Фон';
+
+  @override
+  String get cardOpacity => 'Непрозрачность карточек';
+
+  @override
+  String get inheritAppearance => 'Использовать оформление приложения';
+
+  @override
+  String get listAppearance => 'Оформление списка';
+
+  @override
+  String get theme => 'Тема';
+
+  @override
+  String get lavender => 'Лаванда';
+
+  @override
+  String get blue => 'Голубой';
+
+  @override
+  String get mint => 'Мятный';
+
+  @override
+  String get amber => 'Янтарный';
+
+  @override
+  String get coral => 'Коралловый';
+
+  @override
+  String get orchid => 'Орхидея';
+
+  @override
+  String get leaves => 'Листья';
+
+  @override
+  String get stars => 'Звёзды';
+
+  @override
+  String get contours => 'Контуры';
+
+  @override
+  String get mountains => 'Горы';
+
+  @override
+  String get orbits => 'Орбиты';
+
+  @override
+  String get plain => 'Однотонный';
+
+  @override
+  String dayHeadingDate(DateTime date) {
+    final intl.DateFormat dateDateFormat = intl.DateFormat.MMMMEEEEd(
+      localeName,
+    );
+    final String dateString = dateDateFormat.format(date);
+
+    return '$dateString';
+  }
 }

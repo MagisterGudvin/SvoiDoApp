@@ -136,7 +136,7 @@ abstract class Strings {
   /// No description provided for @cloudBody.
   ///
   /// In en, this message translates to:
-  /// **'Your personal cloud. Connection is unavailable in this build.'**
+  /// **'Sync with Yandex Disk is currently unavailable.'**
   String get cloudBody;
 
   /// No description provided for @cloudMessage.
@@ -612,6 +612,174 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Edit'**
   String get edit;
+
+  /// No description provided for @getStarted.
+  ///
+  /// In en, this message translates to:
+  /// **'Get started'**
+  String get getStarted;
+
+  /// No description provided for @chooseProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a profile'**
+  String get chooseProfile;
+
+  /// No description provided for @cloudProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud profile'**
+  String get cloudProfile;
+
+  /// No description provided for @worksOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Works offline'**
+  String get worksOffline;
+
+  /// No description provided for @noAccountNeeded.
+  ///
+  /// In en, this message translates to:
+  /// **'No account needed'**
+  String get noAccountNeeded;
+
+  /// No description provided for @storedOnDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Your tasks stay on this device.'**
+  String get storedOnDevice;
+
+  /// No description provided for @cloudDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'About cloud sync'**
+  String get cloudDetails;
+
+  /// No description provided for @manageLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Manage lists'**
+  String get manageLists;
+
+  /// No description provided for @finishManagingLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Finish editing lists'**
+  String get finishManagingLists;
+
+  /// No description provided for @accent.
+  ///
+  /// In en, this message translates to:
+  /// **'Accent colour'**
+  String get accent;
+
+  /// No description provided for @background.
+  ///
+  /// In en, this message translates to:
+  /// **'Background'**
+  String get background;
+
+  /// No description provided for @cardOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Card opacity'**
+  String get cardOpacity;
+
+  /// No description provided for @inheritAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Use app appearance'**
+  String get inheritAppearance;
+
+  /// No description provided for @listAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'List appearance'**
+  String get listAppearance;
+
+  /// No description provided for @theme.
+  ///
+  /// In en, this message translates to:
+  /// **'Theme'**
+  String get theme;
+
+  /// No description provided for @lavender.
+  ///
+  /// In en, this message translates to:
+  /// **'Lavender'**
+  String get lavender;
+
+  /// No description provided for @blue.
+  ///
+  /// In en, this message translates to:
+  /// **'Blue'**
+  String get blue;
+
+  /// No description provided for @mint.
+  ///
+  /// In en, this message translates to:
+  /// **'Mint'**
+  String get mint;
+
+  /// No description provided for @amber.
+  ///
+  /// In en, this message translates to:
+  /// **'Amber'**
+  String get amber;
+
+  /// No description provided for @coral.
+  ///
+  /// In en, this message translates to:
+  /// **'Coral'**
+  String get coral;
+
+  /// No description provided for @orchid.
+  ///
+  /// In en, this message translates to:
+  /// **'Orchid'**
+  String get orchid;
+
+  /// No description provided for @leaves.
+  ///
+  /// In en, this message translates to:
+  /// **'Leaves'**
+  String get leaves;
+
+  /// No description provided for @stars.
+  ///
+  /// In en, this message translates to:
+  /// **'Stars'**
+  String get stars;
+
+  /// No description provided for @contours.
+  ///
+  /// In en, this message translates to:
+  /// **'Contours'**
+  String get contours;
+
+  /// No description provided for @mountains.
+  ///
+  /// In en, this message translates to:
+  /// **'Mountains'**
+  String get mountains;
+
+  /// No description provided for @orbits.
+  ///
+  /// In en, this message translates to:
+  /// **'Orbits'**
+  String get orbits;
+
+  /// No description provided for @plain.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid colour'**
+  String get plain;
+
+  /// No description provided for @dayHeadingDate.
+  ///
+  /// In en, this message translates to:
+  /// **'{date}'**
+  String dayHeadingDate(DateTime date);
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

@@ -57,15 +57,7 @@ class SettingsScreen extends ConsumerWidget {
               leading: const Icon(Icons.palette_outlined),
               title: Text(s.appearance),
               subtitle: Text(themes[profile.theme]!),
-              onTap: () async {
-                final v = await choose(context, s.appearance, [
-                  for (final e in themes.entries)
-                    (value: e.key, label: e.value),
-                ]);
-                if (v != null && context.mounted) {
-                  await saveAction(context, () => repo.setTheme(v));
-                }
-              },
+              onTap: () => context.push('/appearance'),
             ),
             ListTile(
               leading: const Icon(Icons.language),

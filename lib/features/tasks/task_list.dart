@@ -1,7 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:svoido/app/common.dart';
+import 'package:svoido/app/backdrop.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/features/tasks/composer.dart';
@@ -11,6 +11,7 @@ class TaskListScreen extends ConsumerStatefulWidget {
   const TaskListScreen({required this.scope, this.listId, super.key});
   final TaskScope scope;
   final String? listId;
+
   @override
   ConsumerState<TaskListScreen> createState() => _ViewState();
 }
@@ -18,6 +19,23 @@ class TaskListScreen extends ConsumerStatefulWidget {
 class _ViewState extends ConsumerState<TaskListScreen> {
   String phrase = '';
   int limit = 80;
+  bool showCompleted = false;
+
+  String sentenceCase(String text) => text[0].toUpperCase() + text.substring(1);
+
+  void openComposer() {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      isDismissible: false,
+      enableDrag: false,
+      showDragHandle: false,
+      builder: (_) =>
+          QuickTaskComposer(scope: widget.scope, listId: widget.listId),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final s = context.words, scope = widget.scope;
@@ -28,167 +46,377 @@ class _ViewState extends ConsumerState<TaskListScreen> {
       listId: widget.listId,
       today: today,
       phrase: phrase,
-      limit: limit,
+      limit: limit + 1,
     );
-    final lists = ref.watch(listsProvider);
+    final lists = ref.watch(listsProvider).asData?.value ?? const [];
+    final names = {for (final list in lists) list.id: list.name};
     final name = scope == TaskScope.list
-        ? lists.asData?.value
-                  .where((l) => l.id == widget.listId)
-                  .firstOrNull
-                  ?.name ??
-              s.list
+        ? names[widget.listId] ?? s.list
         : scopeName(s, scope);
-    final canCreate = ![
+    final canCreate = !{
       TaskScope.done,
       TaskScope.trash,
       TaskScope.search,
-    ].contains(scope);
+    }.contains(scope);
     final rows = ref.watch(tasksInViewProvider(q));
-    return Scaffold(
-      appBar: AppBar(title: Text(name)),
-      body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            if (scope == TaskScope.day)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: Text(
-                  MaterialLocalizations.of(context)
-                      .formatFullDate(DateTime.parse(today)),
-                  style: Theme.of(context).textTheme.titleSmall,
-                ),
-              ),
-            if (scope == TaskScope.search)
-              Padding(
-                padding: const EdgeInsets.all(12),
-                child: TextField(
-                  autofocus: true,
-                  decoration: InputDecoration(
-                    prefixIcon: const Icon(Icons.search),
-                    labelText: s.searchHint,
+    final theme = Theme.of(context);
+    return DayBackdrop(
+      listId: widget.listId,
+      child: Scaffold(
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
+          actions: [
+            PopupMenuButton<String>(
+              tooltip: s.more,
+              onSelected: (path) => context.push(path),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: widget.listId == null
+                      ? '/appearance'
+                      : '/list/${widget.listId}/appearance',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.palette_outlined),
+                    title: Text(s.appearance),
                   ),
-                  onChanged: (v) => setState(() {
-                    phrase = v;
-                    limit = 80;
-                  }),
                 ),
-              ),
-            Expanded(
-              child: LoadView(
-                value: rows,
-                onRetry: () => ref.invalidate(tasksInViewProvider(q)),
-                data: (items) {
-                  if (items.isEmpty) {
-                    return Center(
-                      child: Text(
-                        scope == TaskScope.search
-                            ? (phrase.trim().isEmpty
-                                  ? s.searchHint
-                                  : s.noResults)
-                            : s.noTasks,
-                      ),
-                    );
-                  }
-                  final startCompleted = items.indexWhere((t) => t.completed);
-                  return ListView.builder(
-                    itemCount: items.length + (items.length == limit ? 1 : 0),
-                    itemBuilder: (context, index) {
-                      if (index == items.length) {
-                        return TextButton(
-                          onPressed: () => setState(() => limit += 80),
-                          child: Text(s.more),
-                        );
-                      }
-                      final item = items[index];
-                      return Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          if (index == startCompleted &&
-                              scope != TaskScope.done &&
-                              scope != TaskScope.trash)
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
-                              child: Text(s.done),
-                            ),
-                          _TaskRow(key: ValueKey(item.id), item: item),
-                        ],
-                      );
-                    },
-                  );
-                },
-              ),
+              ],
             ),
-            if (canCreate)
-              Padding(
-                padding: const EdgeInsets.fromLTRB(16, 6, 16, 12),
-                child: FilledButton.tonalIcon(
-                  icon: const Icon(Icons.add),
-                  label: Text(s.addTask),
-                  onPressed: () => showModalBottomSheet<void>(
-                    context: context,
-                    isScrollControlled: true,
-                    useSafeArea: true,
-                    isDismissible: false,
-                    enableDrag: false,
-                    builder: (_) =>
-                        QuickTaskComposer(scope: scope, listId: widget.listId),
-                  ),
-                ),
-              ),
           ],
         ),
+        floatingActionButton: canCreate
+            ? FloatingActionButton(
+                tooltip: s.addTask,
+                shape: const CircleBorder(),
+                foregroundColor: theme.colorScheme.onPrimary,
+                backgroundColor: theme.colorScheme.primary,
+                onPressed: openComposer,
+                child: const Icon(Icons.add_rounded, size: 31),
+              )
+            : null,
+        body: SafeArea(
+          top: false,
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: const EdgeInsets.fromLTRB(20, 2, 20, 20),
+                sliver: SliverList.list(
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(
+                        name,
+                        style: theme.textTheme.headlineLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: -.8,
+                          color: Color.lerp(
+                            theme.colorScheme.onSurface,
+                            theme.colorScheme.primary,
+                            .4,
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (scope == TaskScope.day)
+                      Text(
+                        sentenceCase(s.dayHeadingDate(DateTime.parse(today))),
+                        style: theme.textTheme.bodyLarge?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    if (scope == TaskScope.search)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: TextField(
+                          autofocus: true,
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(Icons.search),
+                            labelText: s.searchHint,
+                          ),
+                          onChanged: (v) => setState(() {
+                            phrase = v;
+                            limit = 80;
+                          }),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              ...rows.when(
+                loading: () => [
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ],
+                error: (_, _) => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(s.storageError),
+                          TextButton(
+                            onPressed: () =>
+                                ref.invalidate(tasksInViewProvider(q)),
+                            child: Text(s.retry),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+                data: (items) {
+                  if (items.isEmpty) {
+                    final searching = scope == TaskScope.search;
+                    return [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 0, 24, 80),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  searching
+                                      ? Icons.search_rounded
+                                      : scope == TaskScope.day
+                                      ? Icons.wb_sunny_outlined
+                                      : Icons.check_circle_outline_rounded,
+                                  size: 36,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  searching
+                                      ? (phrase.trim().isEmpty
+                                            ? s.searchHint
+                                            : s.noResults)
+                                      : s.noTasks,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyLarge,
+                                ),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ),
+                    ];
+                  }
+                  final paged = items.take(limit).toList(growable: false);
+                  final hasMore = items.length > limit;
+                  final separateCompleted =
+                      scope != TaskScope.done &&
+                      scope != TaskScope.trash &&
+                      scope != TaskScope.search;
+                  final active = separateCompleted
+                      ? paged.where((t) => !t.completed).toList()
+                      : paged;
+                  final done = separateCompleted
+                      ? paged.where((t) => t.completed).toList()
+                      : <TaskItem>[];
+                  return [
+                    if (active.isNotEmpty) group(active, names, today),
+                    if (done.isNotEmpty)
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                          vertical: 6,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                            ),
+                            onTap: () =>
+                                setState(() => showCompleted = !showCompleted),
+                            title: Text(
+                              '${s.done} (${done.length}${hasMore ? '+' : ''})',
+                            ),
+                            trailing: Icon(
+                              showCompleted
+                                  ? Icons.expand_less
+                                  : Icons.expand_more,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (showCompleted && done.isNotEmpty)
+                      group(done, names, today),
+                    if (hasMore && (done.isEmpty || showCompleted))
+                      SliverToBoxAdapter(
+                        child: TextButton(
+                          onPressed: () => setState(() => limit += 80),
+                          child: Text(s.more),
+                        ),
+                      ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 90)),
+                  ];
+                },
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget group(List<TaskItem> items, Map<String, String> names, String today) {
+    const radius = Radius.circular(15);
+    return SliverPadding(
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      sliver: SliverList.builder(
+        itemCount: items.length,
+        itemBuilder: (context, index) {
+          final item = items[index];
+          final first = index == 0, last = index == items.length - 1;
+          return TaskCardSurface(
+            key: ValueKey(item.id),
+            listId: widget.listId,
+            borderRadius: BorderRadius.vertical(
+              top: first ? radius : Radius.zero,
+              bottom: last ? radius : Radius.zero,
+            ),
+            child: _TaskRow(
+              item: item,
+              today: today,
+              listName:
+                  widget.scope == TaskScope.list ||
+                      widget.scope == TaskScope.inbox
+                  ? null
+                  : names[item.draft.listId] ?? context.words.inbox,
+            ),
+          );
+        },
       ),
     );
   }
 }
 
 class _TaskRow extends ConsumerWidget {
-  const _TaskRow({required this.item, super.key});
+  const _TaskRow({
+    required this.item,
+    required this.today,
+    required this.listName,
+  });
   final TaskItem item;
+  final String today;
+  final String? listName;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = context.words, repo = ref.read(tasksProvider), draft = item.draft;
-    return ListTile(
-      leading: item.deleted
-          ? const Icon(Icons.delete_outline)
-          : IconButton(
-              tooltip: item.completed ? s.reopen : s.finish,
-              icon: Icon(
-                item.completed
-                    ? Icons.check_circle
-                    : Icons.radio_button_unchecked,
-              ),
-              onPressed: () => saveAction(
-                context,
-                () => repo.setCompleted(item.id, !item.completed),
-              ),
-            ),
-      title: Text(
-        draft.title,
-        style: item.completed
-            ? const TextStyle(decoration: TextDecoration.lineThrough)
-            : null,
+    final theme = Theme.of(context);
+    final ink = theme.colorScheme.onSurfaceVariant;
+    final subStyle = theme.textTheme.bodySmall?.copyWith(color: ink);
+    Widget metadata(IconData icon, String label) => Text.rich(
+      TextSpan(
+        children: [
+          WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Icon(icon, size: 14, color: ink),
+          ),
+          TextSpan(text: ' $label'),
+        ],
       ),
-      subtitle: draft.dueDay != null
-          ? Text('${s.due} · ${dateLabel(context, draft.dueDay!)}')
-          : null,
-      trailing: item.deleted
-          ? IconButton(
-              tooltip: s.restore,
-              icon: const Icon(Icons.restore),
-              onPressed: () =>
-                  saveAction(context, () => repo.setDeleted(item.id, false)),
-            )
-          : IconButton(
-              tooltip: draft.important ? s.unmarkImportant : s.markImportant,
-              icon: Icon(draft.important ? Icons.star : Icons.star_border),
-              onPressed: () => saveAction(
-                context,
-                () => repo.setImportant(item.id, !draft.important),
+      style: subStyle,
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    return InkWell(
+      onTap: item.deleted ? null : () => context.push('/task/${item.id}'),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+        child: Row(
+          children: [
+            if (item.deleted)
+              SizedBox(width: 48, child: Icon(Icons.delete_outline, color: ink))
+            else
+              IconButton(
+                tooltip: item.completed ? s.reopen : s.finish,
+                icon: Icon(
+                  item.completed
+                      ? Icons.check_circle_rounded
+                      : Icons.radio_button_unchecked,
+                  color: item.completed ? theme.colorScheme.primary : ink,
+                ),
+                onPressed: () => saveAction(
+                  context,
+                  () => repo.setCompleted(item.id, !item.completed),
+                ),
+              ),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 7),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      draft.title,
+                      maxLines: 3,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        color: item.completed
+                            ? ink
+                            : theme.colorScheme.onSurface,
+                        decoration: item.completed
+                            ? TextDecoration.lineThrough
+                            : null,
+                      ),
+                    ),
+                    if (draft.dueDay != null || listName != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 3),
+                        child: Wrap(
+                          spacing: 8,
+                          runSpacing: 2,
+                          children: [
+                            if (draft.dueDay case final date?)
+                              metadata(
+                                Icons.event_outlined,
+                                date == today
+                                    ? s.today
+                                    : dateLabel(context, date),
+                              ),
+                            if (listName case final name?)
+                              metadata(Icons.list_alt_rounded, name),
+                          ],
+                        ),
+                      ),
+                  ],
+                ),
               ),
             ),
-      onTap: item.deleted ? null : () => context.push('/task/${item.id}'),
+            if (item.deleted)
+              IconButton(
+                tooltip: s.restore,
+                icon: const Icon(Icons.restore),
+                onPressed: () =>
+                    saveAction(context, () => repo.setDeleted(item.id, false)),
+              )
+            else
+              IconButton(
+                tooltip: draft.important ? s.unmarkImportant : s.markImportant,
+                icon: Icon(
+                  draft.important
+                      ? Icons.star_rounded
+                      : Icons.star_border_rounded,
+                  color: draft.important ? importanceColor(theme) : ink,
+                ),
+                onPressed: () => saveAction(
+                  context,
+                  () => repo.setImportant(item.id, !draft.important),
+                ),
+              ),
+          ],
+        ),
+      ),
     );
   }
 }

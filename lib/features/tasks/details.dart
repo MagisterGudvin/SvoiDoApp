@@ -141,6 +141,13 @@ class _EditorState extends ConsumerState<_TaskEditor> {
         lists = ref.watch(listsProvider).asData?.value ?? [];
     final today =
         ref.watch(todayProvider).asData?.value ?? calendarDay(DateTime.now());
+    final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final calendar = MaterialLocalizations.of(context);
+    final created = widget.item.created;
+    final listName =
+        lists.where((l) => l.id == list).firstOrNull?.name ?? s.inbox;
+    final completed = widget.item.completed;
     return PopScope(
       canPop: allowPop || (!dirty && !busy),
       onPopInvokedWithResult: (p, _) async {
@@ -149,60 +156,107 @@ class _EditorState extends ConsumerState<_TaskEditor> {
       },
       child: Scaffold(
         appBar: AppBar(
-          title: Text(s.details),
           actions: [
-            IconButton(
-              tooltip: s.remove,
-              onPressed: busy ? null : remove,
-              icon: const Icon(Icons.delete_outline),
+            if (dirty)
+              IconButton(
+                tooltip: s.save,
+                onPressed: busy || title.text.trim().isEmpty ? null : save,
+                color: colors.primary,
+                icon: const Icon(Icons.check_rounded),
+              ),
+            PopupMenuButton<String>(
+              enabled: !busy,
+              tooltip: s.more,
+              onSelected: (_) => remove(),
+              itemBuilder: (_) => [
+                PopupMenuItem(
+                  value: 'remove',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(Icons.delete_outline, color: colors.error),
+                    title: Text(s.remove),
+                  ),
+                ),
+              ],
             ),
           ],
         ),
         body: SafeArea(
+          top: false,
           child: ListView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.fromLTRB(14, 2, 14, 24),
             children: [
-              TextField(
-                controller: title,
-                maxLength: 500,
-                decoration: InputDecoration(labelText: s.taskTitle),
-                onChanged: (_) => setState(() {}),
-              ),
-              CheckboxListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(s.done),
-                value: widget.item.completed,
-                onChanged: busy
-                    ? null
-                    : (v) => saveAction(
-                        context,
-                        () => ref
-                            .read(tasksProvider)
-                            .setCompleted(widget.item.id, v!),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  IconButton(
+                    tooltip: completed ? s.reopen : s.finish,
+                    onPressed: busy
+                        ? null
+                        : () => saveAction(
+                            context,
+                            () => ref
+                                .read(tasksProvider)
+                                .setCompleted(widget.item.id, !completed),
+                          ),
+                    icon: Icon(
+                      completed
+                          ? Icons.check_circle
+                          : Icons.radio_button_unchecked,
+                      color: completed
+                          ? colors.primary
+                          : colors.onSurfaceVariant,
+                    ),
+                  ),
+                  Expanded(
+                    child: TextField(
+                      enabled: !busy,
+                      controller: title,
+                      maxLength: 500,
+                      minLines: 1,
+                      maxLines: null,
+                      style: theme.textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w600,
+                        decoration: completed
+                            ? TextDecoration.lineThrough
+                            : null,
                       ),
+                      decoration: InputDecoration(
+                        hintText: s.taskTitle,
+                        counterText: '',
+                        border: InputBorder.none,
+                        enabledBorder: InputBorder.none,
+                        focusedBorder: InputBorder.none,
+                        filled: false,
+                        contentPadding: const EdgeInsets.symmetric(
+                          vertical: 10,
+                        ),
+                      ),
+                      onChanged: (_) => setState(() {}),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: important ? s.unmarkImportant : s.markImportant,
+                    onPressed: busy
+                        ? null
+                        : () => setState(() => important = !important),
+                    icon: Icon(
+                      important
+                          ? Icons.star_rounded
+                          : Icons.star_border_rounded,
+                      color: important
+                          ? importanceColor(theme)
+                          : colors.onSurfaceVariant,
+                    ),
+                  ),
+                ],
               ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(s.important),
-                value: important,
-                onChanged: busy ? null : (v) => setState(() => important = v),
-              ),
-              SwitchListTile(
-                contentPadding: EdgeInsets.zero,
-                title: Text(s.day),
-                value: day == today,
-                onChanged: busy
-                    ? null
-                    : (v) => setState(() => day = v ? today : null),
-              ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.event_outlined),
-                title: Text(s.due),
-                subtitle: Text(
-                  due == null ? s.noDate : dateLabel(context, due!),
-                ),
-                onTap: busy
+              const Divider(height: 1),
+              _DetailLine(
+                icon: Icons.event_outlined,
+                label: due == null ? s.due : dateLabel(context, due!),
+                action: busy
                     ? null
                     : () async {
                         final v = await pickDueDay(context, due);
@@ -210,15 +264,33 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                           setState(() => due = v.isEmpty ? null : v);
                         }
                       },
+                trailing: due == null
+                    ? null
+                    : IconButton(
+                        tooltip: s.noDate,
+                        onPressed: busy
+                            ? null
+                            : () => setState(() => due = null),
+                        icon: const Icon(Icons.close, size: 18),
+                      ),
               ),
-              ListTile(
-                contentPadding: EdgeInsets.zero,
-                leading: const Icon(Icons.list_alt),
-                title: Text(s.list),
-                subtitle: Text(
-                  lists.where((l) => l.id == list).firstOrNull?.name ?? s.inbox,
+              _DetailLine(
+                icon: Icons.wb_sunny_outlined,
+                label: s.day,
+                action: busy
+                    ? null
+                    : () => setState(() => day = day == today ? null : today),
+                trailing: Switch(
+                  value: day == today,
+                  onChanged: busy
+                      ? null
+                      : (v) => setState(() => day = v ? today : null),
                 ),
-                onTap: busy
+              ),
+              _DetailLine(
+                icon: Icons.list_rounded,
+                label: listName,
+                action: busy
                     ? null
                     : () async {
                         final v = await pickList(context, lists);
@@ -227,21 +299,31 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                         }
                       },
               ),
+              const SizedBox(height: 12),
               TextField(
                 controller: note,
-                decoration: InputDecoration(labelText: s.note),
+                enabled: !busy,
+                decoration: InputDecoration(
+                  hintText: s.note,
+                  alignLabelWithHint: true,
+                  prefixIcon: const Icon(
+                    Icons.sticky_note_2_outlined,
+                    size: 21,
+                  ),
+                ),
                 minLines: 2,
-                maxLines: 6,
+                maxLines: null,
                 onChanged: (_) => setState(() {}),
               ),
-              const SizedBox(height: 12),
-              Text(
-                '${s.createdOn} · ${MaterialLocalizations.of(context).formatCompactDate(widget.item.created)}',
-              ),
-              const SizedBox(height: 16),
-              FilledButton(
-                onPressed: busy || title.text.trim().isEmpty ? null : save,
-                child: Text(s.save),
+              Padding(
+                padding: const EdgeInsets.only(top: 28, bottom: 8),
+                child: Text(
+                  '${s.createdOn} · ${calendar.formatMediumDate(created)}, ${calendar.formatTimeOfDay(TimeOfDay.fromDateTime(created), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}',
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
               ),
             ],
           ),
@@ -249,4 +331,31 @@ class _EditorState extends ConsumerState<_TaskEditor> {
       ),
     );
   }
+}
+
+class _DetailLine extends StatelessWidget {
+  const _DetailLine({
+    required this.icon,
+    required this.label,
+    required this.action,
+    this.trailing,
+  });
+  final IconData icon;
+  final String label;
+  final VoidCallback? action;
+  final Widget? trailing;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    children: [
+      ListTile(
+        leading: Icon(icon, size: 22),
+        title: Text(label),
+        contentPadding: const EdgeInsets.only(left: 12, right: 4),
+        trailing: trailing ?? const Icon(Icons.chevron_right, size: 20),
+        onTap: action,
+      ),
+      const Divider(height: 1),
+    ],
+  );
 }

@@ -25,6 +25,16 @@ CREATE TABLE task_lists (
   deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
 
+CREATE TABLE appearance_settings (
+  scope TEXT NOT NULL PRIMARY KEY,
+  list_id TEXT REFERENCES task_lists(id) ON DELETE CASCADE,
+  accent INTEGER NOT NULL CHECK (accent BETWEEN 0 AND 5),
+  pattern INTEGER NOT NULL CHECK (pattern BETWEEN 0 AND 5),
+  opacity INTEGER NOT NULL CHECK (opacity BETWEEN 55 AND 100),
+  CHECK ((scope = 'app' AND list_id IS NULL) OR
+         (list_id IS NOT NULL AND scope = 'list/' || list_id))
+);
+
 CREATE TABLE tasks (
   id TEXT NOT NULL PRIMARY KEY,
   list_id TEXT REFERENCES task_lists(id),
