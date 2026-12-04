@@ -1,7 +1,7 @@
 name: svoido
 description: Личный менеджер задач с автономным хранением.
 publish_to: none
-version: 0.1.0+1
+version: 0.2.0+2
 
 environment:
   sdk: ">=3.14.0 <4.0.0"
@@ -17,6 +17,7 @@ dependencies:
   go_router: 18.1.5
   material_ui: 1.12.0
   path_provider: 2.1.6
+  sqlite3: 3.9.2
   uuid: 4.6.0
 
 dev_dependencies:

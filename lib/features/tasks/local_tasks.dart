@@ -1,0 +1,283 @@
+import 'package:drift/drift.dart';
+import 'package:svoido/core/storage/database.dart';
+import 'package:svoido/features/tasks/task.dart';
+import 'package:uuid/uuid.dart';
+
+class LocalTasks implements TaskRepository {
+  LocalTasks(this.db);
+  final WorkspaceDatabase db;
+
+  static TaskItem _item(Task row) => TaskItem(
+    id: row.id,
+    draft: TaskDraft(
+      title: row.title,
+      note: row.note,
+      listId: row.listId,
+      important: row.important,
+      dueDay: row.dueDay,
+      myDay: row.myDay,
+    ),
+    completed: row.completed,
+    deleted: row.deleted,
+    created: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
+  );
+
+  @override
+  Stream<List<TaskItem>> watchTasks(TaskQuery query) {
+    final select = db.select(db.tasks);
+    select.where((t) => t.deleted.equals(query.scope == TaskScope.trash));
+    switch (query.scope) {
+      case TaskScope.inbox:
+        select.where((t) => t.listId.isNull());
+      case TaskScope.list:
+        select.where((t) => t.listId.equals(query.listId!));
+      case TaskScope.important:
+        select.where((t) => t.important.equals(true));
+      case TaskScope.planned:
+        select.where((t) => t.dueDay.isNotNull());
+      case TaskScope.day:
+        select.where((t) => t.myDay.equals(query.today));
+      case TaskScope.done:
+        select.where((t) => t.completed.equals(true));
+      case TaskScope.search:
+        final phrase = query.phrase.trim().toLowerCase();
+        if (phrase.isEmpty) return Stream.value(const []);
+        select.where(
+          (t) => FunctionCallExpression<int>('instr', [
+            FunctionCallExpression<String>('svoido_fold', [
+              t.title + const Constant(' ') + t.note,
+            ]),
+            Variable<String>(phrase),
+          ]).isBiggerThanValue(0),
+        );
+      case TaskScope.all:
+      case TaskScope.trash:
+        break;
+    }
+    select.orderBy([
+      (t) => OrderingTerm.asc(t.completed),
+      (t) => OrderingTerm.desc(t.createdAt),
+      (t) => OrderingTerm.asc(t.id),
+    ]);
+    select.limit(query.limit);
+    return select.watch().map(
+      (rows) => rows.map(_item).toList(growable: false),
+    );
+  }
+
+  @override
+  Stream<TaskItem?> watchTask(String id) =>
+      (db.select(db.tasks)..where((t) => t.id.equals(id)))
+          .watchSingleOrNull()
+          .map((t) => t == null ? null : _item(t));
+
+  @override
+  Stream<List<PersonalList>> watchLists() =>
+      (db.select(db.taskLists)
+            ..where((l) => l.deleted.equals(false))
+            ..orderBy([
+              (l) => OrderingTerm.asc(l.position),
+              (l) => OrderingTerm.asc(l.name),
+              (l) => OrderingTerm.asc(l.id),
+            ]))
+          .watch()
+          .map(
+            (rows) => [
+              for (final l in rows)
+                (id: l.id, name: l.name, symbol: l.symbol, groupId: l.groupId),
+            ],
+          );
+
+  @override
+  Stream<List<ListGroupItem>> watchGroups() =>
+      (db.select(db.listGroups)
+            ..where((g) => g.deleted.equals(false))
+            ..orderBy([
+              (g) => OrderingTerm.asc(g.position),
+              (g) => OrderingTerm.asc(g.name),
+              (g) => OrderingTerm.asc(g.id),
+            ]))
+          .watch()
+          .map((rows) => [for (final g in rows) (id: g.id, name: g.name)]);
+
+  @override
+  Stream<Map<String, int>> watchCounts(String today) => db
+      .customSelect(
+        """SELECT list_id,
+       COUNT(*) FILTER (WHERE NOT deleted AND NOT completed) AS active,
+       COUNT(*) FILTER (WHERE NOT deleted AND NOT completed AND important) AS important,
+       COUNT(*) FILTER (WHERE NOT deleted AND NOT completed AND my_day = ?) AS day,
+       COUNT(*) FILTER (WHERE NOT deleted AND NOT completed AND due_day IS NOT NULL) AS planned,
+       COUNT(*) FILTER (WHERE NOT deleted AND completed) AS done,
+       COUNT(*) FILTER (WHERE deleted) AS trash
+       FROM tasks GROUP BY list_id""",
+        variables: [Variable(today)],
+        readsFrom: {db.tasks},
+      )
+      .watch()
+      .map((groups) {
+        final counts = <String, int>{};
+        for (final group in groups) {
+          final active = group.read<int>('active');
+          counts[group.readNullable<String>('list_id') ?? 'inbox'] = active;
+          counts['all'] = (counts['all'] ?? 0) + active;
+          for (final key in ['important', 'day', 'planned', 'done', 'trash']) {
+            counts[key] = (counts[key] ?? 0) + group.read<int>(key);
+          }
+        }
+        return counts;
+      });
+
+  String? _checkedDate(String? day) {
+    if (day == null) return null;
+    final parsed = DateTime.tryParse(day);
+    if (parsed == null || calendarDay(parsed) != day) {
+      throw const FormatException('calendarDay');
+    }
+    return day;
+  }
+
+  String _name(String input, int limit) {
+    final name = input.trim();
+    if (name.isEmpty || name.length > limit) {
+      throw const FormatException('name');
+    }
+    return name;
+  }
+
+  Map<String, Object?> _fields(TaskDraft draft) => {
+    'title': _name(draft.title, 500),
+    'note': draft.note,
+    'listId': draft.listId,
+    'important': draft.important,
+    'dueDay': _checkedDate(draft.dueDay),
+    'myDay': _checkedDate(draft.myDay),
+  };
+
+  @override
+  Future<void> createTask(String id, TaskDraft draft) =>
+      db.transaction(() async {
+        final existing = await (db.select(
+          db.tasks,
+        )..where((t) => t.id.equals(id))).getSingleOrNull();
+        if (existing != null) return;
+        final created = DateTime.now().millisecondsSinceEpoch;
+        final fields = _fields(draft);
+        await db.recordChange(
+          entityType: 'task',
+          entityId: id,
+          fields: {...fields, 'createdAt': created, 'completed': false},
+          write: () => db
+              .into(db.tasks)
+              .insert(
+                TasksCompanion.insert(
+                  id: id,
+                  title: fields['title']! as String,
+                  createdAt: created,
+                  note: Value(draft.note),
+                  important: Value(draft.important),
+                  listId: Value(draft.listId),
+                  dueDay: Value(draft.dueDay),
+                  myDay: Value(draft.myDay),
+                ),
+              ),
+        );
+      });
+
+  @override
+  Future<void> editTask(String id, TaskDraft original, TaskDraft draft) =>
+      db.transaction(() async {
+        final baseline = _fields(original);
+        final changes = _fields(draft)..removeWhere((k, v) => v == baseline[k]);
+        if (changes.isEmpty) return;
+        await _writeTask(
+          id,
+          changes,
+          TasksCompanion(
+            title: changes.containsKey('title')
+                ? Value(draft.title.trim())
+                : const Value.absent(),
+            note: changes.containsKey('note')
+                ? Value(draft.note)
+                : const Value.absent(),
+            important: changes.containsKey('important')
+                ? Value(draft.important)
+                : const Value.absent(),
+            listId: changes.containsKey('listId')
+                ? Value(draft.listId)
+                : const Value.absent(),
+            dueDay: changes.containsKey('dueDay')
+                ? Value(draft.dueDay)
+                : const Value.absent(),
+            myDay: changes.containsKey('myDay')
+                ? Value(draft.myDay)
+                : const Value.absent(),
+          ),
+        );
+      });
+
+  Future<void> _writeTask(
+    String id,
+    Map<String, Object?> patch,
+    TasksCompanion values,
+  ) => db.recordChange(
+    entityType: 'task',
+    entityId: id,
+    fields: patch,
+    write: () async {
+      final count = await (db.update(
+        db.tasks,
+      )..where((t) => t.id.equals(id))).write(values);
+      if (count != 1) throw StateError('task_missing');
+    },
+  );
+
+  @override
+  Future<void> setCompleted(String id, bool value) => _writeTask(id, {
+    'completed': value,
+  }, TasksCompanion(completed: Value(value)));
+  @override
+  Future<void> setImportant(String id, bool value) => _writeTask(id, {
+    'important': value,
+  }, TasksCompanion(important: Value(value)));
+  @override
+  Future<void> setDeleted(String id, bool value) =>
+      _writeTask(id, {'deleted': value}, TasksCompanion(deleted: Value(value)));
+
+  @override
+  Future<String> createList(String name, String symbol, String? groupId) async {
+    final title = _name(name, 160);
+    final id = const Uuid().v4();
+    await db.recordChange(
+      entityType: 'list',
+      entityId: id,
+      fields: {'name': title, 'symbol': symbol, 'groupId': groupId},
+      write: () => db
+          .into(db.taskLists)
+          .insert(
+            TaskListsCompanion.insert(
+              id: id,
+              name: title,
+              symbol: Value(symbol),
+              groupId: Value(groupId),
+            ),
+          ),
+    );
+    return id;
+  }
+
+  @override
+  Future<String> createGroup(String name) async {
+    final title = _name(name, 160);
+    final id = const Uuid().v4();
+    await db.recordChange(
+      entityType: 'group',
+      entityId: id,
+      fields: {'name': title},
+      write: () => db
+          .into(db.listGroups)
+          .insert(ListGroupsCompanion.insert(id: id, name: title)),
+    );
+    return id;
+  }
+}

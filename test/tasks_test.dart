@@ -1,0 +1,102 @@
+import 'dart:convert';
+
+import 'package:drift/native.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:svoido/core/storage/database.dart';
+import 'package:svoido/core/storage/open.dart';
+import 'package:svoido/features/tasks/local_tasks.dart';
+import 'package:svoido/features/tasks/task.dart';
+
+void main() {
+  late WorkspaceDatabase db;
+  late LocalTasks repo;
+  setUp(() async {
+    db = WorkspaceDatabase(NativeDatabase.memory(setup: configureSqlite));
+    await db.createLocalProfile();
+    repo = LocalTasks(db);
+  });
+  tearDown(() => db.close());
+  TaskQuery query(TaskScope scope, {String phrase = ''}) => (
+    scope: scope,
+    listId: null,
+    today: '2026-12-03',
+    phrase: phrase,
+    limit: 80,
+  );
+  test(
+    'A retried submit inserts once and smart lists reference the same row',
+    () async {
+      const draft = TaskDraft(
+        title: 'МОЛОКО',
+        note: 'В магазине',
+        important: true,
+        myDay: '2026-12-03',
+      );
+      await Future.wait([
+        repo.createTask('id', draft),
+        repo.createTask('id', draft),
+      ]);
+      expect((await db.select(db.syncOperations).get()).length, 1);
+      for (final scope in [
+        TaskScope.inbox,
+        TaskScope.important,
+        TaskScope.day,
+      ]) {
+        expect((await repo.watchTasks(query(scope)).first).single.id, 'id');
+      }
+      expect(await repo.watchTasks(query(TaskScope.planned)).first, isEmpty);
+      for (final keyword in ['молоко', 'МАГАЗИНЕ']) {
+        expect(
+          (await repo
+                  .watchTasks(query(TaskScope.search, phrase: keyword))
+                  .first)
+              .single
+              .id,
+          'id',
+        );
+      }
+      expect(
+        await repo.watchTasks(query(TaskScope.search, phrase: '%')).first,
+        isEmpty,
+      );
+      expect((await repo.watchCounts('2026-12-03').first)['day'], 1);
+    },
+  );
+  test(
+    'Editing one field preserves changes made since the editor opened',
+    () async {
+      const original = TaskDraft(title: 'A');
+      await repo.createTask('a', original);
+      await repo.setImportant('a', true);
+      await repo.editTask('a', original, const TaskDraft(title: 'B'));
+      final task = (await repo.watchTask('a').first)!;
+      expect(task.draft.title, 'B');
+      expect(task.draft.important, isTrue);
+      final op = (await db.select(db.syncOperations).get()).last;
+      expect(jsonDecode(op.fields), {'title': 'B'});
+      await repo.setDeleted('a', true);
+      expect(await repo.watchTasks(query(TaskScope.all)).first, isEmpty);
+      expect(
+        (await repo.watchTasks(query(TaskScope.trash)).first).single.id,
+        'a',
+      );
+      await repo.setDeleted('a', false);
+      expect(
+        (await repo.watchTasks(query(TaskScope.all)).first).single.id,
+        'a',
+      );
+    },
+  );
+  test('Rejects an invalid date and invalid list without writing a partial operation', () async {
+    await expectLater(
+      repo.createTask('a', const TaskDraft(title: 'a', dueDay: '2026-02-31')),
+      throwsFormatException,
+    );
+    await expectLater(
+      repo.createTask('b', const TaskDraft(title: 'b', listId: 'missing')),
+      throwsA(anything),
+    );
+    expect(await db.select(db.tasks).get(), isEmpty);
+    expect(await db.select(db.syncOperations).get(), isEmpty);
+  });
+}

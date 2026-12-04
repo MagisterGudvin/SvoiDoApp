@@ -108,6 +108,510 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Your tasks. Your rules.'**
   String get tagline;
+
+  /// No description provided for @chooseStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Where would you like to keep your tasks?'**
+  String get chooseStorage;
+
+  /// No description provided for @deviceTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'On this device'**
+  String get deviceTitle;
+
+  /// No description provided for @deviceBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Start without an account. Your tasks stay available offline.'**
+  String get deviceBody;
+
+  /// No description provided for @cloudTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Yandex Disk'**
+  String get cloudTitle;
+
+  /// No description provided for @cloudBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your personal cloud. Connection is unavailable in this build.'**
+  String get cloudBody;
+
+  /// No description provided for @cloudMessage.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloud setup needs a registered Yandex ID app. You can start on this device now.'**
+  String get cloudMessage;
+
+  /// No description provided for @useDevice.
+  ///
+  /// In en, this message translates to:
+  /// **'Continue on this device'**
+  String get useDevice;
+
+  /// No description provided for @back.
+  ///
+  /// In en, this message translates to:
+  /// **'Back'**
+  String get back;
+
+  /// No description provided for @cancel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel'**
+  String get cancel;
+
+  /// No description provided for @save.
+  ///
+  /// In en, this message translates to:
+  /// **'Save'**
+  String get save;
+
+  /// No description provided for @create.
+  ///
+  /// In en, this message translates to:
+  /// **'Create'**
+  String get create;
+
+  /// No description provided for @close.
+  ///
+  /// In en, this message translates to:
+  /// **'Close'**
+  String get close;
+
+  /// No description provided for @retry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry'**
+  String get retry;
+
+  /// No description provided for @storageError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not open your local data.'**
+  String get storageError;
+
+  /// No description provided for @saveError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save your changes. Try again.'**
+  String get saveError;
+
+  /// No description provided for @localProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Local profile'**
+  String get localProfile;
+
+  /// No description provided for @syncOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is off'**
+  String get syncOff;
+
+  /// No description provided for @profileMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile menu'**
+  String get profileMenu;
+
+  /// No description provided for @settings.
+  ///
+  /// In en, this message translates to:
+  /// **'Settings'**
+  String get settings;
+
+  /// No description provided for @displayName.
+  ///
+  /// In en, this message translates to:
+  /// **'Display name'**
+  String get displayName;
+
+  /// No description provided for @search.
+  ///
+  /// In en, this message translates to:
+  /// **'Search'**
+  String get search;
+
+  /// No description provided for @searchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Task title or note'**
+  String get searchHint;
+
+  /// No description provided for @noResults.
+  ///
+  /// In en, this message translates to:
+  /// **'No matching tasks'**
+  String get noResults;
+
+  /// No description provided for @inbox.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get inbox;
+
+  /// No description provided for @day.
+  ///
+  /// In en, this message translates to:
+  /// **'My Day'**
+  String get day;
+
+  /// No description provided for @important.
+  ///
+  /// In en, this message translates to:
+  /// **'Important'**
+  String get important;
+
+  /// No description provided for @planned.
+  ///
+  /// In en, this message translates to:
+  /// **'Planned'**
+  String get planned;
+
+  /// No description provided for @allTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'All tasks'**
+  String get allTasks;
+
+  /// No description provided for @done.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get done;
+
+  /// No description provided for @trash.
+  ///
+  /// In en, this message translates to:
+  /// **'Recently deleted'**
+  String get trash;
+
+  /// No description provided for @yourLists.
+  ///
+  /// In en, this message translates to:
+  /// **'My lists'**
+  String get yourLists;
+
+  /// No description provided for @noLists.
+  ///
+  /// In en, this message translates to:
+  /// **'No lists yet'**
+  String get noLists;
+
+  /// No description provided for @newList.
+  ///
+  /// In en, this message translates to:
+  /// **'New list'**
+  String get newList;
+
+  /// No description provided for @newGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'New group'**
+  String get newGroup;
+
+  /// No description provided for @name.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get name;
+
+  /// No description provided for @listIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon'**
+  String get listIcon;
+
+  /// No description provided for @group.
+  ///
+  /// In en, this message translates to:
+  /// **'Group'**
+  String get group;
+
+  /// No description provided for @ungrouped.
+  ///
+  /// In en, this message translates to:
+  /// **'No group'**
+  String get ungrouped;
+
+  /// No description provided for @emptyGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'No lists in this group'**
+  String get emptyGroup;
+
+  /// No description provided for @addTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a task'**
+  String get addTask;
+
+  /// No description provided for @taskTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Task title'**
+  String get taskTitle;
+
+  /// No description provided for @noTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'No tasks here yet'**
+  String get noTasks;
+
+  /// No description provided for @details.
+  ///
+  /// In en, this message translates to:
+  /// **'Task details'**
+  String get details;
+
+  /// No description provided for @note.
+  ///
+  /// In en, this message translates to:
+  /// **'Note'**
+  String get note;
+
+  /// No description provided for @list.
+  ///
+  /// In en, this message translates to:
+  /// **'List'**
+  String get list;
+
+  /// No description provided for @due.
+  ///
+  /// In en, this message translates to:
+  /// **'Due date'**
+  String get due;
+
+  /// No description provided for @today.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get today;
+
+  /// No description provided for @tomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get tomorrow;
+
+  /// No description provided for @nextWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'In a week'**
+  String get nextWeek;
+
+  /// No description provided for @chooseDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose date'**
+  String get chooseDate;
+
+  /// No description provided for @noDate.
+  ///
+  /// In en, this message translates to:
+  /// **'No date'**
+  String get noDate;
+
+  /// No description provided for @finish.
+  ///
+  /// In en, this message translates to:
+  /// **'Complete'**
+  String get finish;
+
+  /// No description provided for @reopen.
+  ///
+  /// In en, this message translates to:
+  /// **'Reopen'**
+  String get reopen;
+
+  /// No description provided for @markImportant.
+  ///
+  /// In en, this message translates to:
+  /// **'Mark important'**
+  String get markImportant;
+
+  /// No description provided for @unmarkImportant.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove importance'**
+  String get unmarkImportant;
+
+  /// No description provided for @remove.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete'**
+  String get remove;
+
+  /// No description provided for @restore.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore'**
+  String get restore;
+
+  /// No description provided for @deleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Task deleted'**
+  String get deleted;
+
+  /// No description provided for @undo.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo'**
+  String get undo;
+
+  /// No description provided for @notFound.
+  ///
+  /// In en, this message translates to:
+  /// **'Task or list unavailable'**
+  String get notFound;
+
+  /// No description provided for @createdOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Created'**
+  String get createdOn;
+
+  /// No description provided for @keepEditing.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get keepEditing;
+
+  /// No description provided for @discard.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discard;
+
+  /// No description provided for @discardDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard this draft?'**
+  String get discardDraft;
+
+  /// No description provided for @appearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Appearance'**
+  String get appearance;
+
+  /// No description provided for @language.
+  ///
+  /// In en, this message translates to:
+  /// **'Language'**
+  String get language;
+
+  /// No description provided for @system.
+  ///
+  /// In en, this message translates to:
+  /// **'System default'**
+  String get system;
+
+  /// No description provided for @light.
+  ///
+  /// In en, this message translates to:
+  /// **'Light'**
+  String get light;
+
+  /// No description provided for @dark.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark'**
+  String get dark;
+
+  /// No description provided for @amoled.
+  ///
+  /// In en, this message translates to:
+  /// **'AMOLED'**
+  String get amoled;
+
+  /// No description provided for @russian.
+  ///
+  /// In en, this message translates to:
+  /// **'Russian'**
+  String get russian;
+
+  /// No description provided for @english.
+  ///
+  /// In en, this message translates to:
+  /// **'English'**
+  String get english;
+
+  /// No description provided for @connectYandex.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect Yandex ID'**
+  String get connectYandex;
+
+  /// No description provided for @about.
+  ///
+  /// In en, this message translates to:
+  /// **'About SvoiDo'**
+  String get about;
+
+  /// No description provided for @privacyText.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks and profile settings are stored on this device.'**
+  String get privacyText;
+
+  /// No description provided for @chooseIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an icon'**
+  String get chooseIcon;
+
+  /// No description provided for @saveTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Save task'**
+  String get saveTask;
+
+  /// No description provided for @account.
+  ///
+  /// In en, this message translates to:
+  /// **'Account'**
+  String get account;
+
+  /// No description provided for @saveName.
+  ///
+  /// In en, this message translates to:
+  /// **'Save name'**
+  String get saveName;
+
+  /// No description provided for @groupMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'Select group'**
+  String get groupMenu;
+
+  /// No description provided for @chooseList.
+  ///
+  /// In en, this message translates to:
+  /// **'Select list'**
+  String get chooseList;
+
+  /// No description provided for @more.
+  ///
+  /// In en, this message translates to:
+  /// **'More'**
+  String get more;
+
+  /// No description provided for @openTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Open task'**
+  String get openTask;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

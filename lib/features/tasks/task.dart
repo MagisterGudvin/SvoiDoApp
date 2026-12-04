@@ -1,0 +1,77 @@
+enum TaskScope {
+  inbox,
+  day,
+  important,
+  planned,
+  all,
+  done,
+  list,
+  search,
+  trash,
+}
+
+typedef TaskQuery = ({
+  TaskScope scope,
+  String? listId,
+  String today,
+  String phrase,
+  int limit,
+});
+
+String calendarDay(DateTime value) =>
+    '${value.year.toString().padLeft(4, '0')}-${value.month.toString().padLeft(2, '0')}-${value.day.toString().padLeft(2, '0')}';
+
+class TaskDraft {
+  const TaskDraft({
+    required this.title,
+    this.listId,
+    this.note = '',
+    this.important = false,
+    this.dueDay,
+    this.myDay,
+  });
+  final String title;
+  final String? listId;
+  final String note;
+  final bool important;
+  final String? dueDay;
+  final String? myDay;
+}
+
+class TaskItem {
+  const TaskItem({
+    required this.id,
+    required this.draft,
+    required this.completed,
+    required this.deleted,
+    required this.created,
+  });
+  final String id;
+  final TaskDraft draft;
+  final bool completed;
+  final bool deleted;
+  final DateTime created;
+}
+
+typedef PersonalList = ({
+  String id,
+  String name,
+  String symbol,
+  String? groupId,
+});
+typedef ListGroupItem = ({String id, String name});
+
+abstract interface class TaskRepository {
+  Stream<List<TaskItem>> watchTasks(TaskQuery query);
+  Stream<TaskItem?> watchTask(String id);
+  Stream<List<PersonalList>> watchLists();
+  Stream<List<ListGroupItem>> watchGroups();
+  Stream<Map<String, int>> watchCounts(String today);
+  Future<void> createTask(String id, TaskDraft draft);
+  Future<void> editTask(String id, TaskDraft original, TaskDraft draft);
+  Future<void> setCompleted(String id, bool value);
+  Future<void> setImportant(String id, bool value);
+  Future<void> setDeleted(String id, bool value);
+  Future<String> createList(String name, String symbol, String? groupId);
+  Future<String> createGroup(String name);
+}

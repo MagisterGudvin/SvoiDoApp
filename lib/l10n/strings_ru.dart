@@ -14,4 +14,260 @@ class StringsRu extends Strings {
 
   @override
   String get tagline => 'Свои дела. Свои правила.';
+
+  @override
+  String get chooseStorage => 'Где хранить ваши задачи?';
+
+  @override
+  String get deviceTitle => 'На устройстве';
+
+  @override
+  String get deviceBody =>
+      'Начните без регистрации. Задачи будут доступны без интернета.';
+
+  @override
+  String get cloudTitle => 'Яндекс Диск';
+
+  @override
+  String get cloudBody =>
+      'Ваше личное облако. Подключение в этой сборке пока недоступно.';
+
+  @override
+  String get cloudMessage =>
+      'Для подключения нужен зарегистрированный клиент Яндекс ID. Сейчас можно начать работу на устройстве.';
+
+  @override
+  String get useDevice => 'Продолжить на устройстве';
+
+  @override
+  String get back => 'Назад';
+
+  @override
+  String get cancel => 'Отмена';
+
+  @override
+  String get save => 'Сохранить';
+
+  @override
+  String get create => 'Создать';
+
+  @override
+  String get close => 'Закрыть';
+
+  @override
+  String get retry => 'Повторить';
+
+  @override
+  String get storageError => 'Не удалось открыть локальные данные.';
+
+  @override
+  String get saveError => 'Не удалось сохранить изменения. Попробуйте ещё раз.';
+
+  @override
+  String get localProfile => 'Локальный профиль';
+
+  @override
+  String get syncOff => 'Синхронизация отключена';
+
+  @override
+  String get profileMenu => 'Меню профиля';
+
+  @override
+  String get settings => 'Настройки';
+
+  @override
+  String get displayName => 'Имя профиля';
+
+  @override
+  String get search => 'Поиск';
+
+  @override
+  String get searchHint => 'Название задачи или заметка';
+
+  @override
+  String get noResults => 'Ничего не найдено';
+
+  @override
+  String get inbox => 'Задачи';
+
+  @override
+  String get day => 'Мой день';
+
+  @override
+  String get important => 'Важно';
+
+  @override
+  String get planned => 'Запланировано';
+
+  @override
+  String get allTasks => 'Все задачи';
+
+  @override
+  String get done => 'Выполненные';
+
+  @override
+  String get trash => 'Удалённые';
+
+  @override
+  String get yourLists => 'Мои списки';
+
+  @override
+  String get noLists => 'Пока нет списков';
+
+  @override
+  String get newList => 'Создать список';
+
+  @override
+  String get newGroup => 'Создать группу';
+
+  @override
+  String get name => 'Название';
+
+  @override
+  String get listIcon => 'Значок';
+
+  @override
+  String get group => 'Группа';
+
+  @override
+  String get ungrouped => 'Без группы';
+
+  @override
+  String get emptyGroup => 'В группе пока нет списков';
+
+  @override
+  String get addTask => 'Добавить задачу';
+
+  @override
+  String get taskTitle => 'Название задачи';
+
+  @override
+  String get noTasks => 'Здесь пока нет задач';
+
+  @override
+  String get details => 'Детали задачи';
+
+  @override
+  String get note => 'Заметка';
+
+  @override
+  String get list => 'Список';
+
+  @override
+  String get due => 'Срок';
+
+  @override
+  String get today => 'Сегодня';
+
+  @override
+  String get tomorrow => 'Завтра';
+
+  @override
+  String get nextWeek => 'Через неделю';
+
+  @override
+  String get chooseDate => 'Выбрать дату';
+
+  @override
+  String get noDate => 'Без даты';
+
+  @override
+  String get finish => 'Выполнить';
+
+  @override
+  String get reopen => 'Вернуть в работу';
+
+  @override
+  String get markImportant => 'Отметить важной';
+
+  @override
+  String get unmarkImportant => 'Снять важность';
+
+  @override
+  String get remove => 'Удалить';
+
+  @override
+  String get restore => 'Восстановить';
+
+  @override
+  String get deleted => 'Задача удалена';
+
+  @override
+  String get undo => 'Отменить';
+
+  @override
+  String get notFound => 'Задача или список недоступны';
+
+  @override
+  String get createdOn => 'Создано';
+
+  @override
+  String get keepEditing => 'Продолжить ввод';
+
+  @override
+  String get discard => 'Сбросить';
+
+  @override
+  String get discardDraft => 'Сбросить черновик?';
+
+  @override
+  String get appearance => 'Оформление';
+
+  @override
+  String get language => 'Язык';
+
+  @override
+  String get system => 'Как в системе';
+
+  @override
+  String get light => 'Светлая';
+
+  @override
+  String get dark => 'Тёмная';
+
+  @override
+  String get amoled => 'AMOLED';
+
+  @override
+  String get russian => 'Русский';
+
+  @override
+  String get english => 'Английский';
+
+  @override
+  String get connectYandex => 'Подключить Яндекс ID';
+
+  @override
+  String get about => 'О SvoiDo';
+
+  @override
+  String get privacyText =>
+      'Задачи и настройки профиля хранятся на этом устройстве.';
+
+  @override
+  String get chooseIcon => 'Выберите значок';
+
+  @override
+  String get saveTask => 'Сохранить задачу';
+
+  @override
+  String get account => 'Аккаунт';
+
+  @override
+  String get saveName => 'Сохранить имя';
+
+  @override
+  String get groupMenu => 'Выбрать группу';
+
+  @override
+  String get chooseList => 'Выбрать список';
+
+  @override
+  String get more => 'Ещё';
+
+  @override
+  String get openTask => 'Открыть задачу';
+
+  @override
+  String get edit => 'Изменить';
 }

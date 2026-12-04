@@ -1,0 +1,133 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:svoido/app/common.dart';
+import 'package:svoido/app/design.dart';
+import 'package:svoido/app/providers.dart';
+import 'package:svoido/features/profile/profile.dart';
+
+class SettingsScreen extends ConsumerWidget {
+  const SettingsScreen({super.key});
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = context.words;
+    final repo = ref.read(profilesProvider);
+    final profile = ref.watch(profileProvider).asData?.value;
+    if (profile == null) return const SizedBox.shrink();
+    final themes = {
+      DisplayTheme.system: s.system,
+      DisplayTheme.light: s.light,
+      DisplayTheme.dark: s.dark,
+      DisplayTheme.amoled: s.amoled,
+    };
+    final languages = {
+      AppLanguage.system: s.system,
+      AppLanguage.ru: s.russian,
+      AppLanguage.en: s.english,
+    };
+    return Scaffold(
+      appBar: AppBar(title: Text(s.settings)),
+      body: SafeArea(
+        child: ListView(
+          children: [
+            ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: Text(s.displayName),
+              subtitle: Text(
+                profile.name.isEmpty ? s.localProfile : profile.name,
+              ),
+              onTap: () async {
+                final name = await showDialog<String>(
+                  context: context,
+                  builder: (context) => _NameDialog(profile.name),
+                );
+                if (name != null && context.mounted) {
+                  await saveAction(context, () => repo.rename(name));
+                }
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.cloud_outlined),
+              title: Text(s.connectYandex),
+              subtitle: Text(s.syncOff),
+              onTap: () => context.push('/cloud'),
+            ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.palette_outlined),
+              title: Text(s.appearance),
+              subtitle: Text(themes[profile.theme]!),
+              onTap: () async {
+                final v = await choose(context, s.appearance, [
+                  for (final e in themes.entries)
+                    (value: e.key, label: e.value),
+                ]);
+                if (v != null && context.mounted) {
+                  await saveAction(context, () => repo.setTheme(v));
+                }
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.language),
+              title: Text(s.language),
+              subtitle: Text(languages[profile.language]!),
+              onTap: () async {
+                final v = await choose(context, s.language, [
+                  for (final e in languages.entries)
+                    (value: e.key, label: e.value),
+                ]);
+                if (v != null && context.mounted) {
+                  await saveAction(context, () => repo.setLanguage(v));
+                }
+              },
+            ),
+            const Divider(),
+            ListTile(
+              leading: const Icon(Icons.lock_outline),
+              title: Text(s.about),
+              subtitle: Text(s.privacyText),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _NameDialog extends StatefulWidget {
+  const _NameDialog(this.initial);
+  final String initial;
+  @override
+  State<_NameDialog> createState() => _NameState();
+}
+
+class _NameState extends State<_NameDialog> {
+  late final text = TextEditingController(text: widget.initial);
+  @override
+  void dispose() {
+    text.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: Text(context.words.displayName),
+    content: TextField(
+      controller: text,
+      maxLength: 100,
+      autofocus: true,
+      textInputAction: TextInputAction.done,
+      onSubmitted: (v) => Navigator.pop(context, v),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.pop(context),
+        child: Text(context.words.cancel),
+      ),
+      FilledButton(
+        onPressed: () => Navigator.pop(context, text.text),
+        child: Text(context.words.saveName),
+      ),
+    ],
+  );
+}
