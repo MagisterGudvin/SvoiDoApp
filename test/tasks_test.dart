@@ -99,4 +99,24 @@ void main() {
     expect(await db.select(db.tasks).get(), isEmpty);
     expect(await db.select(db.syncOperations).get(), isEmpty);
   });
+  test('Moving and renaming a list preserves its tasks and rolls back an invalid destination', () async {
+    final group = await repo.createGroup('Home');
+    final id = await repo.createList('List', '⭐', null);
+    final original = (await repo.watchLists().first).single;
+    await repo.createTask('task', TaskDraft(title: 'Buy bread', listId: id));
+    await repo.updateList(original, 'Groceries', '🛒', group);
+    final moved = (await repo.watchLists().first).single;
+    expect(moved.groupId, group);
+    expect(moved.name, 'Groceries');
+    expect((await repo.watchTask('task').first)?.draft.listId, id);
+    final last = (await db.select(db.syncOperations).get()).length;
+    await expectLater(
+      repo.updateList(moved, 'Bad move', '', 'missing'),
+      throwsA(anything),
+    );
+    expect((await db.select(db.syncOperations).get()).length, last);
+    expect((await repo.watchLists().first).single, moved);
+    await repo.renameGroup(group, 'Household');
+    expect((await repo.watchGroups().first).single.name, 'Household');
+  });
 }

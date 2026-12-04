@@ -67,7 +67,20 @@ class HomeScreen extends ConsumerWidget {
           ? const Icon(Icons.list_alt)
           : Text(item.symbol, style: Theme.of(context).textTheme.titleLarge),
       title: Text(item.name),
-      trailing: Text('${values[item.id] ?? 0}'),
+      trailing: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Text('${values[item.id] ?? 0}'),
+          IconButton(
+            tooltip: s.edit,
+            icon: const Icon(Icons.edit_outlined),
+            onPressed: () => showDialog<void>(
+              context: context,
+              builder: (_) => _CreateDialog(group: false, item: item),
+            ),
+          ),
+        ],
+      ),
       onTap: () => context.push('/list/${item.id}'),
     );
     return Scaffold(
@@ -124,7 +137,22 @@ class HomeScreen extends ConsumerWidget {
                               ExpansionTile(
                                 key: PageStorageKey(group.id),
                                 leading: const Icon(Icons.folder_outlined),
-                                title: Text(group.name),
+                                title: Row(
+                                  children: [
+                                    Expanded(child: Text(group.name)),
+                                    IconButton(
+                                      tooltip: s.edit,
+                                      icon: const Icon(Icons.edit_outlined),
+                                      onPressed: () => showDialog<void>(
+                                        context: context,
+                                        builder: (_) => _CreateDialog(
+                                          group: true,
+                                          folder: group,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ),
                                 children:
                                     items.any((l) => l.groupId == group.id)
                                     ? [
@@ -182,16 +210,21 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _CreateDialog extends ConsumerStatefulWidget {
-  const _CreateDialog({required this.group});
+  const _CreateDialog({required this.group, this.item, this.folder});
+  final PersonalList? item;
+  final ListGroupItem? folder;
+  bool get editing => item != null || folder != null;
   final bool group;
   @override
   ConsumerState<_CreateDialog> createState() => _CreateState();
 }
 
 class _CreateState extends ConsumerState<_CreateDialog> {
-  final text = TextEditingController();
-  String symbol = '';
-  String? groupId;
+  late final text = TextEditingController(
+    text: widget.item?.name ?? widget.folder?.name ?? '',
+  );
+  late String symbol = widget.item?.symbol ?? '';
+  late String? groupId = widget.item?.groupId;
   bool busy = false;
   @override
   void dispose() {
@@ -204,7 +237,11 @@ class _CreateState extends ConsumerState<_CreateDialog> {
     setState(() => busy = true);
     final repo = ref.read(tasksProvider);
     final ok = await saveAction(context, () async {
-      if (widget.group) {
+      if (widget.item case final item?) {
+        await repo.updateList(item, text.text, symbol, groupId);
+      } else if (widget.folder case final folder?) {
+        await repo.renameGroup(folder.id, text.text);
+      } else if (widget.group) {
         await repo.createGroup(text.text);
       } else {
         await repo.createList(text.text, symbol, groupId);
@@ -223,7 +260,13 @@ class _CreateState extends ConsumerState<_CreateDialog> {
     final s = context.words,
         groups = ref.watch(groupsProvider).asData?.value ?? [];
     return AlertDialog(
-      title: Text(widget.group ? s.newGroup : s.newList),
+      title: Text(
+        widget.editing
+            ? s.edit
+            : widget.group
+            ? s.newGroup
+            : s.newList,
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -279,7 +322,7 @@ class _CreateState extends ConsumerState<_CreateDialog> {
         ),
         FilledButton(
           onPressed: busy || text.text.trim().isEmpty ? null : submit,
-          child: Text(s.create),
+          child: Text(widget.editing ? s.save : s.create),
         ),
       ],
     );
