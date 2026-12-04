@@ -1214,6 +1214,376 @@ class TaskListsCompanion extends UpdateCompanion<TaskList> {
   }
 }
 
+class AppearanceSettings extends Table
+    with TableInfo<AppearanceSettings, AppearanceSetting> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  AppearanceSettings(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _listIdMeta = const VerificationMeta('listId');
+  late final GeneratedColumn<String> listId = GeneratedColumn<String>(
+    'list_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'REFERENCES task_lists(id)ON DELETE CASCADE',
+  );
+  static const VerificationMeta _accentMeta = const VerificationMeta('accent');
+  late final GeneratedColumn<int> accent = GeneratedColumn<int>(
+    'accent',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (accent BETWEEN 0 AND 5)',
+  );
+  static const VerificationMeta _patternMeta = const VerificationMeta(
+    'pattern',
+  );
+  late final GeneratedColumn<int> pattern = GeneratedColumn<int>(
+    'pattern',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (pattern BETWEEN 0 AND 5)',
+  );
+  static const VerificationMeta _opacityMeta = const VerificationMeta(
+    'opacity',
+  );
+  late final GeneratedColumn<int> opacity = GeneratedColumn<int>(
+    'opacity',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (opacity BETWEEN 55 AND 100)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    scope,
+    listId,
+    accent,
+    pattern,
+    opacity,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'appearance_settings';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<AppearanceSetting> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeMeta);
+    }
+    if (data.containsKey('list_id')) {
+      context.handle(
+        _listIdMeta,
+        listId.isAcceptableOrUnknown(data['list_id']!, _listIdMeta),
+      );
+    }
+    if (data.containsKey('accent')) {
+      context.handle(
+        _accentMeta,
+        accent.isAcceptableOrUnknown(data['accent']!, _accentMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accentMeta);
+    }
+    if (data.containsKey('pattern')) {
+      context.handle(
+        _patternMeta,
+        pattern.isAcceptableOrUnknown(data['pattern']!, _patternMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_patternMeta);
+    }
+    if (data.containsKey('opacity')) {
+      context.handle(
+        _opacityMeta,
+        opacity.isAcceptableOrUnknown(data['opacity']!, _opacityMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_opacityMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scope};
+  @override
+  AppearanceSetting map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return AppearanceSetting(
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      listId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}list_id'],
+      ),
+      accent: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}accent'],
+      )!,
+      pattern: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}pattern'],
+      )!,
+      opacity: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}opacity'],
+      )!,
+    );
+  }
+
+  @override
+  AppearanceSettings createAlias(String alias) {
+    return AppearanceSettings(attachedDatabase, alias);
+  }
+
+  @override
+  List<String> get customConstraints => const [
+    'CHECK((scope = \'app\' AND list_id IS NULL)OR(list_id IS NOT NULL AND scope = \'list/\' || list_id))',
+  ];
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class AppearanceSetting extends DataClass
+    implements Insertable<AppearanceSetting> {
+  final String scope;
+  final String? listId;
+  final int accent;
+  final int pattern;
+  final int opacity;
+  const AppearanceSetting({
+    required this.scope,
+    this.listId,
+    required this.accent,
+    required this.pattern,
+    required this.opacity,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['scope'] = Variable<String>(scope);
+    if (!nullToAbsent || listId != null) {
+      map['list_id'] = Variable<String>(listId);
+    }
+    map['accent'] = Variable<int>(accent);
+    map['pattern'] = Variable<int>(pattern);
+    map['opacity'] = Variable<int>(opacity);
+    return map;
+  }
+
+  AppearanceSettingsCompanion toCompanion(bool nullToAbsent) {
+    return AppearanceSettingsCompanion(
+      scope: Value(scope),
+      listId: listId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(listId),
+      accent: Value(accent),
+      pattern: Value(pattern),
+      opacity: Value(opacity),
+    );
+  }
+
+  factory AppearanceSetting.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return AppearanceSetting(
+      scope: serializer.fromJson<String>(json['scope']),
+      listId: serializer.fromJson<String?>(json['list_id']),
+      accent: serializer.fromJson<int>(json['accent']),
+      pattern: serializer.fromJson<int>(json['pattern']),
+      opacity: serializer.fromJson<int>(json['opacity']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'scope': serializer.toJson<String>(scope),
+      'list_id': serializer.toJson<String?>(listId),
+      'accent': serializer.toJson<int>(accent),
+      'pattern': serializer.toJson<int>(pattern),
+      'opacity': serializer.toJson<int>(opacity),
+    };
+  }
+
+  AppearanceSetting copyWith({
+    String? scope,
+    Value<String?> listId = const Value.absent(),
+    int? accent,
+    int? pattern,
+    int? opacity,
+  }) => AppearanceSetting(
+    scope: scope ?? this.scope,
+    listId: listId.present ? listId.value : this.listId,
+    accent: accent ?? this.accent,
+    pattern: pattern ?? this.pattern,
+    opacity: opacity ?? this.opacity,
+  );
+  AppearanceSetting copyWithCompanion(AppearanceSettingsCompanion data) {
+    return AppearanceSetting(
+      scope: data.scope.present ? data.scope.value : this.scope,
+      listId: data.listId.present ? data.listId.value : this.listId,
+      accent: data.accent.present ? data.accent.value : this.accent,
+      pattern: data.pattern.present ? data.pattern.value : this.pattern,
+      opacity: data.opacity.present ? data.opacity.value : this.opacity,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppearanceSetting(')
+          ..write('scope: $scope, ')
+          ..write('listId: $listId, ')
+          ..write('accent: $accent, ')
+          ..write('pattern: $pattern, ')
+          ..write('opacity: $opacity')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(scope, listId, accent, pattern, opacity);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is AppearanceSetting &&
+          other.scope == this.scope &&
+          other.listId == this.listId &&
+          other.accent == this.accent &&
+          other.pattern == this.pattern &&
+          other.opacity == this.opacity);
+}
+
+class AppearanceSettingsCompanion extends UpdateCompanion<AppearanceSetting> {
+  final Value<String> scope;
+  final Value<String?> listId;
+  final Value<int> accent;
+  final Value<int> pattern;
+  final Value<int> opacity;
+  final Value<int> rowid;
+  const AppearanceSettingsCompanion({
+    this.scope = const Value.absent(),
+    this.listId = const Value.absent(),
+    this.accent = const Value.absent(),
+    this.pattern = const Value.absent(),
+    this.opacity = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  AppearanceSettingsCompanion.insert({
+    required String scope,
+    this.listId = const Value.absent(),
+    required int accent,
+    required int pattern,
+    required int opacity,
+    this.rowid = const Value.absent(),
+  }) : scope = Value(scope),
+       accent = Value(accent),
+       pattern = Value(pattern),
+       opacity = Value(opacity);
+  static Insertable<AppearanceSetting> custom({
+    Expression<String>? scope,
+    Expression<String>? listId,
+    Expression<int>? accent,
+    Expression<int>? pattern,
+    Expression<int>? opacity,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scope != null) 'scope': scope,
+      if (listId != null) 'list_id': listId,
+      if (accent != null) 'accent': accent,
+      if (pattern != null) 'pattern': pattern,
+      if (opacity != null) 'opacity': opacity,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  AppearanceSettingsCompanion copyWith({
+    Value<String>? scope,
+    Value<String?>? listId,
+    Value<int>? accent,
+    Value<int>? pattern,
+    Value<int>? opacity,
+    Value<int>? rowid,
+  }) {
+    return AppearanceSettingsCompanion(
+      scope: scope ?? this.scope,
+      listId: listId ?? this.listId,
+      accent: accent ?? this.accent,
+      pattern: pattern ?? this.pattern,
+      opacity: opacity ?? this.opacity,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (listId.present) {
+      map['list_id'] = Variable<String>(listId.value);
+    }
+    if (accent.present) {
+      map['accent'] = Variable<int>(accent.value);
+    }
+    if (pattern.present) {
+      map['pattern'] = Variable<int>(pattern.value);
+    }
+    if (opacity.present) {
+      map['opacity'] = Variable<int>(opacity.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('AppearanceSettingsCompanion(')
+          ..write('scope: $scope, ')
+          ..write('listId: $listId, ')
+          ..write('accent: $accent, ')
+          ..write('pattern: $pattern, ')
+          ..write('opacity: $opacity, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class Tasks extends Table with TableInfo<Tasks, Task> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -2277,6 +2647,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final LocalIdentity localIdentity = LocalIdentity(this);
   late final ListGroups listGroups = ListGroups(this);
   late final TaskLists taskLists = TaskLists(this);
+  late final AppearanceSettings appearanceSettings = AppearanceSettings(this);
   late final Tasks tasks = Tasks(this);
   late final Index tasksByList = Index(
     'tasks_by_list',
@@ -2299,10 +2670,21 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     localIdentity,
     listGroups,
     taskLists,
+    appearanceSettings,
     tasks,
     tasksByList,
     tasksByDue,
     tasksByDay,
     syncOperations,
   ];
+  @override
+  StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'task_lists',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('appearance_settings', kind: UpdateKind.delete)],
+    ),
+  ]);
 }

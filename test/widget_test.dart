@@ -12,12 +12,7 @@ void main() {
   testWidgets('Can decline the cloud choice and capture two tasks offline', (
     tester,
   ) async {
-    final db = WorkspaceDatabase(
-      DatabaseConnection(
-        NativeDatabase.memory(setup: configureSqlite),
-        closeStreamsSynchronously: true,
-      ),
-    );
+    final db = openTestWorkspace();
 
     await tester.pumpWidget(
       ProviderScope(
@@ -27,14 +22,18 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(find.text('SvoiDo'), findsOneWidget);
-    await tester.tap(find.text('Yandex Disk'));
+    await tester.tap(find.text('Get started'));
+    await tester.pumpAndSettle();
+    expect(find.text('Choose a profile'), findsOneWidget);
+    await tester.ensureVisible(find.text('About cloud sync'));
+    await tester.tap(find.text('About cloud sync'));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Continue on this device'));
     await tester.pumpAndSettle();
     expect(find.text('Local profile'), findsOneWidget);
     await tester.tap(find.text('My Day'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Add a task'));
+    await tester.tap(find.byTooltip('Add a task'));
     await tester.pumpAndSettle();
     for (final title in ['Milk', 'Post a letter']) {
       await tester.enterText(find.byType(TextField).first, title);
@@ -56,4 +55,69 @@ void main() {
     await tester.pump();
     await db.close();
   });
+  testWidgets(
+    'Can start and quick-add in Russian at a narrow width with larger text',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.localesTestValue = const [Locale('ru')];
+      tester.platformDispatcher.textScaleFactorTestValue = 1.4;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearAllTestValues);
+      final db = openTestWorkspace();
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const SvoiDoApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Начать'));
+      await tester.pumpAndSettle();
+      final device = find.text('Продолжить на устройстве');
+      await tester.ensureVisible(device);
+      await tester.pumpAndSettle();
+      await tester.tap(device);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Мой день'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Добавить задачу'));
+      await tester.pumpAndSettle();
+      // Android adjusts the usable area as soon as the keyboard opens.
+      tester.view.viewInsets = const FakeViewPadding(bottom: 250);
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextField).first,
+        'Позвонить в библиотеку',
+      );
+      await tester.pump();
+      await tester.tap(find.byTooltip('Сохранить задачу'));
+      await tester.pumpAndSettle();
+      tester.view.resetViewInsets();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Закрыть'));
+      await tester.pumpAndSettle();
+      expect(find.text('Позвонить в библиотеку'), findsOneWidget);
+      await tester.tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Меню профиля'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Настройки'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Оформление'));
+      await tester.pumpAndSettle();
+      expect(find.text('Тема'), findsOneWidget);
+      expect(find.text('Светлая'), findsOneWidget);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await db.close();
+    },
+  );
 }
+
+WorkspaceDatabase openTestWorkspace() => WorkspaceDatabase(
+  DatabaseConnection(
+    NativeDatabase.memory(setup: configureSqlite),
+    closeStreamsSynchronously: true,
+  ),
+);

@@ -6,7 +6,7 @@
   "deviceTitle": "На устройстве",
   "deviceBody": "Начните без регистрации. Задачи будут доступны без интернета.",
   "cloudTitle": "Яндекс Диск",
-  "cloudBody": "Ваше личное облако. Подключение в этой сборке пока недоступно.",
+  "cloudBody": "Синхронизация через Яндекс Диск пока недоступна.",
   "cloudMessage": "Для подключения нужен зарегистрированный клиент Яндекс ID. Сейчас можно начать работу на устройстве.",
   "useDevice": "Продолжить на устройстве",
   "back": "Назад",
@@ -85,5 +85,41 @@
   "chooseList": "Выбрать список",
   "more": "Ещё",
   "openTask": "Открыть задачу",
-  "edit": "Изменить"
+  "edit": "Изменить",
+  "getStarted": "Начать",
+  "chooseProfile": "Выберите профиль",
+  "cloudProfile": "Облачный профиль",
+  "worksOffline": "Работает офлайн",
+  "noAccountNeeded": "Без регистрации",
+  "storedOnDevice": "Ваши задачи хранятся на этом устройстве.",
+  "cloudDetails": "О синхронизации",
+  "manageLists": "Управлять списками",
+  "finishManagingLists": "Завершить редактирование списков",
+  "accent": "Цветовой акцент",
+  "background": "Фон",
+  "cardOpacity": "Непрозрачность карточек",
+  "inheritAppearance": "Использовать оформление приложения",
+  "listAppearance": "Оформление списка",
+  "theme": "Тема",
+  "lavender": "Лаванда",
+  "blue": "Голубой",
+  "mint": "Мятный",
+  "amber": "Янтарный",
+  "coral": "Коралловый",
+  "orchid": "Орхидея",
+  "leaves": "Листья",
+  "stars": "Звёзды",
+  "contours": "Контуры",
+  "mountains": "Горы",
+  "orbits": "Орбиты",
+  "plain": "Однотонный",
+  "dayHeadingDate": "{date}",
+  "@dayHeadingDate": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMEEEEd"
+      }
+    }
+  }
 }

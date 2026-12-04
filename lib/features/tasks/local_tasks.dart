@@ -267,6 +267,64 @@ class LocalTasks implements TaskRepository {
   }
 
   @override
+  Future<void> updateList(
+    PersonalList original,
+    String name,
+    String symbol,
+    String? groupId,
+  ) async {
+    final title = _name(name, 160);
+    final changes = <String, Object?>{
+      if (title != original.name) 'name': title,
+      if (symbol != original.symbol) 'symbol': symbol,
+      if (groupId != original.groupId) 'groupId': groupId,
+    };
+    if (changes.isEmpty) return;
+    await db.recordChange(
+      entityType: 'list',
+      entityId: original.id,
+      fields: changes,
+      write: () async {
+        final count =
+            await (db.update(db.taskLists)..where(
+                  (l) => l.id.equals(original.id) & l.deleted.equals(false),
+                ))
+                .write(
+                  TaskListsCompanion(
+                    name: changes.containsKey('name')
+                        ? Value(title)
+                        : const Value.absent(),
+                    symbol: changes.containsKey('symbol')
+                        ? Value(symbol)
+                        : const Value.absent(),
+                    groupId: changes.containsKey('groupId')
+                        ? Value(groupId)
+                        : const Value.absent(),
+                  ),
+                );
+        if (count != 1) throw StateError('list_missing');
+      },
+    );
+  }
+
+  @override
+  Future<void> renameGroup(String id, String name) async {
+    final title = _name(name, 160);
+    await db.recordChange(
+      entityType: 'group',
+      entityId: id,
+      fields: {'name': title},
+      write: () async {
+        final count =
+            await (db.update(db.listGroups)
+                  ..where((g) => g.id.equals(id) & g.deleted.equals(false)))
+                .write(ListGroupsCompanion(name: Value(title)));
+        if (count != 1) throw StateError('group_missing');
+      },
+    );
+  }
+
+  @override
   Future<String> createGroup(String name) async {
     final title = _name(name, 160);
     final id = const Uuid().v4();

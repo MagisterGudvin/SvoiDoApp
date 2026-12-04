@@ -6,7 +6,7 @@
   "deviceTitle": "On this device",
   "deviceBody": "Start without an account. Your tasks stay available offline.",
   "cloudTitle": "Yandex Disk",
-  "cloudBody": "Your personal cloud. Connection is unavailable in this build.",
+  "cloudBody": "Sync with Yandex Disk is currently unavailable.",
   "cloudMessage": "Cloud setup needs a registered Yandex ID app. You can start on this device now.",
   "useDevice": "Continue on this device",
   "back": "Back",
@@ -85,5 +85,41 @@
   "chooseList": "Select list",
   "more": "More",
   "openTask": "Open task",
-  "edit": "Edit"
+  "edit": "Edit",
+  "getStarted": "Get started",
+  "chooseProfile": "Choose a profile",
+  "cloudProfile": "Cloud profile",
+  "worksOffline": "Works offline",
+  "noAccountNeeded": "No account needed",
+  "storedOnDevice": "Your tasks stay on this device.",
+  "cloudDetails": "About cloud sync",
+  "manageLists": "Manage lists",
+  "finishManagingLists": "Finish editing lists",
+  "accent": "Accent colour",
+  "background": "Background",
+  "cardOpacity": "Card opacity",
+  "inheritAppearance": "Use app appearance",
+  "listAppearance": "List appearance",
+  "theme": "Theme",
+  "lavender": "Lavender",
+  "blue": "Blue",
+  "mint": "Mint",
+  "amber": "Amber",
+  "coral": "Coral",
+  "orchid": "Orchid",
+  "leaves": "Leaves",
+  "stars": "Stars",
+  "contours": "Contours",
+  "mountains": "Mountains",
+  "orbits": "Orbits",
+  "plain": "Solid colour",
+  "dayHeadingDate": "{date}",
+  "@dayHeadingDate": {
+    "placeholders": {
+      "date": {
+        "type": "DateTime",
+        "format": "MMMMEEEEd"
+      }
+    }
+  }
 }

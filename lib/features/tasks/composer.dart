@@ -6,6 +6,10 @@ import 'package:svoido/app/providers.dart';
 import 'package:svoido/features/tasks/task.dart';
 import 'package:uuid/uuid.dart';
 
+Color importanceColor(ThemeData theme) => theme.brightness == Brightness.dark
+    ? const Color(0xfff39bd7)
+    : const Color(0xff9d286b);
+
 Future<String?> pickDueDay(BuildContext context, String? current) async {
   final s = context.words, now = DateTime.now();
   final result = await choose(context, s.due, [
@@ -127,6 +131,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
         lists = ref.watch(listsProvider).asData?.value ?? [];
     final name =
         lists.where((l) => l.id == listId).firstOrNull?.name ?? s.inbox;
+    final theme = Theme.of(context);
     return PopScope(
       canPop: allowPop || (!dirty && !busy),
       onPopInvokedWithResult: (p, _) {
@@ -139,10 +144,19 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(12, 10, 12, 8),
+            padding: const EdgeInsets.fromLTRB(12, 9, 12, 4),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
+                Container(
+                  width: 36,
+                  height: 3,
+                  margin: const EdgeInsets.only(bottom: 10),
+                  decoration: BoxDecoration(
+                    color: theme.colorScheme.outlineVariant,
+                    borderRadius: BorderRadius.circular(2),
+                  ),
+                ),
                 Row(
                   children: [
                     Expanded(
@@ -153,25 +167,26 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                         maxLength: 500,
                         enabled: !busy,
                         decoration: InputDecoration(
-                          labelText: s.taskTitle,
+                          hintText: s.taskTitle,
                           counterText: '',
+                          isDense: true,
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 14,
+                            vertical: 12,
+                          ),
                         ),
                         textInputAction: TextInputAction.done,
                         onChanged: (_) => setState(() {}),
                         onSubmitted: (_) => submit(),
                       ),
                     ),
+                    const SizedBox(width: 6),
                     IconButton.filled(
                       tooltip: s.saveTask,
                       onPressed: busy || title.text.trim().isEmpty
                           ? null
                           : submit,
-                      icon: const Icon(Icons.arrow_upward),
-                    ),
-                    IconButton(
-                      tooltip: s.close,
-                      onPressed: busy ? null : close,
-                      icon: const Icon(Icons.close),
+                      icon: const Icon(Icons.check_rounded),
                     ),
                   ],
                 ),
@@ -186,75 +201,155 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                       onChanged: (_) => setState(() {}),
                     ),
                   ),
-                const SizedBox(height: 6),
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    spacing: 6,
-                    children: [
-                      ActionChip(
-                        avatar: const Icon(Icons.list_alt),
-                        label: Text(name),
-                        onPressed: busy
-                            ? null
-                            : () async {
-                                final v = await pickList(context, lists);
-                                if (v != null && mounted) {
-                                  setState(() {
-                                    listId = v.isEmpty ? null : v;
+                const SizedBox(height: 8),
+                Divider(height: 1, color: theme.colorScheme.outlineVariant),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final width = (constraints.maxWidth / 6).clamp(48.0, 100.0);
+                    return SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          _ComposerTool(
+                            width: width,
+                            icon: Icons.inventory_2_outlined,
+                            label: s.list,
+                            tooltip: '${s.list} · $name',
+                            selected: listId != null,
+                            action: busy
+                                ? null
+                                : () async {
+                                    final v = await pickList(context, lists);
+                                    if (v != null && mounted) {
+                                      setState(() {
+                                        listId = v.isEmpty ? null : v;
+                                        changes = true;
+                                      });
+                                    }
+                                  },
+                          ),
+                          _ComposerTool(
+                            width: width,
+                            icon: Icons.event_outlined,
+                            label: s.due,
+                            tooltip: due == null
+                                ? s.due
+                                : dateLabel(context, due!),
+                            selected: due != null,
+                            action: busy
+                                ? null
+                                : () async {
+                                    final v = await pickDueDay(context, due);
+                                    if (v != null && mounted) {
+                                      setState(() {
+                                        due = v.isEmpty ? null : v;
+                                        changes = true;
+                                      });
+                                    }
+                                  },
+                          ),
+                          _ComposerTool(
+                            width: width,
+                            icon: important
+                                ? Icons.star_rounded
+                                : Icons.star_border_rounded,
+                            label: s.important,
+                            selected: important,
+                            action: busy
+                                ? null
+                                : () => setState(() {
+                                    important = !important;
                                     changes = true;
-                                  });
-                                }
-                              },
-                      ),
-                      ActionChip(
-                        avatar: const Icon(Icons.event_outlined),
-                        label: Text(
-                          due == null ? s.due : dateLabel(context, due!),
-                        ),
-                        onPressed: busy
-                            ? null
-                            : () async {
-                                final v = await pickDueDay(context, due);
-                                if (v != null && mounted) {
-                                  setState(() {
-                                    due = v.isEmpty ? null : v;
+                                  }),
+                          ),
+                          _ComposerTool(
+                            width: width,
+                            icon: Icons.wb_sunny_outlined,
+                            label: s.day,
+                            selected: day,
+                            action: busy
+                                ? null
+                                : () => setState(() {
+                                    day = !day;
                                     changes = true;
-                                  });
-                                }
-                              },
+                                  }),
+                          ),
+                          _ComposerTool(
+                            width: width,
+                            icon: Icons.sticky_note_2_outlined,
+                            label: s.note,
+                            selected: noteOpen || note.text.isNotEmpty,
+                            action: busy
+                                ? null
+                                : () => setState(() => noteOpen = !noteOpen),
+                          ),
+                          _ComposerTool(
+                            width: width,
+                            icon: Icons.keyboard_arrow_down_rounded,
+                            label: s.close,
+                            action: busy ? null : close,
+                          ),
+                        ],
                       ),
-                      FilterChip(
-                        label: Text(s.important),
-                        selected: important,
-                        onSelected: busy
-                            ? null
-                            : (v) => setState(() {
-                                important = v;
-                                changes = true;
-                              }),
-                      ),
-                      FilterChip(
-                        label: Text(s.day),
-                        selected: day,
-                        onSelected: busy
-                            ? null
-                            : (v) => setState(() {
-                                day = v;
-                                changes = true;
-                              }),
-                      ),
-                      FilterChip(
-                        label: Text(s.note),
-                        selected: noteOpen,
-                        onSelected: busy
-                            ? null
-                            : (v) => setState(() => noteOpen = v),
-                      ),
-                    ],
-                  ),
+                    );
+                  },
                 ),
               ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ComposerTool extends StatelessWidget {
+  const _ComposerTool({
+    required this.width,
+    required this.icon,
+    required this.label,
+    required this.action,
+    this.tooltip,
+    this.selected = false,
+  });
+  final double width;
+  final IconData icon;
+  final String label;
+  final VoidCallback? action;
+  final String? tooltip;
+  final bool selected;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = selected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+    return SizedBox(
+      width: width,
+      child: Tooltip(
+        message: tooltip ?? label,
+        child: Semantics(
+          button: true,
+          selected: selected,
+          child: InkWell(
+            onTap: action,
+            borderRadius: BorderRadius.circular(10),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 9),
+              child: Column(
+                children: [
+                  Icon(icon, size: 22, color: color),
+                  const SizedBox(height: 4),
+                  Text(
+                    label,
+                    maxLines: 2,
+                    textAlign: TextAlign.center,
+                    overflow: TextOverflow.ellipsis,
+                    style: theme.textTheme.labelSmall?.copyWith(color: color),
+                  ),
+                ],
+              ),
             ),
           ),
         ),

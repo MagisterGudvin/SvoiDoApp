@@ -7,6 +7,8 @@ import 'package:svoido/features/home/home.dart';
 import 'package:svoido/features/onboarding/welcome.dart';
 import 'package:svoido/features/profile/profile.dart';
 import 'package:svoido/features/settings/settings.dart';
+import 'package:svoido/features/settings/appearance_screen.dart';
+import 'package:svoido/features/settings/appearance_store.dart';
 import 'package:svoido/features/tasks/details.dart';
 import 'package:svoido/features/tasks/task.dart';
 import 'package:svoido/features/tasks/task_list.dart';
@@ -19,15 +21,30 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
   final router = GoRouter(
     initialLocation: ready ? '/' : '/welcome',
     redirect: (_, state) {
-      if (!ready && !['/welcome', '/cloud'].contains(state.uri.path)) {
+      if (!ready &&
+          ![
+            '/welcome',
+            '/welcome/profile',
+            '/cloud',
+          ].contains(state.uri.path)) {
         return '/welcome';
       }
-      if (ready && state.uri.path == '/welcome') return '/';
+      if (ready && state.uri.path.startsWith('/welcome')) return '/';
       return null;
     },
     routes: [
       GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
-      GoRoute(path: '/welcome', builder: (_, _) => const WelcomeScreen()),
+      GoRoute(
+        path: '/welcome',
+        builder: (_, _) => const WelcomeScreen(),
+        routes: [
+          GoRoute(
+            path: 'profile',
+            builder: (_, _) => const ProfileChoiceScreen(),
+          ),
+        ],
+      ),
+      GoRoute(path: '/appearance', builder: (_, _) => const AppearanceScreen()),
       GoRoute(path: '/cloud', builder: (_, _) => const CloudInfoScreen()),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(
@@ -43,11 +60,43 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
       ),
       GoRoute(
         path: '/list/:id',
-        builder: (_, state) => TaskListScreen(
-          scope: TaskScope.list,
-          listId: state.pathParameters['id'],
-          key: ValueKey(state.pathParameters['id']),
-        ),
+        builder: (_, state) {
+          final id = state.pathParameters['id']!;
+          return Consumer(
+            builder: (context, ref, _) {
+              final accent = ref
+                  .watch(appearanceProvider(id))
+                  .asData
+                  ?.value
+                  .accent;
+              final app = Theme.of(context);
+              final amoled =
+                  ref.watch(profileProvider).asData?.value?.theme ==
+                  DisplayTheme.amoled;
+              return Theme(
+                data: accent == null
+                    ? app
+                    : SvoiDoDesign.theme(
+                        app.brightness,
+                        accent: accent,
+                        amoled: amoled,
+                      ),
+                child: TaskListScreen(
+                  scope: TaskScope.list,
+                  listId: id,
+                  key: ValueKey(id),
+                ),
+              );
+            },
+          );
+        },
+        routes: [
+          GoRoute(
+            path: 'appearance',
+            builder: (_, state) =>
+                AppearanceScreen(listId: state.pathParameters['id']),
+          ),
+        ],
       ),
       GoRoute(
         path: '/task/:id',
@@ -77,7 +126,11 @@ class SvoiDoApp extends ConsumerWidget {
     if (!session.hasValue) {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
-        localizationsDelegates: Strings.localizationsDelegates,
+        theme: SvoiDoDesign.theme(Brightness.dark),
+        localizationsDelegates: const [
+          Strings.delegate,
+          ...GlobalMaterialLocalizations.delegates,
+        ],
         supportedLocales: Strings.supportedLocales,
         home: Builder(
           builder: (c) => Scaffold(
@@ -102,16 +155,22 @@ class SvoiDoApp extends ConsumerWidget {
       );
     }
     final profile = session.asData?.value;
+    final accent =
+        ref.watch(appearanceProvider(null)).asData?.value.accent ?? 0;
     final language = profile?.language ?? AppLanguage.system;
     return MaterialApp.router(
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => context.words.appTitle,
-      localizationsDelegates: Strings.localizationsDelegates,
+      localizationsDelegates: const [
+        Strings.delegate,
+        ...GlobalMaterialLocalizations.delegates,
+      ],
       supportedLocales: Strings.supportedLocales,
       locale: language == AppLanguage.system ? null : Locale(language.name),
-      theme: SvoiDoDesign.theme(Brightness.light),
+      theme: SvoiDoDesign.theme(Brightness.light, accent: accent),
       darkTheme: SvoiDoDesign.theme(
         Brightness.dark,
+        accent: accent,
         amoled: profile?.theme == DisplayTheme.amoled,
       ),
       themeMode: SvoiDoDesign.mode(profile?.theme),

@@ -10,10 +10,13 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
   WorkspaceDatabase(super.executor);
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
+    onUpgrade: (migrator, from, to) async {
+      if (from < 2) await migrator.createTable(appearanceSettings);
+    },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
 
@@ -26,6 +29,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
         slot: const Value(1),
         profileId: id.v4(),
         deviceId: id.v4(),
+        theme: const Value('dark'),
       ),
     );
   });

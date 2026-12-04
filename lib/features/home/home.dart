@@ -10,171 +10,423 @@ import 'package:svoido/features/tasks/task.dart';
 class AccountHeader extends StatelessWidget {
   const AccountHeader(this.profile, {super.key});
   final LocalProfile profile;
+
   @override
   Widget build(BuildContext context) {
-    final s = context.words,
-        name = profile.name.isEmpty ? s.localProfile : profile.name;
-    return Row(
-      children: [
-        Expanded(
-          child: ListTile(
-            leading: CircleAvatar(
-              child: Text(name.characters.first.toUpperCase()),
+    final s = context.words, theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final name = profile.name.isEmpty ? s.localProfile : profile.name;
+    final avatar = Container(
+      width: 46,
+      height: 46,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xff486dc7), Color(0xff67439d)],
+        ),
+        border: Border.all(color: colors.outlineVariant),
+      ),
+      child: profile.name.isEmpty
+          ? const Icon(Icons.person_outline_rounded, color: Colors.white)
+          : Text(
+              name.characters.first.toUpperCase(),
+              style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
             ),
-            title: Text(name, style: Theme.of(context).textTheme.titleMedium),
-            subtitle: Text(s.syncOff),
-            trailing: const Icon(Icons.expand_more),
-            onTap: () async {
-              final route = await choose(context, s.account, [
-                (value: '/settings', label: s.settings),
-                (value: '/cloud', label: s.connectYandex),
-              ]);
-              if (route != null && context.mounted) context.push(route);
-            },
+    );
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
+      child: Row(
+        children: [
+          Expanded(
+            child: Tooltip(
+              message: s.profileMenu,
+              child: ListTile(
+                contentPadding: const EdgeInsets.symmetric(horizontal: 6),
+                horizontalTitleGap: 12,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                leading: ExcludeSemantics(child: avatar),
+                title: Row(
+                  children: [
+                    Flexible(
+                      child: Text(
+                        name,
+                        overflow: TextOverflow.ellipsis,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+                  ],
+                ),
+                subtitle: Text(
+                  s.syncOff,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+                onTap: () async {
+                  final route = await choose(context, s.account, [
+                    (value: '/settings', label: s.settings),
+                    (value: '/cloud', label: s.cloudTitle),
+                  ]);
+                  if (route != null && context.mounted) context.push(route);
+                },
+              ),
+            ),
           ),
-        ),
-        IconButton(
-          tooltip: s.search,
-          onPressed: () => context.push('/view/search'),
-          icon: const Icon(Icons.search),
-        ),
-        const SizedBox(width: 8),
-      ],
+          IconButton(
+            tooltip: s.search,
+            onPressed: () => context.push('/view/search'),
+            icon: const Icon(Icons.search_rounded),
+          ),
+        ],
+      ),
     );
   }
+}
+
+void _showEditor(
+  BuildContext context, {
+  required bool group,
+  PersonalList? item,
+  ListGroupItem? folder,
+}) {
+  showDialog<void>(
+    context: context,
+    builder: (_) => _CreateDialog(group: group, item: item, folder: folder),
+  );
 }
 
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final s = context.words, profile = ref.watch(profileProvider).asData?.value;
+    final s = context.words, theme = Theme.of(context);
+    final profile = ref.watch(profileProvider).asData?.value;
     if (profile == null) return const SizedBox.shrink();
     final day =
         ref.watch(todayProvider).asData?.value ?? calendarDay(DateTime.now());
     final counts = ref.watch(countsProvider(day));
-    final lists = ref.watch(listsProvider), groups = ref.watch(groupsProvider);
-    final smart = [
-      (TaskScope.day, Icons.wb_sunny_outlined),
-      (TaskScope.important, Icons.star_outline),
-      (TaskScope.planned, Icons.event_outlined),
-      (TaskScope.inbox, Icons.inbox_outlined),
-      (TaskScope.all, Icons.layers_outlined),
-      (TaskScope.done, Icons.task_alt),
+    final dark = theme.brightness == Brightness.dark;
+    const smart = [
+      (
+        TaskScope.day,
+        Icons.wb_sunny_outlined,
+        Color(0xff85bdff),
+        Color(0xff21609b),
+      ),
+      (
+        TaskScope.important,
+        Icons.star_outline_rounded,
+        Color(0xffff978d),
+        Color(0xffa44239),
+      ),
+      (
+        TaskScope.planned,
+        Icons.calendar_month_outlined,
+        Color(0xff81dfd0),
+        Color(0xff176c65),
+      ),
+      (
+        TaskScope.inbox,
+        Icons.inbox_outlined,
+        Color(0xff9faff7),
+        Color(0xff515b9e),
+      ),
+      (
+        TaskScope.all,
+        Icons.layers_outlined,
+        Color(0xffb1a3ff),
+        Color(0xff6a4da5),
+      ),
+      (
+        TaskScope.done,
+        Icons.check_circle_outline_rounded,
+        Color(0xff65e3b4),
+        Color(0xff167458),
+      ),
     ];
-    Widget personal(PersonalList item, Map<String, int> values) => ListTile(
-      leading: item.symbol.isEmpty
-          ? const Icon(Icons.list_alt)
-          : Text(item.symbol, style: Theme.of(context).textTheme.titleLarge),
-      title: Text(item.name),
-      trailing: Text('${values[item.id] ?? 0}'),
-      onTap: () => context.push('/list/${item.id}'),
-    );
     return Scaffold(
       body: SafeArea(
-        child: Column(
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                AccountHeader(profile),
+                Expanded(
+                  child: LoadView(
+                    value: counts,
+                    onRetry: () => ref.invalidate(countsProvider(day)),
+                    data: (values) => ListView(
+                      padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
+                      children: [
+                        for (final (scope, icon, darkColor, lightColor)
+                            in smart)
+                          _OverviewRow(
+                            leading: Icon(
+                              icon,
+                              color: dark ? darkColor : lightColor,
+                            ),
+                            title: scopeName(s, scope),
+                            trailing: _CountPill(values[scope.name] ?? 0),
+                            onTap: () => context.push('/view/${scope.name}'),
+                          ),
+                        if ((values['trash'] ?? 0) > 0)
+                          _OverviewRow(
+                            leading: Icon(
+                              Icons.delete_outline_rounded,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            title: s.trash,
+                            trailing: _CountPill(values['trash']!),
+                            onTap: () => context.push('/view/trash'),
+                          ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(8, 12, 8, 4),
+                          child: Divider(height: 1),
+                        ),
+                        _PersonalLists(counts: values),
+                      ],
+                    ),
+                  ),
+                ),
+                const Divider(height: 1),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: TextButton.icon(
+                          style: TextButton.styleFrom(
+                            alignment: AlignmentDirectional.centerStart,
+                            padding: const EdgeInsets.symmetric(horizontal: 10),
+                            foregroundColor: theme.colorScheme.onSurface,
+                          ),
+                          onPressed: () => _showEditor(context, group: false),
+                          icon: const Icon(Icons.add_rounded),
+                          label: Text(s.newList),
+                        ),
+                      ),
+                      IconButton(
+                        tooltip: s.newGroup,
+                        onPressed: () => _showEditor(context, group: true),
+                        icon: const Icon(Icons.create_new_folder_outlined),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _PersonalLists extends ConsumerStatefulWidget {
+  const _PersonalLists({required this.counts});
+  final Map<String, int> counts;
+
+  @override
+  ConsumerState<_PersonalLists> createState() => _PersonalListsState();
+}
+
+class _PersonalListsState extends ConsumerState<_PersonalLists> {
+  bool showLists = true;
+  bool manageLists = false;
+  Widget personal(PersonalList item, int count) => _OverviewRow(
+    title: item.name,
+    leading: item.symbol.isEmpty
+        ? Icon(
+            Icons.list_alt_rounded,
+            color: Theme.of(context).colorScheme.primary,
+          )
+        : Text(
+            item.symbol,
+            style: const TextStyle(
+              fontSize: 22,
+              fontFamilyFallback: ['Noto Color Emoji'],
+            ),
+          ),
+    trailing: manageLists
+        ? const Icon(Icons.edit_outlined, size: 20)
+        : _CountPill(count),
+    onTap: () {
+      if (manageLists) {
+        _showEditor(context, group: false, item: item);
+      } else {
+        context.push('/list/${item.id}');
+      }
+    },
+    onLongPress: () => _showEditor(context, group: false, item: item),
+  );
+
+  Widget _groupTile(ListGroupItem group, Iterable<PersonalList> members) {
+    final s = context.words, theme = Theme.of(context);
+    return ExpansionTile(
+      key: PageStorageKey(group.id),
+      tilePadding: const EdgeInsets.symmetric(horizontal: 10),
+      childrenPadding: const EdgeInsetsDirectional.only(start: 22),
+      shape: const Border(),
+      collapsedShape: const Border(),
+      leading: Icon(Icons.folder_outlined, color: theme.colorScheme.primary),
+      title: Text(group.name, style: theme.textTheme.bodyLarge),
+      trailing: manageLists
+          ? IconButton(
+              tooltip: s.edit,
+              icon: const Icon(Icons.edit_outlined, size: 20),
+              onPressed: () => _showEditor(context, group: true, folder: group),
+            )
+          : null,
+      children: [
+        for (final item in members) personal(item, widget.counts[item.id] ?? 0),
+        if (members.isEmpty)
+          ListTile(title: Text(s.emptyGroup, style: theme.textTheme.bodySmall)),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.words, theme = Theme.of(context);
+    final lists = ref.watch(listsProvider), groups = ref.watch(groupsProvider);
+    final hasLists =
+        (lists.asData?.value.isNotEmpty ?? false) ||
+        (groups.asData?.value.isNotEmpty ?? false);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Row(
           children: [
-            AccountHeader(profile),
-            const Divider(height: 1),
             Expanded(
-              child: LoadView(
-                value: counts,
-                onRetry: () => ref.invalidate(countsProvider(day)),
-                data: (values) => ListView(
-                  children: [
-                    for (final (scope, icon) in smart)
-                      ListTile(
-                        leading: Icon(
-                          icon,
-                          color: Theme.of(context).colorScheme.primary,
-                        ),
-                        title: Text(scopeName(s, scope)),
-                        trailing: Text('${values[scope.name] ?? 0}'),
-                        onTap: () => context.push('/view/${scope.name}'),
+              child: Semantics(
+                expanded: showLists,
+                child: TextButton(
+                  style: TextButton.styleFrom(
+                    alignment: AlignmentDirectional.centerStart,
+                    foregroundColor: theme.colorScheme.onSurfaceVariant,
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                  ),
+                  onPressed: () => setState(() => showLists = !showLists),
+                  child: Row(
+                    children: [
+                      Expanded(child: Text(s.yourLists)),
+                      Icon(
+                        showLists ? Icons.expand_less : Icons.expand_more,
+                        size: 20,
                       ),
-                    if ((values['trash'] ?? 0) > 0)
-                      ListTile(
-                        leading: const Icon(Icons.delete_outline),
-                        title: Text(s.trash),
-                        trailing: Text('${values['trash']}'),
-                        onTap: () => context.push('/view/trash'),
-                      ),
-                    const Divider(),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
-                      child: Text(
-                        s.yourLists,
-                        style: Theme.of(context).textTheme.titleMedium,
-                      ),
-                    ),
-                    LoadView(
-                      value: lists,
-                      onRetry: () => ref.invalidate(listsProvider),
-                      data: (items) => LoadView(
-                        value: groups,
-                        onRetry: () => ref.invalidate(groupsProvider),
-                        data: (folders) => Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            for (final item in items.where(
-                              (l) => l.groupId == null,
-                            ))
-                              personal(item, values),
-                            for (final group in folders)
-                              ExpansionTile(
-                                key: PageStorageKey(group.id),
-                                leading: const Icon(Icons.folder_outlined),
-                                title: Text(group.name),
-                                children:
-                                    items.any((l) => l.groupId == group.id)
-                                    ? [
-                                        for (final item in items.where(
-                                          (l) => l.groupId == group.id,
-                                        ))
-                                          personal(item, values),
-                                      ]
-                                    : [ListTile(title: Text(s.emptyGroup))],
-                              ),
-                            if (items.isEmpty && folders.isEmpty)
-                              Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: Text(s.noLists),
-                              ),
-                          ],
-                        ),
-                      ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
-            const Divider(height: 1),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              child: Row(
+            if (hasLists && showLists)
+              IconButton(
+                tooltip: manageLists ? s.finishManagingLists : s.manageLists,
+                onPressed: () => setState(() => manageLists = !manageLists),
+                icon: Icon(
+                  manageLists ? Icons.check_rounded : Icons.edit_outlined,
+                  size: 18,
+                ),
+              ),
+          ],
+        ),
+        if (showLists)
+          LoadView(
+            value: lists,
+            onRetry: () => ref.invalidate(listsProvider),
+            data: (items) => LoadView(
+              value: groups,
+              onRetry: () => ref.invalidate(groupsProvider),
+              data: (folders) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  Expanded(
-                    child: TextButton.icon(
-                      onPressed: () => showDialog<void>(
-                        context: context,
-                        builder: (_) => const _CreateDialog(group: false),
+                  for (final item in items.where((l) => l.groupId == null))
+                    personal(item, widget.counts[item.id] ?? 0),
+                  for (final group in folders)
+                    _groupTile(
+                      group,
+                      items.where((l) => l.groupId == group.id),
+                    ),
+                  if (!hasLists)
+                    Padding(
+                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 12),
+                      child: Text(
+                        s.noLists,
+                        style: theme.textTheme.bodyMedium?.copyWith(
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
                       ),
-                      icon: const Icon(Icons.add),
-                      label: Text(s.newList),
                     ),
-                  ),
-                  IconButton(
-                    tooltip: s.newGroup,
-                    onPressed: () => showDialog<void>(
-                      context: context,
-                      builder: (_) => const _CreateDialog(group: true),
-                    ),
-                    icon: const Icon(Icons.create_new_folder_outlined),
-                  ),
                 ],
               ),
             ),
-          ],
+          ),
+      ],
+    );
+  }
+}
+
+class _OverviewRow extends StatelessWidget {
+  const _OverviewRow({
+    required this.leading,
+    required this.title,
+    required this.trailing,
+    required this.onTap,
+    this.onLongPress,
+  });
+  final Widget leading;
+  final String title;
+  final Widget trailing;
+  final VoidCallback onTap;
+  final VoidCallback? onLongPress;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    minTileHeight: 48,
+    minLeadingWidth: 26,
+    horizontalTitleGap: 14,
+    contentPadding: const EdgeInsets.symmetric(horizontal: 10),
+    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+    leading: ExcludeSemantics(
+      child: SizedBox(width: 26, child: Center(child: leading)),
+    ),
+    title: Text(title, style: Theme.of(context).textTheme.bodyLarge),
+    trailing: trailing,
+    onTap: onTap,
+    onLongPress: onLongPress,
+  );
+}
+
+class _CountPill extends StatelessWidget {
+  const _CountPill(this.count);
+  final int count;
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return DecoratedBox(
+      decoration: ShapeDecoration(
+        shape: const StadiumBorder(),
+        color: theme.colorScheme.surfaceContainerHighest,
+      ),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
+        child: Text(
+          '$count',
+          style: theme.textTheme.labelMedium?.copyWith(
+            color: theme.colorScheme.onSurface,
+            fontWeight: FontWeight.w600,
+          ),
         ),
       ),
     );
@@ -182,16 +434,21 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _CreateDialog extends ConsumerStatefulWidget {
-  const _CreateDialog({required this.group});
+  const _CreateDialog({required this.group, this.item, this.folder});
+  final PersonalList? item;
+  final ListGroupItem? folder;
+  bool get editing => item != null || folder != null;
   final bool group;
   @override
   ConsumerState<_CreateDialog> createState() => _CreateState();
 }
 
 class _CreateState extends ConsumerState<_CreateDialog> {
-  final text = TextEditingController();
-  String symbol = '';
-  String? groupId;
+  late final text = TextEditingController(
+    text: widget.item?.name ?? widget.folder?.name ?? '',
+  );
+  late String symbol = widget.item?.symbol ?? '';
+  late String? groupId = widget.item?.groupId;
   bool busy = false;
   @override
   void dispose() {
@@ -204,7 +461,11 @@ class _CreateState extends ConsumerState<_CreateDialog> {
     setState(() => busy = true);
     final repo = ref.read(tasksProvider);
     final ok = await saveAction(context, () async {
-      if (widget.group) {
+      if (widget.item case final item?) {
+        await repo.updateList(item, text.text, symbol, groupId);
+      } else if (widget.folder case final folder?) {
+        await repo.renameGroup(folder.id, text.text);
+      } else if (widget.group) {
         await repo.createGroup(text.text);
       } else {
         await repo.createList(text.text, symbol, groupId);
@@ -223,7 +484,13 @@ class _CreateState extends ConsumerState<_CreateDialog> {
     final s = context.words,
         groups = ref.watch(groupsProvider).asData?.value ?? [];
     return AlertDialog(
-      title: Text(widget.group ? s.newGroup : s.newList),
+      title: Text(
+        widget.editing
+            ? s.edit
+            : widget.group
+            ? s.newGroup
+            : s.newList,
+      ),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -241,7 +508,7 @@ class _CreateState extends ConsumerState<_CreateDialog> {
               Wrap(
                 spacing: 4,
                 children: [
-                  for (final v in ['', '🏠', '📚', '🌿', '⭐', '🛒'])
+                  for (final v in ['', '🏠', '💼', '🛒', '🚀', '📚', '🌿', '⭐'])
                     ChoiceChip(
                       label: v.isEmpty ? const Icon(Icons.list_alt) : Text(v),
                       selected: symbol == v,
@@ -279,7 +546,7 @@ class _CreateState extends ConsumerState<_CreateDialog> {
         ),
         FilledButton(
           onPressed: busy || text.text.trim().isEmpty ? null : submit,
-          child: Text(s.create),
+          child: Text(widget.editing ? s.save : s.create),
         ),
       ],
     );
