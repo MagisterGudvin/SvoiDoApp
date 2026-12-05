@@ -85,3 +85,9 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -skin 720x1280
           disable-animations: true
           script: scripts/run_instrumentation.sh device-tests
+      - name: Inspect emulator resource failures
+        if: failure()
+        run: |
+          free -h
+          df -h /tmp
+          sudo journalctl -k -b --no-pager | grep -Ei 'killed process|out of memory|oom-kill|segfault' | tail -40 || true

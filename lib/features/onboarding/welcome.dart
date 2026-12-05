@@ -94,9 +94,11 @@ class _WelcomeWaves extends CustomPainter {
           colors: [Color(0xff0c0d19), Color(0xff171b38), Color(0xff100f22)],
         ).createShader(rect),
     );
-    canvas.save();
-    canvas.scale(size.width, size.height);
-    const unit = Rect.fromLTWH(0, 0, 1, 1);
+    final transform = Matrix4.diagonal3Values(
+      size.width,
+      size.height,
+      1,
+    ).storage;
     final band = Path()
       ..moveTo(0, .79)
       ..cubicTo(.26, .71, .48, .79, .69, .66)
@@ -105,13 +107,21 @@ class _WelcomeWaves extends CustomPainter {
       ..cubicTo(.73, .84, .39, .87, 0, .86)
       ..close();
     canvas.drawPath(
-      band,
+      band.transform(transform),
       Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment(.6, -1),
-          end: Alignment(.25, 1),
-          colors: [Color(0xff9b6dc2), Color(0xff65529d), Color(0xff293c7d)],
-        ).createShader(const Rect.fromLTRB(0, .51, 1, .86)),
+        ..shader =
+            const LinearGradient(
+              begin: Alignment(.6, -1),
+              end: Alignment(.25, 1),
+              colors: [Color(0xff9b6dc2), Color(0xff65529d), Color(0xff293c7d)],
+            ).createShader(
+              Rect.fromLTRB(
+                0,
+                size.height * .51,
+                size.width,
+                size.height * .86,
+              ),
+            ),
     );
     final ribbon = Path()
       ..moveTo(0, .63)
@@ -122,13 +132,21 @@ class _WelcomeWaves extends CustomPainter {
       ..cubicTo(.12, .77, .06, .79, 0, .81)
       ..close();
     canvas.drawPath(
-      ribbon,
+      ribbon.transform(transform),
       Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment(-.1, -1),
-          end: Alignment(.4, 1),
-          colors: [Color(0xff20294e), Color(0xff353874), Color(0xff232749)],
-        ).createShader(const Rect.fromLTRB(0, .63, 1, .86)),
+        ..shader =
+            const LinearGradient(
+              begin: Alignment(-.1, -1),
+              end: Alignment(.4, 1),
+              colors: [Color(0xff20294e), Color(0xff353874), Color(0xff232749)],
+            ).createShader(
+              Rect.fromLTRB(
+                0,
+                size.height * .63,
+                size.width,
+                size.height * .86,
+              ),
+            ),
     );
     final foreground = Path()
       ..moveTo(0, .81)
@@ -137,15 +155,14 @@ class _WelcomeWaves extends CustomPainter {
       ..lineTo(0, 1)
       ..close();
     canvas.drawPath(
-      foreground,
+      foreground.transform(transform),
       Paint()
         ..shader = const LinearGradient(
           begin: Alignment(-.65, .52),
           end: Alignment(-.4, .9),
           colors: [Color(0xff354683), Color(0xff1a2149), Color(0xff0d1023)],
-        ).createShader(unit),
+        ).createShader(rect),
     );
-    canvas.restore();
   }
 
   @override
