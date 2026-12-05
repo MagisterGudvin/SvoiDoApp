@@ -6,6 +6,7 @@ import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/core/storage/open.dart';
 import 'package:svoido/features/tasks/local_tasks.dart';
 import 'package:svoido/features/tasks/task.dart';
+import 'package:svoido/features/tasks/steps.dart';
 
 void main() {
   late WorkspaceDatabase db;
@@ -23,6 +24,51 @@ void main() {
     phrase: phrase,
     limit: 80,
   );
+  test('List trash hides children across views and preserves individual deletion and steps', () async {
+    final id = await repo.createList('Book club', '', null);
+    final steps = StepsRepository(db);
+    final draft = TaskDraft(
+      title: 'Book review',
+      listId: id,
+      important: true,
+      myDay: '2026-12-03',
+      dueDay: '2026-12-03',
+    );
+    await repo.createTask('a', draft);
+    await repo.createTask('b', draft);
+    await repo.setDeleted('b', true);
+    await steps.add('step', 'a', 'Read chapter');
+    await steps.complete('step', true);
+    await repo.setListDeleted(id, true);
+    final before = (await db.select(db.syncOperations).get()).length;
+    await repo.setListDeleted(id, true);
+    expect((await db.select(db.syncOperations).get()).length, before);
+    for (final scope in [
+      TaskScope.all,
+      TaskScope.important,
+      TaskScope.day,
+      TaskScope.planned,
+      TaskScope.search,
+      TaskScope.trash,
+    ]) {
+      expect(
+        await repo.watchTasks(query(scope, phrase: 'Book')).first,
+        isEmpty,
+      );
+    }
+    expect(await repo.watchTask('a').first, isNull);
+    expect((await repo.watchLists(deleted: true).first).single.id, id);
+    expect((await repo.watchCounts('2026-12-03').first)['trash'], 1);
+    await expectLater(repo.createTask('c', draft), throwsStateError);
+    await repo.setListDeleted(id, false);
+    expect(
+      (await repo.watchTasks(query(TaskScope.trash)).first).single.id,
+      'b',
+    );
+    expect((await repo.watchTasks(query(TaskScope.day)).first).single.id, 'a');
+    expect((await steps.watch('a').first).single.completed, isTrue);
+    expect(await repo.watchLists(deleted: true).first, isEmpty);
+  });
   test(
     'A retried submit inserts once and smart lists reference the same row',
     () async {

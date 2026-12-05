@@ -60,21 +60,33 @@ class LocalTasks implements TaskRepository {
       (t) => OrderingTerm.asc(t.id),
     ]);
     select.limit(query.limit);
-    return select.watch().map(
-      (rows) => rows.map(_item).toList(growable: false),
-    );
+    return _inVisibleLists(select)
+        .watch()
+        .map((rows) => rows.map(_item).toList(growable: false));
+  }
+
+  Selectable<Task> _inVisibleLists(SimpleSelectStatement<Tasks, Task> select) {
+    final lists = db.taskLists;
+    final query = select.join([
+      leftOuterJoin(
+        lists,
+        lists.id.equalsExp(db.tasks.listId),
+        useColumns: false,
+      ),
+    ])..where(db.tasks.listId.isNull() | lists.deleted.equals(false));
+    return query.map((row) => row.readTable(db.tasks));
   }
 
   @override
   Stream<TaskItem?> watchTask(String id) =>
-      (db.select(db.tasks)..where((t) => t.id.equals(id)))
+      _inVisibleLists(db.select(db.tasks)..where((t) => t.id.equals(id)))
           .watchSingleOrNull()
           .map((t) => t == null ? null : _item(t));
 
   @override
-  Stream<List<PersonalList>> watchLists() =>
+  Stream<List<PersonalList>> watchLists({bool deleted = false}) =>
       (db.select(db.taskLists)
-            ..where((l) => l.deleted.equals(false))
+            ..where((l) => l.deleted.equals(deleted))
             ..orderBy([
               (l) => OrderingTerm.asc(l.position),
               (l) => OrderingTerm.asc(l.name),
@@ -110,16 +122,19 @@ class LocalTasks implements TaskRepository {
        COUNT(*) FILTER (WHERE NOT deleted AND NOT completed AND due_day IS NOT NULL) AS planned,
        COUNT(*) FILTER (WHERE NOT deleted AND completed) AS done,
        COUNT(*) FILTER (WHERE deleted) AS trash
-       FROM tasks GROUP BY list_id""",
+       FROM tasks WHERE list_id IS NULL OR list_id IN (SELECT id FROM task_lists WHERE NOT deleted)
+       GROUP BY list_id
+       UNION ALL SELECT NULL, 0, 0, 0, 0, 0, COUNT(*) FROM task_lists WHERE deleted""",
         variables: [Variable(today)],
-        readsFrom: {db.tasks},
+        readsFrom: {db.tasks, db.taskLists},
       )
       .watch()
       .map((groups) {
         final counts = <String, int>{};
         for (final group in groups) {
           final active = group.read<int>('active');
-          counts[group.readNullable<String>('list_id') ?? 'inbox'] = active;
+          final listKey = group.readNullable<String>('list_id') ?? 'inbox';
+          counts[listKey] = (counts[listKey] ?? 0) + active;
           counts['all'] = (counts['all'] ?? 0) + active;
           for (final key in ['important', 'day', 'planned', 'done', 'trash']) {
             counts[key] = (counts[key] ?? 0) + group.read<int>(key);
@@ -163,6 +178,7 @@ class LocalTasks implements TaskRepository {
         if (existing != null) return;
         final created = DateTime.now().millisecondsSinceEpoch;
         final fields = _fields(draft);
+        await _requireVisibleList(draft.listId);
         await db.recordChange(
           entityType: 'task',
           entityId: id,
@@ -190,6 +206,9 @@ class LocalTasks implements TaskRepository {
         final baseline = _fields(original);
         final changes = _fields(draft)..removeWhere((k, v) => v == baseline[k]);
         if (changes.isEmpty) return;
+        if (changes.containsKey('listId')) {
+          await _requireVisibleList(draft.listId);
+        }
         await _writeTask(
           id,
           changes,
@@ -243,6 +262,30 @@ class LocalTasks implements TaskRepository {
   @override
   Future<void> setDeleted(String id, bool value) =>
       _writeTask(id, {'deleted': value}, TasksCompanion(deleted: Value(value)));
+
+  @override
+  Future<void> setListDeleted(String id, bool deleted) =>
+      db.transaction(() async {
+        final list = await (db.select(
+          db.taskLists,
+        )..where((l) => l.id.equals(id))).getSingle();
+        if (list.deleted == deleted) return;
+        await db.recordChange(
+          entityType: 'list',
+          entityId: id,
+          fields: {'deleted': deleted},
+          write: () => (db.update(db.taskLists)..where((l) => l.id.equals(id)))
+              .write(TaskListsCompanion(deleted: Value(deleted))),
+        );
+      });
+
+  Future<void> _requireVisibleList(String? id) async {
+    if (id == null) return;
+    final deleted = await (db.select(
+      db.taskLists,
+    )..where((l) => l.id.equals(id) & l.deleted)).getSingleOrNull();
+    if (deleted != null) throw StateError('list_deleted');
+  }
 
   @override
   Future<String> createList(String name, String symbol, String? groupId) async {

@@ -366,4 +366,13 @@ class StringsRu extends Strings {
 
   @override
   String get editStep => 'Изменить шаг';
+
+  @override
+  String get deleteList => 'Удалить список';
+
+  @override
+  String get restoreList => 'Восстановить список';
+
+  @override
+  String get moveListToTrash => 'Переместить список и его задачи в корзину?';
 }

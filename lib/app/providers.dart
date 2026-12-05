@@ -26,6 +26,9 @@ final profileProvider = StreamProvider(
 final listsProvider = StreamProvider(
   (ref) => ref.watch(tasksProvider).watchLists(),
 );
+final deletedListsProvider = StreamProvider.autoDispose(
+  (ref) => ref.watch(tasksProvider).watchLists(deleted: true),
+);
 final groupsProvider = StreamProvider(
   (ref) => ref.watch(tasksProvider).watchGroups(),
 );

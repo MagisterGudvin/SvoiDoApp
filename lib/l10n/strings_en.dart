@@ -366,4 +366,13 @@ class StringsEn extends Strings {
 
   @override
   String get editStep => 'Edit step';
+
+  @override
+  String get deleteList => 'Delete list';
+
+  @override
+  String get restoreList => 'Restore list';
+
+  @override
+  String get moveListToTrash => 'Move this list and its tasks to the trash?';
 }

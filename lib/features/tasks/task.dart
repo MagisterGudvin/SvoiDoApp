@@ -64,7 +64,8 @@ typedef ListGroupItem = ({String id, String name});
 abstract interface class TaskRepository {
   Stream<List<TaskItem>> watchTasks(TaskQuery query);
   Stream<TaskItem?> watchTask(String id);
-  Stream<List<PersonalList>> watchLists();
+  Stream<List<PersonalList>> watchLists({bool deleted = false});
+  Future<void> setListDeleted(String id, bool deleted);
   Stream<List<ListGroupItem>> watchGroups();
   Stream<Map<String, int>> watchCounts(String today);
   Future<void> createTask(String id, TaskDraft draft);

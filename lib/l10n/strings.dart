@@ -792,6 +792,24 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Edit step'**
   String get editStep;
+
+  /// No description provided for @deleteList.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete list'**
+  String get deleteList;
+
+  /// No description provided for @restoreList.
+  ///
+  /// In en, this message translates to:
+  /// **'Restore list'**
+  String get restoreList;
+
+  /// No description provided for @moveListToTrash.
+  ///
+  /// In en, this message translates to:
+  /// **'Move this list and its tasks to the trash?'**
+  String get moveListToTrash;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/backdrop.dart';
+import 'package:svoido/app/common.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/features/tasks/composer.dart';
@@ -58,6 +59,9 @@ class _ViewState extends ConsumerState<TaskListScreen> {
       TaskScope.trash,
       TaskScope.search,
     }.contains(scope);
+    final deletedLists = scope == TaskScope.trash
+        ? ref.watch(deletedListsProvider)
+        : null;
     final rows = ref.watch(tasksInViewProvider(q));
     final theme = Theme.of(context);
     return DayBackdrop(
@@ -146,6 +150,32 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                   ],
                 ),
               ),
+              if (deletedLists != null)
+                SliverToBoxAdapter(
+                  child: LoadView(
+                    value: deletedLists,
+                    onRetry: () => ref.invalidate(deletedListsProvider),
+                    data: (items) => Column(
+                      children: [
+                        for (final item in items)
+                          ListTile(
+                            leading: const Icon(Icons.list_alt),
+                            title: Text(item.name),
+                            trailing: IconButton(
+                              tooltip: s.restoreList,
+                              icon: const Icon(Icons.restore),
+                              onPressed: () => saveAction(
+                                context,
+                                () => ref
+                                    .read(tasksProvider)
+                                    .setListDeleted(item.id, false),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                ),
               ...rows.when(
                 loading: () => [
                   const SliverFillRemaining(
@@ -172,6 +202,11 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                   ),
                 ],
                 data: (items) {
+                  if (items.isEmpty &&
+                      deletedLists != null &&
+                      (deletedLists.asData?.value.isNotEmpty ?? true)) {
+                    return [];
+                  }
                   if (items.isEmpty) {
                     final searching = scope == TaskScope.search;
                     return [

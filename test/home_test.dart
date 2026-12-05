@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/providers.dart';
+import 'package:svoido/app/app.dart';
 import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/core/storage/open.dart';
 import 'package:svoido/features/home/home.dart';
@@ -12,6 +13,52 @@ import 'package:svoido/features/tasks/task.dart';
 import 'package:svoido/l10n/strings.dart';
 
 void main() {
+  testWidgets('Delete and restore a personal list through the trash screen', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(400, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    final db = WorkspaceDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(setup: configureSqlite),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    await db.createLocalProfile();
+    final repo = LocalTasks(db);
+    final id = await repo.createList('Archive me', '', null);
+    await repo.createTask('in-list', TaskDraft(title: 'Keep me', listId: id));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const SvoiDoApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.byTooltip('Manage lists'));
+    await tap(find.text('Archive me'));
+    await tap(find.byTooltip('Delete list'));
+    await tap(find.text('Delete'));
+    expect(find.text('Archive me'), findsNothing);
+    await tap(find.text('Recently deleted'));
+    expect(find.text('Archive me'), findsOneWidget);
+    expect(find.text('Keep me'), findsNothing);
+    await tap(find.byTooltip('Restore list'));
+    expect(find.text('Archive me'), findsNothing);
+    await tap(find.byType(BackButton));
+    expect(find.text('Archive me'), findsOneWidget);
+    expect(find.text('Recently deleted'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await db.close();
+  });
   testWidgets(
     'Can collapse lists and move a counted list from the home screen',
     (tester) async {

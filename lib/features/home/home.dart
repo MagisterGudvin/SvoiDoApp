@@ -456,6 +456,39 @@ class _CreateState extends ConsumerState<_CreateDialog> {
     super.dispose();
   }
 
+  Future<void> removeList(PersonalList item) async {
+    final s = context.words;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: Text(item.name),
+        content: Text(s.moveListToTrash),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(c, false),
+            child: Text(s.cancel),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(c, true),
+            child: Text(s.remove),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted || busy) return;
+    setState(() => busy = true);
+    final ok = await saveAction(
+      context,
+      () => ref.read(tasksProvider).setListDeleted(item.id, true),
+    );
+    if (!mounted) return;
+    if (ok) {
+      Navigator.pop(context);
+    } else {
+      setState(() => busy = false);
+    }
+  }
+
   Future<void> submit() async {
     if (busy || text.text.trim().isEmpty) return;
     setState(() => busy = true);
@@ -540,6 +573,13 @@ class _CreateState extends ConsumerState<_CreateDialog> {
         ),
       ),
       actions: [
+        if (widget.item case final item?)
+          IconButton(
+            tooltip: s.deleteList,
+            icon: const Icon(Icons.delete_outline),
+            onPressed: busy ? null : () => removeList(item),
+          ),
+
         TextButton(
           onPressed: busy ? null : () => Navigator.pop(context),
           child: Text(s.cancel),
