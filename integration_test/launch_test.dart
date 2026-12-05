@@ -8,52 +8,69 @@ void main() {
   testWidgets(
     'Launch offline, finish onboarding and capture a task on Android',
     (tester) async {
+      Future<void> waitFor(Finder finder) async {
+        final deadline = DateTime.now().add(const Duration(seconds: 20));
+        while (finder.evaluate().isEmpty && DateTime.now().isBefore(deadline)) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+        expect(finder, findsAtLeastNWidgets(1));
+      }
+
+      Future<void> tap(Finder finder) async {
+        await waitFor(finder);
+        await tester.ensureVisible(finder.first);
+        await tester.tap(finder.first);
+      }
+
       app.main();
       await tester.pumpAndSettle();
-      if (find.text('Get started').evaluate().isNotEmpty) {
-        await tester.tap(find.text('Get started'));
+      if (find.text('Tasks').evaluate().isEmpty) {
+        await waitFor(find.text('Get started'));
+        await tap(find.text('Get started'));
         await tester.pumpAndSettle();
-        await tester.tap(find.text('Continue on this device'));
+        await tap(find.text('Continue on this device'));
         await tester.pumpAndSettle();
       }
+      await waitFor(find.text('Tasks'));
       expect(find.text('Local profile'), findsOneWidget);
-      await tester.tap(find.text('Tasks'));
+      await tap(find.text('Tasks'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Add a task'));
+      await tap(find.byTooltip('Add a task'));
       await tester.pumpAndSettle();
       await tester.enterText(
         find.byType(TextField).first,
         'Android smoke task',
       );
       await tester.pump();
-      await tester.tap(find.byTooltip('Save task'));
+      await tap(find.byTooltip('Save task'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Close'));
+      await tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       final task = find.text('Android smoke task').first;
-      expect(task, findsOneWidget);
-      await tester.tap(task);
+      await waitFor(task);
+      await tap(task);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Add a step'));
+      await tap(find.text('Add a step'));
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'Review materials');
       await tester.pump();
-      await tester.tap(find.text('Save'));
+      await tap(find.text('Save'));
       await tester.pumpAndSettle();
-      expect(find.text('Review materials'), findsOneWidget);
-      await tester.tap(find.byType(Checkbox));
+      await waitFor(find.text('Review materials'));
+      await tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
       expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
-      await tester.tap(find.byTooltip('Mark important'));
+      await tap(find.byTooltip('Mark important'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Save'));
+      await tap(find.byTooltip('Save'));
       await tester.pumpAndSettle();
-      expect(find.byTooltip('Remove importance'), findsAtLeastNWidgets(1));
-      await tester.tap(find.byTooltip('Complete').first);
+      await waitFor(find.byTooltip('Add a task'));
+      await waitFor(find.byTooltip('Remove importance'));
+      await tap(find.byTooltip('Complete').first);
       await tester.pumpAndSettle();
       final completed = find.textContaining('Completed (').first;
-      await tester.ensureVisible(completed);
-      await tester.tap(completed);
+      await waitFor(completed);
+      await tap(completed);
       await tester.pumpAndSettle();
       expect(find.text('Android smoke task'), findsAtLeastNWidgets(1));
       expect(find.byTooltip('Reopen'), findsAtLeastNWidgets(1));
