@@ -19,7 +19,8 @@ void main() {
       Future<void> tap(Finder finder) async {
         await waitFor(finder);
         await tester.ensureVisible(finder.first);
-        await tester.tap(finder.first);
+        await waitFor(finder.hitTestable());
+        await tester.tap(finder.hitTestable().first);
       }
 
       app.main();
@@ -44,6 +45,12 @@ void main() {
       await tester.pump();
       await tap(find.byTooltip('Save task'));
       await tester.pumpAndSettle();
+      await waitFor(
+        find.byWidgetPredicate(
+          (w) =>
+              w is TextField && w.enabled == true && w.controller?.text == '',
+        ),
+      );
       await tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       final task = find.text('Android smoke task').first;
@@ -59,7 +66,9 @@ void main() {
       await waitFor(find.text('Review materials'));
       await tap(find.byType(Checkbox));
       await tester.pumpAndSettle();
-      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
+      await waitFor(
+        find.byWidgetPredicate((w) => w is Checkbox && w.value == true),
+      );
       await tap(find.byTooltip('Mark important'));
       await tester.pumpAndSettle();
       await tap(find.byTooltip('Save'));
