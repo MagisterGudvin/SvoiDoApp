@@ -5,6 +5,7 @@ import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/features/tasks/composer.dart';
 import 'package:svoido/features/tasks/task.dart';
+import 'package:svoido/features/tasks/steps_panel.dart';
 
 class TaskDetailsScreen extends ConsumerWidget {
   const TaskDetailsScreen(this.id, {super.key});
@@ -253,6 +254,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                 ],
               ),
               const Divider(height: 1),
+              StepsPanel(taskId: widget.item.id),
               _DetailLine(
                 icon: Icons.event_outlined,
                 label: due == null ? s.due : dateLabel(context, due!),

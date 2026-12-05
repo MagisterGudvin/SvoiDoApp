@@ -121,5 +121,7 @@
         "format": "MMMMEEEEd"
       }
     }
-  }
+  },
+  "addStep": "Add a step",
+  "editStep": "Edit step"
 }

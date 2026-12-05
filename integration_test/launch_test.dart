@@ -34,6 +34,16 @@ void main() {
       expect(task, findsOneWidget);
       await tester.tap(task);
       await tester.pumpAndSettle();
+      await tester.tap(find.text('Add a step'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextFormField), 'Review materials');
+      await tester.pump();
+      await tester.tap(find.text('Save'));
+      await tester.pumpAndSettle();
+      expect(find.text('Review materials'), findsOneWidget);
+      await tester.tap(find.byType(Checkbox));
+      await tester.pumpAndSettle();
+      expect(tester.widget<Checkbox>(find.byType(Checkbox)).value, isTrue);
       await tester.tap(find.byTooltip('Mark important'));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Save'));

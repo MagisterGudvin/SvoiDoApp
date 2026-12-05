@@ -360,4 +360,10 @@ class StringsRu extends Strings {
 
     return '$dateString';
   }
+
+  @override
+  String get addStep => 'Добавить шаг';
+
+  @override
+  String get editStep => 'Изменить шаг';
 }

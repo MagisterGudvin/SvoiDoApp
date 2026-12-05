@@ -121,5 +121,7 @@
         "format": "MMMMEEEEd"
       }
     }
-  }
+  },
+  "addStep": "Добавить шаг",
+  "editStep": "Изменить шаг"
 }

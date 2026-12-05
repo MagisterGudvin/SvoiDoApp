@@ -62,3 +62,13 @@ CREATE TABLE sync_operations (
   fields TEXT NOT NULL,
   PRIMARY KEY (device_id, seq)
 );
+
+CREATE TABLE task_steps (
+  position INTEGER PRIMARY KEY AUTOINCREMENT,
+  id TEXT NOT NULL UNIQUE,
+  task_id TEXT NOT NULL REFERENCES tasks(id),
+  title TEXT NOT NULL CHECK (length(trim(title)) BETWEEN 1 AND 500),
+  completed BOOLEAN NOT NULL DEFAULT FALSE,
+  deleted BOOLEAN NOT NULL DEFAULT FALSE
+);
+CREATE INDEX steps_by_task ON task_steps(task_id, deleted);

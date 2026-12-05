@@ -360,4 +360,10 @@ class StringsEn extends Strings {
 
     return '$dateString';
   }
+
+  @override
+  String get addStep => 'Add a step';
+
+  @override
+  String get editStep => 'Edit step';
 }

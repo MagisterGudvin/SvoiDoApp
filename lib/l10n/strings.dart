@@ -780,6 +780,18 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'{date}'**
   String dayHeadingDate(DateTime date);
+
+  /// No description provided for @addStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a step'**
+  String get addStep;
+
+  /// No description provided for @editStep.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit step'**
+  String get editStep;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

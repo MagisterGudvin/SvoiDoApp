@@ -46,6 +46,15 @@ void main() {
     expect(find.text('Completed (1)'), findsNothing);
     await tester.tap(find.text('Pack bag'));
     await tester.pumpAndSettle();
+    await tester.tap(find.text('Add a step'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField), 'Pack charger');
+    await tester.pump();
+    await tester.tap(find.text('Save'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byType(Checkbox));
+    await tester.pumpAndSettle();
+    expect((await db.select(db.taskSteps).getSingle()).completed, true);
     await tester.tap(find.byTooltip('Mark important'));
     await tester.enterText(find.byType(TextField).last, 'Bring charger');
     await tester.tap(find.byTooltip('Save'));

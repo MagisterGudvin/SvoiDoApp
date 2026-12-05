@@ -65,7 +65,7 @@ void main() {
           (await db.customSelect('PRAGMA user_version').getSingle()).read<int>(
             'user_version',
           ),
-          2,
+          db.schemaVersion,
         );
         await store.set(null, global);
         expect(await store.watch('l').first, global);
