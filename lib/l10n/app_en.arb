@@ -128,5 +128,20 @@
   "restoreList": "Restore list",
   "moveListToTrash": "Move this list and its tasks to the trash?",
   "taskCompleted": "Task completed",
-  "taskReopened": "Task reopened"
+  "taskReopened": "Task reopened",
+  "listTemplates": "List templates",
+  "templateTasks": "One task per line",
+  "longTask": "Each task can have up to 500 characters",
+  "homeTemplate": "Home and family",
+  "homeTasks": "Plan meals for the week\nCheck household supplies\nMake a shopping list",
+  "parentsTemplate": "Parenting",
+  "parentsTasks": "Check the child’s schedule\nPack for tomorrow\nPlan a family day out",
+  "fitnessTemplate": "Fitness and nutrition",
+  "fitnessTasks": "Choose workout days\nPack workout clothes\nPlan meals for the day",
+  "projectTemplate": "Personal projects",
+  "projectTasks": "Describe the desired outcome\nChoose a small first step\nSet a time to review progress",
+  "booksTemplate": "Books and learning",
+  "booksTasks": "Choose a book or course\nRead the first chapter\nWrite down one idea to try",
+  "billsTemplate": "Household bills",
+  "billsTasks": "Submit meter readings\nPay utility bills\nCheck the internet bill"
 }

@@ -57,6 +57,7 @@ class LocalTasks implements TaskRepository {
     select.orderBy([
       (t) => OrderingTerm.asc(t.completed),
       (t) => OrderingTerm.desc(t.createdAt),
+      (t) => OrderingTerm.asc(t.position),
       (t) => OrderingTerm.asc(t.id),
     ]);
     select.limit(query.limit);
@@ -170,35 +171,47 @@ class LocalTasks implements TaskRepository {
   };
 
   @override
-  Future<void> createTask(String id, TaskDraft draft) =>
-      db.transaction(() async {
-        final existing = await (db.select(
-          db.tasks,
-        )..where((t) => t.id.equals(id))).getSingleOrNull();
-        if (existing != null) return;
-        final created = DateTime.now().millisecondsSinceEpoch;
-        final fields = _fields(draft);
-        await _requireVisibleList(draft.listId);
-        await db.recordChange(
-          entityType: 'task',
-          entityId: id,
-          fields: {...fields, 'createdAt': created, 'completed': false},
-          write: () => db
-              .into(db.tasks)
-              .insert(
-                TasksCompanion.insert(
-                  id: id,
-                  title: fields['title']! as String,
-                  createdAt: created,
-                  note: Value(draft.note),
-                  important: Value(draft.important),
-                  listId: Value(draft.listId),
-                  dueDay: Value(draft.dueDay),
-                  myDay: Value(draft.myDay),
-                ),
-              ),
-        );
-      });
+  Future<void> createTask(String id, TaskDraft draft) => _insertTask(id, draft);
+
+  Future<void> _insertTask(
+    String id,
+    TaskDraft draft, {
+    int? batchTime,
+    int position = 0,
+  }) => db.transaction(() async {
+    final existing = await (db.select(
+      db.tasks,
+    )..where((t) => t.id.equals(id))).getSingleOrNull();
+    if (existing != null) return;
+    final created = batchTime ?? DateTime.now().millisecondsSinceEpoch;
+    final fields = _fields(draft);
+    await _requireVisibleList(draft.listId);
+    await db.recordChange(
+      entityType: 'task',
+      entityId: id,
+      fields: {
+        ...fields,
+        'createdAt': created,
+        'completed': false,
+        if (batchTime != null) 'position': position,
+      },
+      write: () => db
+          .into(db.tasks)
+          .insert(
+            TasksCompanion.insert(
+              id: id,
+              title: fields['title']! as String,
+              createdAt: created,
+              position: Value(position),
+              note: Value(draft.note),
+              important: Value(draft.important),
+              listId: Value(draft.listId),
+              dueDay: Value(draft.dueDay),
+              myDay: Value(draft.myDay),
+            ),
+          ),
+    );
+  });
 
   @override
   Future<void> editTask(String id, TaskDraft original, TaskDraft draft) =>
@@ -288,7 +301,12 @@ class LocalTasks implements TaskRepository {
   }
 
   @override
-  Future<String> createList(String name, String symbol, String? groupId) async {
+  Future<String> createList(
+    String name,
+    String symbol,
+    String? groupId, {
+    List<String> initialTasks = const [],
+  }) => db.transaction(() async {
     final title = _name(name, 160);
     final id = const Uuid().v4();
     await db.recordChange(
@@ -306,8 +324,17 @@ class LocalTasks implements TaskRepository {
             ),
           ),
     );
+    final batchTime = DateTime.now().millisecondsSinceEpoch;
+    for (final (index, task) in initialTasks.indexed) {
+      await _insertTask(
+        const Uuid().v4(),
+        TaskDraft(title: task, listId: id),
+        batchTime: batchTime,
+        position: index,
+      );
+    }
     return id;
-  }
+  });
 
   @override
   Future<void> updateList(

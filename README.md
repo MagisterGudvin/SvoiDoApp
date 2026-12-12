@@ -6,6 +6,8 @@
 
 [Посмотреть экраны SvoiDo на русском языке](docs/previews/android-dark.png)
 
+[Описание SvoiDo и сценарии использования](docs/PRODUCT_SPEC.md)
+
 ## Запуск
 
 Установите Flutter версии из `.flutter-version`, JDK 17 и Android SDK. Минимальный API — 24. Шаблон закреплённого Flutter использует compile/target 36. Подключите устройство с разрешённой USB-отладкой или запустите Android-эмулятор.

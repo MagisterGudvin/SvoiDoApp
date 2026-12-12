@@ -381,4 +381,55 @@ class StringsEn extends Strings {
 
   @override
   String get taskReopened => 'Task reopened';
+
+  @override
+  String get listTemplates => 'List templates';
+
+  @override
+  String get templateTasks => 'One task per line';
+
+  @override
+  String get longTask => 'Each task can have up to 500 characters';
+
+  @override
+  String get homeTemplate => 'Home and family';
+
+  @override
+  String get homeTasks =>
+      'Plan meals for the week\nCheck household supplies\nMake a shopping list';
+
+  @override
+  String get parentsTemplate => 'Parenting';
+
+  @override
+  String get parentsTasks =>
+      'Check the child’s schedule\nPack for tomorrow\nPlan a family day out';
+
+  @override
+  String get fitnessTemplate => 'Fitness and nutrition';
+
+  @override
+  String get fitnessTasks =>
+      'Choose workout days\nPack workout clothes\nPlan meals for the day';
+
+  @override
+  String get projectTemplate => 'Personal projects';
+
+  @override
+  String get projectTasks =>
+      'Describe the desired outcome\nChoose a small first step\nSet a time to review progress';
+
+  @override
+  String get booksTemplate => 'Books and learning';
+
+  @override
+  String get booksTasks =>
+      'Choose a book or course\nRead the first chapter\nWrite down one idea to try';
+
+  @override
+  String get billsTemplate => 'Household bills';
+
+  @override
+  String get billsTasks =>
+      'Submit meter readings\nPay utility bills\nCheck the internet bill';
 }

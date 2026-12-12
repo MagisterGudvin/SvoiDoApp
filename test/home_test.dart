@@ -13,6 +13,55 @@ import 'package:svoido/features/tasks/task.dart';
 import 'package:svoido/l10n/strings.dart';
 
 void main() {
+  testWidgets('Russian templates can be cancelled or edited before creation', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 780);
+    tester.view.devicePixelRatio = 1;
+    tester.platformDispatcher.localesTestValue = const [Locale('ru')];
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearLocalesTestValue);
+    final db = WorkspaceDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(setup: configureSqlite),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    await db.createLocalProfile();
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const SvoiDoApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.text('Шаблоны списков'));
+    await tap(find.textContaining('Дом и семья'));
+    await tap(find.text('Отмена'));
+    expect(await db.select(db.taskLists).get(), isEmpty);
+    await tap(find.byTooltip('Шаблоны списков'));
+    await tap(find.textContaining('Дом и семья'));
+    await tester.enterText(find.byType(TextField).first, 'Квартира');
+    await tester.enterText(
+      find.byType(TextFormField),
+      'Купить хлеб\n\nЗабрать ключи',
+    );
+    await tester.pump();
+    await tap(find.text('Создать'));
+    expect(find.text('Квартира'), findsOneWidget);
+    expect(find.text('Купить хлеб'), findsOneWidget);
+    expect(find.text('Забрать ключи'), findsOneWidget);
+    expect((await db.select(db.tasks).get()).length, 2);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    await db.close();
+  });
   testWidgets('Delete and restore a personal list through the trash screen', (
     tester,
   ) async {

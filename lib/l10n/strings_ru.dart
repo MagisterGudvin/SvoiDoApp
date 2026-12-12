@@ -381,4 +381,55 @@ class StringsRu extends Strings {
 
   @override
   String get taskReopened => 'Задача возвращена в работу';
+
+  @override
+  String get listTemplates => 'Шаблоны списков';
+
+  @override
+  String get templateTasks => 'По одной задаче на строку';
+
+  @override
+  String get longTask => 'До 500 символов в каждой задаче';
+
+  @override
+  String get homeTemplate => 'Дом и семья';
+
+  @override
+  String get homeTasks =>
+      'Составить меню на неделю\nПроверить запасы дома\nСобрать список покупок';
+
+  @override
+  String get parentsTemplate => 'Родители';
+
+  @override
+  String get parentsTasks =>
+      'Сверить расписание ребёнка\nПодготовить вещи на завтра\nЗапланировать семейный выходной';
+
+  @override
+  String get fitnessTemplate => 'Тренировки и питание';
+
+  @override
+  String get fitnessTasks =>
+      'Выбрать дни для тренировок\nПодготовить спортивную форму\nСоставить меню на день';
+
+  @override
+  String get projectTemplate => 'Личные проекты';
+
+  @override
+  String get projectTasks =>
+      'Описать желаемый результат\nВыбрать первый небольшой шаг\nНазначить время для проверки результата';
+
+  @override
+  String get booksTemplate => 'Книги и обучение';
+
+  @override
+  String get booksTasks =>
+      'Выбрать книгу или курс\nПрочитать первую главу\nЗаписать одну идею для практики';
+
+  @override
+  String get billsTemplate => 'Бытовые платежи';
+
+  @override
+  String get billsTasks =>
+      'Передать показания счётчиков\nОплатить коммунальные услуги\nПроверить оплату интернета';
 }

@@ -34,6 +34,21 @@ void main() {
       }
       await waitFor(find.text('Tasks'));
       expect(find.text('Local profile'), findsOneWidget);
+      await tap(find.byTooltip('List templates'));
+      await tester.pumpAndSettle();
+      await tap(find.textContaining('Home and family'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField),
+        'Prepare lunch\nBuy apples',
+      );
+      await tester.pumpAndSettle();
+      await tap(find.text('Create'));
+      await tester.pumpAndSettle();
+      await waitFor(find.text('Buy apples'));
+      await waitFor(find.text('Prepare lunch'));
+      await tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
       await tap(find.text('Tasks'));
       await tester.pumpAndSettle();
       await tap(find.byTooltip('Add a task'));

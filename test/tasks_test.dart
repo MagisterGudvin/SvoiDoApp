@@ -24,6 +24,30 @@ void main() {
     phrase: phrase,
     limit: 80,
   );
+  test('Templates are atomic and preserve the preview order', () async {
+    await expectLater(
+      repo.createList('Invalid', '', null, initialTasks: ['first', '  ']),
+      throwsFormatException,
+    );
+    expect(await db.select(db.taskLists).get(), isEmpty);
+    expect(await db.select(db.tasks).get(), isEmpty);
+    expect(await db.select(db.syncOperations).get(), isEmpty);
+    final id = await repo.createList(
+      'Home',
+      '🏠',
+      null,
+      initialTasks: ['first', 'second', 'third'],
+    );
+    final tasks = await repo.watchTasks((
+      scope: TaskScope.list,
+      listId: id,
+      today: '2026-12-12',
+      phrase: '',
+      limit: 80,
+    )).first;
+    expect(tasks.map((t) => t.draft.title), ['first', 'second', 'third']);
+    expect((await db.select(db.syncOperations).get()).length, 4);
+  });
   test('List trash hides children across views and preserves individual deletion and steps', () async {
     final id = await repo.createList('Book club', '', null);
     final steps = StepsRepository(db);

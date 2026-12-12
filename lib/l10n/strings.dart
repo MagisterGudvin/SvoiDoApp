@@ -822,6 +822,96 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Task reopened'**
   String get taskReopened;
+
+  /// No description provided for @listTemplates.
+  ///
+  /// In en, this message translates to:
+  /// **'List templates'**
+  String get listTemplates;
+
+  /// No description provided for @templateTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'One task per line'**
+  String get templateTasks;
+
+  /// No description provided for @longTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Each task can have up to 500 characters'**
+  String get longTask;
+
+  /// No description provided for @homeTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Home and family'**
+  String get homeTemplate;
+
+  /// No description provided for @homeTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan meals for the week\nCheck household supplies\nMake a shopping list'**
+  String get homeTasks;
+
+  /// No description provided for @parentsTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Parenting'**
+  String get parentsTemplate;
+
+  /// No description provided for @parentsTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the child’s schedule\nPack for tomorrow\nPlan a family day out'**
+  String get parentsTasks;
+
+  /// No description provided for @fitnessTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Fitness and nutrition'**
+  String get fitnessTemplate;
+
+  /// No description provided for @fitnessTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose workout days\nPack workout clothes\nPlan meals for the day'**
+  String get fitnessTasks;
+
+  /// No description provided for @projectTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Personal projects'**
+  String get projectTemplate;
+
+  /// No description provided for @projectTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Describe the desired outcome\nChoose a small first step\nSet a time to review progress'**
+  String get projectTasks;
+
+  /// No description provided for @booksTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Books and learning'**
+  String get booksTemplate;
+
+  /// No description provided for @booksTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a book or course\nRead the first chapter\nWrite down one idea to try'**
+  String get booksTasks;
+
+  /// No description provided for @billsTemplate.
+  ///
+  /// In en, this message translates to:
+  /// **'Household bills'**
+  String get billsTemplate;
+
+  /// No description provided for @billsTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Submit meter readings\nPay utility bills\nCheck the internet bill'**
+  String get billsTasks;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

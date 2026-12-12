@@ -217,6 +217,11 @@ class HomeScreen extends ConsumerWidget {
                         ),
                       ),
                       IconButton(
+                        tooltip: s.listTemplates,
+                        onPressed: () => _chooseTemplate(context),
+                        icon: const Icon(Icons.dashboard_customize_outlined),
+                      ),
+                      IconButton(
                         tooltip: s.newGroup,
                         onPressed: () => _showEditor(context, group: true),
                         icon: const Icon(Icons.create_new_folder_outlined),
@@ -359,14 +364,10 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
                       items.where((l) => l.groupId == group.id),
                     ),
                   if (!hasLists)
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 4, 10, 12),
-                      child: Text(
-                        s.noLists,
-                        style: theme.textTheme.bodyMedium?.copyWith(
-                          color: theme.colorScheme.onSurfaceVariant,
-                        ),
-                      ),
+                    ListTile(
+                      leading: const Icon(Icons.dashboard_customize_outlined),
+                      title: Text(s.listTemplates),
+                      onTap: () => _chooseTemplate(context),
                     ),
                 ],
               ),
@@ -433,8 +434,38 @@ class _CountPill extends StatelessWidget {
   }
 }
 
+typedef _Template = ({String name, String icon, String tasks});
+
+Future<void> _chooseTemplate(BuildContext context) async {
+  final s = context.words;
+  final templates = <_Template>[
+    (name: s.homeTemplate, icon: '🏠', tasks: s.homeTasks),
+    (name: s.parentsTemplate, icon: '🎒', tasks: s.parentsTasks),
+    (name: s.fitnessTemplate, icon: '🌿', tasks: s.fitnessTasks),
+    (name: s.projectTemplate, icon: '🚀', tasks: s.projectTasks),
+    (name: s.booksTemplate, icon: '📚', tasks: s.booksTasks),
+    (name: s.billsTemplate, icon: '🧾', tasks: s.billsTasks),
+  ];
+  final selected = await choose(context, s.listTemplates, [
+    for (final template in templates)
+      (value: template, label: '${template.icon}  ${template.name}'),
+  ]);
+  if (selected == null || !context.mounted) return;
+  final id = await showDialog<String>(
+    context: context,
+    builder: (_) => _CreateDialog(group: false, template: selected),
+  );
+  if (id != null && context.mounted) context.push('/list/$id');
+}
+
 class _CreateDialog extends ConsumerStatefulWidget {
-  const _CreateDialog({required this.group, this.item, this.folder});
+  const _CreateDialog({
+    required this.group,
+    this.item,
+    this.folder,
+    this.template,
+  });
+  final _Template? template;
   final PersonalList? item;
   final ListGroupItem? folder;
   bool get editing => item != null || folder != null;
@@ -445,10 +476,18 @@ class _CreateDialog extends ConsumerStatefulWidget {
 
 class _CreateState extends ConsumerState<_CreateDialog> {
   late final text = TextEditingController(
-    text: widget.item?.name ?? widget.folder?.name ?? '',
+    text:
+        widget.item?.name ?? widget.folder?.name ?? widget.template?.name ?? '',
   );
-  late String symbol = widget.item?.symbol ?? '';
+  late String symbol = widget.item?.symbol ?? widget.template?.icon ?? '';
   late String? groupId = widget.item?.groupId;
+  late String taskText = widget.template?.tasks ?? '';
+  List<String> get titles => taskText
+      .split('\n')
+      .map((line) => line.trim())
+      .where((line) => line.isNotEmpty)
+      .toList();
+  bool get tooLong => titles.any((line) => line.length > 500);
   bool busy = false;
   @override
   void dispose() {
@@ -490,7 +529,8 @@ class _CreateState extends ConsumerState<_CreateDialog> {
   }
 
   Future<void> submit() async {
-    if (busy || text.text.trim().isEmpty) return;
+    if (busy || text.text.trim().isEmpty || tooLong) return;
+    String? createdId;
     setState(() => busy = true);
     final repo = ref.read(tasksProvider);
     final ok = await saveAction(context, () async {
@@ -501,12 +541,17 @@ class _CreateState extends ConsumerState<_CreateDialog> {
       } else if (widget.group) {
         await repo.createGroup(text.text);
       } else {
-        await repo.createList(text.text, symbol, groupId);
+        createdId = await repo.createList(
+          text.text,
+          symbol,
+          groupId,
+          initialTasks: titles,
+        );
       }
     });
     if (!mounted) return;
     if (ok) {
-      Navigator.pop(context);
+      Navigator.pop(context, widget.template == null ? null : createdId);
     } else {
       setState(() => busy = false);
     }
@@ -531,17 +576,43 @@ class _CreateState extends ConsumerState<_CreateDialog> {
           children: [
             TextField(
               controller: text,
-              autofocus: true,
+              autofocus: widget.template == null,
               maxLength: 160,
               decoration: InputDecoration(labelText: s.name),
               onChanged: (_) => setState(() {}),
-              onSubmitted: (_) => submit(),
+              onSubmitted: widget.template == null ? (_) => submit() : null,
             ),
+            if (widget.template != null) ...[
+              TextFormField(
+                initialValue: taskText,
+                enabled: !busy,
+                minLines: 3,
+                maxLines: 7,
+                keyboardType: TextInputType.multiline,
+                decoration: InputDecoration(
+                  labelText: s.templateTasks,
+                  errorText: tooLong ? s.longTask : null,
+                ),
+                onChanged: (value) => setState(() => taskText = value),
+              ),
+              const SizedBox(height: 12),
+            ],
             if (!widget.group) ...[
               Wrap(
                 spacing: 4,
                 children: [
-                  for (final v in ['', '🏠', '💼', '🛒', '🚀', '📚', '🌿', '⭐'])
+                  for (final v in [
+                    '',
+                    '🏠',
+                    '💼',
+                    '🛒',
+                    '🚀',
+                    '📚',
+                    '🌿',
+                    '⭐',
+                    '🎒',
+                    '🧾',
+                  ])
                     ChoiceChip(
                       label: v.isEmpty ? const Icon(Icons.list_alt) : Text(v),
                       selected: symbol == v,
@@ -585,7 +656,9 @@ class _CreateState extends ConsumerState<_CreateDialog> {
           child: Text(s.cancel),
         ),
         FilledButton(
-          onPressed: busy || text.text.trim().isEmpty ? null : submit,
+          onPressed: busy || text.text.trim().isEmpty || tooLong
+              ? null
+              : submit,
           child: Text(widget.editing ? s.save : s.create),
         ),
       ],

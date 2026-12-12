@@ -73,7 +73,12 @@ abstract interface class TaskRepository {
   Future<void> setCompleted(String id, bool value);
   Future<void> setImportant(String id, bool value);
   Future<void> setDeleted(String id, bool value);
-  Future<String> createList(String name, String symbol, String? groupId);
+  Future<String> createList(
+    String name,
+    String symbol,
+    String? groupId, {
+    List<String> initialTasks = const [],
+  });
   Future<void> updateList(
     PersonalList original,
     String name,
