@@ -37,13 +37,10 @@ jobs:
           flutter-version: "3.50.1"
           channel: stable
           cache: true
-      - run: scripts/check.sh
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: svoido-debug
-          path: build/app/outputs/flutter-apk/app-debug.apk
-          if-no-files-found: error
-          retention-days: 7
+      - name: Verify and preserve the installable APK before building instrumentation
+        run: |
+          scripts/check.sh
+          cp build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/app-debug.apk"
       - name: Build x86_64 Flutter integration test and instrumentation APKs
         run: |
           flutter build apk --debug --no-pub --target-platform android-x64 --target integration_test/launch_test.dart
@@ -51,25 +48,7 @@ jobs:
           mkdir -p build/device-tests
           cp build/app/outputs/apk/debug/app-debug.apk build/device-tests/app.apk
           cp build/app/outputs/apk/androidTest/debug/app-debug-androidTest.apk build/device-tests/tests.apk
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
-        with:
-          name: svoido-instrumentation
-          path: build/device-tests/*.apk
-          if-no-files-found: error
-          retention-days: 1
-
-  device:
-    needs: verify
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
-        with:
-          persist-credentials: false
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8
-        with:
-          name: svoido-instrumentation
-          path: device-tests
+          android/gradlew -p android --stop
       - name: Enable the Android emulator on the Linux runner
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -84,10 +63,17 @@ jobs:
           ram-size: 1536M
           emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -skin 720x1280
           disable-animations: true
-          script: scripts/run_instrumentation.sh device-tests
+          script: scripts/run_instrumentation.sh build/device-tests
       - name: Inspect emulator resource failures
         if: failure()
         run: |
           free -h
           df -h /tmp
           sudo journalctl -k -b --no-pager | grep -Ei 'killed process|out of memory|oom-kill|segfault' | tail -40 || true
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        continue-on-error: true
+        with:
+          name: svoido-debug
+          path: ${{ runner.temp }}/app-debug.apk
+          if-no-files-found: error
+          retention-days: 7
