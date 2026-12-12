@@ -97,6 +97,78 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @suggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggestions'**
+  String get suggestions;
+
+  /// No description provided for @addToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Add to My Day'**
+  String get addToday;
+
+  /// No description provided for @noSuggestions.
+  ///
+  /// In en, this message translates to:
+  /// **'No other open tasks'**
+  String get noSuggestions;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @newest.
+  ///
+  /// In en, this message translates to:
+  /// **'Newest first'**
+  String get newest;
+
+  /// No description provided for @byTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Title'**
+  String get byTitle;
+
+  /// No description provided for @byDay.
+  ///
+  /// In en, this message translates to:
+  /// **'My Day date'**
+  String get byDay;
+
+  /// No description provided for @manualOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Manual order'**
+  String get manualOrder;
+
+  /// No description provided for @selectTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Select tasks'**
+  String get selectTasks;
+
+  /// No description provided for @selectedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Selected'**
+  String get selectedLabel;
+
+  /// No description provided for @bulkDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks deleted'**
+  String get bulkDeleted;
+
+  /// No description provided for @applied.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks updated'**
+  String get applied;
+
   /// No description provided for @appTitle.
   ///
   /// In en, this message translates to:

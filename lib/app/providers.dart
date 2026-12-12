@@ -33,8 +33,8 @@ final groupsProvider = StreamProvider(
   (ref) => ref.watch(tasksProvider).watchGroups(),
 );
 final tasksInViewProvider = StreamProvider.autoDispose
-    .family<List<TaskItem>, TaskQuery>(
-      (ref, q) => ref.watch(tasksProvider).watchTasks(q),
+    .family<List<TaskItem>, ({TaskQuery query, TaskSort sort})>(
+      (ref, q) => ref.watch(tasksProvider).watchTasks(q.query, sort: q.sort),
     );
 final taskProvider = StreamProvider.autoDispose.family<TaskItem?, String>(
   (ref, id) => ref.watch(tasksProvider).watchTask(id),
@@ -44,16 +44,22 @@ final countsProvider = StreamProvider.autoDispose
       (ref, day) => ref.watch(tasksProvider).watchCounts(day),
     );
 
+final localClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
+
 /// Re-read the local calendar both at midnight and after suspension/time-zone changes.
 final todayProvider = StreamProvider<String>((ref) {
+  final clock = ref.watch(localClockProvider);
   final controller = StreamController<String>();
   Timer? timer;
   void publish() {
-    final now = DateTime.now();
+    final now = clock();
     controller.add(calendarDay(now));
     timer?.cancel();
     final midnight = DateTime(now.year, now.month, now.day + 1);
-    timer = Timer(midnight.difference(now), publish);
+    // Android may change the clock or time zone without pausing the app.
+    final remaining = midnight.difference(now);
+    const interval = Duration(minutes: 1);
+    timer = Timer(remaining < interval ? remaining : interval, publish);
   }
 
   final listener = AppLifecycleListener(onResume: publish);

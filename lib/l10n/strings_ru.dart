@@ -10,6 +10,42 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get suggestions => 'Предложения';
+
+  @override
+  String get addToday => 'Добавить в «Мой день»';
+
+  @override
+  String get noSuggestions => 'Нет других незавершённых задач';
+
+  @override
+  String get sortBy => 'Сортировка';
+
+  @override
+  String get newest => 'Сначала новые';
+
+  @override
+  String get byTitle => 'По названию';
+
+  @override
+  String get byDay => 'По дате «Моего дня»';
+
+  @override
+  String get manualOrder => 'Вручную';
+
+  @override
+  String get selectTasks => 'Выбрать задачи';
+
+  @override
+  String get selectedLabel => 'Выбрано';
+
+  @override
+  String get bulkDeleted => 'Задачи в корзине';
+
+  @override
+  String get applied => 'Задачи обновлены';
+
+  @override
   String get appTitle => 'SvoiDo';
 
   @override

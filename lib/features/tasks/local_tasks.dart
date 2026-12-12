@@ -23,7 +23,10 @@ class LocalTasks implements TaskRepository {
   );
 
   @override
-  Stream<List<TaskItem>> watchTasks(TaskQuery query) {
+  Stream<List<TaskItem>> watchTasks(
+    TaskQuery query, {
+    TaskSort sort = TaskSort.newest,
+  }) {
     final select = db.select(db.tasks);
     select.where((t) => t.deleted.equals(query.scope == TaskScope.trash));
     switch (query.scope) {
@@ -60,10 +63,37 @@ class LocalTasks implements TaskRepository {
       case TaskScope.trash:
         break;
     }
+    if (sort == TaskSort.suggestions) {
+      select.where(
+        (t) =>
+            t.completed.not() &
+            (t.myDay.isNull() | t.myDay.equals(query.today).not()),
+      );
+    }
     select.orderBy([
       (t) => OrderingTerm.asc(t.completed),
+      if (sort == TaskSort.suggestions) ...[
+        (t) => OrderingTerm.desc(
+          t.dueDay.isNotNull() & t.dueDay.isSmallerOrEqualValue(query.today),
+        ),
+        (t) => OrderingTerm.asc(t.dueDay.isNull()),
+        (t) => OrderingTerm.asc(t.dueDay),
+        (t) => OrderingTerm.desc(t.important),
+        (t) => OrderingTerm.desc(t.myDay),
+      ],
+      if (sort == TaskSort.important) (t) => OrderingTerm.desc(t.important),
+      if (sort == TaskSort.day) (t) => OrderingTerm.desc(t.myDay),
+      if (sort == TaskSort.title)
+        (t) => OrderingTerm.asc(
+          FunctionCallExpression<String>('svoido_fold', [t.title]),
+        ),
+      if (sort == TaskSort.due) ...[
+        (t) => OrderingTerm.asc(t.dueDay.isNull()),
+        (t) => OrderingTerm.asc(t.dueDay),
+      ],
+      if (sort == TaskSort.manual) (t) => OrderingTerm.asc(t.position),
       (t) => OrderingTerm.desc(t.createdAt),
-      (t) => OrderingTerm.asc(t.position),
+      if (sort != TaskSort.manual) (t) => OrderingTerm.asc(t.position),
       (t) => OrderingTerm.asc(t.id),
     ]);
     select.limit(query.limit);
@@ -328,6 +358,79 @@ class LocalTasks implements TaskRepository {
   @override
   Future<void> setDeleted(String id, bool value) =>
       _writeTask(id, {'deleted': value}, TasksCompanion(deleted: Value(value)));
+
+  @override
+  Future<void> applyTasks(
+    Set<String> ids,
+    TaskAction action, {
+    String? today,
+  }) => db.transaction(() async {
+    for (final id in ids) {
+      final task = await _inVisibleLists(
+        db.select(db.tasks)..where((t) => t.id.equals(id)),
+      ).getSingleOrNull();
+      if (task == null || task.deleted != (action == TaskAction.restore)) {
+        throw StateError('task_unavailable');
+      }
+      switch (action) {
+        case TaskAction.complete:
+        case TaskAction.reopen:
+          final value = action == TaskAction.complete;
+          if (task.completed != value) await setCompleted(id, value);
+        case TaskAction.important:
+        case TaskAction.unmark:
+          final value = action == TaskAction.important;
+          if (task.important != value) await setImportant(id, value);
+        case TaskAction.today:
+          if (today == null) throw ArgumentError.notNull('today');
+          if (task.myDay != today) {
+            await _writeTask(id, {
+              'myDay': _checkedDate(today),
+            }, TasksCompanion(myDay: Value(today)));
+          }
+        case TaskAction.trash:
+        case TaskAction.restore:
+          await setDeleted(id, action == TaskAction.trash);
+      }
+    }
+  });
+
+  @override
+  Future<void> moveTask(
+    String id, {
+    required bool up,
+  }) => db.transaction(() async {
+    final task = await _inVisibleLists(
+      db.select(db.tasks)
+        ..where((t) => t.id.equals(id) & t.deleted.not() & t.completed.not()),
+    ).getSingle();
+    final list = task.listId;
+    final items =
+        await (db.select(db.tasks)
+              ..where(
+                (t) =>
+                    t.deleted.not() &
+                    t.completed.not() &
+                    (list == null ? t.listId.isNull() : t.listId.equals(list)),
+              )
+              ..orderBy([
+                (t) => OrderingTerm.asc(t.position),
+                (t) => OrderingTerm.desc(t.createdAt),
+                (t) => OrderingTerm.asc(t.id),
+              ]))
+            .get();
+    final index = items.indexWhere((t) => t.id == id);
+    final target = index + (up ? -1 : 1);
+    if (target < 0 || target >= items.length) return;
+    items.insert(target, items.removeAt(index));
+    for (final (i, row) in items.indexed) {
+      if (row.position != i) {
+        await _writeTask(row.id, {
+          'position': i,
+        }, TasksCompanion(position: Value(i)));
+      }
+    }
+  });
 
   @override
   Future<void> moveList(String id, {required bool up}) =>

@@ -1,0 +1,191 @@
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:svoido/app/app.dart';
+import 'package:svoido/app/providers.dart';
+import 'package:svoido/core/storage/database.dart';
+import 'package:svoido/core/storage/open.dart';
+import 'package:svoido/features/tasks/local_tasks.dart';
+import 'package:svoido/features/tasks/task.dart';
+
+void main() {
+  late WorkspaceDatabase db;
+  late LocalTasks repo;
+  setUp(() async {
+    db = WorkspaceDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(setup: configureSqlite),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    repo = LocalTasks(db);
+    await db.createLocalProfile();
+  });
+  tearDown(() => db.close());
+  const day = '2026-12-12';
+  Future<List<String>> ids(TaskSort sort, {int limit = 80}) async =>
+      (await repo.watchTasks((
+        scope: TaskScope.all,
+        listId: null,
+        today: day,
+        phrase: '',
+        limit: limit,
+      ), sort: sort).first).map((t) => t.id).toList();
+  test(
+    'Rank before paging, preserve due dates and exclude hidden tasks',
+    () async {
+      await repo.createTask(
+        'later',
+        const TaskDraft(title: 'Альфа', dueDay: '2026-12-13'),
+      );
+      await repo.createTask(
+        'late',
+        const TaskDraft(
+          title: 'бета',
+          dueDay: '2026-12-11',
+          myDay: '2026-12-10',
+        ),
+      );
+      await repo.createTask(
+        'today',
+        const TaskDraft(title: 'Дело', myDay: day, important: true),
+      );
+      await repo.createTask('open', const TaskDraft(title: 'Ящик'));
+      await repo.createTask(
+        'done',
+        const TaskDraft(title: 'Шаг', dueDay: '2026-12-01'),
+      );
+      await repo.setCompleted('done', true);
+      final list = await repo.createList(
+        'Hidden',
+        '',
+        null,
+        initialTasks: ['hidden'],
+      );
+      await repo.setListDeleted(list, true);
+      expect(await ids(TaskSort.suggestions), ['late', 'later', 'open']);
+      expect(await ids(TaskSort.due, limit: 2), ['late', 'later']);
+      expect(await ids(TaskSort.title, limit: 2), ['later', 'late']);
+      expect(await ids(TaskSort.day, limit: 1), ['today']);
+      expect(await ids(TaskSort.important, limit: 1), ['today']);
+      await repo.applyTasks({'late', 'later'}, TaskAction.today, today: day);
+      expect(await ids(TaskSort.suggestions), ['open']);
+      expect((await repo.watchTask('late').first)!.draft.dueDay, '2026-12-11');
+    },
+  );
+  test(
+    'Batch rollback includes the operation log, manual order stays in its list',
+    () async {
+      await repo.createTask('a', const TaskDraft(title: 'A'));
+      await repo.createTask('b', const TaskDraft(title: 'B'));
+      final initial = await ids(TaskSort.manual);
+      await repo.moveTask(initial.last, up: true);
+      expect(await ids(TaskSort.manual), initial.reversed.toList());
+      final count = (await db.select(db.syncOperations).get()).length;
+      await expectLater(
+        repo.applyTasks({'a', 'missing'}, TaskAction.complete),
+        throwsStateError,
+      );
+      expect((await repo.watchTask('a').first)!.completed, false);
+      expect((await db.select(db.syncOperations).get()).length, count);
+      for (final action in [
+        TaskAction.complete,
+        TaskAction.important,
+        TaskAction.trash,
+        TaskAction.restore,
+      ]) {
+        await repo.applyTasks({'a', 'b'}, action);
+      }
+      expect(
+        (await db.select(db.tasks).get()).every(
+          (t) => !t.deleted && t.completed && t.important,
+        ),
+        true,
+      );
+    },
+  );
+  testWidgets(
+    'Calendar handles midnight, a backwards zone shift and long absence',
+    (tester) async {
+      var now = DateTime(2026, 12, 12, 23, 59, 59);
+      final container = ProviderContainer(
+        overrides: [localClockProvider.overrideWithValue(() => now)],
+      );
+      container.listen(todayProvider, (_, _) {});
+      await tester.pump();
+      expect(container.read(todayProvider).requireValue, day);
+      now = DateTime(2026, 12, 13);
+      await tester.pump(const Duration(seconds: 1));
+      expect(container.read(todayProvider).requireValue, '2026-12-13');
+      now = DateTime(2026, 12, 12, 22);
+      await tester.pump(const Duration(minutes: 1));
+      expect(container.read(todayProvider).requireValue, day);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      now = DateTime(2027, 1, 1);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pump();
+      expect(container.read(todayProvider).requireValue, '2027-01-01');
+      container.dispose();
+    },
+  );
+  testWidgets('Pick suggestions, sort, multi-select and undo trash', (
+    tester,
+  ) async {
+    await repo.createTask('a', const TaskDraft(title: 'Alpha'));
+    await repo.createTask('b', const TaskDraft(title: 'Beta'));
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const SvoiDoApp(),
+      ),
+    );
+    await tester.pumpAndSettle();
+    Future<void> tap(Finder f) async {
+      await tester.ensureVisible(f);
+      await tester.tap(f);
+      await tester.pumpAndSettle();
+    }
+
+    await tap(find.text('My Day'));
+    await tap(find.byTooltip('Suggestions'));
+    await tap(find.byTooltip('Add to My Day').first);
+    await tap(find.byTooltip('Add to My Day'));
+    expect(find.text('No other open tasks'), findsOneWidget);
+    await tap(find.byTooltip('Close'));
+    await tap(find.byTooltip('Sort by'));
+    await tap(find.text('Title'));
+    expect(
+      tester.getTopLeft(find.text('Alpha')).dy,
+      lessThan(tester.getTopLeft(find.text('Beta')).dy),
+    );
+    Future<void> trash() async {
+      await tester.longPress(find.text('Alpha'));
+      await tester.pumpAndSettle();
+      await tap(find.text('Beta'));
+      expect(find.text('Selected · 2'), findsOneWidget);
+      await tap(find.byTooltip('More'));
+      await tap(find.text('Delete'));
+      expect(find.text('Alpha'), findsNothing);
+      expect(find.text('Beta'), findsNothing);
+    }
+
+    await trash();
+    await tap(find.text('Undo'));
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Beta'), findsOneWidget);
+    await trash();
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.text('Undo'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.text('Undo'), findsNothing);
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+  });
+}

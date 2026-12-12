@@ -49,6 +49,23 @@ void main() {
       await waitFor(find.text('Prepare lunch'));
       await tap(find.byType(BackButton));
       await tester.pumpAndSettle();
+      await tap(find.text('My Day'));
+      await tester.pumpAndSettle();
+      await tap(find.byTooltip('Suggestions'));
+      await tester.pumpAndSettle();
+      await waitFor(find.text('Prepare lunch'));
+      await tap(find.byTooltip('Add to My Day'));
+      await tester.pumpAndSettle();
+      await waitFor(
+        find.byWidgetPredicate(
+          (w) => w is IconButton && w.tooltip == 'Close' && w.onPressed != null,
+        ),
+      );
+      await tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await waitFor(find.text('Prepare lunch'));
+      await tap(find.byType(BackButton));
+      await tester.pumpAndSettle();
       await tap(find.text('Tasks'));
       await tester.pumpAndSettle();
       await tap(find.byTooltip('Add a task'));

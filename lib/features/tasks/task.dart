@@ -1,3 +1,7 @@
+enum TaskSort { newest, important, due, title, day, manual, suggestions }
+
+enum TaskAction { complete, reopen, important, unmark, today, trash, restore }
+
 enum TaskScope {
   inbox,
   day,
@@ -62,7 +66,12 @@ typedef PersonalList = ({
 typedef ListGroupItem = ({String id, String name});
 
 abstract interface class TaskRepository {
-  Stream<List<TaskItem>> watchTasks(TaskQuery query);
+  Stream<List<TaskItem>> watchTasks(
+    TaskQuery query, {
+    TaskSort sort = TaskSort.newest,
+  });
+  Future<void> applyTasks(Set<String> ids, TaskAction action, {String? today});
+  Future<void> moveTask(String id, {required bool up});
   Stream<TaskItem?> watchTask(String id);
   Stream<List<PersonalList>> watchLists({bool deleted = false});
   Future<void> moveList(String id, {required bool up});

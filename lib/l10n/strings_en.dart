@@ -10,6 +10,42 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get suggestions => 'Suggestions';
+
+  @override
+  String get addToday => 'Add to My Day';
+
+  @override
+  String get noSuggestions => 'No other open tasks';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get newest => 'Newest first';
+
+  @override
+  String get byTitle => 'Title';
+
+  @override
+  String get byDay => 'My Day date';
+
+  @override
+  String get manualOrder => 'Manual order';
+
+  @override
+  String get selectTasks => 'Select tasks';
+
+  @override
+  String get selectedLabel => 'Selected';
+
+  @override
+  String get bulkDeleted => 'Tasks deleted';
+
+  @override
+  String get applied => 'Tasks updated';
+
+  @override
   String get appTitle => 'SvoiDo';
 
   @override
