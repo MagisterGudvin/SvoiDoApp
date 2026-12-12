@@ -42,13 +42,19 @@ class LocalTasks implements TaskRepository {
       case TaskScope.search:
         final phrase = query.phrase.trim().toLowerCase();
         if (phrase.isEmpty) return Stream.value(const []);
+        Expression<bool> matches(Expression<String> text) =>
+            FunctionCallExpression<int>('instr', [
+              FunctionCallExpression<String>('svoido_fold', [text]),
+              Variable<String>(phrase),
+            ]).isBiggerThanValue(0);
+        final steps = db.taskSteps;
+        final parents = db.selectOnly(steps)
+          ..addColumns([steps.taskId])
+          ..where(steps.deleted.not() & matches(steps.title));
         select.where(
-          (t) => FunctionCallExpression<int>('instr', [
-            FunctionCallExpression<String>('svoido_fold', [
-              t.title + const Constant(' ') + t.note,
-            ]),
-            Variable<String>(phrase),
-          ]).isBiggerThanValue(0),
+          (t) =>
+              matches(t.title + const Constant(' ') + t.note) |
+              t.id.isInQuery(parents),
         );
       case TaskScope.all:
       case TaskScope.trash:
@@ -86,20 +92,21 @@ class LocalTasks implements TaskRepository {
 
   @override
   Stream<List<PersonalList>> watchLists({bool deleted = false}) =>
+      _orderedLists(deleted).watch().map(
+        (rows) => [
+          for (final l in rows)
+            (id: l.id, name: l.name, symbol: l.symbol, groupId: l.groupId),
+        ],
+      );
+
+  SimpleSelectStatement<TaskLists, TaskList> _orderedLists(bool deleted) =>
       (db.select(db.taskLists)
-            ..where((l) => l.deleted.equals(deleted))
-            ..orderBy([
-              (l) => OrderingTerm.asc(l.position),
-              (l) => OrderingTerm.asc(l.name),
-              (l) => OrderingTerm.asc(l.id),
-            ]))
-          .watch()
-          .map(
-            (rows) => [
-              for (final l in rows)
-                (id: l.id, name: l.name, symbol: l.symbol, groupId: l.groupId),
-            ],
-          );
+        ..where((l) => l.deleted.equals(deleted))
+        ..orderBy([
+          (l) => OrderingTerm.asc(l.position),
+          (l) => OrderingTerm.asc(l.name),
+          (l) => OrderingTerm.asc(l.id),
+        ]));
 
   @override
   Stream<List<ListGroupItem>> watchGroups() =>
@@ -169,6 +176,52 @@ class LocalTasks implements TaskRepository {
     'dueDay': _checkedDate(draft.dueDay),
     'myDay': _checkedDate(draft.myDay),
   };
+
+  @override
+  Future<TaskDraft?> readDraft(String scope) async {
+    final row = await (db.select(
+      db.quickDrafts,
+    )..where((d) => d.scope.equals(scope))).getSingleOrNull();
+    if (row == null) return null;
+    return TaskDraft(
+      title: row.title,
+      note: row.note,
+      listId: row.listId,
+      important: row.important,
+      dueDay: row.dueDay,
+      myDay: row.inMyDay ? calendarDay(DateTime.now()) : null,
+    );
+  }
+
+  @override
+  Future<void> saveDraft(String scope, TaskDraft? draft) async {
+    if (draft == null) {
+      await (db.delete(
+        db.quickDrafts,
+      )..where((d) => d.scope.equals(scope))).go();
+      return;
+    }
+    await db
+        .into(db.quickDrafts)
+        .insertOnConflictUpdate(
+          QuickDraft(
+            scope: scope,
+            title: draft.title,
+            note: draft.note,
+            listId: draft.listId,
+            important: draft.important,
+            dueDay: draft.dueDay,
+            inMyDay: draft.myDay != null,
+          ),
+        );
+  }
+
+  @override
+  Future<void> submitDraft(String scope, String id, TaskDraft draft) =>
+      db.transaction(() async {
+        await _insertTask(id, draft);
+        await saveDraft(scope, null);
+      });
 
   @override
   Future<void> createTask(String id, TaskDraft draft) => _insertTask(id, draft);
@@ -277,6 +330,30 @@ class LocalTasks implements TaskRepository {
       _writeTask(id, {'deleted': value}, TasksCompanion(deleted: Value(value)));
 
   @override
+  Future<void> moveList(String id, {required bool up}) =>
+      db.transaction(() async {
+        final visible = await _orderedLists(false).get();
+        final group = visible.firstWhere((l) => l.id == id).groupId;
+        final items = visible.where((l) => l.groupId == group).toList();
+        final index = items.indexWhere((l) => l.id == id);
+        final target = index + (up ? -1 : 1);
+        if (target < 0 || target >= items.length) return;
+        items.insert(target, items.removeAt(index));
+
+        for (final (i, item) in items.indexed) {
+          if (item.position == i) continue;
+          await db.recordChange(
+            entityType: 'list',
+            entityId: item.id,
+            fields: {'position': i},
+            write: () =>
+                (db.update(db.taskLists)..where((l) => l.id.equals(item.id)))
+                    .write(TaskListsCompanion(position: Value(i))),
+          );
+        }
+      });
+
+  @override
   Future<void> setListDeleted(String id, bool deleted) =>
       db.transaction(() async {
         final list = await (db.select(
@@ -309,16 +386,27 @@ class LocalTasks implements TaskRepository {
   }) => db.transaction(() async {
     final title = _name(name, 160);
     final id = const Uuid().v4();
+    final maxPosition = db.taskLists.position.max();
+    final last = await (db.selectOnly(
+      db.taskLists,
+    )..addColumns([maxPosition])).getSingle();
+    final position = (last.read(maxPosition) ?? -1) + 1;
     await db.recordChange(
       entityType: 'list',
       entityId: id,
-      fields: {'name': title, 'symbol': symbol, 'groupId': groupId},
+      fields: {
+        'name': title,
+        'symbol': symbol,
+        'groupId': groupId,
+        'position': position,
+      },
       write: () => db
           .into(db.taskLists)
           .insert(
             TaskListsCompanion.insert(
               id: id,
               name: title,
+              position: Value(position),
               symbol: Value(symbol),
               groupId: Value(groupId),
             ),

@@ -81,7 +81,16 @@ class StringsEn extends Strings {
   String get search => 'Search';
 
   @override
-  String get searchHint => 'Task title or note';
+  String get searchHint => 'Title, note or step';
+
+  @override
+  String get moveUp => 'Move up';
+
+  @override
+  String get moveDown => 'Move down';
+
+  @override
+  String get keepDraft => 'Save draft';
 
   @override
   String get noResults => 'No matching tasks';

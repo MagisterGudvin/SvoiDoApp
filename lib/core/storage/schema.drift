@@ -72,3 +72,13 @@ CREATE TABLE task_steps (
   deleted BOOLEAN NOT NULL DEFAULT FALSE
 );
 CREATE INDEX steps_by_task ON task_steps(task_id, deleted);
+
+CREATE TABLE quick_drafts (
+  scope TEXT NOT NULL PRIMARY KEY,
+  title TEXT NOT NULL,
+  note TEXT NOT NULL,
+  list_id TEXT,
+  important BOOLEAN NOT NULL,
+  due_day TEXT,
+  in_my_day BOOLEAN NOT NULL
+);

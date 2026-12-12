@@ -3034,6 +3034,462 @@ class TaskStepsCompanion extends UpdateCompanion<TaskStep> {
   }
 }
 
+class QuickDrafts extends Table with TableInfo<QuickDrafts, QuickDraft> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  QuickDrafts(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _scopeMeta = const VerificationMeta('scope');
+  late final GeneratedColumn<String> scope = GeneratedColumn<String>(
+    'scope',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL PRIMARY KEY',
+  );
+  static const VerificationMeta _titleMeta = const VerificationMeta('title');
+  late final GeneratedColumn<String> title = GeneratedColumn<String>(
+    'title',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _noteMeta = const VerificationMeta('note');
+  late final GeneratedColumn<String> note = GeneratedColumn<String>(
+    'note',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _listIdMeta = const VerificationMeta('listId');
+  late final GeneratedColumn<String> listId = GeneratedColumn<String>(
+    'list_id',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _importantMeta = const VerificationMeta(
+    'important',
+  );
+  late final GeneratedColumn<bool> important = GeneratedColumn<bool>(
+    'important',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _dueDayMeta = const VerificationMeta('dueDay');
+  late final GeneratedColumn<String> dueDay = GeneratedColumn<String>(
+    'due_day',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _inMyDayMeta = const VerificationMeta(
+    'inMyDay',
+  );
+  late final GeneratedColumn<bool> inMyDay = GeneratedColumn<bool>(
+    'in_my_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    scope,
+    title,
+    note,
+    listId,
+    important,
+    dueDay,
+    inMyDay,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'quick_drafts';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<QuickDraft> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('scope')) {
+      context.handle(
+        _scopeMeta,
+        scope.isAcceptableOrUnknown(data['scope']!, _scopeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scopeMeta);
+    }
+    if (data.containsKey('title')) {
+      context.handle(
+        _titleMeta,
+        title.isAcceptableOrUnknown(data['title']!, _titleMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_titleMeta);
+    }
+    if (data.containsKey('note')) {
+      context.handle(
+        _noteMeta,
+        note.isAcceptableOrUnknown(data['note']!, _noteMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_noteMeta);
+    }
+    if (data.containsKey('list_id')) {
+      context.handle(
+        _listIdMeta,
+        listId.isAcceptableOrUnknown(data['list_id']!, _listIdMeta),
+      );
+    }
+    if (data.containsKey('important')) {
+      context.handle(
+        _importantMeta,
+        important.isAcceptableOrUnknown(data['important']!, _importantMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_importantMeta);
+    }
+    if (data.containsKey('due_day')) {
+      context.handle(
+        _dueDayMeta,
+        dueDay.isAcceptableOrUnknown(data['due_day']!, _dueDayMeta),
+      );
+    }
+    if (data.containsKey('in_my_day')) {
+      context.handle(
+        _inMyDayMeta,
+        inMyDay.isAcceptableOrUnknown(data['in_my_day']!, _inMyDayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_inMyDayMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {scope};
+  @override
+  QuickDraft map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return QuickDraft(
+      scope: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}scope'],
+      )!,
+      title: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}title'],
+      )!,
+      note: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}note'],
+      )!,
+      listId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}list_id'],
+      ),
+      important: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}important'],
+      )!,
+      dueDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}due_day'],
+      ),
+      inMyDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}in_my_day'],
+      )!,
+    );
+  }
+
+  @override
+  QuickDrafts createAlias(String alias) {
+    return QuickDrafts(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class QuickDraft extends DataClass implements Insertable<QuickDraft> {
+  final String scope;
+  final String title;
+  final String note;
+  final String? listId;
+  final bool important;
+  final String? dueDay;
+  final bool inMyDay;
+  const QuickDraft({
+    required this.scope,
+    required this.title,
+    required this.note,
+    this.listId,
+    required this.important,
+    this.dueDay,
+    required this.inMyDay,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['scope'] = Variable<String>(scope);
+    map['title'] = Variable<String>(title);
+    map['note'] = Variable<String>(note);
+    if (!nullToAbsent || listId != null) {
+      map['list_id'] = Variable<String>(listId);
+    }
+    map['important'] = Variable<bool>(important);
+    if (!nullToAbsent || dueDay != null) {
+      map['due_day'] = Variable<String>(dueDay);
+    }
+    map['in_my_day'] = Variable<bool>(inMyDay);
+    return map;
+  }
+
+  QuickDraftsCompanion toCompanion(bool nullToAbsent) {
+    return QuickDraftsCompanion(
+      scope: Value(scope),
+      title: Value(title),
+      note: Value(note),
+      listId: listId == null && nullToAbsent
+          ? const Value.absent()
+          : Value(listId),
+      important: Value(important),
+      dueDay: dueDay == null && nullToAbsent
+          ? const Value.absent()
+          : Value(dueDay),
+      inMyDay: Value(inMyDay),
+    );
+  }
+
+  factory QuickDraft.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return QuickDraft(
+      scope: serializer.fromJson<String>(json['scope']),
+      title: serializer.fromJson<String>(json['title']),
+      note: serializer.fromJson<String>(json['note']),
+      listId: serializer.fromJson<String?>(json['list_id']),
+      important: serializer.fromJson<bool>(json['important']),
+      dueDay: serializer.fromJson<String?>(json['due_day']),
+      inMyDay: serializer.fromJson<bool>(json['in_my_day']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'scope': serializer.toJson<String>(scope),
+      'title': serializer.toJson<String>(title),
+      'note': serializer.toJson<String>(note),
+      'list_id': serializer.toJson<String?>(listId),
+      'important': serializer.toJson<bool>(important),
+      'due_day': serializer.toJson<String?>(dueDay),
+      'in_my_day': serializer.toJson<bool>(inMyDay),
+    };
+  }
+
+  QuickDraft copyWith({
+    String? scope,
+    String? title,
+    String? note,
+    Value<String?> listId = const Value.absent(),
+    bool? important,
+    Value<String?> dueDay = const Value.absent(),
+    bool? inMyDay,
+  }) => QuickDraft(
+    scope: scope ?? this.scope,
+    title: title ?? this.title,
+    note: note ?? this.note,
+    listId: listId.present ? listId.value : this.listId,
+    important: important ?? this.important,
+    dueDay: dueDay.present ? dueDay.value : this.dueDay,
+    inMyDay: inMyDay ?? this.inMyDay,
+  );
+  QuickDraft copyWithCompanion(QuickDraftsCompanion data) {
+    return QuickDraft(
+      scope: data.scope.present ? data.scope.value : this.scope,
+      title: data.title.present ? data.title.value : this.title,
+      note: data.note.present ? data.note.value : this.note,
+      listId: data.listId.present ? data.listId.value : this.listId,
+      important: data.important.present ? data.important.value : this.important,
+      dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
+      inMyDay: data.inMyDay.present ? data.inMyDay.value : this.inMyDay,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuickDraft(')
+          ..write('scope: $scope, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('listId: $listId, ')
+          ..write('important: $important, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('inMyDay: $inMyDay')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(scope, title, note, listId, important, dueDay, inMyDay);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is QuickDraft &&
+          other.scope == this.scope &&
+          other.title == this.title &&
+          other.note == this.note &&
+          other.listId == this.listId &&
+          other.important == this.important &&
+          other.dueDay == this.dueDay &&
+          other.inMyDay == this.inMyDay);
+}
+
+class QuickDraftsCompanion extends UpdateCompanion<QuickDraft> {
+  final Value<String> scope;
+  final Value<String> title;
+  final Value<String> note;
+  final Value<String?> listId;
+  final Value<bool> important;
+  final Value<String?> dueDay;
+  final Value<bool> inMyDay;
+  final Value<int> rowid;
+  const QuickDraftsCompanion({
+    this.scope = const Value.absent(),
+    this.title = const Value.absent(),
+    this.note = const Value.absent(),
+    this.listId = const Value.absent(),
+    this.important = const Value.absent(),
+    this.dueDay = const Value.absent(),
+    this.inMyDay = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  QuickDraftsCompanion.insert({
+    required String scope,
+    required String title,
+    required String note,
+    this.listId = const Value.absent(),
+    required bool important,
+    this.dueDay = const Value.absent(),
+    required bool inMyDay,
+    this.rowid = const Value.absent(),
+  }) : scope = Value(scope),
+       title = Value(title),
+       note = Value(note),
+       important = Value(important),
+       inMyDay = Value(inMyDay);
+  static Insertable<QuickDraft> custom({
+    Expression<String>? scope,
+    Expression<String>? title,
+    Expression<String>? note,
+    Expression<String>? listId,
+    Expression<bool>? important,
+    Expression<String>? dueDay,
+    Expression<bool>? inMyDay,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (scope != null) 'scope': scope,
+      if (title != null) 'title': title,
+      if (note != null) 'note': note,
+      if (listId != null) 'list_id': listId,
+      if (important != null) 'important': important,
+      if (dueDay != null) 'due_day': dueDay,
+      if (inMyDay != null) 'in_my_day': inMyDay,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  QuickDraftsCompanion copyWith({
+    Value<String>? scope,
+    Value<String>? title,
+    Value<String>? note,
+    Value<String?>? listId,
+    Value<bool>? important,
+    Value<String?>? dueDay,
+    Value<bool>? inMyDay,
+    Value<int>? rowid,
+  }) {
+    return QuickDraftsCompanion(
+      scope: scope ?? this.scope,
+      title: title ?? this.title,
+      note: note ?? this.note,
+      listId: listId ?? this.listId,
+      important: important ?? this.important,
+      dueDay: dueDay ?? this.dueDay,
+      inMyDay: inMyDay ?? this.inMyDay,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (scope.present) {
+      map['scope'] = Variable<String>(scope.value);
+    }
+    if (title.present) {
+      map['title'] = Variable<String>(title.value);
+    }
+    if (note.present) {
+      map['note'] = Variable<String>(note.value);
+    }
+    if (listId.present) {
+      map['list_id'] = Variable<String>(listId.value);
+    }
+    if (important.present) {
+      map['important'] = Variable<bool>(important.value);
+    }
+    if (dueDay.present) {
+      map['due_day'] = Variable<String>(dueDay.value);
+    }
+    if (inMyDay.present) {
+      map['in_my_day'] = Variable<bool>(inMyDay.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('QuickDraftsCompanion(')
+          ..write('scope: $scope, ')
+          ..write('title: $title, ')
+          ..write('note: $note, ')
+          ..write('listId: $listId, ')
+          ..write('important: $important, ')
+          ..write('dueDay: $dueDay, ')
+          ..write('inMyDay: $inMyDay, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   _$WorkspaceDatabase(QueryExecutor e) : super(e);
   late final LocalIdentity localIdentity = LocalIdentity(this);
@@ -3059,6 +3515,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'steps_by_task',
     'CREATE INDEX steps_by_task ON task_steps (task_id, deleted)',
   );
+  late final QuickDrafts quickDrafts = QuickDrafts(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3075,6 +3532,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     syncOperations,
     taskSteps,
     stepsByTask,
+    quickDrafts,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([

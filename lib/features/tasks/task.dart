@@ -65,6 +65,10 @@ abstract interface class TaskRepository {
   Stream<List<TaskItem>> watchTasks(TaskQuery query);
   Stream<TaskItem?> watchTask(String id);
   Stream<List<PersonalList>> watchLists({bool deleted = false});
+  Future<void> moveList(String id, {required bool up});
+  Future<TaskDraft?> readDraft(String scope);
+  Future<void> saveDraft(String scope, TaskDraft? draft);
+  Future<void> submitDraft(String scope, String id, TaskDraft draft);
   Future<void> setListDeleted(String id, bool deleted);
   Stream<List<ListGroupItem>> watchGroups();
   Stream<Map<String, int>> watchCounts(String today);

@@ -249,7 +249,15 @@ class _PersonalLists extends ConsumerStatefulWidget {
 class _PersonalListsState extends ConsumerState<_PersonalLists> {
   bool showLists = true;
   bool manageLists = false;
-  Widget personal(PersonalList item, int count) => _OverviewRow(
+  List<Widget> personalRows(Iterable<PersonalList> members) {
+    final rows = members.toList();
+    return [
+      for (final (index, item) in rows.indexed)
+        personal(item, index, rows.length),
+    ];
+  }
+
+  Widget personal(PersonalList item, int index, int length) => _OverviewRow(
     title: item.name,
     leading: item.symbol.isEmpty
         ? Icon(
@@ -264,8 +272,30 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
             ),
           ),
     trailing: manageLists
-        ? const Icon(Icons.edit_outlined, size: 20)
-        : _CountPill(count),
+        ? Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              for (final up in [true, false])
+                IconButton(
+                  tooltip: up ? context.words.moveUp : context.words.moveDown,
+                  onPressed: (up ? index == 0 : index == length - 1)
+                      ? null
+                      : () => saveAction(
+                          context,
+                          () =>
+                              ref.read(tasksProvider).moveList(item.id, up: up),
+                        ),
+                  icon: Icon(
+                    up
+                        ? Icons.arrow_upward_rounded
+                        : Icons.arrow_downward_rounded,
+                    size: 20,
+                  ),
+                ),
+              const Icon(Icons.edit_outlined, size: 18),
+            ],
+          )
+        : _CountPill(widget.counts[item.id] ?? 0),
     onTap: () {
       if (manageLists) {
         _showEditor(context, group: false, item: item);
@@ -294,7 +324,7 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
             )
           : null,
       children: [
-        for (final item in members) personal(item, widget.counts[item.id] ?? 0),
+        ...personalRows(members),
         if (members.isEmpty)
           ListTile(title: Text(s.emptyGroup, style: theme.textTheme.bodySmall)),
       ],
@@ -356,8 +386,7 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
               data: (folders) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final item in items.where((l) => l.groupId == null))
-                    personal(item, widget.counts[item.id] ?? 0),
+                  ...personalRows(items.where((l) => l.groupId == null)),
                   for (final group in folders)
                     _groupTile(
                       group,

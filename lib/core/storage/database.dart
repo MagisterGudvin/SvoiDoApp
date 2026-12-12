@@ -10,11 +10,12 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
   WorkspaceDatabase(super.executor);
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
+      if (from < 4) await migrator.createTable(quickDrafts);
       if (from < 2) await migrator.createTable(appearanceSettings);
       if (from < 3) {
         await migrator.createTable(taskSteps);

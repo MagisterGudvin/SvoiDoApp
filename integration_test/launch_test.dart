@@ -53,11 +53,17 @@ void main() {
       await tester.pumpAndSettle();
       await tap(find.byTooltip('Add a task'));
       await tester.pumpAndSettle();
+      await waitFor(find.byType(TextField));
       await tester.enterText(
         find.byType(TextField).first,
         'Android smoke task',
       );
       await tester.pump();
+      await tap(find.byTooltip('Save draft'));
+      await tester.pumpAndSettle();
+      await tap(find.byTooltip('Add a task'));
+      await tester.pumpAndSettle();
+      await waitFor(find.text('Android smoke task'));
       await tap(find.byTooltip('Save task'));
       await tester.pumpAndSettle();
       await waitFor(

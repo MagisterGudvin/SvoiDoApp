@@ -77,6 +77,7 @@ void main() {
     await db.createLocalProfile();
     final repo = LocalTasks(db);
     final id = await repo.createList('Archive me', '', null);
+    await repo.createList('Second', '', null);
     await repo.createTask('in-list', TaskDraft(title: 'Keep me', listId: id));
     await tester.pumpWidget(
       ProviderScope(
@@ -92,6 +93,11 @@ void main() {
     }
 
     await tap(find.byTooltip('Manage lists'));
+    await tap(find.byTooltip('Move down').first);
+    expect(
+      tester.getTopLeft(find.text('Second')).dy,
+      lessThan(tester.getTopLeft(find.text('Archive me')).dy),
+    );
     await tap(find.text('Archive me'));
     await tap(find.byTooltip('Delete list'));
     await tap(find.text('Delete'));

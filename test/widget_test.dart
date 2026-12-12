@@ -35,6 +35,21 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Add a task'));
     await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField).first, 'Draft');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Save draft'));
+    await tester.pumpAndSettle();
+    expect(await db.select(db.tasks).get(), isEmpty);
+    await tester.tap(find.byTooltip('Add a task'));
+    await tester.pumpAndSettle();
+    expect(find.text('Draft'), findsOneWidget);
+    await tester.tap(find.byTooltip('Discard'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Discard'));
+    await tester.pumpAndSettle();
+    expect(await db.select(db.quickDrafts).get(), isEmpty);
+    await tester.tap(find.byTooltip('Add a task'));
+    await tester.pumpAndSettle();
     for (final title in ['Milk', 'Post a letter']) {
       await tester.enterText(find.byType(TextField).first, title);
       await tester.pump();

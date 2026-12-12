@@ -65,6 +65,66 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
   bool busy = false, allowPop = false, noteOpen = false, changes = false;
   bool get dirty =>
       title.text.trim().isNotEmpty || note.text.isNotEmpty || changes;
+  String get scopeKey => '${widget.scope.name}:${widget.listId ?? ''}';
+  late final repo = ref.read(tasksProvider);
+  bool loading = true, failed = false;
+  Future<void> pending = Future.value();
+  int revision = 0;
+
+  @override
+  void initState() {
+    super.initState();
+    restore();
+  }
+
+  Future<void> restore() async {
+    try {
+      final draft = await repo.readDraft(scopeKey);
+      if (!mounted) return;
+      if (draft != null) {
+        title.text = draft.title;
+        note.text = draft.note;
+        noteOpen = draft.note.isNotEmpty;
+        listId = draft.listId;
+        important = draft.important;
+        due = draft.dueDay;
+        day = draft.myDay != null;
+        changes = true;
+      }
+      setState(() {
+        loading = false;
+        failed = false;
+      });
+    } catch (_) {
+      if (mounted) setState(() => failed = true);
+    }
+  }
+
+  TaskDraft snapshot() => TaskDraft(
+    title: title.text,
+    note: note.text,
+    listId: listId,
+    important: important,
+    dueDay: due,
+    myDay: day ? calendarDay(DateTime.now()) : null,
+  );
+
+  void change(VoidCallback update) {
+    setState(update);
+    final version = ++revision;
+    final draft = dirty ? snapshot() : null;
+    final key = scopeKey;
+    pending = pending.then((_) async {
+      if (version != revision) return;
+      try {
+        await repo.saveDraft(key, draft);
+        if (mounted && failed) setState(() => failed = false);
+      } catch (_) {
+        if (mounted) setState(() => failed = true);
+      }
+    });
+  }
+
   @override
   void dispose() {
     title.dispose();
@@ -73,9 +133,23 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     super.dispose();
   }
 
-  Future<void> close() async {
-    if (busy) return;
-    if (dirty && !await confirmDiscard(context)) return;
+  Future<void> close({bool discard = false}) async {
+    if (busy || allowPop) return;
+    if (discard && !await confirmDiscard(context)) return;
+    if (!mounted) return;
+    setState(() => busy = true);
+    await pending;
+    if (!mounted) return;
+    if (discard || failed) {
+      final ok = await saveAction(
+        context,
+        () => repo.saveDraft(scopeKey, discard || !dirty ? null : snapshot()),
+      );
+      if (!ok) {
+        if (mounted) setState(() => busy = false);
+        return;
+      }
+    }
     if (!mounted) return;
     setState(() => allowPop = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -95,22 +169,18 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
       }
       due = choice;
     }
-    final draft = TaskDraft(
-      title: title.text,
-      note: note.text,
-      listId: listId,
-      important: important,
-      dueDay: due,
-      myDay: day ? calendarDay(DateTime.now()) : null,
-    );
+    final draft = snapshot();
+    await pending;
+    if (!mounted) return;
     final ok = await saveAction(
       context,
-      () => ref.read(tasksProvider).createTask(id, draft),
+      () => repo.submitDraft(scopeKey, id, draft),
     );
     if (!mounted) return;
     setState(() {
       busy = false;
       if (ok) {
+        failed = false;
         title.clear();
         note.clear();
         id = const Uuid().v4();
@@ -129,11 +199,22 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
   Widget build(BuildContext context) {
     final s = context.words,
         lists = ref.watch(listsProvider).asData?.value ?? [];
+    if (loading) {
+      return SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: failed
+              ? TextButton(onPressed: restore, child: Text(s.retry))
+              : const LinearProgressIndicator(),
+        ),
+      );
+    }
     final name =
-        lists.where((l) => l.id == listId).firstOrNull?.name ?? s.inbox;
+        lists.where((l) => l.id == listId).firstOrNull?.name ??
+        (listId == null ? s.inbox : s.notFound);
     final theme = Theme.of(context);
     return PopScope(
-      canPop: allowPop || (!dirty && !busy),
+      canPop: allowPop || (!dirty && !busy && !failed),
       onPopInvokedWithResult: (p, _) {
         if (!p) close();
       },
@@ -157,8 +238,15 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
+                if (failed) Text(s.saveError),
                 Row(
                   children: [
+                    if (dirty)
+                      IconButton(
+                        tooltip: s.discard,
+                        icon: const Icon(Icons.delete_outline),
+                        onPressed: busy ? null : () => close(discard: true),
+                      ),
                     Expanded(
                       child: TextField(
                         controller: title,
@@ -176,7 +264,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                           ),
                         ),
                         textInputAction: TextInputAction.done,
-                        onChanged: (_) => setState(() {}),
+                        onChanged: (_) => change(() {}),
                         onSubmitted: (_) => submit(),
                       ),
                     ),
@@ -198,7 +286,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                       enabled: !busy,
                       maxLines: 2,
                       decoration: InputDecoration(labelText: s.note),
-                      onChanged: (_) => setState(() {}),
+                      onChanged: (_) => change(() {}),
                     ),
                   ),
                 const SizedBox(height: 8),
@@ -221,7 +309,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                                 : () async {
                                     final v = await pickList(context, lists);
                                     if (v != null && mounted) {
-                                      setState(() {
+                                      change(() {
                                         listId = v.isEmpty ? null : v;
                                         changes = true;
                                       });
@@ -241,7 +329,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                                 : () async {
                                     final v = await pickDueDay(context, due);
                                     if (v != null && mounted) {
-                                      setState(() {
+                                      change(() {
                                         due = v.isEmpty ? null : v;
                                         changes = true;
                                       });
@@ -257,7 +345,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                             selected: important,
                             action: busy
                                 ? null
-                                : () => setState(() {
+                                : () => change(() {
                                     important = !important;
                                     changes = true;
                                   }),
@@ -269,7 +357,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                             selected: day,
                             action: busy
                                 ? null
-                                : () => setState(() {
+                                : () => change(() {
                                     day = !day;
                                     changes = true;
                                   }),
@@ -286,7 +374,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                           _ComposerTool(
                             width: width,
                             icon: Icons.keyboard_arrow_down_rounded,
-                            label: s.close,
+                            label: dirty ? s.keepDraft : s.close,
                             action: busy ? null : close,
                           ),
                         ],

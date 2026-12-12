@@ -238,8 +238,26 @@ abstract class Strings {
   /// No description provided for @searchHint.
   ///
   /// In en, this message translates to:
-  /// **'Task title or note'**
+  /// **'Title, note or step'**
   String get searchHint;
+
+  /// No description provided for @moveUp.
+  ///
+  /// In en, this message translates to:
+  /// **'Move up'**
+  String get moveUp;
+
+  /// No description provided for @moveDown.
+  ///
+  /// In en, this message translates to:
+  /// **'Move down'**
+  String get moveDown;
+
+  /// No description provided for @keepDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get keepDraft;
 
   /// No description provided for @noResults.
   ///

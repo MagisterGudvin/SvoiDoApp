@@ -81,7 +81,16 @@ class StringsRu extends Strings {
   String get search => 'Поиск';
 
   @override
-  String get searchHint => 'Название задачи или заметка';
+  String get searchHint => 'Название, заметка или шаг';
+
+  @override
+  String get moveUp => 'Переместить выше';
+
+  @override
+  String get moveDown => 'Переместить ниже';
+
+  @override
+  String get keepDraft => 'Сохранить черновик';
 
   @override
   String get noResults => 'Ничего не найдено';
