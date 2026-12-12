@@ -11,6 +11,80 @@ import 'package:svoido/features/tasks/local_tasks.dart';
 import 'package:svoido/features/tasks/task.dart';
 
 void main() {
+  testWidgets(
+    'Swipe tasks both ways, undo deletion and reopen a completed task',
+    (tester) async {
+      final db = WorkspaceDatabase(
+        DatabaseConnection(
+          NativeDatabase.memory(setup: configureSqlite),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      final repo = LocalTasks(db);
+      await db.createLocalProfile();
+      await repo.createTask('id', const TaskDraft(title: 'Plan trip'));
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const SvoiDoApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Tasks'));
+      await tester.pumpAndSettle();
+      Future<void> swipe(double fraction) async {
+        final row = find.ancestor(
+          of: find.text('Plan trip'),
+          matching: find.byType(Dismissible),
+        );
+        final distance = tester.getSize(row).width * fraction;
+        await tester.drag(row, Offset(distance, 0));
+        await tester.pumpAndSettle();
+      }
+
+      Future<void> expectUndoTimeout() async {
+        await tester.pump(const Duration(seconds: 4));
+        expect(find.text('Undo'), findsOneWidget);
+        await tester.pump(const Duration(seconds: 1));
+        await tester.pumpAndSettle();
+        expect(find.text('Undo'), findsNothing);
+        expect(find.text('Task deleted'), findsNothing);
+      }
+
+      await swipe(.12);
+      expect((await db.select(db.tasks).getSingle()).completed, false);
+      await swipe(.8);
+      expect((await db.select(db.tasks).getSingle()).completed, true);
+      await tester.tap(find.text('Completed (1)'));
+      await tester.pumpAndSettle();
+      await swipe(.8);
+      expect((await db.select(db.tasks).getSingle()).completed, false);
+      await swipe(-.8);
+      expect((await db.select(db.tasks).getSingle()).deleted, true);
+      expect(find.text('Plan trip'), findsNothing);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect((await db.select(db.tasks).getSingle()).deleted, false);
+      expect(find.text('Plan trip'), findsOneWidget);
+      await tester.tap(find.text('Plan trip'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Delete').last);
+      await tester.pumpAndSettle();
+      await expectUndoTimeout();
+      await repo.setDeleted('id', false);
+      await tester.pumpAndSettle();
+      await swipe(-.8);
+      await expectUndoTimeout();
+      expect((await db.select(db.tasks).getSingle()).deleted, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await db.close();
+    },
+  );
   testWidgets('Can reopen a collapsed task and save its edited details', (
     tester,
   ) async {

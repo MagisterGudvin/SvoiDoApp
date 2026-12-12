@@ -70,3 +70,32 @@ Future<bool> confirmDiscard(BuildContext context) async =>
       ),
     ) ??
     false;
+
+void showTaskUndo(
+  ScaffoldMessengerState messenger,
+  String message,
+  String label,
+  String error,
+  Future<void> Function() undo,
+) {
+  messenger.clearSnackBars();
+  messenger.showSnackBar(
+    SnackBar(
+      content: Text(message),
+      persist: false,
+      duration: const Duration(seconds: 5),
+      action: SnackBarAction(
+        label: label,
+        onPressed: () async {
+          try {
+            await undo();
+          } catch (_) {
+            if (messenger.mounted) {
+              messenger.showSnackBar(SnackBar(content: Text(error)));
+            }
+          }
+        },
+      ),
+    ),
+  );
+}

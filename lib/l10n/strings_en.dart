@@ -375,4 +375,10 @@ class StringsEn extends Strings {
 
   @override
   String get moveListToTrash => 'Move this list and its tasks to the trash?';
+
+  @override
+  String get taskCompleted => 'Task completed';
+
+  @override
+  String get taskReopened => 'Task reopened';
 }

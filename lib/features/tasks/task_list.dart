@@ -302,6 +302,32 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     );
   }
 
+  Future<bool> swipe(TaskItem item, DismissDirection direction) async {
+    final s = context.words;
+    final repo = ref.read(tasksProvider);
+    final delete = direction == DismissDirection.endToStart;
+    Future<void> change(bool undo) => delete
+        ? repo.setDeleted(item.id, !undo)
+        : repo.setCompleted(item.id, undo ? item.completed : !item.completed);
+    final ok = await saveAction(context, () => change(false));
+    if (ok && mounted) {
+      final message = delete
+          ? s.deleted
+          : item.completed
+          ? s.taskReopened
+          : s.taskCompleted;
+      showTaskUndo(
+        ScaffoldMessenger.of(context),
+        message,
+        s.undo,
+        s.saveError,
+        () => change(true),
+      );
+    }
+    // SQLite drives row removal and regrouping, including in search results.
+    return false;
+  }
+
   Widget group(List<TaskItem> items, Map<String, String> names, String today) {
     const radius = Radius.circular(15);
     return SliverPadding(
@@ -311,6 +337,15 @@ class _ViewState extends ConsumerState<TaskListScreen> {
         itemBuilder: (context, index) {
           final item = items[index];
           final first = index == 0, last = index == items.length - 1;
+          final row = _TaskRow(
+            item: item,
+            today: today,
+            listName:
+                widget.scope == TaskScope.list ||
+                    widget.scope == TaskScope.inbox
+                ? null
+                : names[item.draft.listId] ?? context.words.inbox,
+          );
           return TaskCardSurface(
             key: ValueKey(item.id),
             listId: widget.listId,
@@ -318,15 +353,25 @@ class _ViewState extends ConsumerState<TaskListScreen> {
               top: first ? radius : Radius.zero,
               bottom: last ? radius : Radius.zero,
             ),
-            child: _TaskRow(
-              item: item,
-              today: today,
-              listName:
-                  widget.scope == TaskScope.list ||
-                      widget.scope == TaskScope.inbox
-                  ? null
-                  : names[item.draft.listId] ?? context.words.inbox,
-            ),
+            child: item.deleted
+                ? row
+                : Dismissible(
+                    key: ValueKey(item.id),
+                    background: _SwipeHint(
+                      icon: item.completed ? Icons.undo : Icons.check,
+                      label: item.completed
+                          ? context.words.reopen
+                          : context.words.finish,
+                      delete: false,
+                    ),
+                    secondaryBackground: _SwipeHint(
+                      icon: Icons.delete_outline,
+                      label: context.words.remove,
+                      delete: true,
+                    ),
+                    confirmDismiss: (direction) => swipe(item, direction),
+                    child: row,
+                  ),
           );
         },
       ),
@@ -450,6 +495,43 @@ class _TaskRow extends ConsumerWidget {
                 ),
               ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SwipeHint extends StatelessWidget {
+  const _SwipeHint({
+    required this.icon,
+    required this.label,
+    required this.delete,
+  });
+  final IconData icon;
+  final String label;
+  final bool delete;
+  @override
+  Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
+    final ink = delete ? scheme.onErrorContainer : scheme.onPrimaryContainer;
+    return ColoredBox(
+      color: delete ? scheme.errorContainer : scheme.primaryContainer,
+      child: Align(
+        alignment: delete
+            ? AlignmentDirectional.centerEnd
+            : AlignmentDirectional.centerStart,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, color: ink),
+              const SizedBox(width: 8),
+              Flexible(
+                child: Text(label, style: TextStyle(color: ink)),
+              ),
+            ],
+          ),
         ),
       ),
     );

@@ -810,6 +810,18 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Move this list and its tasks to the trash?'**
   String get moveListToTrash;
+
+  /// No description provided for @taskCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Task completed'**
+  String get taskCompleted;
+
+  /// No description provided for @taskReopened.
+  ///
+  /// In en, this message translates to:
+  /// **'Task reopened'**
+  String get taskReopened;
 }
 
 class _StringsDelegate extends LocalizationsDelegate<Strings> {

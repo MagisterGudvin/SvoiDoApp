@@ -116,22 +116,12 @@ class _EditorState extends ConsumerState<_TaskEditor> {
     }
     if (nav.mounted && nav.canPop()) nav.pop();
     if (messenger.mounted) {
-      messenger.showSnackBar(
-        SnackBar(
-          content: Text(s.deleted),
-          action: SnackBarAction(
-            label: s.undo,
-            onPressed: () async {
-              try {
-                await repo.setDeleted(id, false);
-              } catch (_) {
-                if (messenger.mounted) {
-                  messenger.showSnackBar(SnackBar(content: Text(s.saveError)));
-                }
-              }
-            },
-          ),
-        ),
+      showTaskUndo(
+        messenger,
+        s.deleted,
+        s.undo,
+        s.saveError,
+        () => repo.setDeleted(id, false),
       );
     }
   }

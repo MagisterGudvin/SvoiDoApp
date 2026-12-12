@@ -75,7 +75,13 @@ void main() {
       await tester.pumpAndSettle();
       await waitFor(find.byTooltip('Add a task'));
       await waitFor(find.byTooltip('Remove importance'));
-      await tap(find.byTooltip('Complete').first);
+      final row = find
+          .ancestor(
+            of: find.text('Android smoke task'),
+            matching: find.byType(Dismissible),
+          )
+          .first;
+      await tester.drag(row, Offset(tester.getSize(row).width * .75, 0));
       await tester.pumpAndSettle();
       final completed = find.textContaining('Completed (').first;
       await waitFor(completed);
@@ -83,6 +89,12 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Android smoke task'), findsAtLeastNWidgets(1));
       expect(find.byTooltip('Reopen'), findsAtLeastNWidgets(1));
+      await tester.drag(row, Offset(-tester.getSize(row).width * .75, 0));
+      await tester.pumpAndSettle();
+      await waitFor(find.text('Task deleted'));
+      await tap(find.text('Undo'));
+      await waitFor(find.text('Android smoke task'));
+      await waitFor(find.byTooltip('Reopen'));
     },
   );
 }

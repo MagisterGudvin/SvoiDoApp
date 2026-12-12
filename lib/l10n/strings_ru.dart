@@ -375,4 +375,10 @@ class StringsRu extends Strings {
 
   @override
   String get moveListToTrash => 'Переместить список и его задачи в корзину?';
+
+  @override
+  String get taskCompleted => 'Задача выполнена';
+
+  @override
+  String get taskReopened => 'Задача возвращена в работу';
 }
