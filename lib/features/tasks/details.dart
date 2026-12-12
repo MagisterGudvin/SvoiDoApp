@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/common.dart';
@@ -38,11 +39,14 @@ class _EditorState extends ConsumerState<_TaskEditor> {
   late final title = TextEditingController(text: initial.title),
       note = TextEditingController(text: initial.note);
   late String? due = initial.dueDay, day = initial.myDay, list = initial.listId;
+  late String? reminder = initial.reminder, recurrence = initial.recurrence;
   late bool important = initial.important;
   bool busy = false, allowPop = false;
   bool get dirty =>
       title.text != initial.title ||
       note.text != initial.note ||
+      reminder != initial.reminder ||
+      recurrence != initial.recurrence ||
       due != initial.dueDay ||
       day != initial.myDay ||
       list != initial.listId ||
@@ -68,6 +72,8 @@ class _EditorState extends ConsumerState<_TaskEditor> {
       title: title.text,
       note: note.text,
       dueDay: due,
+      reminder: reminder,
+      recurrence: recurrence,
       myDay: day,
       listId: list,
       important: important,
@@ -183,7 +189,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                 children: [
                   IconButton(
                     tooltip: completed ? s.reopen : s.finish,
-                    onPressed: busy
+                    onPressed: busy || dirty
                         ? null
                         : () => saveAction(
                             context,
@@ -265,6 +271,38 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                             : () => setState(() => due = null),
                         icon: const Icon(Icons.close, size: 18),
                       ),
+              ),
+              _DetailLine(
+                icon: Icons.notifications_none,
+                label: reminder == null
+                    ? s.reminder
+                    : reminderLabel(context, reminder!),
+                action: busy || completed
+                    ? null
+                    : () async {
+                        final v = await pickReminder(context, reminder);
+                        if (v != null && mounted) {
+                          setState(() {
+                            reminder = v.isEmpty ? null : v;
+                          });
+                        }
+                      },
+              ),
+              _DetailLine(
+                icon: Icons.repeat,
+                label: recurrence == null
+                    ? s.repeatTask
+                    : repeatLabel(context, recurrence),
+                action: busy || completed
+                    ? null
+                    : () async {
+                        final v = await pickRepeat(context, recurrence);
+                        if (v != null && mounted) {
+                          setState(() {
+                            recurrence = v.isEmpty ? null : v;
+                          });
+                        }
+                      },
               ),
               _DetailLine(
                 icon: Icons.wb_sunny_outlined,

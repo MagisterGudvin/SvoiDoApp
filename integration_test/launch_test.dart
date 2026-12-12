@@ -133,6 +133,29 @@ void main() {
       await tap(find.text('Undo'));
       await waitFor(find.text('Android smoke task'));
       await waitFor(find.byTooltip('Reopen'));
+      await tap(find.byTooltip('Add a task'));
+      await tester.pumpAndSettle();
+      await waitFor(find.byType(TextField));
+      await tester.enterText(find.byType(TextField).first, 'Water plants');
+      await tester.pumpAndSettle();
+      await tap(find.text('Reminder'));
+      await tester.pumpAndSettle();
+      await tap(find.text('In an hour'));
+      await tester.pumpAndSettle();
+      await tap(find.text('Repeat'));
+      await tester.pumpAndSettle();
+      await tap(find.text('Weekly'));
+      await tester.pumpAndSettle();
+      await tap(find.byTooltip('Save task'));
+      await tester.pumpAndSettle();
+      await tap(find.byTooltip('Close'));
+      await tester.pumpAndSettle();
+      await waitFor(find.text('Water plants'));
+      await waitFor(find.textContaining('Weekly', findRichText: true));
+      await tap(find.byTooltip('Complete'));
+      await tester.pumpAndSettle();
+      await waitFor(find.byTooltip('Complete'));
+      await waitFor(find.text('Water plants'));
     },
   );
 }

@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/common.dart';
@@ -60,7 +61,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
   late String? listId = widget.listId;
   late bool important = widget.scope == TaskScope.important,
       day = widget.scope == TaskScope.day;
-  String? due;
+  String? due, reminder, recurrence;
   String id = const Uuid().v4();
   bool busy = false, allowPop = false, noteOpen = false, changes = false;
   bool get dirty =>
@@ -88,6 +89,8 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
         listId = draft.listId;
         important = draft.important;
         due = draft.dueDay;
+        reminder = draft.reminder;
+        recurrence = draft.recurrence;
         day = draft.myDay != null;
         changes = true;
       }
@@ -106,6 +109,8 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     listId: listId,
     important: important,
     dueDay: due,
+    reminder: reminder,
+    recurrence: recurrence,
     myDay: day ? calendarDay(DateTime.now()) : null,
   );
 
@@ -185,6 +190,8 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
         note.clear();
         id = const Uuid().v4();
         due = null;
+        reminder = null;
+        recurrence = null;
         listId = widget.listId;
         important = widget.scope == TaskScope.important;
         day = widget.scope == TaskScope.day;
@@ -293,91 +300,140 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                 Divider(height: 1, color: theme.colorScheme.outlineVariant),
                 LayoutBuilder(
                   builder: (context, constraints) {
-                    final width = (constraints.maxWidth / 6).clamp(48.0, 100.0);
+                    final width =
+                        constraints.maxWidth /
+                        (constraints.maxWidth < 520 ? 4 : 8);
                     return SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
-                      child: Row(
-                        children: [
-                          _ComposerTool(
-                            width: width,
-                            icon: Icons.inventory_2_outlined,
-                            label: s.list,
-                            tooltip: '${s.list} · $name',
-                            selected: listId != null,
-                            action: busy
-                                ? null
-                                : () async {
-                                    final v = await pickList(context, lists);
-                                    if (v != null && mounted) {
-                                      change(() {
-                                        listId = v.isEmpty ? null : v;
-                                        changes = true;
-                                      });
-                                    }
-                                  },
-                          ),
-                          _ComposerTool(
-                            width: width,
-                            icon: Icons.event_outlined,
-                            label: s.due,
-                            tooltip: due == null
-                                ? s.due
-                                : dateLabel(context, due!),
-                            selected: due != null,
-                            action: busy
-                                ? null
-                                : () async {
-                                    final v = await pickDueDay(context, due);
-                                    if (v != null && mounted) {
-                                      change(() {
-                                        due = v.isEmpty ? null : v;
-                                        changes = true;
-                                      });
-                                    }
-                                  },
-                          ),
-                          _ComposerTool(
-                            width: width,
-                            icon: important
-                                ? Icons.star_rounded
-                                : Icons.star_border_rounded,
-                            label: s.important,
-                            selected: important,
-                            action: busy
-                                ? null
-                                : () => change(() {
-                                    important = !important;
-                                    changes = true;
-                                  }),
-                          ),
-                          _ComposerTool(
-                            width: width,
-                            icon: Icons.wb_sunny_outlined,
-                            label: s.day,
-                            selected: day,
-                            action: busy
-                                ? null
-                                : () => change(() {
-                                    day = !day;
-                                    changes = true;
-                                  }),
-                          ),
-                          _ComposerTool(
-                            width: width,
-                            icon: Icons.sticky_note_2_outlined,
-                            label: s.note,
-                            selected: noteOpen || note.text.isNotEmpty,
-                            action: busy
-                                ? null
-                                : () => setState(() => noteOpen = !noteOpen),
-                          ),
-                          _ComposerTool(
-                            width: width,
-                            icon: Icons.keyboard_arrow_down_rounded,
-                            label: dirty ? s.keepDraft : s.close,
-                            action: busy ? null : close,
-                          ),
-                        ],
+                      child: SizedBox(
+                        width: constraints.maxWidth,
+                        child: Wrap(
+                          children: [
+                            _ComposerTool(
+                              width: width,
+                              icon: Icons.inventory_2_outlined,
+                              label: s.list,
+                              tooltip: '${s.list} · $name',
+                              selected: listId != null,
+                              action: busy
+                                  ? null
+                                  : () async {
+                                      final v = await pickList(context, lists);
+                                      if (v != null && mounted) {
+                                        change(() {
+                                          listId = v.isEmpty ? null : v;
+                                          changes = true;
+                                        });
+                                      }
+                                    },
+                            ),
+                            _ComposerTool(
+                              width: width,
+                              icon: Icons.event_outlined,
+                              label: s.due,
+                              tooltip: due == null
+                                  ? s.due
+                                  : dateLabel(context, due!),
+                              selected: due != null,
+                              action: busy
+                                  ? null
+                                  : () async {
+                                      final v = await pickDueDay(context, due);
+                                      if (v != null && mounted) {
+                                        change(() {
+                                          due = v.isEmpty ? null : v;
+                                          changes = true;
+                                        });
+                                      }
+                                    },
+                            ),
+                            _ComposerTool(
+                              width: width,
+                              selected: reminder != null,
+                              icon: Icons.notifications_none,
+                              label: reminder == null
+                                  ? s.reminder
+                                  : reminderLabel(context, reminder!),
+                              action: busy
+                                  ? null
+                                  : () async {
+                                      final v = await pickReminder(
+                                        context,
+                                        reminder,
+                                      );
+                                      if (v != null && mounted) {
+                                        change(() {
+                                          reminder = v.isEmpty ? null : v;
+                                          changes = true;
+                                        });
+                                      }
+                                    },
+                            ),
+                            _ComposerTool(
+                              width: width,
+                              selected: recurrence != null,
+                              icon: Icons.repeat,
+                              label: recurrence == null
+                                  ? s.repeatTask
+                                  : repeatLabel(context, recurrence),
+                              action: busy
+                                  ? null
+                                  : () async {
+                                      final v = await pickRepeat(
+                                        context,
+                                        recurrence,
+                                      );
+                                      if (v != null && mounted) {
+                                        change(() {
+                                          recurrence = v.isEmpty ? null : v;
+                                          changes = true;
+                                        });
+                                      }
+                                    },
+                            ),
+                            _ComposerTool(
+                              width: width,
+                              icon: important
+                                  ? Icons.star_rounded
+                                  : Icons.star_border_rounded,
+                              label: s.important,
+                              selected: important,
+                              action: busy
+                                  ? null
+                                  : () => change(() {
+                                      important = !important;
+                                      changes = true;
+                                    }),
+                            ),
+                            _ComposerTool(
+                              width: width,
+                              icon: Icons.wb_sunny_outlined,
+                              label: s.day,
+                              selected: day,
+                              action: busy
+                                  ? null
+                                  : () => change(() {
+                                      day = !day;
+                                      changes = true;
+                                    }),
+                            ),
+                            _ComposerTool(
+                              width: width,
+                              icon: Icons.sticky_note_2_outlined,
+                              label: s.note,
+                              selected: noteOpen || note.text.isNotEmpty,
+                              action: busy
+                                  ? null
+                                  : () => setState(() => noteOpen = !noteOpen),
+                            ),
+                            _ComposerTool(
+                              width: width,
+                              icon: Icons.keyboard_arrow_down_rounded,
+                              label: dirty ? s.keepDraft : s.close,
+                              action: busy ? null : close,
+                            ),
+                          ],
+                        ),
                       ),
                     );
                   },

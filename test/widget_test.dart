@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,6 +10,66 @@ import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/core/storage/open.dart';
 
 void main() {
+  testWidgets(
+    'Declined notifications leave the task editable, repeat survives a draft',
+    (tester) async {
+      final db = openTestWorkspace();
+      await db.createLocalProfile();
+      final messenger = tester.binding.defaultBinaryMessenger;
+      var allowed = false;
+      messenger.setMockMethodCallHandler(
+        reminderChannel,
+        (call) async => allowed,
+      );
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(reminderChannel, null),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const SvoiDoApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder f) async {
+        await tester.ensureVisible(f);
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.text('Tasks'));
+      await tap(find.byTooltip('Add a task'));
+      await tester.enterText(find.byType(TextField).first, 'Read book');
+      await tester.pumpAndSettle();
+      await tap(find.text('Reminder'));
+      await tap(find.text('In an hour'));
+      expect((await db.select(db.quickDrafts).getSingle()).reminder, isNull);
+      await tap(find.text('Close').last);
+      expect(find.text('Reminder'), findsOneWidget);
+      allowed = true;
+      await tap(find.text('Reminder'));
+      await tap(find.text('In an hour'));
+      await tap(find.text('Repeat'));
+      await tap(find.text('Weekly'));
+      await tap(find.byTooltip('Save draft'));
+      await tap(find.byTooltip('Add a task'));
+      expect(find.text('Weekly'), findsOneWidget);
+      await tap(find.byTooltip('Save task'));
+      await tap(find.byTooltip('Close'));
+      expect(find.textContaining('Weekly', findRichText: true), findsOneWidget);
+      final row = await db.select(db.tasks).getSingle();
+      expect(row.reminder, isNotNull);
+      expect(row.recurrence, 'weekly');
+      await tap(find.text('Read book'));
+      await tap(find.text('Weekly'));
+      await tap(find.text('Does not repeat'));
+      await tap(find.byTooltip('Save'));
+      expect((await db.select(db.tasks).getSingle()).recurrence, isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await db.close();
+    },
+  );
   testWidgets('Can decline the cloud choice and capture two tasks offline', (
     tester,
   ) async {

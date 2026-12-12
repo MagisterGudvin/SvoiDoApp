@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -686,7 +687,10 @@ class _TaskRow extends ConsumerWidget {
                             : null,
                       ),
                     ),
-                    if (draft.dueDay != null || listName != null)
+                    if (draft.dueDay != null ||
+                        listName != null ||
+                        draft.reminder != null ||
+                        draft.recurrence != null)
                       Padding(
                         padding: const EdgeInsets.only(top: 3),
                         child: Wrap(
@@ -699,6 +703,16 @@ class _TaskRow extends ConsumerWidget {
                                 date == today
                                     ? s.today
                                     : dateLabel(context, date),
+                              ),
+                            if (draft.reminder case final time?)
+                              metadata(
+                                Icons.notifications_none,
+                                reminderLabel(context, time),
+                              ),
+                            if (draft.recurrence case final rule?)
+                              metadata(
+                                Icons.repeat,
+                                repeatLabel(context, rule),
                               ),
                             if (listName case final name?)
                               metadata(Icons.list_alt_rounded, name),

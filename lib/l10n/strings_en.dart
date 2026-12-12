@@ -10,6 +10,74 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get dayNames => 'Sun,Mon,Tue,Wed,Thu,Fri,Sat';
+
+  @override
+  String get reminder => 'Reminder';
+
+  @override
+  String get repeatTask => 'Repeat';
+
+  @override
+  String get inHour => 'In an hour';
+
+  @override
+  String get customTime => 'Pick date and time';
+
+  @override
+  String get noReminder => 'No reminder';
+
+  @override
+  String get noRepeat => 'Does not repeat';
+
+  @override
+  String get daily => 'Daily';
+
+  @override
+  String get weekdays => 'Weekdays';
+
+  @override
+  String get weekly => 'Weekly';
+
+  @override
+  String get monthly => 'Monthly';
+
+  @override
+  String get yearly => 'Yearly';
+
+  @override
+  String get chosenDays => 'Choose weekdays';
+
+  @override
+  String get everyDays => 'Every N days';
+
+  @override
+  String get daysCount => 'Days (1–365)';
+
+  @override
+  String get futureTime => 'Choose a future time';
+
+  @override
+  String get enableAlerts =>
+      'Enable notifications for SvoiDo in Android settings.';
+
+  @override
+  String get alarmDelay => 'Android may delay reminders to save battery.';
+
+  @override
+  String get snooze => 'Snooze 10 min';
+
+  @override
+  String get interval => 'Interval';
+
+  @override
+  String get daysUnit => 'days';
+
+  @override
+  String get alarmError =>
+      'Could not update Android reminders. Reopen SvoiDo to retry.';
+
+  @override
   String get suggestions => 'Suggestions';
 
   @override

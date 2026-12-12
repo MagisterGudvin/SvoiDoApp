@@ -8,6 +8,11 @@ report=$(mktemp)
 adb logcat -v brief -s flutter:I AndroidRuntime:E TestRunner:I &
 logcat_pid=$!
 trap 'kill "$logcat_pid" 2>/dev/null || true; rm -f "$report"' EXIT
+# The disposable emulator grants notifications only to the instrumentation build.
+adb shell pm grant app.svoido.android android.permission.POST_NOTIFICATIONS
+timeout 90 adb shell am instrument -w -e class app.svoido.android.ReminderTest \
+  app.svoido.android.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$report"
+grep -Eq '^OK \([1-9][0-9]* tests?\)' "$report"
 timeout 240 adb shell am instrument -w -e class app.svoido.android.MainActivityTest \
   app.svoido.android.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$report"
 # Android can return exit code zero even when the instrumentation failed.

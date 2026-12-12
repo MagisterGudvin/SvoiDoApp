@@ -33,6 +33,8 @@ class TaskDraft {
     this.important = false,
     this.dueDay,
     this.myDay,
+    this.reminder,
+    this.recurrence,
   });
   final String title;
   final String? listId;
@@ -40,6 +42,8 @@ class TaskDraft {
   final bool important;
   final String? dueDay;
   final String? myDay;
+  final String? reminder;
+  final String? recurrence;
 }
 
 class TaskItem {
@@ -66,6 +70,7 @@ typedef PersonalList = ({
 typedef ListGroupItem = ({String id, String name});
 
 abstract interface class TaskRepository {
+  Stream<List<TaskItem>> watchReminders();
   Stream<List<TaskItem>> watchTasks(
     TaskQuery query, {
     TaskSort sort = TaskSort.newest,

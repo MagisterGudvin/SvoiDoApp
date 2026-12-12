@@ -1663,6 +1663,28 @@ class Tasks extends Table with TableInfo<Tasks, Task> {
     $customConstraints: 'NOT NULL DEFAULT FALSE',
     defaultValue: const CustomExpression('FALSE'),
   );
+  static const VerificationMeta _reminderMeta = const VerificationMeta(
+    'reminder',
+  );
+  late final GeneratedColumn<String> reminder = GeneratedColumn<String>(
+    'reminder',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _recurrenceMeta = const VerificationMeta(
+    'recurrence',
+  );
+  late final GeneratedColumn<String> recurrence = GeneratedColumn<String>(
+    'recurrence',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   static const VerificationMeta _dueDayMeta = const VerificationMeta('dueDay');
   late final GeneratedColumn<String> dueDay = GeneratedColumn<String>(
     'due_day',
@@ -1680,6 +1702,18 @@ class Tasks extends Table with TableInfo<Tasks, Task> {
     type: DriftSqlType.string,
     requiredDuringInsert: false,
     $customConstraints: '',
+  );
+  static const VerificationMeta _pausedCopyMeta = const VerificationMeta(
+    'pausedCopy',
+  );
+  late final GeneratedColumn<bool> pausedCopy = GeneratedColumn<bool>(
+    'paused_copy',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT FALSE',
+    defaultValue: const CustomExpression('FALSE'),
   );
   static const VerificationMeta _createdAtMeta = const VerificationMeta(
     'createdAt',
@@ -1713,8 +1747,11 @@ class Tasks extends Table with TableInfo<Tasks, Task> {
     important,
     completed,
     deleted,
+    reminder,
+    recurrence,
     dueDay,
     myDay,
+    pausedCopy,
     createdAt,
     position,
   ];
@@ -1773,6 +1810,18 @@ class Tasks extends Table with TableInfo<Tasks, Task> {
         deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta),
       );
     }
+    if (data.containsKey('reminder')) {
+      context.handle(
+        _reminderMeta,
+        reminder.isAcceptableOrUnknown(data['reminder']!, _reminderMeta),
+      );
+    }
+    if (data.containsKey('recurrence')) {
+      context.handle(
+        _recurrenceMeta,
+        recurrence.isAcceptableOrUnknown(data['recurrence']!, _recurrenceMeta),
+      );
+    }
     if (data.containsKey('due_day')) {
       context.handle(
         _dueDayMeta,
@@ -1783,6 +1832,12 @@ class Tasks extends Table with TableInfo<Tasks, Task> {
       context.handle(
         _myDayMeta,
         myDay.isAcceptableOrUnknown(data['my_day']!, _myDayMeta),
+      );
+    }
+    if (data.containsKey('paused_copy')) {
+      context.handle(
+        _pausedCopyMeta,
+        pausedCopy.isAcceptableOrUnknown(data['paused_copy']!, _pausedCopyMeta),
       );
     }
     if (data.containsKey('created_at')) {
@@ -1836,6 +1891,14 @@ class Tasks extends Table with TableInfo<Tasks, Task> {
         DriftSqlType.bool,
         data['${effectivePrefix}deleted'],
       )!,
+      reminder: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder'],
+      ),
+      recurrence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recurrence'],
+      ),
       dueDay: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}due_day'],
@@ -1844,6 +1907,10 @@ class Tasks extends Table with TableInfo<Tasks, Task> {
         DriftSqlType.string,
         data['${effectivePrefix}my_day'],
       ),
+      pausedCopy: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}paused_copy'],
+      )!,
       createdAt: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}created_at'],
@@ -1872,8 +1939,11 @@ class Task extends DataClass implements Insertable<Task> {
   final bool important;
   final bool completed;
   final bool deleted;
+  final String? reminder;
+  final String? recurrence;
   final String? dueDay;
   final String? myDay;
+  final bool pausedCopy;
   final int createdAt;
   final int position;
   const Task({
@@ -1884,8 +1954,11 @@ class Task extends DataClass implements Insertable<Task> {
     required this.important,
     required this.completed,
     required this.deleted,
+    this.reminder,
+    this.recurrence,
     this.dueDay,
     this.myDay,
+    required this.pausedCopy,
     required this.createdAt,
     required this.position,
   });
@@ -1901,12 +1974,19 @@ class Task extends DataClass implements Insertable<Task> {
     map['important'] = Variable<bool>(important);
     map['completed'] = Variable<bool>(completed);
     map['deleted'] = Variable<bool>(deleted);
+    if (!nullToAbsent || reminder != null) {
+      map['reminder'] = Variable<String>(reminder);
+    }
+    if (!nullToAbsent || recurrence != null) {
+      map['recurrence'] = Variable<String>(recurrence);
+    }
     if (!nullToAbsent || dueDay != null) {
       map['due_day'] = Variable<String>(dueDay);
     }
     if (!nullToAbsent || myDay != null) {
       map['my_day'] = Variable<String>(myDay);
     }
+    map['paused_copy'] = Variable<bool>(pausedCopy);
     map['created_at'] = Variable<int>(createdAt);
     map['position'] = Variable<int>(position);
     return map;
@@ -1923,12 +2003,19 @@ class Task extends DataClass implements Insertable<Task> {
       important: Value(important),
       completed: Value(completed),
       deleted: Value(deleted),
+      reminder: reminder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminder),
+      recurrence: recurrence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recurrence),
       dueDay: dueDay == null && nullToAbsent
           ? const Value.absent()
           : Value(dueDay),
       myDay: myDay == null && nullToAbsent
           ? const Value.absent()
           : Value(myDay),
+      pausedCopy: Value(pausedCopy),
       createdAt: Value(createdAt),
       position: Value(position),
     );
@@ -1947,8 +2034,11 @@ class Task extends DataClass implements Insertable<Task> {
       important: serializer.fromJson<bool>(json['important']),
       completed: serializer.fromJson<bool>(json['completed']),
       deleted: serializer.fromJson<bool>(json['deleted']),
+      reminder: serializer.fromJson<String?>(json['reminder']),
+      recurrence: serializer.fromJson<String?>(json['recurrence']),
       dueDay: serializer.fromJson<String?>(json['due_day']),
       myDay: serializer.fromJson<String?>(json['my_day']),
+      pausedCopy: serializer.fromJson<bool>(json['paused_copy']),
       createdAt: serializer.fromJson<int>(json['created_at']),
       position: serializer.fromJson<int>(json['position']),
     );
@@ -1964,8 +2054,11 @@ class Task extends DataClass implements Insertable<Task> {
       'important': serializer.toJson<bool>(important),
       'completed': serializer.toJson<bool>(completed),
       'deleted': serializer.toJson<bool>(deleted),
+      'reminder': serializer.toJson<String?>(reminder),
+      'recurrence': serializer.toJson<String?>(recurrence),
       'due_day': serializer.toJson<String?>(dueDay),
       'my_day': serializer.toJson<String?>(myDay),
+      'paused_copy': serializer.toJson<bool>(pausedCopy),
       'created_at': serializer.toJson<int>(createdAt),
       'position': serializer.toJson<int>(position),
     };
@@ -1979,8 +2072,11 @@ class Task extends DataClass implements Insertable<Task> {
     bool? important,
     bool? completed,
     bool? deleted,
+    Value<String?> reminder = const Value.absent(),
+    Value<String?> recurrence = const Value.absent(),
     Value<String?> dueDay = const Value.absent(),
     Value<String?> myDay = const Value.absent(),
+    bool? pausedCopy,
     int? createdAt,
     int? position,
   }) => Task(
@@ -1991,8 +2087,11 @@ class Task extends DataClass implements Insertable<Task> {
     important: important ?? this.important,
     completed: completed ?? this.completed,
     deleted: deleted ?? this.deleted,
+    reminder: reminder.present ? reminder.value : this.reminder,
+    recurrence: recurrence.present ? recurrence.value : this.recurrence,
     dueDay: dueDay.present ? dueDay.value : this.dueDay,
     myDay: myDay.present ? myDay.value : this.myDay,
+    pausedCopy: pausedCopy ?? this.pausedCopy,
     createdAt: createdAt ?? this.createdAt,
     position: position ?? this.position,
   );
@@ -2005,8 +2104,15 @@ class Task extends DataClass implements Insertable<Task> {
       important: data.important.present ? data.important.value : this.important,
       completed: data.completed.present ? data.completed.value : this.completed,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
+      reminder: data.reminder.present ? data.reminder.value : this.reminder,
+      recurrence: data.recurrence.present
+          ? data.recurrence.value
+          : this.recurrence,
       dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
       myDay: data.myDay.present ? data.myDay.value : this.myDay,
+      pausedCopy: data.pausedCopy.present
+          ? data.pausedCopy.value
+          : this.pausedCopy,
       createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
       position: data.position.present ? data.position.value : this.position,
     );
@@ -2022,8 +2128,11 @@ class Task extends DataClass implements Insertable<Task> {
           ..write('important: $important, ')
           ..write('completed: $completed, ')
           ..write('deleted: $deleted, ')
+          ..write('reminder: $reminder, ')
+          ..write('recurrence: $recurrence, ')
           ..write('dueDay: $dueDay, ')
           ..write('myDay: $myDay, ')
+          ..write('pausedCopy: $pausedCopy, ')
           ..write('createdAt: $createdAt, ')
           ..write('position: $position')
           ..write(')'))
@@ -2039,8 +2148,11 @@ class Task extends DataClass implements Insertable<Task> {
     important,
     completed,
     deleted,
+    reminder,
+    recurrence,
     dueDay,
     myDay,
+    pausedCopy,
     createdAt,
     position,
   );
@@ -2055,8 +2167,11 @@ class Task extends DataClass implements Insertable<Task> {
           other.important == this.important &&
           other.completed == this.completed &&
           other.deleted == this.deleted &&
+          other.reminder == this.reminder &&
+          other.recurrence == this.recurrence &&
           other.dueDay == this.dueDay &&
           other.myDay == this.myDay &&
+          other.pausedCopy == this.pausedCopy &&
           other.createdAt == this.createdAt &&
           other.position == this.position);
 }
@@ -2069,8 +2184,11 @@ class TasksCompanion extends UpdateCompanion<Task> {
   final Value<bool> important;
   final Value<bool> completed;
   final Value<bool> deleted;
+  final Value<String?> reminder;
+  final Value<String?> recurrence;
   final Value<String?> dueDay;
   final Value<String?> myDay;
+  final Value<bool> pausedCopy;
   final Value<int> createdAt;
   final Value<int> position;
   final Value<int> rowid;
@@ -2082,8 +2200,11 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.important = const Value.absent(),
     this.completed = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.reminder = const Value.absent(),
+    this.recurrence = const Value.absent(),
     this.dueDay = const Value.absent(),
     this.myDay = const Value.absent(),
+    this.pausedCopy = const Value.absent(),
     this.createdAt = const Value.absent(),
     this.position = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2096,8 +2217,11 @@ class TasksCompanion extends UpdateCompanion<Task> {
     this.important = const Value.absent(),
     this.completed = const Value.absent(),
     this.deleted = const Value.absent(),
+    this.reminder = const Value.absent(),
+    this.recurrence = const Value.absent(),
     this.dueDay = const Value.absent(),
     this.myDay = const Value.absent(),
+    this.pausedCopy = const Value.absent(),
     required int createdAt,
     this.position = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -2112,8 +2236,11 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Expression<bool>? important,
     Expression<bool>? completed,
     Expression<bool>? deleted,
+    Expression<String>? reminder,
+    Expression<String>? recurrence,
     Expression<String>? dueDay,
     Expression<String>? myDay,
+    Expression<bool>? pausedCopy,
     Expression<int>? createdAt,
     Expression<int>? position,
     Expression<int>? rowid,
@@ -2126,8 +2253,11 @@ class TasksCompanion extends UpdateCompanion<Task> {
       if (important != null) 'important': important,
       if (completed != null) 'completed': completed,
       if (deleted != null) 'deleted': deleted,
+      if (reminder != null) 'reminder': reminder,
+      if (recurrence != null) 'recurrence': recurrence,
       if (dueDay != null) 'due_day': dueDay,
       if (myDay != null) 'my_day': myDay,
+      if (pausedCopy != null) 'paused_copy': pausedCopy,
       if (createdAt != null) 'created_at': createdAt,
       if (position != null) 'position': position,
       if (rowid != null) 'rowid': rowid,
@@ -2142,8 +2272,11 @@ class TasksCompanion extends UpdateCompanion<Task> {
     Value<bool>? important,
     Value<bool>? completed,
     Value<bool>? deleted,
+    Value<String?>? reminder,
+    Value<String?>? recurrence,
     Value<String?>? dueDay,
     Value<String?>? myDay,
+    Value<bool>? pausedCopy,
     Value<int>? createdAt,
     Value<int>? position,
     Value<int>? rowid,
@@ -2156,8 +2289,11 @@ class TasksCompanion extends UpdateCompanion<Task> {
       important: important ?? this.important,
       completed: completed ?? this.completed,
       deleted: deleted ?? this.deleted,
+      reminder: reminder ?? this.reminder,
+      recurrence: recurrence ?? this.recurrence,
       dueDay: dueDay ?? this.dueDay,
       myDay: myDay ?? this.myDay,
+      pausedCopy: pausedCopy ?? this.pausedCopy,
       createdAt: createdAt ?? this.createdAt,
       position: position ?? this.position,
       rowid: rowid ?? this.rowid,
@@ -2188,11 +2324,20 @@ class TasksCompanion extends UpdateCompanion<Task> {
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
+    if (reminder.present) {
+      map['reminder'] = Variable<String>(reminder.value);
+    }
+    if (recurrence.present) {
+      map['recurrence'] = Variable<String>(recurrence.value);
+    }
     if (dueDay.present) {
       map['due_day'] = Variable<String>(dueDay.value);
     }
     if (myDay.present) {
       map['my_day'] = Variable<String>(myDay.value);
+    }
+    if (pausedCopy.present) {
+      map['paused_copy'] = Variable<bool>(pausedCopy.value);
     }
     if (createdAt.present) {
       map['created_at'] = Variable<int>(createdAt.value);
@@ -2216,8 +2361,11 @@ class TasksCompanion extends UpdateCompanion<Task> {
           ..write('important: $important, ')
           ..write('completed: $completed, ')
           ..write('deleted: $deleted, ')
+          ..write('reminder: $reminder, ')
+          ..write('recurrence: $recurrence, ')
           ..write('dueDay: $dueDay, ')
           ..write('myDay: $myDay, ')
+          ..write('pausedCopy: $pausedCopy, ')
           ..write('createdAt: $createdAt, ')
           ..write('position: $position, ')
           ..write('rowid: $rowid')
@@ -3086,6 +3234,28 @@ class QuickDrafts extends Table with TableInfo<QuickDrafts, QuickDraft> {
     requiredDuringInsert: true,
     $customConstraints: 'NOT NULL',
   );
+  static const VerificationMeta _reminderMeta = const VerificationMeta(
+    'reminder',
+  );
+  late final GeneratedColumn<String> reminder = GeneratedColumn<String>(
+    'reminder',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
+  static const VerificationMeta _recurrenceMeta = const VerificationMeta(
+    'recurrence',
+  );
+  late final GeneratedColumn<String> recurrence = GeneratedColumn<String>(
+    'recurrence',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   static const VerificationMeta _dueDayMeta = const VerificationMeta('dueDay');
   late final GeneratedColumn<String> dueDay = GeneratedColumn<String>(
     'due_day',
@@ -3113,6 +3283,8 @@ class QuickDrafts extends Table with TableInfo<QuickDrafts, QuickDraft> {
     note,
     listId,
     important,
+    reminder,
+    recurrence,
     dueDay,
     inMyDay,
   ];
@@ -3166,6 +3338,18 @@ class QuickDrafts extends Table with TableInfo<QuickDrafts, QuickDraft> {
     } else if (isInserting) {
       context.missing(_importantMeta);
     }
+    if (data.containsKey('reminder')) {
+      context.handle(
+        _reminderMeta,
+        reminder.isAcceptableOrUnknown(data['reminder']!, _reminderMeta),
+      );
+    }
+    if (data.containsKey('recurrence')) {
+      context.handle(
+        _recurrenceMeta,
+        recurrence.isAcceptableOrUnknown(data['recurrence']!, _recurrenceMeta),
+      );
+    }
     if (data.containsKey('due_day')) {
       context.handle(
         _dueDayMeta,
@@ -3209,6 +3393,14 @@ class QuickDrafts extends Table with TableInfo<QuickDrafts, QuickDraft> {
         DriftSqlType.bool,
         data['${effectivePrefix}important'],
       )!,
+      reminder: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reminder'],
+      ),
+      recurrence: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}recurrence'],
+      ),
       dueDay: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}due_day'],
@@ -3235,6 +3427,8 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
   final String note;
   final String? listId;
   final bool important;
+  final String? reminder;
+  final String? recurrence;
   final String? dueDay;
   final bool inMyDay;
   const QuickDraft({
@@ -3243,6 +3437,8 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
     required this.note,
     this.listId,
     required this.important,
+    this.reminder,
+    this.recurrence,
     this.dueDay,
     required this.inMyDay,
   });
@@ -3256,6 +3452,12 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
       map['list_id'] = Variable<String>(listId);
     }
     map['important'] = Variable<bool>(important);
+    if (!nullToAbsent || reminder != null) {
+      map['reminder'] = Variable<String>(reminder);
+    }
+    if (!nullToAbsent || recurrence != null) {
+      map['recurrence'] = Variable<String>(recurrence);
+    }
     if (!nullToAbsent || dueDay != null) {
       map['due_day'] = Variable<String>(dueDay);
     }
@@ -3272,6 +3474,12 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
           ? const Value.absent()
           : Value(listId),
       important: Value(important),
+      reminder: reminder == null && nullToAbsent
+          ? const Value.absent()
+          : Value(reminder),
+      recurrence: recurrence == null && nullToAbsent
+          ? const Value.absent()
+          : Value(recurrence),
       dueDay: dueDay == null && nullToAbsent
           ? const Value.absent()
           : Value(dueDay),
@@ -3290,6 +3498,8 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
       note: serializer.fromJson<String>(json['note']),
       listId: serializer.fromJson<String?>(json['list_id']),
       important: serializer.fromJson<bool>(json['important']),
+      reminder: serializer.fromJson<String?>(json['reminder']),
+      recurrence: serializer.fromJson<String?>(json['recurrence']),
       dueDay: serializer.fromJson<String?>(json['due_day']),
       inMyDay: serializer.fromJson<bool>(json['in_my_day']),
     );
@@ -3303,6 +3513,8 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
       'note': serializer.toJson<String>(note),
       'list_id': serializer.toJson<String?>(listId),
       'important': serializer.toJson<bool>(important),
+      'reminder': serializer.toJson<String?>(reminder),
+      'recurrence': serializer.toJson<String?>(recurrence),
       'due_day': serializer.toJson<String?>(dueDay),
       'in_my_day': serializer.toJson<bool>(inMyDay),
     };
@@ -3314,6 +3526,8 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
     String? note,
     Value<String?> listId = const Value.absent(),
     bool? important,
+    Value<String?> reminder = const Value.absent(),
+    Value<String?> recurrence = const Value.absent(),
     Value<String?> dueDay = const Value.absent(),
     bool? inMyDay,
   }) => QuickDraft(
@@ -3322,6 +3536,8 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
     note: note ?? this.note,
     listId: listId.present ? listId.value : this.listId,
     important: important ?? this.important,
+    reminder: reminder.present ? reminder.value : this.reminder,
+    recurrence: recurrence.present ? recurrence.value : this.recurrence,
     dueDay: dueDay.present ? dueDay.value : this.dueDay,
     inMyDay: inMyDay ?? this.inMyDay,
   );
@@ -3332,6 +3548,10 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
       note: data.note.present ? data.note.value : this.note,
       listId: data.listId.present ? data.listId.value : this.listId,
       important: data.important.present ? data.important.value : this.important,
+      reminder: data.reminder.present ? data.reminder.value : this.reminder,
+      recurrence: data.recurrence.present
+          ? data.recurrence.value
+          : this.recurrence,
       dueDay: data.dueDay.present ? data.dueDay.value : this.dueDay,
       inMyDay: data.inMyDay.present ? data.inMyDay.value : this.inMyDay,
     );
@@ -3345,6 +3565,8 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
           ..write('note: $note, ')
           ..write('listId: $listId, ')
           ..write('important: $important, ')
+          ..write('reminder: $reminder, ')
+          ..write('recurrence: $recurrence, ')
           ..write('dueDay: $dueDay, ')
           ..write('inMyDay: $inMyDay')
           ..write(')'))
@@ -3352,8 +3574,17 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
   }
 
   @override
-  int get hashCode =>
-      Object.hash(scope, title, note, listId, important, dueDay, inMyDay);
+  int get hashCode => Object.hash(
+    scope,
+    title,
+    note,
+    listId,
+    important,
+    reminder,
+    recurrence,
+    dueDay,
+    inMyDay,
+  );
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -3363,6 +3594,8 @@ class QuickDraft extends DataClass implements Insertable<QuickDraft> {
           other.note == this.note &&
           other.listId == this.listId &&
           other.important == this.important &&
+          other.reminder == this.reminder &&
+          other.recurrence == this.recurrence &&
           other.dueDay == this.dueDay &&
           other.inMyDay == this.inMyDay);
 }
@@ -3373,6 +3606,8 @@ class QuickDraftsCompanion extends UpdateCompanion<QuickDraft> {
   final Value<String> note;
   final Value<String?> listId;
   final Value<bool> important;
+  final Value<String?> reminder;
+  final Value<String?> recurrence;
   final Value<String?> dueDay;
   final Value<bool> inMyDay;
   final Value<int> rowid;
@@ -3382,6 +3617,8 @@ class QuickDraftsCompanion extends UpdateCompanion<QuickDraft> {
     this.note = const Value.absent(),
     this.listId = const Value.absent(),
     this.important = const Value.absent(),
+    this.reminder = const Value.absent(),
+    this.recurrence = const Value.absent(),
     this.dueDay = const Value.absent(),
     this.inMyDay = const Value.absent(),
     this.rowid = const Value.absent(),
@@ -3392,6 +3629,8 @@ class QuickDraftsCompanion extends UpdateCompanion<QuickDraft> {
     required String note,
     this.listId = const Value.absent(),
     required bool important,
+    this.reminder = const Value.absent(),
+    this.recurrence = const Value.absent(),
     this.dueDay = const Value.absent(),
     required bool inMyDay,
     this.rowid = const Value.absent(),
@@ -3406,6 +3645,8 @@ class QuickDraftsCompanion extends UpdateCompanion<QuickDraft> {
     Expression<String>? note,
     Expression<String>? listId,
     Expression<bool>? important,
+    Expression<String>? reminder,
+    Expression<String>? recurrence,
     Expression<String>? dueDay,
     Expression<bool>? inMyDay,
     Expression<int>? rowid,
@@ -3416,6 +3657,8 @@ class QuickDraftsCompanion extends UpdateCompanion<QuickDraft> {
       if (note != null) 'note': note,
       if (listId != null) 'list_id': listId,
       if (important != null) 'important': important,
+      if (reminder != null) 'reminder': reminder,
+      if (recurrence != null) 'recurrence': recurrence,
       if (dueDay != null) 'due_day': dueDay,
       if (inMyDay != null) 'in_my_day': inMyDay,
       if (rowid != null) 'rowid': rowid,
@@ -3428,6 +3671,8 @@ class QuickDraftsCompanion extends UpdateCompanion<QuickDraft> {
     Value<String>? note,
     Value<String?>? listId,
     Value<bool>? important,
+    Value<String?>? reminder,
+    Value<String?>? recurrence,
     Value<String?>? dueDay,
     Value<bool>? inMyDay,
     Value<int>? rowid,
@@ -3438,6 +3683,8 @@ class QuickDraftsCompanion extends UpdateCompanion<QuickDraft> {
       note: note ?? this.note,
       listId: listId ?? this.listId,
       important: important ?? this.important,
+      reminder: reminder ?? this.reminder,
+      recurrence: recurrence ?? this.recurrence,
       dueDay: dueDay ?? this.dueDay,
       inMyDay: inMyDay ?? this.inMyDay,
       rowid: rowid ?? this.rowid,
@@ -3462,6 +3709,12 @@ class QuickDraftsCompanion extends UpdateCompanion<QuickDraft> {
     if (important.present) {
       map['important'] = Variable<bool>(important.value);
     }
+    if (reminder.present) {
+      map['reminder'] = Variable<String>(reminder.value);
+    }
+    if (recurrence.present) {
+      map['recurrence'] = Variable<String>(recurrence.value);
+    }
     if (dueDay.present) {
       map['due_day'] = Variable<String>(dueDay.value);
     }
@@ -3482,6 +3735,8 @@ class QuickDraftsCompanion extends UpdateCompanion<QuickDraft> {
           ..write('note: $note, ')
           ..write('listId: $listId, ')
           ..write('important: $important, ')
+          ..write('reminder: $reminder, ')
+          ..write('recurrence: $recurrence, ')
           ..write('dueDay: $dueDay, ')
           ..write('inMyDay: $inMyDay, ')
           ..write('rowid: $rowid')

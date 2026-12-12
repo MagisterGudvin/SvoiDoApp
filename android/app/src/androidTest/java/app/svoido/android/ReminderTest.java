@@ -1,0 +1,63 @@
+package app.svoido.android;
+
+import android.app.Notification;
+import android.app.NotificationManager;
+import android.content.Context;
+import android.content.Intent;
+import android.content.SharedPreferences;
+import android.service.notification.StatusBarNotification;
+import androidx.test.platform.app.InstrumentationRegistry;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.Map;
+import org.json.JSONObject;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class ReminderTest {
+    @Test
+    public void postsRestoredAlarmAndSnoozes() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        SharedPreferences cache = context.getSharedPreferences("scheduled", Context.MODE_PRIVATE);
+        assertTrue("Use a fresh emulator", cache.getAll().isEmpty());
+        Reminders reminders = new Reminders(context);
+        String id = "alarm-test";
+        Map<String,String> row = new HashMap<>();
+        row.put("id", id);
+        row.put("title", "Test reminder");
+        row.put("label", "Reminder");
+        row.put("time", "2020-01-01T10:00");
+        row.put("open", "Open");
+        row.put("finish", "Complete");
+        row.put("snooze", "Snooze");
+        try {
+            reminders.sync(Collections.singletonList(row));
+            assertTrue(reminders.enabled());
+            new ReminderReceiver().onReceive(context, new Intent(Intent.ACTION_BOOT_COMPLETED));
+            NotificationManager manager = context.getSystemService(NotificationManager.class);
+            Notification notification = null;
+            for (int i = 0; i < 120 && notification == null; i++) {
+                Thread.sleep(250);
+                for (StatusBarNotification active : manager.getActiveNotifications()) {
+                    if (id.equals(active.getTag())) notification = active.getNotification();
+                }
+            }
+            assertNotNull("Missing system notification", notification);
+            assertEquals(3, notification.actions.length);
+            assertNotNull(notification.contentIntent);
+            notification.actions[1].actionIntent.send();
+            for (int i = 0; i < 50; i++) {
+                JSONObject saved = new JSONObject(cache.getString(id, "{}"));
+                if (saved.optLong("later") > System.currentTimeMillis() + 540000) {
+                    assertFalse(saved.getBoolean("sent"));
+                    return;
+                }
+                Thread.sleep(100);
+            }
+            fail("Snooze was not scheduled");
+        } finally {
+            reminders.sync(Collections.emptyList());
+            assertFalse(cache.contains(id));
+        }
+    }
+}

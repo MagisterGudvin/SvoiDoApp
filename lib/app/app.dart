@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/reminder_host.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -158,7 +159,11 @@ class SvoiDoApp extends ConsumerWidget {
     final accent =
         ref.watch(appearanceProvider(null)).asData?.value.accent ?? 0;
     final language = profile?.language ?? AppLanguage.system;
+    final router = ref.watch(_routerProvider(profile != null));
     return MaterialApp.router(
+      builder: (context, child) => profile == null
+          ? child!
+          : ReminderHost(router: router, child: child!),
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => context.words.appTitle,
       localizationsDelegates: const [
@@ -174,7 +179,7 @@ class SvoiDoApp extends ConsumerWidget {
         amoled: profile?.theme == DisplayTheme.amoled,
       ),
       themeMode: SvoiDoDesign.mode(profile?.theme),
-      routerConfig: ref.watch(_routerProvider(profile != null)),
+      routerConfig: router,
     );
   }
 }

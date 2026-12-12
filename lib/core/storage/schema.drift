@@ -43,8 +43,11 @@ CREATE TABLE tasks (
   important BOOLEAN NOT NULL DEFAULT FALSE,
   completed BOOLEAN NOT NULL DEFAULT FALSE,
   deleted BOOLEAN NOT NULL DEFAULT FALSE,
+  reminder TEXT,
+  recurrence TEXT,
   due_day TEXT,
   my_day TEXT,
+  paused_copy BOOLEAN NOT NULL DEFAULT FALSE,
   created_at INTEGER NOT NULL,
   position INTEGER NOT NULL DEFAULT 0
 );
@@ -79,6 +82,8 @@ CREATE TABLE quick_drafts (
   note TEXT NOT NULL,
   list_id TEXT,
   important BOOLEAN NOT NULL,
+  reminder TEXT,
+  recurrence TEXT,
   due_day TEXT,
   in_my_day BOOLEAN NOT NULL
 );

@@ -10,6 +10,75 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get dayNames => 'Вс,Пн,Вт,Ср,Чт,Пт,Сб';
+
+  @override
+  String get reminder => 'Напоминание';
+
+  @override
+  String get repeatTask => 'Повтор';
+
+  @override
+  String get inHour => 'Через час';
+
+  @override
+  String get customTime => 'Выбрать дату и время';
+
+  @override
+  String get noReminder => 'Без напоминания';
+
+  @override
+  String get noRepeat => 'Не повторять';
+
+  @override
+  String get daily => 'Ежедневно';
+
+  @override
+  String get weekdays => 'По будням';
+
+  @override
+  String get weekly => 'Еженедельно';
+
+  @override
+  String get monthly => 'Ежемесячно';
+
+  @override
+  String get yearly => 'Ежегодно';
+
+  @override
+  String get chosenDays => 'Выбрать дни недели';
+
+  @override
+  String get everyDays => 'Каждые N дней';
+
+  @override
+  String get daysCount => 'Дни (1–365)';
+
+  @override
+  String get futureTime => 'Укажите время в будущем';
+
+  @override
+  String get enableAlerts =>
+      'Разрешите уведомления SvoiDo в настройках Android.';
+
+  @override
+  String get alarmDelay =>
+      'В режиме энергосбережения Android может задержать напоминание.';
+
+  @override
+  String get snooze => 'Отложить на 10 мин';
+
+  @override
+  String get interval => 'Интервал';
+
+  @override
+  String get daysUnit => 'дн.';
+
+  @override
+  String get alarmError =>
+      'Не удалось обновить напоминания Android. Откройте SvoiDo заново.';
+
+  @override
   String get suggestions => 'Предложения';
 
   @override

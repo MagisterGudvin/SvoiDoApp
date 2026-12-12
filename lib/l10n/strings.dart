@@ -97,6 +97,138 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @dayNames.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun,Mon,Tue,Wed,Thu,Fri,Sat'**
+  String get dayNames;
+
+  /// No description provided for @reminder.
+  ///
+  /// In en, this message translates to:
+  /// **'Reminder'**
+  String get reminder;
+
+  /// No description provided for @repeatTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat'**
+  String get repeatTask;
+
+  /// No description provided for @inHour.
+  ///
+  /// In en, this message translates to:
+  /// **'In an hour'**
+  String get inHour;
+
+  /// No description provided for @customTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick date and time'**
+  String get customTime;
+
+  /// No description provided for @noReminder.
+  ///
+  /// In en, this message translates to:
+  /// **'No reminder'**
+  String get noReminder;
+
+  /// No description provided for @noRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Does not repeat'**
+  String get noRepeat;
+
+  /// No description provided for @daily.
+  ///
+  /// In en, this message translates to:
+  /// **'Daily'**
+  String get daily;
+
+  /// No description provided for @weekdays.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekdays'**
+  String get weekdays;
+
+  /// No description provided for @weekly.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly'**
+  String get weekly;
+
+  /// No description provided for @monthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly'**
+  String get monthly;
+
+  /// No description provided for @yearly.
+  ///
+  /// In en, this message translates to:
+  /// **'Yearly'**
+  String get yearly;
+
+  /// No description provided for @chosenDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose weekdays'**
+  String get chosenDays;
+
+  /// No description provided for @everyDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Every N days'**
+  String get everyDays;
+
+  /// No description provided for @daysCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Days (1–365)'**
+  String get daysCount;
+
+  /// No description provided for @futureTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a future time'**
+  String get futureTime;
+
+  /// No description provided for @enableAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Enable notifications for SvoiDo in Android settings.'**
+  String get enableAlerts;
+
+  /// No description provided for @alarmDelay.
+  ///
+  /// In en, this message translates to:
+  /// **'Android may delay reminders to save battery.'**
+  String get alarmDelay;
+
+  /// No description provided for @snooze.
+  ///
+  /// In en, this message translates to:
+  /// **'Snooze 10 min'**
+  String get snooze;
+
+  /// No description provided for @interval.
+  ///
+  /// In en, this message translates to:
+  /// **'Interval'**
+  String get interval;
+
+  /// No description provided for @daysUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get daysUnit;
+
+  /// No description provided for @alarmError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update Android reminders. Reopen SvoiDo to retry.'**
+  String get alarmError;
+
   /// No description provided for @suggestions.
   ///
   /// In en, this message translates to:

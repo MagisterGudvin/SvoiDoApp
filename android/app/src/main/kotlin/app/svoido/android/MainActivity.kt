@@ -1,5 +1,60 @@
 package app.svoido.android
 
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import io.flutter.embedding.android.FlutterActivity
+import io.flutter.embedding.engine.FlutterEngine
+import io.flutter.plugin.common.MethodChannel
 
-class MainActivity : FlutterActivity()
+class MainActivity : FlutterActivity() {
+    private val reminders by lazy { Reminders(this) }
+    private var request: MethodChannel.Result? = null
+    private var bridge: MethodChannel? = null
+
+    override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
+        super.configureFlutterEngine(flutterEngine)
+        bridge = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/reminders")
+        bridge?.setMethodCallHandler { call, result ->
+            try {
+                when (call.method) {
+                    "permission" -> {
+                        if (Build.VERSION.SDK_INT >= 33 &&
+                            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
+                            request == null) {
+                            request = result
+                            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 81)
+                        } else result.success(reminders.enabled())
+                    }
+                    "sync" -> {
+                        reminders.sync(call.arguments<List<Map<String, String>>>() ?: emptyList())
+                        result.success(null)
+                    }
+                    "consume" -> result.success(reminders.consume(intent))
+                    "restore" -> {
+                        reminders.restore()
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            } catch (_: Exception) {
+                result.error("reminders", "Android reminder operation failed", null)
+            }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        if (intent.hasExtra("alarmId")) bridge?.invokeMethod("incoming", null)
+    }
+
+    override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {
+        super.onRequestPermissionsResult(code, permissions, results)
+        if (code == 81) {
+            request?.success(reminders.enabled())
+            request = null
+        }
+    }
+}

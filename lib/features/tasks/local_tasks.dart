@@ -2,9 +2,12 @@ import 'package:drift/drift.dart';
 import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/features/tasks/task.dart';
 import 'package:uuid/uuid.dart';
+import 'package:svoido/features/tasks/recurrence.dart';
+import 'package:svoido/features/tasks/steps.dart';
 
 class LocalTasks implements TaskRepository {
-  LocalTasks(this.db);
+  LocalTasks(this.db, {this.clock = DateTime.now});
+  final DateTime Function() clock;
   final WorkspaceDatabase db;
 
   static TaskItem _item(Task row) => TaskItem(
@@ -12,6 +15,8 @@ class LocalTasks implements TaskRepository {
     draft: TaskDraft(
       title: row.title,
       note: row.note,
+      reminder: row.reminder,
+      recurrence: row.recurrence,
       listId: row.listId,
       important: row.important,
       dueDay: row.dueDay,
@@ -21,6 +26,13 @@ class LocalTasks implements TaskRepository {
     deleted: row.deleted,
     created: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
   );
+
+  @override
+  Stream<List<TaskItem>> watchReminders() => _inVisibleLists(
+    db.select(db.tasks)..where(
+      (t) => t.reminder.isNotNull() & t.completed.not() & t.deleted.not(),
+    ),
+  ).watch().map((rows) => rows.map(_item).toList());
 
   @override
   Stream<List<TaskItem>> watchTasks(
@@ -103,6 +115,7 @@ class LocalTasks implements TaskRepository {
   }
 
   Selectable<Task> _inVisibleLists(SimpleSelectStatement<Tasks, Task> select) {
+    select.where((t) => t.pausedCopy.not());
     final lists = db.taskLists;
     final query = select.join([
       leftOuterJoin(
@@ -160,7 +173,7 @@ class LocalTasks implements TaskRepository {
        COUNT(*) FILTER (WHERE NOT deleted AND NOT completed AND due_day IS NOT NULL) AS planned,
        COUNT(*) FILTER (WHERE NOT deleted AND completed) AS done,
        COUNT(*) FILTER (WHERE deleted) AS trash
-       FROM tasks WHERE list_id IS NULL OR list_id IN (SELECT id FROM task_lists WHERE NOT deleted)
+       FROM tasks WHERE NOT paused_copy AND (list_id IS NULL OR list_id IN (SELECT id FROM task_lists WHERE NOT deleted))
        GROUP BY list_id
        UNION ALL SELECT NULL, 0, 0, 0, 0, 0, COUNT(*) FROM task_lists WHERE deleted""",
         variables: [Variable(today)],
@@ -205,6 +218,8 @@ class LocalTasks implements TaskRepository {
     'important': draft.important,
     'dueDay': _checkedDate(draft.dueDay),
     'myDay': _checkedDate(draft.myDay),
+    'reminder': draft.reminder,
+    'recurrence': draft.recurrence,
   };
 
   @override
@@ -216,6 +231,8 @@ class LocalTasks implements TaskRepository {
     return TaskDraft(
       title: row.title,
       note: row.note,
+      reminder: row.reminder,
+      recurrence: row.recurrence,
       listId: row.listId,
       important: row.important,
       dueDay: row.dueDay,
@@ -238,6 +255,8 @@ class LocalTasks implements TaskRepository {
             scope: scope,
             title: draft.title,
             note: draft.note,
+            reminder: draft.reminder,
+            recurrence: draft.recurrence,
             listId: draft.listId,
             important: draft.important,
             dueDay: draft.dueDay,
@@ -287,6 +306,8 @@ class LocalTasks implements TaskRepository {
               createdAt: created,
               position: Value(position),
               note: Value(draft.note),
+              reminder: Value(draft.reminder),
+              recurrence: Value(draft.recurrence),
               important: Value(draft.important),
               listId: Value(draft.listId),
               dueDay: Value(draft.dueDay),
@@ -324,6 +345,12 @@ class LocalTasks implements TaskRepository {
             dueDay: changes.containsKey('dueDay')
                 ? Value(draft.dueDay)
                 : const Value.absent(),
+            reminder: changes.containsKey('reminder')
+                ? Value(draft.reminder)
+                : const Value.absent(),
+            recurrence: changes.containsKey('recurrence')
+                ? Value(draft.recurrence)
+                : const Value.absent(),
             myDay: changes.containsKey('myDay')
                 ? Value(draft.myDay)
                 : const Value.absent(),
@@ -348,9 +375,41 @@ class LocalTasks implements TaskRepository {
   );
 
   @override
-  Future<void> setCompleted(String id, bool value) => _writeTask(id, {
-    'completed': value,
-  }, TasksCompanion(completed: Value(value)));
+  Future<void> setCompleted(String id, bool value) => db.transaction(() async {
+    final row = await _inVisibleLists(
+      db.select(db.tasks)..where((t) => t.id.equals(id) & t.deleted.not()),
+    ).getSingle();
+    if (row.completed == value) return;
+    await _writeTask(id, {
+      'completed': value,
+    }, TasksCompanion(completed: Value(value)));
+    if (row.recurrence == null) return;
+    final childId = successorId(id);
+    final child = await (db.select(
+      db.tasks,
+    )..where((t) => t.id.equals(childId))).getSingleOrNull();
+    if (child != null) {
+      // A reopened occurrence keeps its successor's edits, but suspends it.
+      if (!child.completed && !child.deleted && child.pausedCopy == value) {
+        await _writeTask(childId, {
+          'pausedCopy': !value,
+        }, TasksCompanion(pausedCopy: Value(!value)));
+      }
+      return;
+    }
+    if (!value) return;
+    await _insertTask(childId, nextOccurrence(_item(row).draft, clock()));
+    final steps = StepsRepository(db);
+    final source =
+        await (db.select(db.taskSteps)
+              ..where((s) => s.taskId.equals(id) & s.deleted.not())
+              ..orderBy([(s) => OrderingTerm.asc(s.position)]))
+            .get();
+    for (final step in source) {
+      await steps.add(successorId('$childId/${step.id}'), childId, step.title);
+    }
+  });
+
   @override
   Future<void> setImportant(String id, bool value) => _writeTask(id, {
     'important': value,
@@ -410,6 +469,7 @@ class LocalTasks implements TaskRepository {
               ..where(
                 (t) =>
                     t.deleted.not() &
+                    t.pausedCopy.not() &
                     t.completed.not() &
                     (list == null ? t.listId.isNull() : t.listId.equals(list)),
               )
