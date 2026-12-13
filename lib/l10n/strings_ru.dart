@@ -10,6 +10,16 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get sharePreview => 'Создать задачу из текста';
+
+  @override
+  String get sharedSaved => 'Задача создана';
+
+  @override
+  String get shareInvalid =>
+      'Выберите текст или ссылку до 32 000 символов без вложений.';
+
+  @override
   String get widgetSetup => 'Откройте SvoiDo и выберите профиль';
 
   @override

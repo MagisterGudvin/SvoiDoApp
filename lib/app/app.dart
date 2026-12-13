@@ -61,7 +61,7 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
           return _StyledTasks(
             scope,
             compose:
-                scope == TaskScope.day &&
+                (scope == TaskScope.day || scope == TaskScope.inbox) &&
                 state.uri.queryParameters['add'] == '1',
           );
         },

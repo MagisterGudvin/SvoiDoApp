@@ -47,7 +47,13 @@ Future<String?> pickList(BuildContext context, List<PersonalList> lists) =>
     ]);
 
 class QuickTaskComposer extends ConsumerStatefulWidget {
-  const QuickTaskComposer({required this.scope, this.listId, super.key});
+  const QuickTaskComposer({
+    required this.scope,
+    this.listId,
+    this.shared,
+    super.key,
+  });
+  final TaskDraft? shared;
   final TaskScope scope;
   final String? listId;
   @override
@@ -75,7 +81,15 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
   @override
   void initState() {
     super.initState();
-    restore();
+    final shared = widget.shared;
+    if (shared != null) {
+      title.text = shared.title;
+      note.text = shared.note;
+      noteOpen = shared.note.isNotEmpty;
+      loading = false;
+    } else {
+      restore();
+    }
   }
 
   Future<void> restore() async {
@@ -116,6 +130,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
 
   void change(VoidCallback update) {
     setState(update);
+    if (widget.shared != null) return;
     final version = ++revision;
     final draft = dirty ? snapshot() : null;
     final key = scopeKey;
@@ -145,7 +160,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     setState(() => busy = true);
     await pending;
     if (!mounted) return;
-    if (discard || failed) {
+    if (widget.shared == null && (discard || failed)) {
       final ok = await saveAction(
         context,
         () => repo.saveDraft(scopeKey, discard || !dirty ? null : snapshot()),
@@ -179,7 +194,9 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     if (!mounted) return;
     final ok = await saveAction(
       context,
-      () => repo.submitDraft(scopeKey, id, draft),
+      () => widget.shared == null
+          ? repo.submitDraft(scopeKey, id, draft)
+          : repo.createTask(id, draft),
     );
     if (!mounted) return;
     setState(() {
@@ -199,7 +216,13 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
         changes = false;
       }
     });
-    if (ok) focus.requestFocus();
+    if (ok && widget.shared != null) {
+      ScaffoldMessenger.of(context)
+          .showSnackBar(SnackBar(content: Text(context.words.sharedSaved)));
+      await close();
+    } else if (ok) {
+      focus.requestFocus();
+    }
   }
 
   @override
@@ -245,10 +268,18 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                     borderRadius: BorderRadius.circular(2),
                   ),
                 ),
+                if (widget.shared != null)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: Text(
+                      s.sharePreview,
+                      style: theme.textTheme.titleMedium,
+                    ),
+                  ),
                 if (failed) Text(s.saveError),
                 Row(
                   children: [
-                    if (dirty)
+                    if (widget.shared == null && dirty)
                       IconButton(
                         tooltip: s.discard,
                         icon: const Icon(Icons.delete_outline),
@@ -429,7 +460,11 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                             _ComposerTool(
                               width: width,
                               icon: Icons.keyboard_arrow_down_rounded,
-                              label: dirty ? s.keepDraft : s.close,
+                              label: widget.shared != null
+                                  ? s.cancel
+                                  : dirty
+                                  ? s.keepDraft
+                                  : s.close,
                               action: busy ? null : close,
                             ),
                           ],

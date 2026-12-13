@@ -1,0 +1,17 @@
+<shortcuts xmlns:android="http://schemas.android.com/apk/res/android">
+    <shortcut android:shortcutId="task_new" android:shortcutShortLabel="@string/shortcut_new"
+        android:icon="@drawable/shortcut_new">
+        <intent android:action="app.svoido.android.shortcut.new"
+            android:targetPackage="app.svoido.android" android:targetClass="app.svoido.android.MainActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="task_day" android:shortcutShortLabel="@string/day_title"
+        android:icon="@drawable/shortcut_day">
+        <intent android:action="app.svoido.android.shortcut.day"
+            android:targetPackage="app.svoido.android" android:targetClass="app.svoido.android.MainActivity"/>
+    </shortcut>
+    <shortcut android:shortcutId="task_search" android:shortcutShortLabel="@string/shortcut_search"
+        android:icon="@drawable/shortcut_search">
+        <intent android:action="app.svoido.android.shortcut.search"
+            android:targetPackage="app.svoido.android" android:targetClass="app.svoido.android.MainActivity"/>
+    </shortcut>
+</shortcuts>

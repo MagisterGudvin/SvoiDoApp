@@ -54,6 +54,7 @@ class MainActivity : FlutterActivity() {
         bridge?.setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
+                    "taskEntry" -> result.success(TaskEntry.consume(intent))
                     "dayDestination" -> {
                         val target = intent.getStringExtra(DayWidget.NAV)
                         intent.removeExtra(DayWidget.NAV)
@@ -91,7 +92,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.hasExtra("alarmId") || intent.hasExtra(DayWidget.NAV)) bridge?.invokeMethod("incoming", null)
+        if (TaskEntry.accepts(intent) || intent.hasExtra("alarmId") || intent.hasExtra(DayWidget.NAV)) bridge?.invokeMethod("incoming", null)
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {

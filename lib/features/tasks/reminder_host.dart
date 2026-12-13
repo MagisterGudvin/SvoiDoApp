@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/task_entry.dart';
 import 'package:svoido/features/tasks/day_widget.dart';
 
 import 'dart:async';
@@ -62,6 +63,14 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
 
   Future<void> consume() async {
     try {
+      final entry = await reminderChannel.invokeMapMethod<String, String>(
+        'taskEntry',
+      );
+      if (!mounted) return;
+      if (entry != null) {
+        await openTaskEntry(widget.router, entry);
+        return;
+      }
       final target = await reminderChannel.invokeMethod<String>(
         'dayDestination',
       );

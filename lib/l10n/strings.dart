@@ -97,6 +97,24 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @sharePreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a task from text'**
+  String get sharePreview;
+
+  /// No description provided for @sharedSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Task created'**
+  String get sharedSaved;
+
+  /// No description provided for @shareInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose text or a link up to 32,000 characters without attachments.'**
+  String get shareInvalid;
+
   /// No description provided for @widgetSetup.
   ///
   /// In en, this message translates to:

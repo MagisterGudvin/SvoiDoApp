@@ -1,0 +1,4 @@
+<resources>
+    <string name="shortcut_new">New task</string>
+    <string name="shortcut_search">Search</string>
+</resources>

@@ -10,6 +10,16 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get sharePreview => 'Create a task from text';
+
+  @override
+  String get sharedSaved => 'Task created';
+
+  @override
+  String get shareInvalid =>
+      'Choose text or a link up to 32,000 characters without attachments.';
+
+  @override
   String get widgetSetup => 'Open SvoiDo and choose a profile';
 
   @override

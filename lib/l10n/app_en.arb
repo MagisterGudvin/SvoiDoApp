@@ -1,4 +1,7 @@
 {
+  "sharePreview": "Create a task from text",
+  "sharedSaved": "Task created",
+  "shareInvalid": "Choose text or a link up to 32,000 characters without attachments.",
   "widgetSetup": "Open SvoiDo and choose a profile",
   "bytesUnit": "B",
   "kiloUnit": "KB",
