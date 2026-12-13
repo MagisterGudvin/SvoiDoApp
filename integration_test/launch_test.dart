@@ -66,6 +66,14 @@ void main() {
       await tester.pumpAndSettle();
       await tap(find.text('Use app appearance'));
       await tester.pumpAndSettle();
+      await tap(find.text('Separate styles'));
+      await tester.pumpAndSettle();
+      await tap(find.text('Light style'));
+      await tester.pumpAndSettle();
+      await tap(find.byTooltip('Mint'));
+      await tester.pumpAndSettle();
+      await tap(find.text('Dark style'));
+      await tester.pumpAndSettle();
       await tap(find.text('Background'));
       await tester.pumpAndSettle();
       await tap(find.text('Gradients'));

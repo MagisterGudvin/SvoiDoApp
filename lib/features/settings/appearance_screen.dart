@@ -77,26 +77,59 @@ class _AppearanceEditor extends ConsumerStatefulWidget {
   ConsumerState<_AppearanceEditor> createState() => _EditorState();
 }
 
-class _EditorState extends ConsumerState<_AppearanceEditor> {
-  late int accent = widget.initial.accent,
-      pattern = widget.initial.pattern,
-      opacity = widget.initial.opacity;
-  late bool inherit = widget.inherited;
-  late DisplayTheme mode = widget.profileTheme;
-  bool busy = false;
-  late int percent = widget.initial.percent, spacing = widget.initial.spacing;
-  late int? rgb = widget.initial.rgb;
-  late Wall wall = widget.initial.wall;
+class _Draft {
+  _Draft(AppearanceStyle initial)
+    : accent = initial.accent,
+      pattern = initial.pattern,
+      opacity = initial.opacity,
+      rgb = initial.rgb,
+      wall = initial.wall;
+  int accent, pattern, opacity;
+  int? rgb;
+  Wall wall;
   Uint8List? pending;
-  AppearanceStyle get current => AppearanceStyle(
+
+  AppearanceStyle style({
+    int percent = 100,
+    int spacing = 0,
+    AppearanceStyle? light,
+  }) => AppearanceStyle(
     accent: accent,
     pattern: pattern,
     opacity: opacity,
     rgb: rgb,
     wall: wall,
-    percent: widget.listId == null ? percent : 100,
-    spacing: widget.listId == null ? spacing : 0,
+    percent: percent,
+    spacing: spacing,
+    light: light,
   );
+}
+
+class _EditorState extends ConsumerState<_AppearanceEditor> {
+  late bool inherit = widget.inherited;
+  late DisplayTheme mode = widget.profileTheme;
+  bool busy = false;
+  late int percent = widget.initial.percent, spacing = widget.initial.spacing;
+  late bool separate = widget.initial.light != null;
+  late bool editLight = separate && activeLight;
+  bool get activeLight =>
+      mode == DisplayTheme.light ||
+      (mode == DisplayTheme.system &&
+          MediaQuery.platformBrightnessOf(context) == Brightness.light);
+  late _Draft darkDraft = _Draft(widget.initial);
+  late _Draft lightDraft = _Draft(widget.initial.light ?? widget.initial);
+  _Draft get draft => separate && editLight ? lightDraft : darkDraft;
+  AppearanceStyle get current => draft.style();
+
+  void toggleSeparate(bool value) => setState(() {
+    if (value) {
+      lightDraft = _Draft(current)..pending = draft.pending;
+      editLight = activeLight;
+    } else if (editLight) {
+      darkDraft = lightDraft;
+    }
+    separate = value;
+  });
 
   Future<void> background(ThemeData previewTheme) async {
     final result = await Navigator.push<_Selection>(
@@ -107,30 +140,26 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
           child: _BackgroundScreen(
             title: widget.title,
             style: current,
-            bytes: pending,
+            bytes: draft.pending,
           ),
         ),
       ),
     );
     if (result == null || !mounted) return;
     setState(() {
-      wall = result.wall;
-      pattern = result.pattern;
-      pending = result.bytes;
+      draft.wall = result.wall;
+      draft.pattern = result.pattern;
+      draft.pending = result.bytes;
     });
   }
 
   void reset() => setState(() {
     if (widget.listId == null) mode = DisplayTheme.dark;
     inherit = widget.listId != null;
-    accent = 0;
-    rgb = null;
-    pattern = 0;
-    opacity = 88;
+    separate = false;
+    darkDraft = _Draft(const AppearanceStyle());
     percent = 100;
     spacing = 0;
-    wall = defaultWall;
-    pending = null;
   });
 
   Future<void> save() async {
@@ -138,15 +167,25 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
     setState(() => busy = true);
     final store = ref.read(appearanceStoreProvider);
     final id = widget.listId;
-    final style = current;
+    final style = darkDraft.style(
+      percent: id == null ? percent : 100,
+      spacing: id == null ? spacing : 0,
+      light: separate ? lightDraft.style() : null,
+    );
     final photos = ref.read(photosProvider);
-    final oldId = widget.initial.wall.image;
-    final imageId = inherit ? null : style.wall.image;
-    final bytes = pending;
+    final images = inherit ? <String>{} : style.photos;
+    final uploads = <String, Uint8List>{};
+    if (!inherit) {
+      for (final item in [darkDraft, if (separate) lightDraft]) {
+        if (item.wall.image != null && item.pending != null) {
+          uploads[item.wall.image!] = item.pending!;
+        }
+      }
+    }
     final ok = await saveAction(context, () async {
-      if (imageId != null && bytes != null) {
-        await photos.put(imageId, bytes);
-        if (mounted) ref.invalidate(photoProvider(imageId));
+      for (final entry in uploads.entries) {
+        await photos.put(entry.key, entry.value);
+        if (mounted) ref.invalidate(photoProvider(entry.key));
       }
       if (id == null) {
         await store.applyApp(
@@ -159,8 +198,8 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
         await store.set(id, style);
       }
     });
-    final unusedId = ok ? oldId : imageId;
-    if (unusedId != null && oldId != imageId) {
+    final unused = ok ? widget.initial.photos.difference(images) : uploads.keys;
+    for (final unusedId in unused) {
       try {
         if (!await store.usesPhoto(unusedId)) await photos.remove(unusedId);
       } on Exception {
@@ -181,15 +220,12 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
     final global =
         ref.watch(appearanceProvider(null)).asData?.value ??
         const AppearanceStyle();
-    final selected = inherit ? global : current;
-    final brightness = switch (mode) {
-      DisplayTheme.amoled || DisplayTheme.dark => Brightness.dark,
-      DisplayTheme.light => Brightness.light,
-      DisplayTheme.system => MediaQuery.platformBrightnessOf(context),
-    };
+    final light = !inherit && separate ? editLight : activeLight;
+    final selected = inherit ? global.forLight(light) : current;
+    final brightness = light ? Brightness.light : Brightness.dark;
     final previewTheme = SvoiDoDesign.theme(
       brightness,
-      amoled: mode == DisplayTheme.amoled,
+      amoled: !light && mode == DisplayTheme.amoled,
       accent: selected.accent,
       rgb: selected.rgb,
     );
@@ -222,7 +258,7 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
             child: _AppearancePreview(
               title: widget.title,
               style: selected,
-              bytes: inherit ? null : pending,
+              bytes: inherit ? null : draft.pending,
             ),
           ),
         ),
@@ -279,17 +315,36 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
           ),
         ],
         if (!inherit) ...[
+          SwitchListTile.adaptive(
+            contentPadding: EdgeInsets.zero,
+            title: Text(s.separateStyles),
+            subtitle: separate ? Text(s.separateHelp) : null,
+            value: separate,
+            onChanged: busy ? null : toggleSeparate,
+          ),
+          if (separate)
+            Wrap(
+              spacing: 8,
+              children: [
+                for (final lightChoice in [true, false])
+                  ChoiceChip(
+                    label: Text(lightChoice ? s.lightStyle : s.darkStyle),
+                    selected: editLight == lightChoice,
+                    onSelected: (_) => setState(() => editLight = lightChoice),
+                  ),
+              ],
+            ),
           heading(s.accent),
           Wrap(
             children: [
               for (var i = 0; i < accents.length; i++)
                 Semantics(
-                  selected: rgb == null && accent == i,
+                  selected: draft.rgb == null && draft.accent == i,
                   child: IconButton(
                     tooltip: accents[i],
                     onPressed: () => setState(() {
-                      accent = i;
-                      rgb = null;
+                      draft.accent = i;
+                      draft.rgb = null;
                     }),
                     icon: Container(
                       width: 34,
@@ -298,13 +353,13 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
                         color: SvoiDoDesign.accents[i],
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: rgb == null && accent == i
+                          color: draft.rgb == null && draft.accent == i
                               ? theme.colorScheme.onSurface
                               : Colors.transparent,
                           width: 2,
                         ),
                       ),
-                      child: rgb == null && accent == i
+                      child: draft.rgb == null && draft.accent == i
                           ? const Icon(
                               Icons.check_rounded,
                               color: Color(0xff181426),
@@ -315,24 +370,29 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
                   ),
                 ),
               Semantics(
-                selected: rgb != null,
+                selected: draft.rgb != null,
                 child: IconButton(
                   tooltip: s.customAccent,
                   onPressed: () async {
                     final colour = await pickColour(
                       context,
-                      rgb ??
-                          (SvoiDoDesign.accents[accent].toARGB32() & 0xffffff),
+                      draft.rgb ??
+                          (SvoiDoDesign.accents[draft.accent].toARGB32() &
+                              0xffffff),
                     );
-                    if (colour != null && mounted) setState(() => rgb = colour);
+                    if (colour != null && mounted) {
+                      setState(() => draft.rgb = colour);
+                    }
                   },
                   icon: Container(
                     width: 34,
                     height: 34,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: rgb == null ? null : SvoiDoDesign.rgbColour(rgb!),
-                      gradient: rgb != null
+                      color: draft.rgb == null
+                          ? null
+                          : SvoiDoDesign.rgbColour(draft.rgb!),
+                      gradient: draft.rgb != null
                           ? null
                           : const SweepGradient(
                               colors: [
@@ -345,7 +405,7 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
                               ],
                             ),
                       border: Border.all(
-                        color: rgb == null
+                        color: draft.rgb == null
                             ? Colors.transparent
                             : theme.colorScheme.onSurface,
                         width: 2,
@@ -355,8 +415,9 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
                       Icons.colorize,
                       size: 18,
                       color:
-                          rgb != null &&
-                              SvoiDoDesign.rgbColour(rgb!).computeLuminance() >
+                          draft.rgb != null &&
+                              SvoiDoDesign.rgbColour(draft.rgb!)
+                                      .computeLuminance() >
                                   .35
                           ? Colors.black
                           : Colors.white,
@@ -366,9 +427,9 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
               ),
             ],
           ),
-          if (rgb != null)
+          if (draft.rgb != null)
             Text(
-              '${hexLabel(rgb!)} · ${s.colourNote}',
+              '${hexLabel(draft.rgb!)} · ${s.colourNote}',
               style: theme.textTheme.bodySmall,
             ),
           const SizedBox(height: 12),
@@ -384,7 +445,7 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
                   child: Wallpaper(
                     style: selected,
                     compact: true,
-                    photo: pending,
+                    photo: draft.pending,
                   ),
                 ),
               ),
@@ -395,7 +456,7 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
             onTap: busy ? null : () => background(previewTheme),
           ),
           if (selected.wall.image case final imageId?)
-            if (pending == null &&
+            if (draft.pending == null &&
                 ref.watch(photoProvider(imageId)).hasValue &&
                 ref.watch(photoProvider(imageId)).asData?.value == null)
               Text(
@@ -407,18 +468,18 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
             children: [
               Expanded(
                 child: Slider(
-                  value: opacity.toDouble(),
+                  value: draft.opacity.toDouble(),
                   min: 55,
                   max: 100,
                   divisions: 45,
-                  label: '$opacity%',
+                  label: '${draft.opacity}%',
                   semanticFormatterCallback: (n) => '${n.round()}%',
-                  onChanged: (v) => setState(() => opacity = v.round()),
+                  onChanged: (v) => setState(() => draft.opacity = v.round()),
                 ),
               ),
               SizedBox(
                 width: 48,
-                child: Text('$opacity%', textAlign: TextAlign.end),
+                child: Text('${draft.opacity}%', textAlign: TextAlign.end),
               ),
             ],
           ),

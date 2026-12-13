@@ -98,7 +98,11 @@ class _StyledTasks extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = listId ?? 'view/${scope.name}';
-    final style = ref.watch(appearanceProvider(id)).asData?.value;
+    final style = ref
+        .watch(appearanceProvider(id))
+        .asData
+        ?.value
+        .forLight(Theme.of(context).brightness == Brightness.light);
     final app = Theme.of(context);
     final amoled =
         ref.watch(profileProvider).asData?.value?.theme == DisplayTheme.amoled;
@@ -186,8 +190,8 @@ class SvoiDoApp extends ConsumerWidget {
       locale: language == AppLanguage.system ? null : Locale(language.name),
       theme: SvoiDoDesign.theme(
         Brightness.light,
-        accent: style.accent,
-        rgb: style.rgb,
+        accent: style.forLight(true).accent,
+        rgb: style.forLight(true).rgb,
       ),
       darkTheme: SvoiDoDesign.theme(
         Brightness.dark,

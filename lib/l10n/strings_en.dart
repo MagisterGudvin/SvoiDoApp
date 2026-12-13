@@ -10,6 +10,19 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get separateStyles => 'Separate styles';
+
+  @override
+  String get separateHelp =>
+      'Choose colours, background and opacity for each theme. Turning this off applies the selected style to both themes.';
+
+  @override
+  String get lightStyle => 'Light style';
+
+  @override
+  String get darkStyle => 'Dark style';
+
+  @override
   String get iconSet => 'Icons';
 
   @override

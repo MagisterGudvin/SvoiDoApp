@@ -1,4 +1,8 @@
 {
+  "separateStyles": "Separate styles",
+  "separateHelp": "Choose colours, background and opacity for each theme. Turning this off applies the selected style to both themes.",
+  "lightStyle": "Light style",
+  "darkStyle": "Dark style",
   "iconSet": "Icons",
   "emojiSet": "Emoji",
   "iconSearch": "Search icons and emoji",

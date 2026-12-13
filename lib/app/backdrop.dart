@@ -16,7 +16,11 @@ class DayBackdrop extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final style =
-        ref.watch(appearanceProvider(listId)).asData?.value ??
+        ref
+            .watch(appearanceProvider(listId))
+            .asData
+            ?.value
+            .forLight(Theme.of(context).brightness == Brightness.light) ??
         const AppearanceStyle();
     return Wallpaper(style: style, child: child);
   }
@@ -35,7 +39,11 @@ class TaskCardSurface extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final style =
-        ref.watch(appearanceProvider(listId)).asData?.value ??
+        ref
+            .watch(appearanceProvider(listId))
+            .asData
+            ?.value
+            .forLight(Theme.of(context).brightness == Brightness.light) ??
         const AppearanceStyle();
     final colors = Theme.of(context).colorScheme;
     return Material(

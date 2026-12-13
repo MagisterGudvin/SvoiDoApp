@@ -10,6 +10,19 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get separateStyles => 'Раздельное оформление';
+
+  @override
+  String get separateHelp =>
+      'Свои цвета, фон и прозрачность для каждой темы. При отключении выбранный вариант применится к обеим темам.';
+
+  @override
+  String get lightStyle => 'Светлый вариант';
+
+  @override
+  String get darkStyle => 'Тёмный вариант';
+
+  @override
   String get iconSet => 'Значки';
 
   @override

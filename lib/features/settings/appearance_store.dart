@@ -29,6 +29,7 @@ class AppearanceStyle {
     this.wall = defaultWall,
     this.percent = 100,
     this.spacing = 0,
+    this.light,
   });
   final int accent;
   final int pattern;
@@ -36,12 +37,24 @@ class AppearanceStyle {
   final int? rgb;
   final Wall wall;
   final int percent, spacing;
+  // The original style is shared until a light override is saved.
+  final AppearanceStyle? light;
+  AppearanceStyle forLight(bool enabled) => enabled ? light ?? this : this;
+  Set<String> get photos => {?wall.image, ?light?.wall.image};
   int get motif => wall.motif >= 6 ? wall.motif : pattern;
   Map<String, Object?> get visual => {
     'rgb': rgb,
     ...wall.fields,
     'percent': percent,
     'spacing': spacing,
+    if (light case final variant?)
+      'light': {
+        'accent': variant.accent,
+        'pattern': variant.pattern,
+        'opacity': variant.opacity,
+        'rgb': variant.rgb,
+        ...variant.wall.fields,
+      },
   };
 
   @override
@@ -53,11 +66,12 @@ class AppearanceStyle {
       rgb == other.rgb &&
       wall == other.wall &&
       percent == other.percent &&
-      spacing == other.spacing;
+      spacing == other.spacing &&
+      light == other.light;
 
   @override
   int get hashCode =>
-      Object.hash(accent, pattern, opacity, rgb, wall, percent, spacing);
+      Object.hash(accent, pattern, opacity, rgb, wall, percent, spacing, light);
 }
 
 class AppearanceStore {
@@ -71,6 +85,35 @@ class AppearanceStore {
       ? listId
       : 'list/$listId';
 
+  AppearanceStyle? _light(String? raw) {
+    if (raw == null) return null;
+    try {
+      final data = jsonDecode(raw)['light'];
+      if (data is! Map<String, dynamic>) return null;
+      final accent = data['accent'] as int;
+      final pattern = data['pattern'] as int;
+      final opacity = data['opacity'] as int;
+      if (accent < 0 ||
+          accent > 5 ||
+          pattern < 0 ||
+          pattern > 5 ||
+          opacity < 55 ||
+          opacity > 100) {
+        return null;
+      }
+      final visual = readVisual(jsonEncode(data));
+      return AppearanceStyle(
+        accent: accent,
+        pattern: pattern,
+        opacity: opacity,
+        rgb: visual.rgb,
+        wall: visual.wall,
+      );
+    } on Object {
+      return null;
+    }
+  }
+
   AppearanceStyle _style(AppearanceSetting? row) {
     if (row == null) return const AppearanceStyle();
     final visual = readVisual(row.visual);
@@ -82,12 +125,13 @@ class AppearanceStore {
       wall: visual.wall,
       percent: visual.percent,
       spacing: visual.spacing,
+      light: _light(row.visual),
     );
   }
 
   Future<bool> usesPhoto(String id) async {
     final rows = await db.select(db.appearanceSettings).get();
-    return rows.any((row) => _style(row).wall.image == id);
+    return rows.any((row) => _style(row).photos.contains(id));
   }
 
   Stream<AppearanceStyle> watch(String? listId) {

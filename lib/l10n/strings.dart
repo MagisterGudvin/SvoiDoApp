@@ -97,6 +97,30 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @separateStyles.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate styles'**
+  String get separateStyles;
+
+  /// No description provided for @separateHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose colours, background and opacity for each theme. Turning this off applies the selected style to both themes.'**
+  String get separateHelp;
+
+  /// No description provided for @lightStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Light style'**
+  String get lightStyle;
+
+  /// No description provided for @darkStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Dark style'**
+  String get darkStyle;
+
   /// No description provided for @iconSet.
   ///
   /// In en, this message translates to:
