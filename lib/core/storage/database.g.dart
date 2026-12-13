@@ -4571,6 +4571,10 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'tasks_by_due',
     'CREATE INDEX tasks_by_due ON tasks (deleted, due_day)',
   );
+  late final Index tasksByPage = Index(
+    'tasks_by_page',
+    'CREATE INDEX tasks_by_page ON tasks (deleted, completed, created_at DESC, position, id)',
+  );
   late final Index tasksByDay = Index(
     'tasks_by_day',
     'CREATE INDEX tasks_by_day ON tasks (deleted, my_day)',
@@ -4596,6 +4600,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     tasks,
     tasksByList,
     tasksByDue,
+    tasksByPage,
     tasksByDay,
     syncOperations,
     taskSteps,

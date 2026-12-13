@@ -1,9 +1,10 @@
 import 'package:drift/drift.dart';
+import 'package:flutter/foundation.dart' show listEquals;
 import 'package:svoido/core/storage/database.dart';
-import 'package:svoido/features/tasks/task.dart';
-import 'package:uuid/uuid.dart';
 import 'package:svoido/features/tasks/recurrence.dart';
 import 'package:svoido/features/tasks/steps.dart';
+import 'package:svoido/features/tasks/task.dart';
+import 'package:uuid/uuid.dart';
 
 class LocalTasks implements TaskRepository {
   LocalTasks(this.db, {this.clock = DateTime.now});
@@ -32,7 +33,7 @@ class LocalTasks implements TaskRepository {
     db.select(db.tasks)..where(
       (t) => t.reminder.isNotNull() & t.completed.not() & t.deleted.not(),
     ),
-  ).watch().map((rows) => rows.map(_item).toList());
+  ).watch().distinct(listEquals).map((rows) => rows.map(_item).toList());
 
   @override
   Stream<List<TaskItem>> watchTasks(
@@ -111,6 +112,7 @@ class LocalTasks implements TaskRepository {
     select.limit(query.limit);
     return _inVisibleLists(select)
         .watch()
+        .distinct(listEquals)
         .map((rows) => rows.map(_item).toList(growable: false));
   }
 
@@ -131,6 +133,7 @@ class LocalTasks implements TaskRepository {
   Stream<TaskItem?> watchTask(String id) =>
       _inVisibleLists(db.select(db.tasks)..where((t) => t.id.equals(id)))
           .watchSingleOrNull()
+          .distinct()
           .map((t) => t == null ? null : _item(t));
 
   @override
@@ -203,16 +206,8 @@ class LocalTasks implements TaskRepository {
     return day;
   }
 
-  String _name(String input, int limit) {
-    final name = input.trim();
-    if (name.isEmpty || name.length > limit) {
-      throw const FormatException('name');
-    }
-    return name;
-  }
-
   Map<String, Object?> _fields(TaskDraft draft) => {
-    'title': _name(draft.title, 500),
+    'title': checkedName(draft.title, 500),
     'note': draft.note,
     'listId': draft.listId,
     'important': draft.important,
@@ -284,7 +279,15 @@ class LocalTasks implements TaskRepository {
     final existing = await (db.select(
       db.tasks,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
-    if (existing != null) return;
+    if (existing != null) {
+      final current = _fields(_item(existing).draft);
+      if (existing.deleted ||
+          existing.pausedCopy ||
+          _fields(draft).entries.any((e) => current[e.key] != e.value)) {
+        throw TaskConflict();
+      }
+      return;
+    }
     final created = batchTime ?? DateTime.now().millisecondsSinceEpoch;
     final fields = _fields(draft);
     await _requireVisibleList(draft.listId);
@@ -323,6 +326,16 @@ class LocalTasks implements TaskRepository {
         final baseline = _fields(original);
         final changes = _fields(draft)..removeWhere((k, v) => v == baseline[k]);
         if (changes.isEmpty) return;
+        final row = await _inVisibleLists(
+          db.select(db.tasks)..where((t) => t.id.equals(id) & t.deleted.not()),
+        ).getSingleOrNull();
+        if (row == null) throw TaskConflict();
+        final current = _fields(_item(row).draft);
+        changes.removeWhere((k, v) => current[k] == v);
+        if (changes.isEmpty) return;
+        if (changes.keys.any((key) => current[key] != baseline[key])) {
+          throw TaskConflict();
+        }
         if (changes.containsKey('listId')) {
           await _requireVisibleList(draft.listId);
         }
@@ -547,7 +560,7 @@ class LocalTasks implements TaskRepository {
     String? groupId, {
     List<String> initialTasks = const [],
   }) => db.transaction(() async {
-    final title = _name(name, 160);
+    final title = checkedName(name, 160);
     final id = const Uuid().v4();
     final maxPosition = db.taskLists.position.max();
     final last = await (db.selectOnly(
@@ -594,7 +607,7 @@ class LocalTasks implements TaskRepository {
     String symbol,
     String? groupId,
   ) async {
-    final title = _name(name, 160);
+    final title = checkedName(name, 160);
     final changes = <String, Object?>{
       if (title != original.name) 'name': title,
       if (symbol != original.symbol) 'symbol': symbol,
@@ -630,7 +643,7 @@ class LocalTasks implements TaskRepository {
 
   @override
   Future<void> renameGroup(String id, String name) async {
-    final title = _name(name, 160);
+    final title = checkedName(name, 160);
     await db.recordChange(
       entityType: 'group',
       entityId: id,
@@ -647,7 +660,7 @@ class LocalTasks implements TaskRepository {
 
   @override
   Future<String> createGroup(String name) async {
-    final title = _name(name, 160);
+    final title = checkedName(name, 160);
     final id = const Uuid().v4();
     await db.recordChange(
       entityType: 'group',

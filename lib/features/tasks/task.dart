@@ -1,3 +1,15 @@
+class TaskConflict extends StateError {
+  TaskConflict() : super('task_changed');
+}
+
+String checkedName(String input, int limit) {
+  final name = input.trim();
+  if (name.isEmpty || name.runes.length > limit || name.contains('\u0000')) {
+    throw const FormatException('name');
+  }
+  return name;
+}
+
 enum TaskSort { newest, important, due, title, day, manual, suggestions }
 
 enum TaskAction { complete, reopen, important, unmark, today, trash, restore }

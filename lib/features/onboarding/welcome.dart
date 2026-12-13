@@ -53,8 +53,10 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 32),
                             const Spacer(flex: 4),
-                            if (!loading)
-                              FilledButton(
+                            // Reserve the action's measured height during cold start.
+                            Visibility.maintain(
+                              visible: !loading,
+                              child: FilledButton(
                                 style: FilledButton.styleFrom(
                                   padding: const EdgeInsets.symmetric(
                                     horizontal: 20,
@@ -63,9 +65,12 @@ class WelcomeScreen extends StatelessWidget {
                                   backgroundColor: const Color(0xffb7aaff),
                                   foregroundColor: const Color(0xff161026),
                                 ),
-                                onPressed: () => context.go('/welcome/profile'),
-                                child: Text(s.getStarted),
+                                onPressed: loading
+                                    ? null
+                                    : () => context.go('/welcome/profile'),
+                                child: Text(loading ? ' ' : s.getStarted),
                               ),
+                            ),
                           ],
                         ),
                       ),

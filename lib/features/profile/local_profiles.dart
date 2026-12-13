@@ -10,6 +10,14 @@ class LocalProfiles implements ProfileRepository {
   Stream<LocalProfile?> watch() => db
       .select(db.localIdentity)
       .watchSingleOrNull()
+      // Journal sequence numbers change on every local write.
+      .distinct(
+        (a, b) =>
+            a?.profileId == b?.profileId &&
+            a?.displayName == b?.displayName &&
+            a?.theme == b?.theme &&
+            a?.language == b?.language,
+      )
       .map(
         (row) => row == null
             ? null

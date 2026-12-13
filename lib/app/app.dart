@@ -146,7 +146,11 @@ class SvoiDoApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(profileProvider);
-    if (!session.hasValue) {
+    final appearance = !session.hasValue
+        ? null
+        : ref.watch(appearanceProvider(null));
+    if (!session.hasValue ||
+        (appearance != null && !appearance.hasValue && appearance.isLoading)) {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: SvoiDoDesign.theme(Brightness.dark),
@@ -178,12 +182,14 @@ class SvoiDoApp extends ConsumerWidget {
       );
     }
     final profile = session.asData?.value;
-    final style =
-        ref.watch(appearanceProvider(null)).asData?.value ??
-        const AppearanceStyle();
+    final style = appearance?.asData?.value ?? const AppearanceStyle();
     final language = profile?.language ?? AppLanguage.system;
     final router = ref.watch(_routerProvider(profile != null));
     return MaterialApp.router(
+      themeAnimationDuration: MediaQuery.disableAnimationsOf(context)
+          ? Duration.zero
+          : SvoiDoDesign.motion,
+      themeAnimationCurve: SvoiDoDesign.easing,
       builder: (context, child) => profile == null
           ? child!
           : ReadingLayout.apply(

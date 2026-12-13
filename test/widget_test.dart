@@ -1,16 +1,79 @@
-import 'package:svoido/features/profile/yandex_screen.dart';
-import 'package:svoido/features/tasks/schedule_picker.dart';
+import 'dart:async';
+
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/app.dart';
+import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/core/storage/open.dart';
+import 'package:svoido/features/profile/profile.dart';
+import 'package:svoido/features/profile/yandex_screen.dart';
+import 'package:svoido/features/tasks/local_tasks.dart';
+import 'package:svoido/features/tasks/schedule_picker.dart';
+import 'package:svoido/features/tasks/task.dart';
 
 void main() {
+  testWidgets('Brand stays at the same height when onboarding becomes ready', (
+    t,
+  ) async {
+    final session = StreamController<LocalProfile?>();
+    final db = openTestWorkspace();
+    addTearDown(db.close);
+    addTearDown(session.close);
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          profileProvider.overrideWith((ref) => session.stream),
+        ],
+        child: const SvoiDoApp(),
+      ),
+    );
+    final loading = t.getCenter(find.byType(BrandMark));
+    session.add(null);
+    await t.pumpAndSettle();
+    expect(find.text('Get started'), findsOneWidget);
+    expect(t.getCenter(find.byType(BrandMark)), loading);
+  });
+  testWidgets('Double submit in a step dialog must not close task details', (
+    t,
+  ) async {
+    final db = openTestWorkspace();
+    await db.createLocalProfile();
+    await LocalTasks(db).createTask('x', const TaskDraft(title: 'Task x'));
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const SvoiDoApp(),
+      ),
+    );
+    await t.pumpAndSettle();
+    Future<void> tap(Finder f) async {
+      await t.ensureVisible(f);
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+
+    await tap(find.text('Tasks'));
+    await tap(find.text('Task x'));
+    await tap(find.text('Add a step'));
+    await t.enterText(find.byType(TextFormField).last, 'A step');
+    await t.pump();
+    final button = find.widgetWithText(FilledButton, 'Save');
+    final point = t.getCenter(button);
+    await t.tap(button);
+    await t.tapAt(point);
+    await t.pumpAndSettle();
+    expect(find.text('Add a step'), findsOneWidget);
+    expect(await db.select(db.taskSteps).get(), hasLength(1));
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pump();
+    await db.close();
+  });
   testWidgets(
     'Cold start shows the brand without onboarding controls or a spinner',
     (tester) async {

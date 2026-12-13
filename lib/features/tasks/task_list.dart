@@ -121,15 +121,9 @@ class _ViewState extends ConsumerState<TaskListScreen> {
   }
 
   void openComposer() {
-    showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      isDismissible: false,
-      enableDrag: false,
-      showDragHandle: false,
-      builder: (_) =>
-          QuickTaskComposer(scope: widget.scope, listId: widget.listId),
+    showComposer(
+      context,
+      QuickTaskComposer(scope: widget.scope, listId: widget.listId),
     );
   }
 
@@ -286,9 +280,6 @@ class _ViewState extends ConsumerState<TaskListScreen> {
           floatingActionButton: canCreate && !selecting && !suggesting
               ? FloatingActionButton(
                   tooltip: s.addTask,
-                  shape: const CircleBorder(),
-                  foregroundColor: theme.colorScheme.onPrimary,
-                  backgroundColor: theme.colorScheme.primary,
                   onPressed: openComposer,
                   child: const Icon(Icons.add_rounded, size: 31),
                 )
@@ -548,7 +539,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     String today, {
     bool more = false,
   }) {
-    const radius = Radius.circular(15);
+    const radius = SvoiDoDesign.cardCorner;
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: 12),
       sliver: SliverList.builder(
@@ -612,6 +603,9 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                 ? row
                 : Dismissible(
                     key: ValueKey(item.id),
+                    movementDuration: MediaQuery.disableAnimationsOf(context)
+                        ? Duration.zero
+                        : SvoiDoDesign.motion,
                     background: _SwipeHint(
                       icon: item.completed ? Icons.undo : Icons.check,
                       label: item.completed

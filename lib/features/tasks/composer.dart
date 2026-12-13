@@ -47,6 +47,18 @@ Future<String?> pickList(BuildContext context, List<PersonalList> lists) =>
       for (final l in lists) (value: l.id, label: l.name),
     ]);
 
+Future<void> showComposer(BuildContext context, QuickTaskComposer composer) =>
+    showModalBottomSheet<void>(
+      context: context,
+      sheetAnimationStyle: SvoiDoDesign.sheetMotion(context),
+      isScrollControlled: true,
+      useSafeArea: true,
+      isDismissible: false,
+      enableDrag: false,
+      showDragHandle: false,
+      builder: (_) => composer,
+    );
+
 class QuickTaskComposer extends ConsumerStatefulWidget {
   const QuickTaskComposer({
     required this.scope,

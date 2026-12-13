@@ -45,6 +45,14 @@ void main() {
     await a.close();
     await b.close();
   });
+  test('Long emoji step survives backup and restore', () async {
+    final text = '🌙' * 500;
+    await StepsRepository(a).rename('s', text);
+    final backup = await DataTransfer(a).export(csv: false);
+    final target = DataTransfer(b);
+    await target.apply(await target.preview(backup));
+    expect((await b.select(b.taskSteps).getSingle()).title, text);
+  });
   for (final csv in [false, true]) {
     test(
       'Transfer via ${csv ? 'CSV' : 'JSON'} preserves references, rejects repeats',

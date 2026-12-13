@@ -1472,6 +1472,12 @@ abstract class Strings {
   /// **'Could not open your local data.'**
   String get storageError;
 
+  /// No description provided for @taskConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'This task has changed. Copy your edits and reopen it.'**
+  String get taskConflict;
+
   /// No description provided for @saveError.
   ///
   /// In en, this message translates to:

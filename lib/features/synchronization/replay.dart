@@ -33,7 +33,8 @@ void validatePatch(String type, Map<String, dynamic> data) {
         _require(
           v is String &&
               v.trim().isNotEmpty &&
-              v.length <= (k == 'title' ? 500 : 160),
+              !v.contains('\u0000') &&
+              v.runes.length <= (k == 'title' ? 500 : 160),
         );
       case 'symbol':
         _require(v is String && v.length <= 256);

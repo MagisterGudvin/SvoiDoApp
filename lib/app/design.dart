@@ -8,6 +8,16 @@ extension SvoiDoStrings on BuildContext {
 }
 
 class SvoiDoDesign {
+  static const controlRadius = BorderRadius.all(Radius.circular(14));
+  static const cardCorner = Radius.circular(16);
+  static const panelCorner = Radius.circular(22);
+  static const motion = Duration(milliseconds: 180);
+  static const easing = Curves.easeOutCubic;
+  static AnimationStyle sheetMotion(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context)
+      ? AnimationStyle.noAnimation
+      : const AnimationStyle(duration: motion, reverseDuration: motion);
+
   static const accents = [
     Color(0xffb5a3ff),
     Color(0xff65aaff),
@@ -74,7 +84,7 @@ class SvoiDoDesign {
           tertiary: dark ? const Color(0xff81e0d0) : const Color(0xff176957),
         );
     final border = OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
+      borderRadius: controlRadius,
       borderSide: BorderSide(color: scheme.outlineVariant),
     );
     return ThemeData(
@@ -86,12 +96,31 @@ class SvoiDoDesign {
         scrolledUnderElevation: 0,
         centerTitle: false,
       ),
+      dialogTheme: DialogThemeData(
+        backgroundColor: scheme.surfaceContainer,
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.all(panelCorner),
+        ),
+        insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+        constraints: const BoxConstraints(minWidth: 280, maxWidth: 480),
+      ),
+      filledButtonTheme: FilledButtonThemeData(
+        style: FilledButton.styleFrom(
+          minimumSize: const Size(64, 48),
+          shape: const RoundedRectangleBorder(borderRadius: controlRadius),
+        ),
+      ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
+        elevation: 1,
+        highlightElevation: 3,
         shape: const CircleBorder(),
         backgroundColor: primary,
         foregroundColor: scheme.onPrimary,
       ),
       bottomSheetTheme: BottomSheetThemeData(
+        shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: panelCorner),
+        ),
         backgroundColor: scheme.surfaceContainer,
         showDragHandle: false,
       ),
@@ -187,10 +216,17 @@ Future<bool> saveAction(
   try {
     await action();
     return true;
-  } catch (_) {
+  } catch (error) {
     if (context.mounted) {
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text(context.words.saveError)));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            error is TaskConflict
+                ? context.words.taskConflict
+                : context.words.saveError,
+          ),
+        ),
+      );
     }
     return false;
   }

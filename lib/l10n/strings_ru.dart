@@ -755,6 +755,10 @@ class StringsRu extends Strings {
   String get storageError => 'Не удалось открыть локальные данные.';
 
   @override
+  String get taskConflict =>
+      'Задача уже изменилась. Скопируйте свои правки и откройте её заново.';
+
+  @override
   String get saveError => 'Не удалось сохранить изменения. Попробуйте ещё раз.';
 
   @override

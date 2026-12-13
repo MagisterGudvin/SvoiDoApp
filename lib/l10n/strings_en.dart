@@ -747,6 +747,10 @@ class StringsEn extends Strings {
   String get storageError => 'Could not open your local data.';
 
   @override
+  String get taskConflict =>
+      'This task has changed. Copy your edits and reopen it.';
+
+  @override
   String get saveError => 'Could not save your changes. Try again.';
 
   @override

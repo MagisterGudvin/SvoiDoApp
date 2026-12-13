@@ -51,13 +51,8 @@ Future<void> openTaskEntry(GoRouter router, Map<String, String> entry) async {
         .showSnackBar(SnackBar(content: Text(context.words.shareInvalid)));
     return;
   }
-  await showModalBottomSheet<void>(
-    context: context,
-    isScrollControlled: true,
-    useSafeArea: true,
-    isDismissible: false,
-    enableDrag: false,
-    showDragHandle: false,
-    builder: (_) => QuickTaskComposer(scope: TaskScope.inbox, shared: draft),
+  await showComposer(
+    context,
+    QuickTaskComposer(scope: TaskScope.inbox, shared: draft),
   );
 }

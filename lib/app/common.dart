@@ -35,6 +35,7 @@ Future<T?> choose<T>(
 ) => showModalBottomSheet<T>(
   context: context,
   useSafeArea: true,
+  sheetAnimationStyle: SvoiDoDesign.sheetMotion(context),
   showDragHandle: true,
   builder: (context) => ListView(
     shrinkWrap: true,

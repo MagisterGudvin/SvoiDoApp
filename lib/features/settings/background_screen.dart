@@ -94,7 +94,7 @@ class _BackgroundState extends State<_BackgroundScreen> {
             bytes = null;
           }),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: SvoiDoDesign.controlRadius,
             child: Stack(
               fit: StackFit.expand,
               children: [
@@ -103,7 +103,7 @@ class _BackgroundState extends State<_BackgroundScreen> {
                   DecoratedBox(
                     decoration: BoxDecoration(
                       border: Border.all(width: 2, color: colors.primary),
-                      borderRadius: BorderRadius.circular(14),
+                      borderRadius: SvoiDoDesign.controlRadius,
                     ),
                   ),
                   Positioned(

@@ -228,6 +228,7 @@
   "close": "Close",
   "retry": "Retry",
   "storageError": "Could not open your local data.",
+  "taskConflict": "This task has changed. Copy your edits and reopen it.",
   "saveError": "Could not save your changes. Try again.",
   "localProfile": "Local profile",
   "syncOff": "Auto-sync is off",

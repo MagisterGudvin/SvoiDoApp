@@ -24,6 +24,42 @@ void main() {
     phrase: phrase,
     limit: 80,
   );
+  test(
+    'Stale editor cannot overwrite the same field changed elsewhere',
+    () async {
+      const before = TaskDraft(title: 'A');
+      await repo.createTask('t', before);
+      await repo.editTask('t', before, const TaskDraft(title: 'B'));
+      await expectLater(
+        repo.editTask('t', before, const TaskDraft(title: 'C')),
+        throwsStateError,
+      );
+      expect((await repo.watchTask('t').first)!.draft.title, 'B');
+      expect(await db.select(db.syncOperations).get(), hasLength(2));
+    },
+  );
+  test(
+    'A different draft with an occupied task id remains recoverable',
+    () async {
+      await repo.createTask('t', const TaskDraft(title: 'Existing'));
+      const draft = TaskDraft(title: 'New work');
+      await repo.saveDraft('inbox:', draft);
+      await expectLater(
+        repo.submitDraft('inbox:', 't', draft),
+        throwsStateError,
+      );
+      expect((await repo.readDraft('inbox:'))!.title, draft.title);
+    },
+  );
+  test('Whitespace-only step leaves task and journal intact', () async {
+    await repo.createTask('t', const TaskDraft(title: 'Work'));
+    await expectLater(
+      StepsRepository(db).add('s', 't', '  '),
+      throwsFormatException,
+    );
+    expect(await db.select(db.taskSteps).get(), isEmpty);
+    expect(await db.select(db.syncOperations).get(), hasLength(1));
+  });
   test('Templates are atomic and preserve the preview order', () async {
     await expectLater(
       repo.createList('Invalid', '', null, initialTasks: ['first', '  ']),

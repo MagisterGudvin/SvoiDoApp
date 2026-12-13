@@ -55,6 +55,7 @@ CREATE TABLE tasks (
 
 CREATE INDEX tasks_by_list ON tasks(list_id, deleted, completed, position);
 CREATE INDEX tasks_by_due ON tasks(deleted, due_day);
+CREATE INDEX tasks_by_page ON tasks(deleted, completed, created_at DESC, position, id);
 CREATE INDEX tasks_by_day ON tasks(deleted, my_day);
 
 CREATE TABLE sync_operations (

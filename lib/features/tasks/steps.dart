@@ -2,6 +2,7 @@ import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/core/storage/database.dart';
+import 'package:svoido/features/tasks/task.dart';
 
 final stepsRepositoryProvider = Provider(
   (ref) => StepsRepository(ref.watch(databaseProvider)),
@@ -26,7 +27,7 @@ class StepsRepository {
           db.taskSteps,
         )..where((s) => s.id.equals(id))).getSingleOrNull();
         if (existing != null && existing.taskId == taskId) return;
-        final text = title.trim();
+        final text = checkedName(title, 500);
         await db.recordChange(
           entityType: 'step',
           entityId: id,
@@ -39,9 +40,11 @@ class StepsRepository {
         );
       });
 
-  Future<void> rename(String id, String title) => _update(id, {
-    'title': title.trim(),
-  }, TaskStepsCompanion(title: Value(title.trim())));
+  Future<void> rename(String id, String title) async {
+    final text = checkedName(title, 500);
+    await _update(id, {'title': text}, TaskStepsCompanion(title: Value(text)));
+  }
+
   Future<void> complete(String id, bool done) => _update(id, {
     'completed': done,
   }, TaskStepsCompanion(completed: Value(done)));

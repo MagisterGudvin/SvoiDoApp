@@ -50,7 +50,8 @@ class TaskCardSurface extends ConsumerWidget {
     return Material(
       color: colors.surface.withValues(alpha: style.opacity / 100),
       shape: RoundedRectangleBorder(
-        borderRadius: borderRadius ?? BorderRadius.circular(16),
+        borderRadius:
+            borderRadius ?? const BorderRadius.all(SvoiDoDesign.cardCorner),
         side: BorderSide(color: colors.outlineVariant.withValues(alpha: .64)),
       ),
       clipBehavior: Clip.antiAlias,

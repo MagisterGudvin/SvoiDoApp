@@ -49,7 +49,7 @@ class AccountHeader extends StatelessWidget {
                 contentPadding: const EdgeInsets.symmetric(horizontal: 6),
                 horizontalTitleGap: 12,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(14),
+                  borderRadius: SvoiDoDesign.controlRadius,
                 ),
                 leading: ExcludeSemantics(child: avatar),
                 title: Row(

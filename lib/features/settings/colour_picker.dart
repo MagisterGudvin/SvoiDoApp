@@ -67,7 +67,7 @@ class _ColourState extends State<_ColourPicker> {
               height: 52,
               decoration: BoxDecoration(
                 color: hsv.toColor(),
-                borderRadius: BorderRadius.circular(14),
+                borderRadius: SvoiDoDesign.controlRadius,
                 border: Border.all(color: Theme.of(context).dividerColor),
               ),
             ),

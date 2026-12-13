@@ -5,12 +5,89 @@ import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:svoido/core/storage/database.dart';
+import 'package:svoido/features/profile/local_profiles.dart';
 import 'package:svoido/features/tasks/local_tasks.dart';
-import 'package:svoido/features/tasks/task.dart';
-import 'package:svoido/features/tasks/steps.dart';
 import 'package:svoido/features/tasks/recurrence.dart';
+import 'package:svoido/features/tasks/steps.dart';
+import 'package:svoido/features/tasks/task.dart';
 
 void main() {
+  test(
+    'Autumn DST, changing the time, cancellation and repeated saves',
+    () async {
+      final db = WorkspaceDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.createLocalProfile();
+      final repo = LocalTasks(db, clock: () => DateTime(2026, 10, 31, 18));
+      const first = TaskDraft(
+        title: 'Task',
+        recurrence: 'daily',
+        reminder: '2026-10-31T09:00',
+      );
+      const changed = TaskDraft(
+        title: 'Task',
+        recurrence: 'daily',
+        reminder: '2026-10-31T10:15',
+      );
+      await repo.createTask('id', first);
+      await repo.editTask('id', first, changed);
+      await repo.editTask('id', first, changed);
+      expect(await db.select(db.syncOperations).get(), hasLength(2));
+      expect(
+        (await repo.watchReminders().first).single.draft.reminder,
+        changed.reminder,
+      );
+      await repo.setCompleted('id', true);
+      final next = (await repo.watchReminders().first).single;
+      expect(next.draft.reminder, '2026-11-01T10:15');
+      await repo.editTask(
+        next.id,
+        next.draft,
+        TaskDraft(
+          title: 'Task',
+          dueDay: next.draft.dueDay,
+          recurrence: 'daily',
+        ),
+      );
+      expect(await repo.watchReminders().first, isEmpty);
+      expect(await db.select(db.tasks).get(), hasLength(2));
+    },
+  );
+  test(
+    'Unrelated writes do not republish alarms or rebuild the app profile',
+    () async {
+      final db = WorkspaceDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.createLocalProfile();
+      final repo = LocalTasks(db);
+      final profiles = LocalProfiles(db);
+      const draft = TaskDraft(title: 'Alarm', reminder: '2027-01-01T10:00');
+      await repo.createTask('a', draft);
+      final alarms = <int>[];
+      final names = <String>[];
+      final a = repo.watchReminders().listen(
+        (tasks) => alarms.add(tasks.length),
+      );
+      final b = profiles.watch().listen((profile) => names.add(profile!.name));
+      addTearDown(a.cancel);
+      addTearDown(b.cancel);
+      await repo.watchReminders().first;
+      await profiles.watch().first;
+      for (var i = 0; i < 10; i++) {
+        await repo.createTask('t$i', TaskDraft(title: 'Test $i'));
+        await repo.watchReminders().first;
+        await profiles.watch().first;
+      }
+      await repo.setCompleted('a', true);
+      await profiles.rename('QA');
+      await repo.watchReminders().first;
+      await profiles.watch().first;
+      await Future<void>.delayed(Duration.zero);
+
+      expect(alarms, [1, 0]);
+      expect(names, ['', 'QA']);
+    },
+  );
   test('Leap years and month ends retain the original anchor', () {
     var task = const TaskDraft(
       title: 'Month',

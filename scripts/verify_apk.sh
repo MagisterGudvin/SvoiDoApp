@@ -21,6 +21,7 @@ fi
 if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
     fingerprint=$(awk '/certificate SHA-256 digest:/ {print $NF; exit}' <<< "$signature")
     [[ "$fingerprint" =~ ^[[:xdigit:]]{64}$ ]]
+    fingerprint=$(printf '%s' "$fingerprint" | tr '[:lower:]' '[:upper:]' | sed 's/../&:/g;s/:$//')
     {
         echo '### Яндекс ID · app.svoido.android'
         if [[ "$client" == disabled ]]; then
