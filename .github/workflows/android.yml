@@ -46,7 +46,9 @@ jobs:
           stat -c 'Debug APK bytes %s' "$RUNNER_TEMP/app-debug.apk"
       - name: Verify release build without publishing
         run: |
-          flutter build apk --release --no-pub
+          flutter build apk --release
+          git diff --exit-code -- pubspec.lock
+          if grep -q integration_test android/app/src/main/java/io/flutter/plugins/GeneratedPluginRegistrant.java; then exit 1; fi
           apk=build/app/outputs/flutter-apk/app-release.apk
           test -s "$apk"
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
@@ -56,7 +58,8 @@ jobs:
           stat -c 'Release APK bytes %s' "$apk"
       - name: Build x86_64 Flutter integration test and instrumentation APKs
         run: |
-          flutter build apk --debug --no-pub --target-platform android-x64 --target integration_test/launch_test.dart
+          flutter build apk --debug --target-platform android-x64 --target integration_test/launch_test.dart
+          git diff --exit-code -- pubspec.lock
           android/gradlew -p android :app:assembleDebugAndroidTest -Ptarget="$PWD/integration_test/launch_test.dart" -Ptarget-platform=android-x64
           mkdir -p device-tests
           cp build/app/outputs/apk/debug/app-debug.apk device-tests/app.apk
