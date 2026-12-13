@@ -1,3 +1,5 @@
+import 'package:svoido/app/reading.dart';
+import 'package:svoido/features/home/list_symbols.dart';
 import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -131,6 +133,8 @@ class _ViewState extends ConsumerState<TaskListScreen> {
       ),
     );
     final lists = ref.watch(listsProvider).asData?.value ?? const [];
+    final symbol =
+        lists.where((l) => l.id == widget.listId).firstOrNull?.symbol ?? '';
     final names = {for (final list in lists) list.id: list.name};
     final name = scope == TaskScope.list
         ? names[widget.listId] ?? s.list
@@ -281,20 +285,30 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                   padding: const EdgeInsets.fromLTRB(20, 2, 20, 20),
                   sliver: SliverList.list(
                     children: [
-                      Semantics(
-                        header: true,
-                        child: Text(
-                          suggesting ? s.suggestions : name,
-                          style: theme.textTheme.headlineLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: -.8,
-                            color: Color.lerp(
-                              theme.colorScheme.onSurface,
-                              theme.colorScheme.primary,
-                              .4,
+                      Row(
+                        children: [
+                          if (symbol.isNotEmpty) ...[
+                            ListSymbol(symbol, size: 30),
+                            const SizedBox(width: 10),
+                          ],
+                          Expanded(
+                            child: Semantics(
+                              header: true,
+                              child: Text(
+                                suggesting ? s.suggestions : name,
+                                style: theme.textTheme.headlineLarge?.copyWith(
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -.8,
+                                  color: Color.lerp(
+                                    theme.colorScheme.onSurface,
+                                    theme.colorScheme.primary,
+                                    .4,
+                                  ),
+                                ),
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ),
                       if (scope == TaskScope.day)
                         Text(
@@ -648,7 +662,10 @@ class _TaskRow extends ConsumerWidget {
           ? null
           : () => context.push('/task/${item.id}'),
       child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 3, vertical: 3),
+        padding: EdgeInsets.symmetric(
+          horizontal: 3,
+          vertical: 3.0 + 3 * ReadingLayout.spacingOf(context),
+        ),
         child: Row(
           children: [
             if (selected != null)
@@ -671,7 +688,9 @@ class _TaskRow extends ConsumerWidget {
               ),
             Expanded(
               child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 7),
+                padding: EdgeInsets.symmetric(
+                  vertical: 7.0 + 3 * ReadingLayout.spacingOf(context),
+                ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [

@@ -1,3 +1,5 @@
+import 'package:svoido/app/reading.dart';
+import 'package:svoido/features/home/list_symbols.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -259,18 +261,7 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
 
   Widget personal(PersonalList item, int index, int length) => _OverviewRow(
     title: item.name,
-    leading: item.symbol.isEmpty
-        ? Icon(
-            Icons.list_alt_rounded,
-            color: Theme.of(context).colorScheme.primary,
-          )
-        : Text(
-            item.symbol,
-            style: const TextStyle(
-              fontSize: 22,
-              fontFamilyFallback: ['Noto Color Emoji'],
-            ),
-          ),
+    leading: ListSymbol(item.symbol),
     trailing: manageLists
         ? Row(
             mainAxisSize: MainAxisSize.min,
@@ -423,7 +414,7 @@ class _OverviewRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListTile(
-    minTileHeight: 48,
+    minTileHeight: 54.0 + 6 * ReadingLayout.spacingOf(context),
     minLeadingWidth: 26,
     horizontalTitleGap: 14,
     contentPadding: const EdgeInsets.symmetric(horizontal: 10),
@@ -627,28 +618,19 @@ class _CreateState extends ConsumerState<_CreateDialog> {
               const SizedBox(height: 12),
             ],
             if (!widget.group) ...[
-              Wrap(
-                spacing: 4,
-                children: [
-                  for (final v in [
-                    '',
-                    '🏠',
-                    '💼',
-                    '🛒',
-                    '🚀',
-                    '📚',
-                    '🌿',
-                    '⭐',
-                    '🎒',
-                    '🧾',
-                  ])
-                    ChoiceChip(
-                      label: v.isEmpty ? const Icon(Icons.list_alt) : Text(v),
-                      selected: symbol == v,
-                      tooltip: v.isEmpty ? s.listIcon : v,
-                      onSelected: (_) => setState(() => symbol = v),
-                    ),
-                ],
+              ListTile(
+                contentPadding: EdgeInsets.zero,
+                leading: ListSymbol(symbol),
+                title: Text(s.listIcon),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: busy
+                    ? null
+                    : () async {
+                        final value = await chooseSymbol(context, symbol);
+                        if (mounted && value != null) {
+                          setState(() => symbol = value);
+                        }
+                      },
               ),
               if (groups.isNotEmpty)
                 ListTile(

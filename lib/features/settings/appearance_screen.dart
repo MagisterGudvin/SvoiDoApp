@@ -1,3 +1,4 @@
+import 'package:svoido/app/reading.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -83,6 +84,7 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
   late bool inherit = widget.inherited;
   late DisplayTheme mode = widget.profileTheme;
   bool busy = false;
+  late int percent = widget.initial.percent, spacing = widget.initial.spacing;
   late int? rgb = widget.initial.rgb;
   late Wall wall = widget.initial.wall;
   Uint8List? pending;
@@ -92,6 +94,8 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
     opacity: opacity,
     rgb: rgb,
     wall: wall,
+    percent: widget.listId == null ? percent : 100,
+    spacing: widget.listId == null ? spacing : 0,
   );
 
   Future<void> background(ThemeData previewTheme) async {
@@ -123,6 +127,8 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
     rgb = null;
     pattern = 0;
     opacity = 88;
+    percent = 100;
+    spacing = 0;
     wall = defaultWall;
     pending = null;
   });
@@ -209,10 +215,15 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
       children: [
         Theme(
           data: previewTheme,
-          child: _AppearancePreview(
-            title: widget.title,
-            style: selected,
-            bytes: inherit ? null : pending,
+          child: ReadingLayout.apply(
+            context,
+            percent: id == null ? percent : global.percent,
+            spacing: id == null ? spacing : global.spacing,
+            child: _AppearancePreview(
+              title: widget.title,
+              style: selected,
+              bytes: inherit ? null : pending,
+            ),
           ),
         ),
         if (id != null)
@@ -223,6 +234,35 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
             onChanged: (v) => setState(() => inherit = v),
           ),
         if (id == null) ...[
+          heading('${s.fontSizeLabel} · $percent%'),
+          Slider(
+            value: percent.toDouble(),
+            min: 90,
+            max: 130,
+            divisions: 8,
+            label: '$percent%',
+            semanticFormatterCallback: (v) => '${v.round()}%',
+            onChanged: (v) => setState(() => percent = v.round()),
+          ),
+          Text(s.textHelp, style: theme.textTheme.bodySmall),
+          heading(s.rowDensity),
+          Wrap(
+            spacing: 6,
+            runSpacing: 4,
+            children: [
+              for (final (i, label) in [
+                s.tightRows,
+                s.normalRows,
+                s.roomyRows,
+              ].indexed)
+                ChoiceChip(
+                  label: Text(label),
+                  selected: spacing == i - 1,
+                  showCheckmark: false,
+                  onSelected: (_) => setState(() => spacing = i - 1),
+                ),
+            ],
+          ),
           heading(s.theme),
           Wrap(
             spacing: 6,
@@ -465,45 +505,52 @@ class _PreviewState extends State<_AppearancePreview> {
                     color: colors.surface.withValues(
                       alpha: widget.style.opacity / 100,
                     ),
-                    child: Row(
-                      children: [
-                        IconButton(
-                          tooltip: done.contains(i) ? s.reopen : s.finish,
-                          onPressed: () => toggle(done, i),
-                          color: colors.primary,
-                          icon: Icon(
-                            done.contains(i)
-                                ? Icons.check_circle
-                                : Icons.radio_button_unchecked,
-                            size: 20,
-                          ),
-                        ),
-                        Expanded(
-                          child: Text(
-                            labels[i],
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.bodyMedium?.copyWith(
-                              decoration: done.contains(i)
-                                  ? TextDecoration.lineThrough
-                                  : null,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(
+                        vertical: 3.0 + 3 * ReadingLayout.spacingOf(context),
+                      ),
+                      child: Row(
+                        children: [
+                          IconButton(
+                            tooltip: done.contains(i) ? s.reopen : s.finish,
+                            onPressed: () => toggle(done, i),
+                            color: colors.primary,
+                            icon: Icon(
+                              done.contains(i)
+                                  ? Icons.check_circle
+                                  : Icons.radio_button_unchecked,
+                              size: 20,
                             ),
                           ),
-                        ),
-                        IconButton(
-                          tooltip: stars.contains(i)
-                              ? s.unmarkImportant
-                              : s.markImportant,
-                          onPressed: () => toggle(stars, i),
-                          color: stars.contains(i)
-                              ? colors.primary
-                              : colors.onSurfaceVariant,
-                          icon: Icon(
-                            stars.contains(i) ? Icons.star : Icons.star_border,
-                            size: 20,
+                          Expanded(
+                            child: Text(
+                              labels[i],
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: theme.textTheme.bodyMedium?.copyWith(
+                                decoration: done.contains(i)
+                                    ? TextDecoration.lineThrough
+                                    : null,
+                              ),
+                            ),
                           ),
-                        ),
-                      ],
+                          IconButton(
+                            tooltip: stars.contains(i)
+                                ? s.unmarkImportant
+                                : s.markImportant,
+                            onPressed: () => toggle(stars, i),
+                            color: stars.contains(i)
+                                ? colors.primary
+                                : colors.onSurfaceVariant,
+                            icon: Icon(
+                              stars.contains(i)
+                                  ? Icons.star
+                                  : Icons.star_border,
+                              size: 20,
+                            ),
+                          ),
+                        ],
+                      ),
                     ),
                   ),
                 ),

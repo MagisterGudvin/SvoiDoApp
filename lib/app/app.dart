@@ -1,3 +1,4 @@
+import 'package:svoido/app/reading.dart';
 import 'package:svoido/features/tasks/reminder_host.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -169,7 +170,12 @@ class SvoiDoApp extends ConsumerWidget {
     return MaterialApp.router(
       builder: (context, child) => profile == null
           ? child!
-          : ReminderHost(router: router, child: child!),
+          : ReadingLayout.apply(
+              context,
+              percent: style.percent,
+              spacing: style.spacing,
+              child: ReminderHost(router: router, child: child!),
+            ),
       debugShowCheckedModeBanner: false,
       onGenerateTitle: (context) => context.words.appTitle,
       localizationsDelegates: const [

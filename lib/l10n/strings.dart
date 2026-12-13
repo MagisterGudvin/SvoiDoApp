@@ -97,6 +97,294 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @iconSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Icons'**
+  String get iconSet;
+
+  /// No description provided for @emojiSet.
+  ///
+  /// In en, this message translates to:
+  /// **'Emoji'**
+  String get emojiSet;
+
+  /// No description provided for @iconSearch.
+  ///
+  /// In en, this message translates to:
+  /// **'Search icons and emoji'**
+  String get iconSearch;
+
+  /// No description provided for @iconDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Default icon'**
+  String get iconDefault;
+
+  /// No description provided for @iconAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get iconAll;
+
+  /// No description provided for @iconTint.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon colour'**
+  String get iconTint;
+
+  /// No description provided for @iconHomeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get iconHomeGroup;
+
+  /// No description provided for @iconWorkGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Work & study'**
+  String get iconWorkGroup;
+
+  /// No description provided for @iconShopGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get iconShopGroup;
+
+  /// No description provided for @iconTripGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get iconTripGroup;
+
+  /// No description provided for @iconLifeGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Interests'**
+  String get iconLifeGroup;
+
+  /// No description provided for @iconUseEmoji.
+  ///
+  /// In en, this message translates to:
+  /// **'Use this emoji'**
+  String get iconUseEmoji;
+
+  /// No description provided for @fontSizeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get fontSizeLabel;
+
+  /// No description provided for @rowDensity.
+  ///
+  /// In en, this message translates to:
+  /// **'List spacing'**
+  String get rowDensity;
+
+  /// No description provided for @tightRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact'**
+  String get tightRows;
+
+  /// No description provided for @normalRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Standard'**
+  String get normalRows;
+
+  /// No description provided for @roomyRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Spacious'**
+  String get roomyRows;
+
+  /// No description provided for @textHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Adjusts text relative to the system size.'**
+  String get textHelp;
+
+  /// No description provided for @glyphHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get glyphHome;
+
+  /// No description provided for @glyphKitchen.
+  ///
+  /// In en, this message translates to:
+  /// **'Kitchen'**
+  String get glyphKitchen;
+
+  /// No description provided for @glyphPet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pets'**
+  String get glyphPet;
+
+  /// No description provided for @glyphPlants.
+  ///
+  /// In en, this message translates to:
+  /// **'Plants'**
+  String get glyphPlants;
+
+  /// No description provided for @glyphFamily.
+  ///
+  /// In en, this message translates to:
+  /// **'Family'**
+  String get glyphFamily;
+
+  /// No description provided for @glyphClean.
+  ///
+  /// In en, this message translates to:
+  /// **'Cleaning'**
+  String get glyphClean;
+
+  /// No description provided for @glyphWork.
+  ///
+  /// In en, this message translates to:
+  /// **'Work'**
+  String get glyphWork;
+
+  /// No description provided for @glyphRocket.
+  ///
+  /// In en, this message translates to:
+  /// **'Projects'**
+  String get glyphRocket;
+
+  /// No description provided for @glyphSchool.
+  ///
+  /// In en, this message translates to:
+  /// **'School'**
+  String get glyphSchool;
+
+  /// No description provided for @glyphBooks.
+  ///
+  /// In en, this message translates to:
+  /// **'Books'**
+  String get glyphBooks;
+
+  /// No description provided for @glyphCode.
+  ///
+  /// In en, this message translates to:
+  /// **'Code'**
+  String get glyphCode;
+
+  /// No description provided for @glyphIdea.
+  ///
+  /// In en, this message translates to:
+  /// **'Ideas'**
+  String get glyphIdea;
+
+  /// No description provided for @glyphCart.
+  ///
+  /// In en, this message translates to:
+  /// **'Shopping'**
+  String get glyphCart;
+
+  /// No description provided for @glyphBill.
+  ///
+  /// In en, this message translates to:
+  /// **'Bills'**
+  String get glyphBill;
+
+  /// No description provided for @glyphGift.
+  ///
+  /// In en, this message translates to:
+  /// **'Gifts'**
+  String get glyphGift;
+
+  /// No description provided for @glyphWallet.
+  ///
+  /// In en, this message translates to:
+  /// **'Budget'**
+  String get glyphWallet;
+
+  /// No description provided for @glyphFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Groceries'**
+  String get glyphFood;
+
+  /// No description provided for @glyphBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank'**
+  String get glyphBank;
+
+  /// No description provided for @glyphTravel.
+  ///
+  /// In en, this message translates to:
+  /// **'Travel'**
+  String get glyphTravel;
+
+  /// No description provided for @glyphCar.
+  ///
+  /// In en, this message translates to:
+  /// **'Car'**
+  String get glyphCar;
+
+  /// No description provided for @glyphBike.
+  ///
+  /// In en, this message translates to:
+  /// **'Cycling'**
+  String get glyphBike;
+
+  /// No description provided for @glyphCamp.
+  ///
+  /// In en, this message translates to:
+  /// **'Outdoors'**
+  String get glyphCamp;
+
+  /// No description provided for @glyphBeach.
+  ///
+  /// In en, this message translates to:
+  /// **'Holiday'**
+  String get glyphBeach;
+
+  /// No description provided for @glyphTrain.
+  ///
+  /// In en, this message translates to:
+  /// **'Train'**
+  String get glyphTrain;
+
+  /// No description provided for @glyphSport.
+  ///
+  /// In en, this message translates to:
+  /// **'Sport'**
+  String get glyphSport;
+
+  /// No description provided for @glyphHealth.
+  ///
+  /// In en, this message translates to:
+  /// **'Health'**
+  String get glyphHealth;
+
+  /// No description provided for @glyphStar.
+  ///
+  /// In en, this message translates to:
+  /// **'Favourites'**
+  String get glyphStar;
+
+  /// No description provided for @glyphMusic.
+  ///
+  /// In en, this message translates to:
+  /// **'Music'**
+  String get glyphMusic;
+
+  /// No description provided for @glyphArt.
+  ///
+  /// In en, this message translates to:
+  /// **'Art'**
+  String get glyphArt;
+
+  /// No description provided for @glyphGames.
+  ///
+  /// In en, this message translates to:
+  /// **'Games'**
+  String get glyphGames;
+
   /// No description provided for @constellations.
   ///
   /// In en, this message translates to:

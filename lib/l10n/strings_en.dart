@@ -10,6 +10,150 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get iconSet => 'Icons';
+
+  @override
+  String get emojiSet => 'Emoji';
+
+  @override
+  String get iconSearch => 'Search icons and emoji';
+
+  @override
+  String get iconDefault => 'Default icon';
+
+  @override
+  String get iconAll => 'All';
+
+  @override
+  String get iconTint => 'Icon colour';
+
+  @override
+  String get iconHomeGroup => 'Home';
+
+  @override
+  String get iconWorkGroup => 'Work & study';
+
+  @override
+  String get iconShopGroup => 'Shopping';
+
+  @override
+  String get iconTripGroup => 'Travel';
+
+  @override
+  String get iconLifeGroup => 'Interests';
+
+  @override
+  String get iconUseEmoji => 'Use this emoji';
+
+  @override
+  String get fontSizeLabel => 'Text size';
+
+  @override
+  String get rowDensity => 'List spacing';
+
+  @override
+  String get tightRows => 'Compact';
+
+  @override
+  String get normalRows => 'Standard';
+
+  @override
+  String get roomyRows => 'Spacious';
+
+  @override
+  String get textHelp => 'Adjusts text relative to the system size.';
+
+  @override
+  String get glyphHome => 'Home';
+
+  @override
+  String get glyphKitchen => 'Kitchen';
+
+  @override
+  String get glyphPet => 'Pets';
+
+  @override
+  String get glyphPlants => 'Plants';
+
+  @override
+  String get glyphFamily => 'Family';
+
+  @override
+  String get glyphClean => 'Cleaning';
+
+  @override
+  String get glyphWork => 'Work';
+
+  @override
+  String get glyphRocket => 'Projects';
+
+  @override
+  String get glyphSchool => 'School';
+
+  @override
+  String get glyphBooks => 'Books';
+
+  @override
+  String get glyphCode => 'Code';
+
+  @override
+  String get glyphIdea => 'Ideas';
+
+  @override
+  String get glyphCart => 'Shopping';
+
+  @override
+  String get glyphBill => 'Bills';
+
+  @override
+  String get glyphGift => 'Gifts';
+
+  @override
+  String get glyphWallet => 'Budget';
+
+  @override
+  String get glyphFood => 'Groceries';
+
+  @override
+  String get glyphBank => 'Bank';
+
+  @override
+  String get glyphTravel => 'Travel';
+
+  @override
+  String get glyphCar => 'Car';
+
+  @override
+  String get glyphBike => 'Cycling';
+
+  @override
+  String get glyphCamp => 'Outdoors';
+
+  @override
+  String get glyphBeach => 'Holiday';
+
+  @override
+  String get glyphTrain => 'Train';
+
+  @override
+  String get glyphSport => 'Sport';
+
+  @override
+  String get glyphHealth => 'Health';
+
+  @override
+  String get glyphStar => 'Favourites';
+
+  @override
+  String get glyphMusic => 'Music';
+
+  @override
+  String get glyphArt => 'Art';
+
+  @override
+  String get glyphGames => 'Games';
+
+  @override
   String get constellations => 'Constellations';
 
   @override

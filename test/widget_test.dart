@@ -182,6 +182,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Оформление'));
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Тема'),
+        180,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       expect(find.text('Тема'), findsOneWidget);
       expect(find.text('Светлая'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());

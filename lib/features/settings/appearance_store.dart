@@ -27,14 +27,22 @@ class AppearanceStyle {
     this.opacity = 88,
     this.rgb,
     this.wall = defaultWall,
+    this.percent = 100,
+    this.spacing = 0,
   });
   final int accent;
   final int pattern;
   final int opacity;
   final int? rgb;
   final Wall wall;
+  final int percent, spacing;
   int get motif => wall.motif >= 6 ? wall.motif : pattern;
-  Map<String, Object?> get visual => {'rgb': rgb, ...wall.fields};
+  Map<String, Object?> get visual => {
+    'rgb': rgb,
+    ...wall.fields,
+    'percent': percent,
+    'spacing': spacing,
+  };
 
   @override
   bool operator ==(Object other) =>
@@ -43,10 +51,13 @@ class AppearanceStyle {
       pattern == other.pattern &&
       opacity == other.opacity &&
       rgb == other.rgb &&
-      wall == other.wall;
+      wall == other.wall &&
+      percent == other.percent &&
+      spacing == other.spacing;
 
   @override
-  int get hashCode => Object.hash(accent, pattern, opacity, rgb, wall);
+  int get hashCode =>
+      Object.hash(accent, pattern, opacity, rgb, wall, percent, spacing);
 }
 
 class AppearanceStore {
@@ -69,6 +80,8 @@ class AppearanceStore {
       opacity: row.opacity,
       rgb: visual.rgb,
       wall: visual.wall,
+      percent: visual.percent,
+      spacing: visual.spacing,
     );
   }
 

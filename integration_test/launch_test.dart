@@ -38,6 +38,14 @@ void main() {
       await tester.pumpAndSettle();
       await tap(find.textContaining('Home and family'));
       await tester.pumpAndSettle();
+      await tap(find.text('Icon'));
+      await tester.pumpAndSettle();
+      await tap(find.text('Icons'));
+      await tester.pumpAndSettle();
+      await tester.enterText(find.byType(TextField), 'books');
+      await tester.pumpAndSettle();
+      await tap(find.byIcon(Icons.menu_book_rounded));
+      await tester.pumpAndSettle();
       await tester.enterText(
         find.byType(TextFormField),
         'Prepare lunch\nBuy apples',
@@ -46,6 +54,7 @@ void main() {
       await tap(find.text('Create'));
       await tester.pumpAndSettle();
       await waitFor(find.text('Buy apples'));
+      await waitFor(find.byIcon(Icons.menu_book_rounded));
       await waitFor(find.text('Prepare lunch'));
       await tap(find.byType(BackButton));
       await tester.pumpAndSettle();

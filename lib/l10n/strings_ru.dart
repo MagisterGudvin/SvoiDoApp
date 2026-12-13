@@ -10,6 +10,150 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get iconSet => 'Значки';
+
+  @override
+  String get emojiSet => 'Эмодзи';
+
+  @override
+  String get iconSearch => 'Поиск значков и эмодзи';
+
+  @override
+  String get iconDefault => 'Стандартный значок';
+
+  @override
+  String get iconAll => 'Все';
+
+  @override
+  String get iconTint => 'Цвет значка';
+
+  @override
+  String get iconHomeGroup => 'Дом';
+
+  @override
+  String get iconWorkGroup => 'Работа и учёба';
+
+  @override
+  String get iconShopGroup => 'Покупки';
+
+  @override
+  String get iconTripGroup => 'Поездки';
+
+  @override
+  String get iconLifeGroup => 'Увлечения';
+
+  @override
+  String get iconUseEmoji => 'Выбрать этот эмодзи';
+
+  @override
+  String get fontSizeLabel => 'Размер текста';
+
+  @override
+  String get rowDensity => 'Плотность списков';
+
+  @override
+  String get tightRows => 'Плотно';
+
+  @override
+  String get normalRows => 'Обычно';
+
+  @override
+  String get roomyRows => 'Свободно';
+
+  @override
+  String get textHelp => 'Размер текста меняется относительно системного.';
+
+  @override
+  String get glyphHome => 'Дом';
+
+  @override
+  String get glyphKitchen => 'Кухня';
+
+  @override
+  String get glyphPet => 'Питомцы';
+
+  @override
+  String get glyphPlants => 'Растения';
+
+  @override
+  String get glyphFamily => 'Семья';
+
+  @override
+  String get glyphClean => 'Уборка';
+
+  @override
+  String get glyphWork => 'Работа';
+
+  @override
+  String get glyphRocket => 'Проекты';
+
+  @override
+  String get glyphSchool => 'Школа';
+
+  @override
+  String get glyphBooks => 'Книги';
+
+  @override
+  String get glyphCode => 'Код';
+
+  @override
+  String get glyphIdea => 'Идеи';
+
+  @override
+  String get glyphCart => 'Покупки';
+
+  @override
+  String get glyphBill => 'Счета';
+
+  @override
+  String get glyphGift => 'Подарки';
+
+  @override
+  String get glyphWallet => 'Бюджет';
+
+  @override
+  String get glyphFood => 'Продукты';
+
+  @override
+  String get glyphBank => 'Банк';
+
+  @override
+  String get glyphTravel => 'Путешествия';
+
+  @override
+  String get glyphCar => 'Автомобиль';
+
+  @override
+  String get glyphBike => 'Велосипед';
+
+  @override
+  String get glyphCamp => 'Природа';
+
+  @override
+  String get glyphBeach => 'Отпуск';
+
+  @override
+  String get glyphTrain => 'Поезд';
+
+  @override
+  String get glyphSport => 'Спорт';
+
+  @override
+  String get glyphHealth => 'Здоровье';
+
+  @override
+  String get glyphStar => 'Избранное';
+
+  @override
+  String get glyphMusic => 'Музыка';
+
+  @override
+  String get glyphArt => 'Творчество';
+
+  @override
+  String get glyphGames => 'Игры';
+
+  @override
   String get constellations => 'Созвездия';
 
   @override

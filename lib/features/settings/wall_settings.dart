@@ -76,9 +76,14 @@ extension WallOptions on Wall {
   };
 }
 
-typedef Visual = ({int? rgb, Wall wall});
+typedef Visual = ({int? rgb, Wall wall, int percent, int spacing});
 Visual readVisual(String? raw) {
-  const fallback = (rgb: null as int?, wall: defaultWall);
+  const fallback = (
+    rgb: null as int?,
+    wall: defaultWall,
+    percent: 100,
+    spacing: 0,
+  );
   if (raw == null) return fallback;
   try {
     final map = jsonDecode(raw) as Map<String, dynamic>;
@@ -93,6 +98,8 @@ Visual readVisual(String? raw) {
       return fallback;
     }
     return (
+      percent: map['percent'] == null ? 100 : value('percent', 90, 130),
+      spacing: map['spacing'] == null ? 0 : value('spacing', -1, 1),
       rgb: map['rgb'] == null ? null : value('rgb', 0, 0xffffff),
       wall: (
         kind: WallKind.values.byName(map['kind'] as String),
