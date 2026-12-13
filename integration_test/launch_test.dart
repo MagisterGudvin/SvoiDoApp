@@ -1,3 +1,4 @@
+import 'package:svoido/features/profile/yandex_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -34,9 +35,20 @@ void main() {
       }
       await waitFor(find.text('Tasks'));
       expect(find.text('Local profile'), findsOneWidget);
+      final account = await accountChannel.invokeMapMethod<String, String>(
+        'status',
+      );
+      expect(account?['state'], anyOf('disabled', 'local'));
       await tap(find.byTooltip('List templates'));
       await tester.pumpAndSettle();
       await tap(find.textContaining('Home and family'));
+      await tester.pumpAndSettle();
+      await tester.enterText(
+        find.byType(TextFormField),
+        'Prepare lunch\nBuy apples',
+      );
+      await tester.pumpAndSettle();
+      FocusManager.instance.primaryFocus?.unfocus();
       await tester.pumpAndSettle();
       await tap(find.text('Icon'));
       await tester.pumpAndSettle();
@@ -44,13 +56,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'books');
       await tester.pumpAndSettle();
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
       await tap(find.byIcon(Icons.menu_book_rounded));
       await tester.pumpAndSettle();
-      await tester.enterText(
-        find.byType(TextFormField),
-        'Prepare lunch\nBuy apples',
-      );
-      await tester.pumpAndSettle();
+      await waitFor(find.text('Prepare lunch\nBuy apples'));
+      await waitFor(find.byIcon(Icons.menu_book_rounded));
       await tap(find.text('Create'));
       await tester.pumpAndSettle();
       await waitFor(find.text('Buy apples'));

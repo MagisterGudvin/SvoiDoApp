@@ -53,6 +53,12 @@ void main() {
       'Купить хлеб\n\nЗабрать ключи',
     );
     await tester.pump();
+    await tap(find.text('Значок'));
+    await tap(find.text('Значки'));
+    await tester.enterText(find.byType(TextField), 'книг');
+    await tester.pumpAndSettle();
+    await tap(find.byIcon(Icons.menu_book_rounded));
+    expect(find.text('Купить хлеб\n\nЗабрать ключи'), findsOneWidget);
     await tap(find.text('Создать'));
     expect(find.text('Квартира'), findsOneWidget);
     expect(find.text('Купить хлеб'), findsOneWidget);
