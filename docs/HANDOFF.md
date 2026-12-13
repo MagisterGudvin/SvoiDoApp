@@ -6,6 +6,8 @@ TaskEntry принимает текст Android и три системных я�
 
 Проверки в task_entry_test.dart и TaskEntryTest. Далее проверка на устройствах и перенос из Microsoft To Do.
 
+[Проверка bf8b981](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/49120795934) прошла. Локально прошли 57 тестов Flutter. На эмуляторе прошли 10 нативных тестов и один интеграционный тест. APK собран, но GitHub сообщил «Artifact storage quota has been hit». Архива для скачивания нет. Живую отправку из браузера на телефоне предстоит проверить.
+
 ## 0.12.0+18 · main
 
 Виджет DayWidget использует RemoteViews и очередь WorkManager svoido.day. Отдельный вход backgroundDay работает без Яндекс ID. Завершение повторно проверяет видимость задачи и дату в транзакции. Схема v8 не менялась. При активном приложении ReminderHost публикует три строки из потока «Моего дня».
