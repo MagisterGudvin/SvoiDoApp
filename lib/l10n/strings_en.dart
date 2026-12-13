@@ -10,6 +10,43 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get msTitle => 'Import from Microsoft To Do';
+
+  @override
+  String get msHelp =>
+      'Choose JSON from export-todo.ps1. You can select lists before importing.';
+
+  @override
+  String get msChoose => 'Choose lists';
+
+  @override
+  String get msAll => 'All lists';
+
+  @override
+  String get msReview => 'Review';
+
+  @override
+  String msCount(Object count) {
+    return 'Tasks in list — $count';
+  }
+
+  @override
+  String get msFields =>
+      'Titles, notes, due dates, importance, completion and steps are included. HTML stays as plain text. Attachments, recurrence, reminders and My Day are excluded.';
+
+  @override
+  String get msNotice =>
+      'Existing entries will stay unchanged. New tasks will join the SvoiDo sync queue. Microsoft To Do will stay unchanged.';
+
+  @override
+  String get msInvalid =>
+      'Cannot verify the Microsoft To Do export. Choose a complete JSON file from export-todo.ps1. List names must be at most 160 characters, task and step titles at most 500.';
+
+  @override
+  String get importFailed =>
+      'Could not save the import. Changes were rolled back.';
+
+  @override
   String get sharePreview => 'Create a task from text';
 
   @override

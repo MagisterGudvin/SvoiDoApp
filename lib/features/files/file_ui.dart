@@ -183,17 +183,34 @@ class _TransferState extends ConsumerState<TransferScreen> {
   Future<void> run(String format) async {
     if (busy) return;
     final s = context.words, repo = ref.read(transferProvider);
+    final microsoft = format == 'microsoft';
+    var applying = false;
     setState(() {
       busy = true;
       report = null;
     });
     try {
-      if (format == 'import') {
+      if (format == 'import' || microsoft) {
         final data = await fileChannel.invokeMapMethod<String, dynamic>(
           'import',
         );
         if (!mounted || data == null) return;
-        final plan = await repo.preview(data['bytes'] as Uint8List);
+        final bytes = data['bytes'] as Uint8List;
+        final ImportPlan plan;
+        if (microsoft) {
+          final source = MicrosoftTodo.decode(bytes);
+          if (source.length == 0) {
+            report = s.noLists;
+            return;
+          }
+          final selection = await Navigator.of(context).push<Set<int>>(
+            MaterialPageRoute(builder: (_) => _SelectLists(source)),
+          );
+          if (selection == null || !mounted) return;
+          plan = await source.preview(repo, selection);
+        } else {
+          plan = await repo.preview(bytes);
+        }
         if (!mounted) return;
         final summary = s.importSummary(
           plan.number('file'),
@@ -211,11 +228,12 @@ class _TransferState extends ConsumerState<TransferScreen> {
         final accepted = await _confirm(
           context,
           s.importPreview,
-          '$summary\n\n${s.importNotice}',
+          '$summary\n\n${microsoft ? s.msNotice : s.importNotice}',
           s.importNow,
         );
         if (!accepted || !mounted) return;
         setState(() => busy = true);
+        applying = true;
         await repo.apply(plan);
         report = '${s.importComplete(plan.count)}\n$summary';
       } else {
@@ -235,6 +253,8 @@ class _TransferState extends ConsumerState<TransferScreen> {
         FileLimit() || PlatformException(code: 'limit') => s.importLimit,
         ChangedWorkspace() => s.importAgain,
         PlatformException() => s.fileError,
+        _ when applying => s.importFailed,
+        _ when microsoft => s.msInvalid,
         _ => format == 'import' ? s.importInvalid : s.fileError,
       };
     } finally {
@@ -268,6 +288,12 @@ class _TransferState extends ConsumerState<TransferScreen> {
                 s.fileImport,
                 s.importHelp,
               ),
+              (
+                'microsoft',
+                Icons.playlist_add_check_rounded,
+                s.msTitle,
+                s.msHelp,
+              ),
             ])
               Card(
                 child: ListTile(
@@ -286,6 +312,75 @@ class _TransferState extends ConsumerState<TransferScreen> {
               child: Text(s.filePrivacy, style: theme.textTheme.bodySmall),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class _SelectLists extends StatefulWidget {
+  const _SelectLists(this.source);
+  final MicrosoftTodo source;
+
+  @override
+  State<_SelectLists> createState() => _SelectListsState();
+}
+
+class _SelectListsState extends State<_SelectLists> {
+  final chosen = <int>{};
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.words, source = widget.source;
+    return Scaffold(
+      appBar: AppBar(title: Text(s.msChoose)),
+      body: SafeArea(
+        child: ListView.builder(
+          itemCount: source.length + 2,
+          itemBuilder: (_, index) {
+            if (index == 0) {
+              return Padding(
+                padding: const EdgeInsets.all(16),
+                child: Text(s.msFields),
+              );
+            }
+            if (index == 1) {
+              return CheckboxListTile(
+                value: chosen.length == source.length,
+                title: Text(s.msAll),
+                onChanged: (all) => setState(() {
+                  chosen.clear();
+                  if (all == true) {
+                    chosen.addAll(Iterable.generate(source.length));
+                  }
+                }),
+              );
+            }
+            final i = index - 2;
+            return CheckboxListTile(
+              value: chosen.contains(i),
+              title: Text(source.name(i)),
+              subtitle: Text(s.msCount(source.tasks(i))),
+              onChanged: (v) => setState(() {
+                if (v == true) {
+                  chosen.add(i);
+                } else {
+                  chosen.remove(i);
+                }
+              }),
+            );
+          },
+        ),
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: FilledButton(
+            onPressed: chosen.isEmpty
+                ? null
+                : () => Navigator.pop(context, chosen),
+            child: Text(s.msReview),
+          ),
         ),
       ),
     );

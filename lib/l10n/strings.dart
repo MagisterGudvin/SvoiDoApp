@@ -97,6 +97,66 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @msTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from Microsoft To Do'**
+  String get msTitle;
+
+  /// No description provided for @msHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose JSON from export-todo.ps1. You can select lists before importing.'**
+  String get msHelp;
+
+  /// No description provided for @msChoose.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose lists'**
+  String get msChoose;
+
+  /// No description provided for @msAll.
+  ///
+  /// In en, this message translates to:
+  /// **'All lists'**
+  String get msAll;
+
+  /// No description provided for @msReview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review'**
+  String get msReview;
+
+  /// No description provided for @msCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks in list — {count}'**
+  String msCount(Object count);
+
+  /// No description provided for @msFields.
+  ///
+  /// In en, this message translates to:
+  /// **'Titles, notes, due dates, importance, completion and steps are included. HTML stays as plain text. Attachments, recurrence, reminders and My Day are excluded.'**
+  String get msFields;
+
+  /// No description provided for @msNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing entries will stay unchanged. New tasks will join the SvoiDo sync queue. Microsoft To Do will stay unchanged.'**
+  String get msNotice;
+
+  /// No description provided for @msInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot verify the Microsoft To Do export. Choose a complete JSON file from export-todo.ps1. List names must be at most 160 characters, task and step titles at most 500.'**
+  String get msInvalid;
+
+  /// No description provided for @importFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not save the import. Changes were rolled back.'**
+  String get importFailed;
+
   /// No description provided for @sharePreview.
   ///
   /// In en, this message translates to:

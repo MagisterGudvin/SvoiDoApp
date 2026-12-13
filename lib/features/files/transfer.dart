@@ -157,6 +157,10 @@ class DataTransfer {
     } else {
       rows = _fromCsv(text);
     }
+    return _previewRows(rows);
+  }
+
+  Future<ImportPlan> _previewRows(List<Map<String, dynamic>> rows) async {
     final entries = rows.map(_entry).toList();
     final keys = <_Key>{};
     final content = <({String parent, String digest})>{};

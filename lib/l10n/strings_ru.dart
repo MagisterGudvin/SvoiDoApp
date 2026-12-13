@@ -10,6 +10,42 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get msTitle => 'Перенос из Microsoft To Do';
+
+  @override
+  String get msHelp =>
+      'Выберите JSON из скрипта export-todo.ps1. Списки можно выбрать до переноса.';
+
+  @override
+  String get msChoose => 'Выберите списки';
+
+  @override
+  String get msAll => 'Все списки';
+
+  @override
+  String get msReview => 'Проверить';
+
+  @override
+  String msCount(Object count) {
+    return 'Задач в списке — $count';
+  }
+
+  @override
+  String get msFields =>
+      'Сохранятся заголовки, заметки, сроки, важность, выполнение и шаги. Разметка HTML останется текстом. Вложения, повторы, напоминания и «Мой день» не переносятся.';
+
+  @override
+  String get msNotice =>
+      'Существующие записи не изменятся. Новые задачи попадут в очередь синхронизации SvoiDo. В Microsoft To Do ничего не изменится.';
+
+  @override
+  String get msInvalid =>
+      'Не удалось проверить выгрузку Microsoft To Do. Выберите полный JSON из export-todo.ps1. Названия списков должны быть не длиннее 160 символов, задач и шагов — 500.';
+
+  @override
+  String get importFailed => 'Не удалось записать данные. Изменения отменены.';
+
+  @override
   String get sharePreview => 'Создать задачу из текста';
 
   @override

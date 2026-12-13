@@ -27,7 +27,7 @@
 | Обмен задачами | Слияние полей, удаление и восстановление, очередь и повтор доставки, изоляция аккаунта | Две SQLite-базы и имитация Диска. Реальный обмен не проверен |
 | Фоновая синхронизация | Включается после первого обмена. Одно периодическое задание WorkManager и привязка сети для Wi-Fi | Проверка на физическом устройстве с Яндекс ID предстоит |
 | Восстановление | Добавление копий в отдельную группу, отмена, защита от дублей и откат при ошибке | Тесты SQLite и интерфейса |
-| Экспорт, резервирование, импорт | JSON с вложениями и CSV SvoiDo без файлов. Перенос из Microsoft To Do запланирован | In Progress |
+| Экспорт, резервирование, импорт | JSON с вложениями и CSV SvoiDo без файлов. [Перенос из Microsoft To Do](MICROSOFT_TODO.md) через файл с выбором списков. Нужна проверка на реальной учётной записи | In Progress |
 | Общие списки, «Назначено мне» | Отдельная проверка отзыва прав между личными аккаунтами | Deferred |
 | Помеченная почта | Нужен безопасный почтовый коннектор | Deferred |
 | Точность фонового запуска | Время зависит от Doze, ограничений Android и выданных разрешений | Platform Limited |
@@ -36,4 +36,4 @@
 
 Microsoft разделяет ежедневный план, срок, напоминание и повторение. SvoiDo хранит эти признаки раздельно. [Мой день](https://support.microsoft.com/en-gb/todo/my-day-and-suggestions) · [Сроки и напоминания](https://support.microsoft.com/en-us/todo/add-due-dates-and-reminders-in-microsoft-to-do)
 
-Виджет может показывать список и создавать задачу. Внешнее приложение передаёт текст через системное меню Android. Для будущего переноса списков и задач Microsoft Graph документирует делегированное право Tasks.Read. [Виджет](https://support.microsoft.com/en-gb/todo/using-the-android-widget-with-microsoft-to-do) · [Поделиться](https://support.microsoft.com/en-us/todo/sharing-to-microsoft-to-do-on-android) · [Списки через Graph](https://learn.microsoft.com/graph/api/todo-list-lists)
+Виджет может показывать список и создавать задачу. Внешнее приложение передаёт текст через системное меню Android. Для переноса списков и задач Microsoft Graph документирует делегированное право Tasks.Read. [Виджет](https://support.microsoft.com/en-gb/todo/using-the-android-widget-with-microsoft-to-do) · [Поделиться](https://support.microsoft.com/en-us/todo/sharing-to-microsoft-to-do-on-android) · [Списки через Graph](https://learn.microsoft.com/graph/api/todo-list-lists)

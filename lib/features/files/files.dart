@@ -11,6 +11,7 @@ import 'package:uuid/uuid.dart';
 
 part 'transfer.dart';
 part 'csv.dart';
+part 'microsoft.dart';
 
 const fileChannel = MethodChannel('app.svoido.android/files');
 const fileLimit = 5 * 1024 * 1024, archiveLimit = 16 * 1024 * 1024;
