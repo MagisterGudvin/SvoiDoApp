@@ -46,8 +46,8 @@ jobs:
           stat -c 'Debug APK bytes %s' "$RUNNER_TEMP/app-debug.apk"
       - name: Verify release build without publishing
         run: |
-          android/gradlew -p android :app:assembleRelease -Ptarget=lib/main.dart
-          apk=$(find build/app/outputs/apk/release -name '*.apk' -print -quit)
+          flutter build apk --release --no-pub
+          apk=build/app/outputs/flutter-apk/app-release.apk
           test -s "$apk"
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/release-info"
