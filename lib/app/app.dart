@@ -56,41 +56,21 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
           if (scope == null || scope == TaskScope.list) {
             return const _MissingRoute();
           }
-          return TaskListScreen(scope: scope, key: ValueKey(scope));
+          return _StyledTasks(scope);
         },
+        routes: [
+          GoRoute(
+            path: 'appearance',
+            builder: (_, state) => AppearanceScreen(
+              listId: 'view/${state.pathParameters['scope']}',
+            ),
+          ),
+        ],
       ),
       GoRoute(
         path: '/list/:id',
-        builder: (_, state) {
-          final id = state.pathParameters['id']!;
-          return Consumer(
-            builder: (context, ref, _) {
-              final accent = ref
-                  .watch(appearanceProvider(id))
-                  .asData
-                  ?.value
-                  .accent;
-              final app = Theme.of(context);
-              final amoled =
-                  ref.watch(profileProvider).asData?.value?.theme ==
-                  DisplayTheme.amoled;
-              return Theme(
-                data: accent == null
-                    ? app
-                    : SvoiDoDesign.theme(
-                        app.brightness,
-                        accent: accent,
-                        amoled: amoled,
-                      ),
-                child: TaskListScreen(
-                  scope: TaskScope.list,
-                  listId: id,
-                  key: ValueKey(id),
-                ),
-              );
-            },
-          );
-        },
+        builder: (_, state) =>
+            _StyledTasks(TaskScope.list, listId: state.pathParameters['id']!),
         routes: [
           GoRoute(
             path: 'appearance',
@@ -109,6 +89,31 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
   ref.onDispose(router.dispose);
   return router;
 });
+
+class _StyledTasks extends ConsumerWidget {
+  const _StyledTasks(this.scope, {this.listId});
+  final TaskScope scope;
+  final String? listId;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = listId ?? 'view/${scope.name}';
+    final style = ref.watch(appearanceProvider(id)).asData?.value;
+    final app = Theme.of(context);
+    final amoled =
+        ref.watch(profileProvider).asData?.value?.theme == DisplayTheme.amoled;
+    return Theme(
+      data: style == null
+          ? app
+          : SvoiDoDesign.theme(
+              app.brightness,
+              accent: style.accent,
+              rgb: style.rgb,
+              amoled: amoled,
+            ),
+      child: TaskListScreen(scope: scope, listId: listId, key: ValueKey(id)),
+    );
+  }
+}
 
 class _MissingRoute extends StatelessWidget {
   const _MissingRoute();
@@ -156,8 +161,9 @@ class SvoiDoApp extends ConsumerWidget {
       );
     }
     final profile = session.asData?.value;
-    final accent =
-        ref.watch(appearanceProvider(null)).asData?.value.accent ?? 0;
+    final style =
+        ref.watch(appearanceProvider(null)).asData?.value ??
+        const AppearanceStyle();
     final language = profile?.language ?? AppLanguage.system;
     final router = ref.watch(_routerProvider(profile != null));
     return MaterialApp.router(
@@ -172,10 +178,15 @@ class SvoiDoApp extends ConsumerWidget {
       ],
       supportedLocales: Strings.supportedLocales,
       locale: language == AppLanguage.system ? null : Locale(language.name),
-      theme: SvoiDoDesign.theme(Brightness.light, accent: accent),
+      theme: SvoiDoDesign.theme(
+        Brightness.light,
+        accent: style.accent,
+        rgb: style.rgb,
+      ),
       darkTheme: SvoiDoDesign.theme(
         Brightness.dark,
-        accent: accent,
+        accent: style.accent,
+        rgb: style.rgb,
         amoled: profile?.theme == DisplayTheme.amoled,
       ),
       themeMode: SvoiDoDesign.mode(profile?.theme),

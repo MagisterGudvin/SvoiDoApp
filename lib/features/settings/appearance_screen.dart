@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/backdrop.dart';
@@ -6,6 +7,12 @@ import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/features/profile/profile.dart';
 import 'package:svoido/features/settings/appearance_store.dart';
+import 'package:svoido/features/settings/colour_picker.dart';
+import 'package:svoido/features/settings/photo_store.dart';
+import 'package:svoido/features/settings/wall_settings.dart';
+import 'package:svoido/features/tasks/task.dart';
+
+part 'background_screen.dart';
 
 class AppearanceScreen extends ConsumerWidget {
   const AppearanceScreen({this.listId, super.key});
@@ -20,6 +27,9 @@ class AppearanceScreen extends ConsumerWidget {
         : ref.watch(appearanceOverrideProvider(id));
     final lists = ref.watch(listsProvider).asData?.value;
     final list = lists?.where((l) => l.id == id).firstOrNull;
+    final smart = id != null && id.startsWith('view/')
+        ? TaskScope.values.asNameMap()[id.substring(5)]
+        : null;
     final profile = ref.watch(profileProvider).asData?.value;
     return Scaffold(
       appBar: AppBar(title: Text(id == null ? s.appearance : s.listAppearance)),
@@ -36,7 +46,7 @@ class AppearanceScreen extends ConsumerWidget {
             data: (hasOverride) => _AppearanceEditor(
               key: ValueKey(id),
               listId: id,
-              title: list?.name ?? s.day,
+              title: smart == null ? list?.name ?? s.day : scopeName(s, smart),
               initial: style,
               inherited: id != null && !hasOverride,
               profileTheme: profile?.theme ?? DisplayTheme.dark,
@@ -73,18 +83,65 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
   late bool inherit = widget.inherited;
   late DisplayTheme mode = widget.profileTheme;
   bool busy = false;
+  late int? rgb = widget.initial.rgb;
+  late Wall wall = widget.initial.wall;
+  Uint8List? pending;
+  AppearanceStyle get current => AppearanceStyle(
+    accent: accent,
+    pattern: pattern,
+    opacity: opacity,
+    rgb: rgb,
+    wall: wall,
+  );
+
+  Future<void> background(ThemeData previewTheme) async {
+    final result = await Navigator.push<_Selection>(
+      context,
+      MaterialPageRoute(
+        builder: (_) => Theme(
+          data: previewTheme,
+          child: _BackgroundScreen(
+            title: widget.title,
+            style: current,
+            bytes: pending,
+          ),
+        ),
+      ),
+    );
+    if (result == null || !mounted) return;
+    setState(() {
+      wall = result.wall;
+      pattern = result.pattern;
+      pending = result.bytes;
+    });
+  }
+
+  void reset() => setState(() {
+    if (widget.listId == null) mode = DisplayTheme.dark;
+    inherit = widget.listId != null;
+    accent = 0;
+    rgb = null;
+    pattern = 0;
+    opacity = 88;
+    wall = defaultWall;
+    pending = null;
+  });
 
   Future<void> save() async {
     if (busy) return;
     setState(() => busy = true);
     final store = ref.read(appearanceStoreProvider);
     final id = widget.listId;
-    final style = AppearanceStyle(
-      accent: accent,
-      pattern: pattern,
-      opacity: opacity,
-    );
+    final style = current;
+    final photos = ref.read(photosProvider);
+    final oldId = widget.initial.wall.image;
+    final imageId = inherit ? null : style.wall.image;
+    final bytes = pending;
     final ok = await saveAction(context, () async {
+      if (imageId != null && bytes != null) {
+        await photos.put(imageId, bytes);
+        if (mounted) ref.invalidate(photoProvider(imageId));
+      }
       if (id == null) {
         await store.applyApp(
           style: style == widget.initial ? null : style,
@@ -96,6 +153,14 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
         await store.set(id, style);
       }
     });
+    final unusedId = ok ? oldId : imageId;
+    if (unusedId != null && oldId != imageId) {
+      try {
+        if (!await store.usesPhoto(unusedId)) await photos.remove(unusedId);
+      } on Exception {
+        // Cleanup is best-effort and never changes the result of saving.
+      }
+    }
     if (!mounted) return;
     if (ok) {
       Navigator.pop(context);
@@ -110,9 +175,7 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
     final global =
         ref.watch(appearanceProvider(null)).asData?.value ??
         const AppearanceStyle();
-    final selected = inherit
-        ? global
-        : AppearanceStyle(accent: accent, pattern: pattern, opacity: opacity);
+    final selected = inherit ? global : current;
     final brightness = switch (mode) {
       DisplayTheme.amoled || DisplayTheme.dark => Brightness.dark,
       DisplayTheme.light => Brightness.light,
@@ -122,15 +185,8 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
       brightness,
       amoled: mode == DisplayTheme.amoled,
       accent: selected.accent,
+      rgb: selected.rgb,
     );
-    final patterns = [
-      s.leaves,
-      s.stars,
-      s.contours,
-      s.mountains,
-      s.orbits,
-      s.plain,
-    ];
     final accents = [s.lavender, s.blue, s.mint, s.amber, s.coral, s.orchid];
     final modes = {
       DisplayTheme.light: s.light,
@@ -153,7 +209,11 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
       children: [
         Theme(
           data: previewTheme,
-          child: _AppearancePreview(title: widget.title, style: selected),
+          child: _AppearancePreview(
+            title: widget.title,
+            style: selected,
+            bytes: inherit ? null : pending,
+          ),
         ),
         if (id != null)
           SwitchListTile.adaptive(
@@ -184,10 +244,13 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
             children: [
               for (var i = 0; i < accents.length; i++)
                 Semantics(
-                  selected: accent == i,
+                  selected: rgb == null && accent == i,
                   child: IconButton(
                     tooltip: accents[i],
-                    onPressed: () => setState(() => accent = i),
+                    onPressed: () => setState(() {
+                      accent = i;
+                      rgb = null;
+                    }),
                     icon: Container(
                       width: 34,
                       height: 34,
@@ -195,13 +258,13 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
                         color: SvoiDoDesign.accents[i],
                         shape: BoxShape.circle,
                         border: Border.all(
-                          color: accent == i
+                          color: rgb == null && accent == i
                               ? theme.colorScheme.onSurface
                               : Colors.transparent,
                           width: 2,
                         ),
                       ),
-                      child: accent == i
+                      child: rgb == null && accent == i
                           ? const Icon(
                               Icons.check_rounded,
                               color: Color(0xff181426),
@@ -211,87 +274,94 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
                     ),
                   ),
                 ),
-            ],
-          ),
-          heading(s.background),
-          LayoutBuilder(
-            builder: (context, constraints) {
-              final cols = constraints.maxWidth < 260 ? 2 : 3;
-              final width = (constraints.maxWidth - 8 * (cols - 1)) / cols;
-              return Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (var i = 0; i < patterns.length; i++)
-                    Semantics(
-                      button: true,
-                      selected: pattern == i,
-                      label: patterns[i],
-                      child: Tooltip(
-                        message: patterns[i],
-                        child: SizedBox(
-                          width: width,
-                          height: 76,
-                          child: Material(
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(13),
+              Semantics(
+                selected: rgb != null,
+                child: IconButton(
+                  tooltip: s.customAccent,
+                  onPressed: () async {
+                    final colour = await pickColour(
+                      context,
+                      rgb ??
+                          (SvoiDoDesign.accents[accent].toARGB32() & 0xffffff),
+                    );
+                    if (colour != null && mounted) setState(() => rgb = colour);
+                  },
+                  icon: Container(
+                    width: 34,
+                    height: 34,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: rgb == null ? null : SvoiDoDesign.rgbColour(rgb!),
+                      gradient: rgb != null
+                          ? null
+                          : const SweepGradient(
+                              colors: [
+                                Colors.red,
+                                Colors.amber,
+                                Colors.green,
+                                Colors.blue,
+                                Colors.purple,
+                                Colors.red,
+                              ],
                             ),
-                            clipBehavior: Clip.antiAlias,
-                            child: InkWell(
-                              onTap: () => setState(() => pattern = i),
-                              child: Stack(
-                                fit: StackFit.expand,
-                                children: [
-                                  Theme(
-                                    data: previewTheme,
-                                    child: Wallpaper(
-                                      style: AppearanceStyle(
-                                        accent: accent,
-                                        pattern: i,
-                                      ),
-                                      compact: true,
-                                    ),
-                                  ),
-                                  if (pattern == i)
-                                    DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        borderRadius: BorderRadius.circular(13),
-                                        border: Border.all(
-                                          color: theme.colorScheme.primary,
-                                          width: 2,
-                                        ),
-                                      ),
-                                    ),
-                                  if (pattern == i)
-                                    Positioned(
-                                      right: 5,
-                                      bottom: 5,
-                                      child: DecoratedBox(
-                                        decoration: BoxDecoration(
-                                          color: theme.colorScheme.primary,
-                                          shape: BoxShape.circle,
-                                        ),
-                                        child: Padding(
-                                          padding: const EdgeInsets.all(3),
-                                          child: Icon(
-                                            Icons.check,
-                                            size: 16,
-                                            color: theme.colorScheme.onPrimary,
-                                          ),
-                                        ),
-                                      ),
-                                    ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+                      border: Border.all(
+                        color: rgb == null
+                            ? Colors.transparent
+                            : theme.colorScheme.onSurface,
+                        width: 2,
                       ),
                     ),
-                ],
-              );
-            },
+                    child: Icon(
+                      Icons.colorize,
+                      size: 18,
+                      color:
+                          rgb != null &&
+                              SvoiDoDesign.rgbColour(rgb!).computeLuminance() >
+                                  .35
+                          ? Colors.black
+                          : Colors.white,
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
+          if (rgb != null)
+            Text(
+              '${hexLabel(rgb!)} · ${s.colourNote}',
+              style: theme.textTheme.bodySmall,
+            ),
+          const SizedBox(height: 12),
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: ClipRRect(
+              borderRadius: BorderRadius.circular(9),
+              child: SizedBox(
+                width: 52,
+                height: 46,
+                child: Theme(
+                  data: previewTheme,
+                  child: Wallpaper(
+                    style: selected,
+                    compact: true,
+                    photo: pending,
+                  ),
+                ),
+              ),
+            ),
+            title: Text(s.background),
+            subtitle: Text(_wallLabel(context, selected)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: busy ? null : () => background(previewTheme),
+          ),
+          if (selected.wall.image case final imageId?)
+            if (pending == null &&
+                ref.watch(photoProvider(imageId)).hasValue &&
+                ref.watch(photoProvider(imageId)).asData?.value == null)
+              Text(
+                s.missingPhoto,
+                style: TextStyle(color: theme.colorScheme.error),
+              ),
           heading(s.cardOpacity),
           Row(
             children: [
@@ -315,81 +385,129 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
         ],
         const SizedBox(height: 20),
         FilledButton(onPressed: busy ? null : save, child: Text(s.save)),
+        TextButton(onPressed: busy ? null : reset, child: Text(s.resetStyle)),
       ],
     );
   }
 }
 
-class _AppearancePreview extends StatelessWidget {
-  const _AppearancePreview({required this.title, required this.style});
+class _AppearancePreview extends StatefulWidget {
+  const _AppearancePreview({
+    required this.title,
+    required this.style,
+    this.bytes,
+  });
   final String title;
   final AppearanceStyle style;
+  final Uint8List? bytes;
+  @override
+  State<_AppearancePreview> createState() => _PreviewState();
+}
 
+class _PreviewState extends State<_AppearancePreview> {
+  final done = {2};
+  final stars = {1};
+  int count = 3;
+  void toggle(Set<int> items, int i) => setState(() {
+    if (!items.add(i)) items.remove(i);
+  });
   @override
   Widget build(BuildContext context) {
-    final colors = Theme.of(context).colorScheme;
-    return ExcludeSemantics(
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(18),
-        child: Wallpaper(
-          style: style,
-          compact: true,
-          child: Padding(
-            padding: const EdgeInsets.all(16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Text(
-                  title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: Theme.of(context).textTheme.titleLarge
-                      ?.copyWith(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 12),
-                for (final width in [.63, .41, .53])
-                  Container(
-                    margin: const EdgeInsets.only(bottom: 3),
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 6,
+    final s = context.words,
+        theme = Theme.of(context),
+        colors = theme.colorScheme;
+    final labels = [s.previewOne, s.previewTwo, s.previewThree, s.taskTitle];
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(18),
+      child: Wallpaper(
+        style: widget.style,
+        compact: true,
+        photo: widget.bytes,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          widget.title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleLarge?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        Text(
+                          s.dayHeadingDate(DateTime.now()),
+                          style: theme.textTheme.bodySmall,
+                        ),
+                      ],
                     ),
-                    decoration: BoxDecoration(
-                      color: colors.surface.withValues(
-                        alpha: style.opacity / 100,
-                      ),
-                      borderRadius: BorderRadius.circular(8),
+                  ),
+                  IconButton.filled(
+                    tooltip: count == 3 ? s.addTask : s.remove,
+                    onPressed: () => setState(() => count = count == 3 ? 4 : 3),
+                    icon: Icon(count == 3 ? Icons.add : Icons.remove),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              for (int i = 0; i < count; i++)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 2),
+                  child: Material(
+                    borderRadius: BorderRadius.circular(9),
+                    color: colors.surface.withValues(
+                      alpha: widget.style.opacity / 100,
                     ),
                     child: Row(
                       children: [
-                        Icon(
-                          Icons.radio_button_unchecked,
-                          size: 16,
+                        IconButton(
+                          tooltip: done.contains(i) ? s.reopen : s.finish,
+                          onPressed: () => toggle(done, i),
                           color: colors.primary,
+                          icon: Icon(
+                            done.contains(i)
+                                ? Icons.check_circle
+                                : Icons.radio_button_unchecked,
+                            size: 20,
+                          ),
                         ),
-                        const SizedBox(width: 10),
                         Expanded(
-                          child: Align(
-                            alignment: Alignment.centerLeft,
-                            child: FractionallySizedBox(
-                              widthFactor: width,
-                              child: Container(
-                                height: 5,
-                                decoration: BoxDecoration(
-                                  color: colors.onSurfaceVariant.withValues(
-                                    alpha: .42,
-                                  ),
-                                  borderRadius: BorderRadius.circular(4),
-                                ),
-                              ),
+                          child: Text(
+                            labels[i],
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              decoration: done.contains(i)
+                                  ? TextDecoration.lineThrough
+                                  : null,
                             ),
+                          ),
+                        ),
+                        IconButton(
+                          tooltip: stars.contains(i)
+                              ? s.unmarkImportant
+                              : s.markImportant,
+                          onPressed: () => toggle(stars, i),
+                          color: stars.contains(i)
+                              ? colors.primary
+                              : colors.onSurfaceVariant,
+                          icon: Icon(
+                            stars.contains(i) ? Icons.star : Icons.star_border,
+                            size: 20,
                           ),
                         ),
                       ],
                     ),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         ),
       ),

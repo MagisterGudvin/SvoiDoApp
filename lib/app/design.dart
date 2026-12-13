@@ -24,13 +24,30 @@ class SvoiDoDesign {
     Color(0xff983f30),
     Color(0xff843b8e),
   ];
+  static Color rgbColour(int rgb) => Color(0xff000000 | rgb);
+  static Color readableAccent(int rgb, bool dark) {
+    final source = rgbColour(rgb);
+    final target = dark ? Colors.white : Colors.black;
+    for (var step = 0; step < 100; step++) {
+      final candidate = Color.lerp(source, target, step / 100)!;
+      final luminance = candidate.computeLuminance();
+      if (dark ? luminance >= .32 : luminance <= .15) return candidate;
+    }
+    return target;
+  }
+
   static ThemeData theme(
     Brightness brightness, {
     bool amoled = false,
     int accent = 0,
+    int? rgb,
   }) {
     final dark = brightness == Brightness.dark;
-    final primary = dark ? accents[accent] : lightAccents[accent];
+    final primary = rgb != null
+        ? readableAccent(rgb, dark)
+        : dark
+        ? accents[accent]
+        : lightAccents[accent];
     final scheme =
         ColorScheme.fromSeed(
           seedColor: primary,

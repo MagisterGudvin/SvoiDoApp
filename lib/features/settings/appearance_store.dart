@@ -1,9 +1,12 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/features/profile/local_profiles.dart';
 import 'package:svoido/features/profile/profile.dart';
+import 'package:svoido/features/settings/wall_settings.dart';
 
 final appearanceStoreProvider = Provider(
   (ref) => AppearanceStore(ref.watch(databaseProvider)),
@@ -18,40 +21,66 @@ final appearanceOverrideProvider = StreamProvider.autoDispose
     );
 
 class AppearanceStyle {
-  const AppearanceStyle({this.accent = 0, this.pattern = 0, this.opacity = 88});
+  const AppearanceStyle({
+    this.accent = 0,
+    this.pattern = 0,
+    this.opacity = 88,
+    this.rgb,
+    this.wall = defaultWall,
+  });
   final int accent;
   final int pattern;
   final int opacity;
+  final int? rgb;
+  final Wall wall;
+  int get motif => wall.motif >= 6 ? wall.motif : pattern;
+  Map<String, Object?> get visual => {'rgb': rgb, ...wall.fields};
 
   @override
   bool operator ==(Object other) =>
       other is AppearanceStyle &&
       accent == other.accent &&
       pattern == other.pattern &&
-      opacity == other.opacity;
+      opacity == other.opacity &&
+      rgb == other.rgb &&
+      wall == other.wall;
 
   @override
-  int get hashCode => Object.hash(accent, pattern, opacity);
+  int get hashCode => Object.hash(accent, pattern, opacity, rgb, wall);
 }
 
 class AppearanceStore {
   AppearanceStore(this.db);
   final WorkspaceDatabase db;
 
-  String _scope(String? listId) => listId == null ? 'app' : 'list/$listId';
+  // A slash cannot occur in a personal list UUID.
+  String _scope(String? listId) => listId == null
+      ? 'app'
+      : listId.startsWith('view/')
+      ? listId
+      : 'list/$listId';
 
-  AppearanceStyle _style(AppearanceSetting? row) => row == null
-      ? const AppearanceStyle()
-      : AppearanceStyle(
-          accent: row.accent,
-          pattern: row.pattern,
-          opacity: row.opacity,
-        );
+  AppearanceStyle _style(AppearanceSetting? row) {
+    if (row == null) return const AppearanceStyle();
+    final visual = readVisual(row.visual);
+    return AppearanceStyle(
+      accent: row.accent,
+      pattern: row.pattern,
+      opacity: row.opacity,
+      rgb: visual.rgb,
+      wall: visual.wall,
+    );
+  }
+
+  Future<bool> usesPhoto(String id) async {
+    final rows = await db.select(db.appearanceSettings).get();
+    return rows.any((row) => _style(row).wall.image == id);
+  }
 
   Stream<AppearanceStyle> watch(String? listId) {
     final settings = db.select(db.appearanceSettings)
       ..where((s) => s.scope.isIn({'app', _scope(listId)}))
-      ..orderBy([(s) => OrderingTerm.desc(s.listId.isNotNull())])
+      ..orderBy([(s) => OrderingTerm.desc(s.scope.equals(_scope(listId)))])
       ..limit(1);
     return settings.watchSingleOrNull().map(_style).distinct();
   }
@@ -89,16 +118,18 @@ class AppearanceStore {
         'accent': style.accent,
         'pattern': style.pattern,
         'opacity': style.opacity,
+        'visual': style.visual,
       },
       write: () => db
           .into(db.appearanceSettings)
           .insertOnConflictUpdate(
             AppearanceSettingsCompanion.insert(
               scope: scope,
-              listId: Value(listId),
+              listId: Value(scope.startsWith('view/') ? null : listId),
               accent: style.accent,
               pattern: style.pattern,
               opacity: style.opacity,
+              visual: Value(jsonEncode(style.visual)),
             ),
           ),
     );

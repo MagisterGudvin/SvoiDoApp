@@ -97,6 +97,240 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @constellations.
+  ///
+  /// In en, this message translates to:
+  /// **'Constellations'**
+  String get constellations;
+
+  /// No description provided for @checksLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Checklist'**
+  String get checksLabel;
+
+  /// No description provided for @customAccent.
+  ///
+  /// In en, this message translates to:
+  /// **'Custom colour'**
+  String get customAccent;
+
+  /// No description provided for @hexError.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter six digits, e.g. #8E75FF'**
+  String get hexError;
+
+  /// No description provided for @hueLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hue'**
+  String get hueLabel;
+
+  /// No description provided for @saturationLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturation'**
+  String get saturationLabel;
+
+  /// No description provided for @brightnessLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Brightness'**
+  String get brightnessLabel;
+
+  /// No description provided for @patternsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Patterns'**
+  String get patternsLabel;
+
+  /// No description provided for @gradientsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Gradients'**
+  String get gradientsLabel;
+
+  /// No description provided for @imagesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Images'**
+  String get imagesLabel;
+
+  /// No description provided for @galleryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a photo'**
+  String get galleryLabel;
+
+  /// No description provided for @filesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'From files'**
+  String get filesLabel;
+
+  /// No description provided for @photoError.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a JPEG, PNG or WebP up to 24 MB and 48 megapixels.'**
+  String get photoError;
+
+  /// No description provided for @missingPhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Image unavailable. Using the default background.'**
+  String get missingPhoto;
+
+  /// No description provided for @removePhoto.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove background'**
+  String get removePhoto;
+
+  /// No description provided for @zoomLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Zoom'**
+  String get zoomLabel;
+
+  /// No description provided for @horizontalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Horizontal position'**
+  String get horizontalLabel;
+
+  /// No description provided for @verticalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Vertical position'**
+  String get verticalLabel;
+
+  /// No description provided for @blurLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Blur'**
+  String get blurLabel;
+
+  /// No description provided for @shadeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dim'**
+  String get shadeLabel;
+
+  /// No description provided for @directionLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Direction'**
+  String get directionLabel;
+
+  /// No description provided for @firstColour.
+  ///
+  /// In en, this message translates to:
+  /// **'First colour'**
+  String get firstColour;
+
+  /// No description provided for @secondColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Second colour'**
+  String get secondColour;
+
+  /// No description provided for @solidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Solid colour'**
+  String get solidLabel;
+
+  /// No description provided for @resetStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Reset appearance'**
+  String get resetStyle;
+
+  /// No description provided for @forestLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Pine forest'**
+  String get forestLabel;
+
+  /// No description provided for @cubesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Cubes'**
+  String get cubesLabel;
+
+  /// No description provided for @wavesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Waves'**
+  String get wavesLabel;
+
+  /// No description provided for @dotsLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dots'**
+  String get dotsLabel;
+
+  /// No description provided for @previewOne.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan the day'**
+  String get previewOne;
+
+  /// No description provided for @previewTwo.
+  ///
+  /// In en, this message translates to:
+  /// **'Work on project'**
+  String get previewTwo;
+
+  /// No description provided for @previewThree.
+  ///
+  /// In en, this message translates to:
+  /// **'Buy groceries'**
+  String get previewThree;
+
+  /// No description provided for @colourNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Controls adapt to keep text readable.'**
+  String get colourNote;
+
+  /// No description provided for @gradientViolet.
+  ///
+  /// In en, this message translates to:
+  /// **'Twilight'**
+  String get gradientViolet;
+
+  /// No description provided for @gradientSea.
+  ///
+  /// In en, this message translates to:
+  /// **'Lagoon'**
+  String get gradientSea;
+
+  /// No description provided for @gradientRose.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunset'**
+  String get gradientRose;
+
+  /// No description provided for @gradientSky.
+  ///
+  /// In en, this message translates to:
+  /// **'Sky'**
+  String get gradientSky;
+
+  /// No description provided for @gradientPine.
+  ///
+  /// In en, this message translates to:
+  /// **'Moss'**
+  String get gradientPine;
+
+  /// No description provided for @gradientBerry.
+  ///
+  /// In en, this message translates to:
+  /// **'Berry'**
+  String get gradientBerry;
+
   /// No description provided for @dayNames.
   ///
   /// In en, this message translates to:

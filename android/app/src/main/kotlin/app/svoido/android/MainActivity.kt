@@ -9,12 +9,25 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    private val picker by lazy { WallpaperPicker(this) }
+
+    @Deprecated("FlutterActivity result bridge")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        if (requestCode == WallpaperPicker.REQUEST) picker.finish(resultCode, data)
+        else super.onActivityResult(requestCode, resultCode, data)
+    }
+
     private val reminders by lazy { Reminders(this) }
     private var request: MethodChannel.Result? = null
     private var bridge: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/wallpaper")
+            .setMethodCallHandler { call, result ->
+                if (call.method == "pick") picker.choose(call.arguments == "files", result)
+                else result.notImplemented()
+            }
         bridge = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/reminders")
         bridge?.setMethodCallHandler { call, result ->
             try {

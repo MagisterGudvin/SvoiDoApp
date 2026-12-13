@@ -1238,6 +1238,15 @@ class AppearanceSettings extends Table
     requiredDuringInsert: false,
     $customConstraints: 'REFERENCES task_lists(id)ON DELETE CASCADE',
   );
+  static const VerificationMeta _visualMeta = const VerificationMeta('visual');
+  late final GeneratedColumn<String> visual = GeneratedColumn<String>(
+    'visual',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: '',
+  );
   static const VerificationMeta _accentMeta = const VerificationMeta('accent');
   late final GeneratedColumn<int> accent = GeneratedColumn<int>(
     'accent',
@@ -1273,6 +1282,7 @@ class AppearanceSettings extends Table
   List<GeneratedColumn> get $columns => [
     scope,
     listId,
+    visual,
     accent,
     pattern,
     opacity,
@@ -1301,6 +1311,12 @@ class AppearanceSettings extends Table
       context.handle(
         _listIdMeta,
         listId.isAcceptableOrUnknown(data['list_id']!, _listIdMeta),
+      );
+    }
+    if (data.containsKey('visual')) {
+      context.handle(
+        _visualMeta,
+        visual.isAcceptableOrUnknown(data['visual']!, _visualMeta),
       );
     }
     if (data.containsKey('accent')) {
@@ -1344,6 +1360,10 @@ class AppearanceSettings extends Table
         DriftSqlType.string,
         data['${effectivePrefix}list_id'],
       ),
+      visual: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}visual'],
+      ),
       accent: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}accent'],
@@ -1366,7 +1386,7 @@ class AppearanceSettings extends Table
 
   @override
   List<String> get customConstraints => const [
-    'CHECK((scope = \'app\' AND list_id IS NULL)OR(list_id IS NOT NULL AND scope = \'list/\' || list_id))',
+    'CHECK(((scope = \'app\' OR scope IN (\'view/day\', \'view/all\', \'view/inbox\', \'view/important\', \'view/planned\', \'view/done\', \'view/search\', \'view/trash\'))AND list_id IS NULL)OR(list_id IS NOT NULL AND scope = \'list/\' || list_id))',
   ];
   @override
   bool get dontWriteConstraints => true;
@@ -1376,12 +1396,14 @@ class AppearanceSetting extends DataClass
     implements Insertable<AppearanceSetting> {
   final String scope;
   final String? listId;
+  final String? visual;
   final int accent;
   final int pattern;
   final int opacity;
   const AppearanceSetting({
     required this.scope,
     this.listId,
+    this.visual,
     required this.accent,
     required this.pattern,
     required this.opacity,
@@ -1392,6 +1414,9 @@ class AppearanceSetting extends DataClass
     map['scope'] = Variable<String>(scope);
     if (!nullToAbsent || listId != null) {
       map['list_id'] = Variable<String>(listId);
+    }
+    if (!nullToAbsent || visual != null) {
+      map['visual'] = Variable<String>(visual);
     }
     map['accent'] = Variable<int>(accent);
     map['pattern'] = Variable<int>(pattern);
@@ -1405,6 +1430,9 @@ class AppearanceSetting extends DataClass
       listId: listId == null && nullToAbsent
           ? const Value.absent()
           : Value(listId),
+      visual: visual == null && nullToAbsent
+          ? const Value.absent()
+          : Value(visual),
       accent: Value(accent),
       pattern: Value(pattern),
       opacity: Value(opacity),
@@ -1419,6 +1447,7 @@ class AppearanceSetting extends DataClass
     return AppearanceSetting(
       scope: serializer.fromJson<String>(json['scope']),
       listId: serializer.fromJson<String?>(json['list_id']),
+      visual: serializer.fromJson<String?>(json['visual']),
       accent: serializer.fromJson<int>(json['accent']),
       pattern: serializer.fromJson<int>(json['pattern']),
       opacity: serializer.fromJson<int>(json['opacity']),
@@ -1430,6 +1459,7 @@ class AppearanceSetting extends DataClass
     return <String, dynamic>{
       'scope': serializer.toJson<String>(scope),
       'list_id': serializer.toJson<String?>(listId),
+      'visual': serializer.toJson<String?>(visual),
       'accent': serializer.toJson<int>(accent),
       'pattern': serializer.toJson<int>(pattern),
       'opacity': serializer.toJson<int>(opacity),
@@ -1439,12 +1469,14 @@ class AppearanceSetting extends DataClass
   AppearanceSetting copyWith({
     String? scope,
     Value<String?> listId = const Value.absent(),
+    Value<String?> visual = const Value.absent(),
     int? accent,
     int? pattern,
     int? opacity,
   }) => AppearanceSetting(
     scope: scope ?? this.scope,
     listId: listId.present ? listId.value : this.listId,
+    visual: visual.present ? visual.value : this.visual,
     accent: accent ?? this.accent,
     pattern: pattern ?? this.pattern,
     opacity: opacity ?? this.opacity,
@@ -1453,6 +1485,7 @@ class AppearanceSetting extends DataClass
     return AppearanceSetting(
       scope: data.scope.present ? data.scope.value : this.scope,
       listId: data.listId.present ? data.listId.value : this.listId,
+      visual: data.visual.present ? data.visual.value : this.visual,
       accent: data.accent.present ? data.accent.value : this.accent,
       pattern: data.pattern.present ? data.pattern.value : this.pattern,
       opacity: data.opacity.present ? data.opacity.value : this.opacity,
@@ -1464,6 +1497,7 @@ class AppearanceSetting extends DataClass
     return (StringBuffer('AppearanceSetting(')
           ..write('scope: $scope, ')
           ..write('listId: $listId, ')
+          ..write('visual: $visual, ')
           ..write('accent: $accent, ')
           ..write('pattern: $pattern, ')
           ..write('opacity: $opacity')
@@ -1472,13 +1506,15 @@ class AppearanceSetting extends DataClass
   }
 
   @override
-  int get hashCode => Object.hash(scope, listId, accent, pattern, opacity);
+  int get hashCode =>
+      Object.hash(scope, listId, visual, accent, pattern, opacity);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
       (other is AppearanceSetting &&
           other.scope == this.scope &&
           other.listId == this.listId &&
+          other.visual == this.visual &&
           other.accent == this.accent &&
           other.pattern == this.pattern &&
           other.opacity == this.opacity);
@@ -1487,6 +1523,7 @@ class AppearanceSetting extends DataClass
 class AppearanceSettingsCompanion extends UpdateCompanion<AppearanceSetting> {
   final Value<String> scope;
   final Value<String?> listId;
+  final Value<String?> visual;
   final Value<int> accent;
   final Value<int> pattern;
   final Value<int> opacity;
@@ -1494,6 +1531,7 @@ class AppearanceSettingsCompanion extends UpdateCompanion<AppearanceSetting> {
   const AppearanceSettingsCompanion({
     this.scope = const Value.absent(),
     this.listId = const Value.absent(),
+    this.visual = const Value.absent(),
     this.accent = const Value.absent(),
     this.pattern = const Value.absent(),
     this.opacity = const Value.absent(),
@@ -1502,6 +1540,7 @@ class AppearanceSettingsCompanion extends UpdateCompanion<AppearanceSetting> {
   AppearanceSettingsCompanion.insert({
     required String scope,
     this.listId = const Value.absent(),
+    this.visual = const Value.absent(),
     required int accent,
     required int pattern,
     required int opacity,
@@ -1513,6 +1552,7 @@ class AppearanceSettingsCompanion extends UpdateCompanion<AppearanceSetting> {
   static Insertable<AppearanceSetting> custom({
     Expression<String>? scope,
     Expression<String>? listId,
+    Expression<String>? visual,
     Expression<int>? accent,
     Expression<int>? pattern,
     Expression<int>? opacity,
@@ -1521,6 +1561,7 @@ class AppearanceSettingsCompanion extends UpdateCompanion<AppearanceSetting> {
     return RawValuesInsertable({
       if (scope != null) 'scope': scope,
       if (listId != null) 'list_id': listId,
+      if (visual != null) 'visual': visual,
       if (accent != null) 'accent': accent,
       if (pattern != null) 'pattern': pattern,
       if (opacity != null) 'opacity': opacity,
@@ -1531,6 +1572,7 @@ class AppearanceSettingsCompanion extends UpdateCompanion<AppearanceSetting> {
   AppearanceSettingsCompanion copyWith({
     Value<String>? scope,
     Value<String?>? listId,
+    Value<String?>? visual,
     Value<int>? accent,
     Value<int>? pattern,
     Value<int>? opacity,
@@ -1539,6 +1581,7 @@ class AppearanceSettingsCompanion extends UpdateCompanion<AppearanceSetting> {
     return AppearanceSettingsCompanion(
       scope: scope ?? this.scope,
       listId: listId ?? this.listId,
+      visual: visual ?? this.visual,
       accent: accent ?? this.accent,
       pattern: pattern ?? this.pattern,
       opacity: opacity ?? this.opacity,
@@ -1554,6 +1597,9 @@ class AppearanceSettingsCompanion extends UpdateCompanion<AppearanceSetting> {
     }
     if (listId.present) {
       map['list_id'] = Variable<String>(listId.value);
+    }
+    if (visual.present) {
+      map['visual'] = Variable<String>(visual.value);
     }
     if (accent.present) {
       map['accent'] = Variable<int>(accent.value);
@@ -1575,6 +1621,7 @@ class AppearanceSettingsCompanion extends UpdateCompanion<AppearanceSetting> {
     return (StringBuffer('AppearanceSettingsCompanion(')
           ..write('scope: $scope, ')
           ..write('listId: $listId, ')
+          ..write('visual: $visual, ')
           ..write('accent: $accent, ')
           ..write('pattern: $pattern, ')
           ..write('opacity: $opacity, ')

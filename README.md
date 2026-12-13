@@ -8,6 +8,14 @@
 
 [Описание SvoiDo и сценарии использования](docs/PRODUCT_SPEC.md)
 
+### Оформление в версии 0.7.0
+
+Снимки русской версии интерфейса из Flutter при ширине 390 логических пикселей.
+
+| Оформление списка | Узоры | Градиенты |
+|---|---|---|
+| ![Оформление](docs/previews/appearance.png) | ![Узоры](docs/previews/patterns.png) | ![Градиенты](docs/previews/gradients.png) |
+
 ## Запуск
 
 Установите Flutter версии из `.flutter-version`, JDK 17 и Android SDK. Минимальный API — 24. Шаблон закреплённого Flutter использует compile/target 36. Подключите устройство с разрешённой USB-отладкой или запустите Android-эмулятор.

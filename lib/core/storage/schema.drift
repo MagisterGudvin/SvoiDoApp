@@ -28,10 +28,11 @@ CREATE TABLE task_lists (
 CREATE TABLE appearance_settings (
   scope TEXT NOT NULL PRIMARY KEY,
   list_id TEXT REFERENCES task_lists(id) ON DELETE CASCADE,
+  visual TEXT,
   accent INTEGER NOT NULL CHECK (accent BETWEEN 0 AND 5),
   pattern INTEGER NOT NULL CHECK (pattern BETWEEN 0 AND 5),
   opacity INTEGER NOT NULL CHECK (opacity BETWEEN 55 AND 100),
-  CHECK ((scope = 'app' AND list_id IS NULL) OR
+  CHECK (((scope = 'app' OR scope IN ('view/day','view/all','view/inbox','view/important','view/planned','view/done','view/search','view/trash')) AND list_id IS NULL) OR
          (list_id IS NOT NULL AND scope = 'list/' || list_id))
 );
 

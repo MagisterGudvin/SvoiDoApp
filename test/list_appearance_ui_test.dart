@@ -49,8 +49,13 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Mint'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Background'));
+      await tester.tap(find.text('Background'));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byTooltip('Stars'));
       await tester.tap(find.byTooltip('Stars'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Save'));
       await tester.pumpAndSettle();
       final save = find.text('Save');
       await tester.ensureVisible(save);

@@ -10,6 +10,125 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get constellations => 'Созвездия';
+
+  @override
+  String get checksLabel => 'Список дел';
+
+  @override
+  String get customAccent => 'Свой цвет';
+
+  @override
+  String get hexError => 'Укажите шесть знаков, например #8E75FF';
+
+  @override
+  String get hueLabel => 'Оттенок';
+
+  @override
+  String get saturationLabel => 'Насыщенность';
+
+  @override
+  String get brightnessLabel => 'Яркость';
+
+  @override
+  String get patternsLabel => 'Узоры';
+
+  @override
+  String get gradientsLabel => 'Градиенты';
+
+  @override
+  String get imagesLabel => 'Изображения';
+
+  @override
+  String get galleryLabel => 'Выбрать фото';
+
+  @override
+  String get filesLabel => 'Из файлов';
+
+  @override
+  String get photoError =>
+      'Выберите JPEG, PNG или WebP до 24 МБ и 48 мегапикселей.';
+
+  @override
+  String get missingPhoto => 'Изображение недоступно. Включён стандартный фон.';
+
+  @override
+  String get removePhoto => 'Убрать фон';
+
+  @override
+  String get zoomLabel => 'Масштаб';
+
+  @override
+  String get horizontalLabel => 'По горизонтали';
+
+  @override
+  String get verticalLabel => 'По вертикали';
+
+  @override
+  String get blurLabel => 'Размытие';
+
+  @override
+  String get shadeLabel => 'Затемнение';
+
+  @override
+  String get directionLabel => 'Направление';
+
+  @override
+  String get firstColour => 'Первый цвет';
+
+  @override
+  String get secondColour => 'Второй цвет';
+
+  @override
+  String get solidLabel => 'Один цвет';
+
+  @override
+  String get resetStyle => 'Сбросить оформление';
+
+  @override
+  String get forestLabel => 'Хвойный лес';
+
+  @override
+  String get cubesLabel => 'Кубики';
+
+  @override
+  String get wavesLabel => 'Волны';
+
+  @override
+  String get dotsLabel => 'Точки';
+
+  @override
+  String get previewOne => 'Составить план на день';
+
+  @override
+  String get previewTwo => 'Работа над проектом';
+
+  @override
+  String get previewThree => 'Купить продукты';
+
+  @override
+  String get colourNote =>
+      'Цвет элементов подстраивается для читаемости текста.';
+
+  @override
+  String get gradientViolet => 'Сумерки';
+
+  @override
+  String get gradientSea => 'Лагуна';
+
+  @override
+  String get gradientRose => 'Закат';
+
+  @override
+  String get gradientSky => 'Небо';
+
+  @override
+  String get gradientPine => 'Мох';
+
+  @override
+  String get gradientBerry => 'Ягоды';
+
+  @override
   String get dayNames => 'Вс,Пн,Вт,Ср,Чт,Пт,Сб';
 
   @override

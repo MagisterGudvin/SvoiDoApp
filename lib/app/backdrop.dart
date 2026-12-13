@@ -1,9 +1,13 @@
 import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/features/settings/appearance_store.dart';
+import 'package:svoido/features/settings/photo_store.dart';
+import 'package:svoido/features/settings/wall_settings.dart';
 
 class DayBackdrop extends ConsumerWidget {
   const DayBackdrop({required this.child, this.listId, super.key});
@@ -46,41 +50,165 @@ class TaskCardSurface extends ConsumerWidget {
   }
 }
 
-class Wallpaper extends StatelessWidget {
+class Wallpaper extends ConsumerWidget {
   const Wallpaper({
     required this.style,
     this.compact = false,
     this.child,
+    this.photo,
     super.key,
   });
   final AppearanceStyle style;
   final bool compact;
   final Widget? child;
+  final Uint8List? photo;
 
   @override
-  Widget build(BuildContext context) => RepaintBoundary(
-    child: CustomPaint(
+  Widget build(BuildContext context, WidgetRef ref) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final wall = style.wall;
+    final tint = style.rgb == null
+        ? SvoiDoDesign.accents[style.accent]
+        : SvoiDoDesign.rgbColour(style.rgb!);
+    final fallback = CustomPaint(
       painter: _WallpaperPainter(
-        style.pattern,
-        style.accent,
-        Theme.of(context).brightness == Brightness.dark,
+        style.motif,
+        tint,
+        dark,
         compact,
+        style.accent == 0 && style.rgb == null,
       ),
-      child: child,
-    ),
-  );
+    );
+    Widget background = fallback;
+    if (wall.kind == WallKind.gradient || wall.kind == WallKind.solid) {
+      final a = wall.angle * math.pi / 180;
+      final axis = Alignment(math.cos(a), math.sin(a));
+      background = DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: -axis,
+            end: axis,
+            colors: [
+              SvoiDoDesign.rgbColour(wall.first),
+              SvoiDoDesign.rgbColour(
+                wall.kind == WallKind.solid ? wall.first : wall.second,
+              ),
+            ],
+          ),
+        ),
+      );
+    } else if (wall.kind == WallKind.photo && wall.image != null) {
+      final bytes =
+          photo ?? ref.watch(photoProvider(wall.image!)).asData?.value;
+      if (bytes != null) {
+        final alignment = Alignment(wall.x / 100, wall.y / 100);
+        final sigma = wall.blur.toDouble();
+        final light = wall.brightness / 100;
+        background = ClipRect(
+          child: Transform.scale(
+            scale: wall.zoom / 100,
+            alignment: alignment,
+            child: ImageFiltered(
+              enabled: sigma > 0,
+              imageFilter: ui.ImageFilter.blur(
+                sigmaX: sigma,
+                sigmaY: sigma,
+                tileMode: ui.TileMode.clamp,
+              ),
+              child: ColorFiltered(
+                colorFilter: ColorFilter.matrix([
+                  light,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  light,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  light,
+                  0,
+                  0,
+                  0,
+                  0,
+                  0,
+                  1,
+                  0,
+                ]),
+                child: Image.memory(
+                  bytes,
+                  fit: BoxFit.cover,
+                  alignment: alignment,
+                  excludeFromSemantics: true,
+                  errorBuilder: (_, _, _) => fallback,
+                ),
+              ),
+            ),
+          ),
+        );
+      }
+    }
+    final custom = background != fallback;
+    return RepaintBoundary(
+      child: Stack(
+        fit: StackFit.passthrough,
+        children: [
+          Positioned.fill(child: background),
+          if (custom && wall.shade > 0)
+            Positioned.fill(
+              child: ColoredBox(
+                color: Colors.black.withValues(alpha: wall.shade / 100),
+              ),
+            ),
+          if (child != null && (custom || style.motif == 3))
+            Positioned.fill(
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [
+                      (dark ? Colors.black : Colors.white).withValues(
+                        alpha: dark ? .68 : .82,
+                      ),
+                      (dark ? Colors.black : Colors.white).withValues(
+                        alpha: dark ? .42 : .58,
+                      ),
+                      (dark ? Colors.black : Colors.white).withValues(
+                        alpha: dark ? .32 : .46,
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          if (child != null) child! else const SizedBox.expand(),
+        ],
+      ),
+    );
+  }
 }
 
 class _WallpaperPainter extends CustomPainter {
-  const _WallpaperPainter(this.pattern, this.accent, this.dark, this.compact);
-  final int pattern, accent;
-  final bool dark, compact;
+  const _WallpaperPainter(
+    this.pattern,
+    this.tint,
+    this.dark,
+    this.compact,
+    this.original,
+  );
+  final int pattern;
+  final Color tint;
+  final bool dark, compact, original;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final rect = Offset.zero & size;
-    final tint = SvoiDoDesign.accents[accent];
+
     final base = [
       const Color(0xff294e81),
       const Color(0xff614b90),
@@ -88,8 +216,14 @@ class _WallpaperPainter extends CustomPainter {
       const Color(0xff876896),
       const Color(0xff394673),
       const Color(0xff3d3b5d),
+      const Color(0xff146863),
+      const Color(0xff3b5994),
+      const Color(0xff31789b),
+      const Color(0xff884b9e),
+      const Color(0xff3e408a),
+      const Color(0xff357e6f),
     ][pattern];
-    final hue = Color.lerp(base, tint, accent == 0 ? 0 : .35)!;
+    final hue = Color.lerp(base, tint, original ? 0 : .35)!;
     if (pattern == 5) {
       final solid = dark
           ? Color.lerp(const Color(0xff14131e), hue, .15)!
@@ -117,10 +251,79 @@ class _WallpaperPainter extends CustomPainter {
 
     canvas.save();
     canvas.clipRect(rect);
-    if (pattern == 3) {
+    if (pattern == 6) {
+      for (var layer = 0; layer < 3; layer++) {
+        final unit = size.shortestSide / 6;
+        final colour = Color.lerp(
+          hue,
+          dark ? const Color(0xff061d2a) : Colors.white,
+          .24 * layer,
+        )!;
+        final trees = Paint()
+          ..color = colour.withValues(alpha: dark ? .65 : .42);
+        for (int i = -1; i <= 8; i++) {
+          final x = (i + .33 * layer) * unit;
+          final y =
+              size.height * (.37 + .18 * layer) +
+              math.sin(i * 7.7 + layer) * unit * .53;
+          final path = Path()..moveTo(x, y);
+          for (int k = 1; k <= 4; k++) {
+            path.lineTo(x + unit * .19 * k, y + unit * .53 * k);
+            path.lineTo(x + unit * .075 * k, y + unit * .53 * k);
+          }
+          path.lineTo(x + unit * .11, size.height);
+          path.lineTo(x - unit * .11, size.height);
+          for (int k = 4; k >= 1; k--) {
+            path.lineTo(x - unit * .075 * k, y + unit * .53 * k);
+            path.lineTo(x - unit * .19 * k, y + unit * .53 * k);
+          }
+          canvas.drawPath(path..close(), trees);
+        }
+      }
+    } else if (pattern == 8 || pattern == 9) {
+      final unit = compact ? size.shortestSide / 120 : 1.0;
+      final pen = Paint()
+        ..color = (dark ? Colors.white : hue).withValues(
+          alpha: dark ? .18 : .28,
+        )
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = unit;
+      if (pattern == 8) {
+        for (var y = 0.0; y < size.height + 30 * unit; y += 15 * unit) {
+          final path = Path()..moveTo(0, y);
+          for (var x = 0.0; x < size.width; x += 136 * unit) {
+            path.cubicTo(
+              x + 40 * unit,
+              y - 42 * unit,
+              x + 96 * unit,
+              y + 42 * unit,
+              x + 136 * unit,
+              y,
+            );
+          }
+          canvas.drawPath(path, pen);
+        }
+      } else {
+        for (var row = 0; row * 20 * unit < size.height; row++) {
+          for (
+            var x = (row.isOdd ? 10.0 : 0.0) * unit;
+            x < size.width;
+            x += 20 * unit
+          ) {
+            canvas.drawCircle(
+              Offset(x, row * 20 * unit),
+              unit * (1.6 + math.sin(x / unit / 50 + row / 3)),
+              pen..style = PaintingStyle.fill,
+            );
+          }
+        }
+      }
+    } else if (pattern == 3) {
       _mountains(canvas, size, hue);
     } else {
-      final unit = compact ? size.shortestSide / 118 : 1.0;
+      final unit = compact
+          ? size.shortestSide / (size.shortestSide < 120 ? 208 : 166)
+          : 1.0;
       canvas.scale(unit, unit);
       final w = size.width / unit, h = size.height / unit;
       final ink = Paint()
@@ -185,6 +388,54 @@ class _WallpaperPainter extends CustomPainter {
                   ink,
                 );
               }
+            case 10:
+              const stars = [
+                Offset(-36, 8),
+                Offset(-22, -17),
+                Offset(3, -9),
+                Offset(7, 15),
+                Offset(28, 27),
+                Offset(38, -6),
+              ];
+              canvas.drawPath(Path()..addPolygon(stars, false), ink);
+              for (final star in stars) {
+                canvas.drawCircle(star, 2.4, ink..style = PaintingStyle.fill);
+              }
+              ink.style = PaintingStyle.stroke;
+            case 11:
+              canvas.drawRRect(
+                RRect.fromRectAndRadius(
+                  const Rect.fromLTWH(-18, -18, 36, 36),
+                  const Radius.circular(9),
+                ),
+                ink,
+              );
+              canvas.drawPath(
+                Path()
+                  ..moveTo(-9, 0)
+                  ..lineTo(-2, 7)
+                  ..lineTo(11, -7),
+                ink,
+              );
+              canvas.drawCircle(const Offset(30, -23), 2, ink);
+            case 7:
+              final cube = Path()
+                ..moveTo(0, -24)
+                ..lineTo(21, -12)
+                ..lineTo(21, 12)
+                ..lineTo(0, 24)
+                ..lineTo(-21, 12)
+                ..lineTo(-21, -12)
+                ..close()
+                ..moveTo(-21, -12)
+                ..lineTo(0, 0)
+                ..lineTo(21, -12)
+                ..moveTo(0, 0)
+                ..lineTo(0, 24);
+              canvas.drawPath(cube, ink);
+              canvas.translate(32, 26);
+              canvas.scale(.4);
+              canvas.drawPath(cube, ink..strokeWidth = 2);
             case 4:
               canvas.drawCircle(Offset.zero, 10, ink);
               canvas.rotate(-.30);
@@ -279,7 +530,8 @@ class _WallpaperPainter extends CustomPainter {
   @override
   bool shouldRepaint(_WallpaperPainter old) =>
       pattern != old.pattern ||
-      accent != old.accent ||
+      tint != old.tint ||
+      original != old.original ||
       dark != old.dark ||
       compact != old.compact;
 }

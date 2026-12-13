@@ -19,6 +19,7 @@ class TaskListScreen extends ConsumerStatefulWidget {
 }
 
 class _ViewState extends ConsumerState<TaskListScreen> {
+  String get appearanceId => widget.listId ?? 'view/${widget.scope.name}';
   String phrase = '';
   int limit = 80;
   bool showCompleted = false;
@@ -150,7 +151,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
         if (!p) leaveMode();
       },
       child: DayBackdrop(
-        listId: widget.listId,
+        listId: appearanceId,
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
@@ -248,7 +249,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                       ),
                     PopupMenuItem(
                       value: widget.listId == null
-                          ? '/appearance'
+                          ? '/view/${scope.name}/appearance'
                           : '/list/${widget.listId}/appearance',
                       child: ListTile(
                         dense: true,
@@ -572,7 +573,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
           );
           return TaskCardSurface(
             key: ValueKey(item.id),
-            listId: widget.listId,
+            listId: appearanceId,
             borderRadius: BorderRadius.vertical(
               top: first ? radius : Radius.zero,
               bottom: last ? radius : Radius.zero,

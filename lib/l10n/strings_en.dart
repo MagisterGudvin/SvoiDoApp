@@ -10,6 +10,124 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get constellations => 'Constellations';
+
+  @override
+  String get checksLabel => 'Checklist';
+
+  @override
+  String get customAccent => 'Custom colour';
+
+  @override
+  String get hexError => 'Enter six digits, e.g. #8E75FF';
+
+  @override
+  String get hueLabel => 'Hue';
+
+  @override
+  String get saturationLabel => 'Saturation';
+
+  @override
+  String get brightnessLabel => 'Brightness';
+
+  @override
+  String get patternsLabel => 'Patterns';
+
+  @override
+  String get gradientsLabel => 'Gradients';
+
+  @override
+  String get imagesLabel => 'Images';
+
+  @override
+  String get galleryLabel => 'Choose a photo';
+
+  @override
+  String get filesLabel => 'From files';
+
+  @override
+  String get photoError =>
+      'Choose a JPEG, PNG or WebP up to 24 MB and 48 megapixels.';
+
+  @override
+  String get missingPhoto => 'Image unavailable. Using the default background.';
+
+  @override
+  String get removePhoto => 'Remove background';
+
+  @override
+  String get zoomLabel => 'Zoom';
+
+  @override
+  String get horizontalLabel => 'Horizontal position';
+
+  @override
+  String get verticalLabel => 'Vertical position';
+
+  @override
+  String get blurLabel => 'Blur';
+
+  @override
+  String get shadeLabel => 'Dim';
+
+  @override
+  String get directionLabel => 'Direction';
+
+  @override
+  String get firstColour => 'First colour';
+
+  @override
+  String get secondColour => 'Second colour';
+
+  @override
+  String get solidLabel => 'Solid colour';
+
+  @override
+  String get resetStyle => 'Reset appearance';
+
+  @override
+  String get forestLabel => 'Pine forest';
+
+  @override
+  String get cubesLabel => 'Cubes';
+
+  @override
+  String get wavesLabel => 'Waves';
+
+  @override
+  String get dotsLabel => 'Dots';
+
+  @override
+  String get previewOne => 'Plan the day';
+
+  @override
+  String get previewTwo => 'Work on project';
+
+  @override
+  String get previewThree => 'Buy groceries';
+
+  @override
+  String get colourNote => 'Controls adapt to keep text readable.';
+
+  @override
+  String get gradientViolet => 'Twilight';
+
+  @override
+  String get gradientSea => 'Lagoon';
+
+  @override
+  String get gradientRose => 'Sunset';
+
+  @override
+  String get gradientSky => 'Sky';
+
+  @override
+  String get gradientPine => 'Moss';
+
+  @override
+  String get gradientBerry => 'Berry';
+
+  @override
   String get dayNames => 'Sun,Mon,Tue,Wed,Thu,Fri,Sat';
 
   @override
