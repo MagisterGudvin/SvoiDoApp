@@ -1,0 +1,167 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:svoido/app/design.dart';
+import 'package:svoido/app/providers.dart';
+
+const accountChannel = MethodChannel('app.svoido.android/yandex');
+
+class CloudInfoScreen extends ConsumerStatefulWidget {
+  const CloudInfoScreen({super.key});
+  @override
+  ConsumerState<CloudInfoScreen> createState() => _CloudState();
+}
+
+class _CloudState extends ConsumerState<CloudInfoScreen> {
+  String? state, error, name;
+  bool busy = false, verified = false;
+
+  @override
+  void initState() {
+    super.initState();
+    request('status');
+  }
+
+  Future<void> request(String command) async {
+    if (busy) return;
+    setState(() {
+      busy = true;
+      error = null;
+      verified = false;
+    });
+    try {
+      final response = await accountChannel.invokeMapMethod<String, String>(
+        command,
+      );
+      if (!mounted) return;
+      state = response?['state'] ?? 'disabled';
+      name = response?['name'];
+      verified = response?['disk'] == 'ok';
+    } on MissingPluginException {
+      state = 'disabled';
+    } on PlatformException catch (e) {
+      error = e.code;
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.words;
+    final theme = Theme.of(context);
+    final connected = state == 'connected';
+    final message = switch (error) {
+      'denied' => s.accountDenied,
+      'network' => s.accountNetwork,
+      'storage' => s.accountStorage,
+      'expired' => s.accountExpired,
+      'cancelled' => s.accountCancelled,
+      _ => s.accountError,
+    };
+    return Scaffold(
+      appBar: AppBar(title: Text(s.cloudTitle)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(22),
+          children: [
+            Card(
+              child: Padding(
+                padding: const EdgeInsets.all(18),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      connected
+                          ? Icons.cloud_done_outlined
+                          : Icons.cloud_outlined,
+                      size: 36,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      connected ? s.accountConnected : s.cloudTitle,
+                      style: theme.textTheme.titleLarge,
+                    ),
+                    if (connected && name != null)
+                      Text(name!, style: theme.textTheme.titleMedium),
+                    const SizedBox(height: 10),
+                    if (state != null)
+                      Text(switch (state) {
+                        'disabled' => s.cloudMessage,
+                        'connected' => s.accountLocal,
+                        'expired' => s.accountExpired,
+                        _ => s.accountIntro,
+                      }),
+                    if (busy)
+                      const Padding(
+                        padding: EdgeInsets.only(top: 16),
+                        child: LinearProgressIndicator(),
+                      ),
+                    if (error != null || verified)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 14),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            verified ? s.diskOk : message,
+                            style: TextStyle(
+                              color: verified || error == 'cancelled'
+                                  ? theme.colorScheme.primary
+                                  : theme.colorScheme.error,
+                            ),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+            ),
+            const SizedBox(height: 14),
+            if (connected)
+              FilledButton.icon(
+                onPressed: busy ? null : () => request('checkDisk'),
+                icon: const Icon(Icons.folder_outlined),
+                label: Text(s.diskCheck),
+              )
+            else if (state == 'local' || state == 'expired')
+              FilledButton(
+                onPressed: busy ? null : () => request('connect'),
+                child: Text(s.connectYandex),
+              )
+            else if (state == null && error != null)
+              OutlinedButton(
+                onPressed: busy ? null : () => request('status'),
+                child: Text(s.accountRetry),
+              ),
+            if (connected || state == 'expired' || error == 'storage')
+              TextButton(
+                onPressed: busy ? null : () => request('disconnect'),
+                child: Text(s.accountExit),
+              ),
+            const SizedBox(height: 14),
+            if (ref.watch(profileProvider).asData?.value == null)
+              OutlinedButton(
+                onPressed: busy
+                    ? null
+                    : () async {
+                        final ok = await saveAction(
+                          context,
+                          ref.read(profilesProvider).start,
+                        );
+                        if (ok && context.mounted) context.go('/');
+                      },
+                child: Text(s.useDevice),
+              )
+            else
+              OutlinedButton(
+                onPressed: () => context.pop(),
+                child: Text(s.back),
+              ),
+          ],
+        ),
+      ),
+    );
+  }
+}

@@ -10,6 +10,49 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get accountIntro =>
+      'Sign in with Yandex ID to check access to the SvoiDo folder on Yandex Disk. Tasks are still stored only on this device.';
+
+  @override
+  String get accountConnected => 'Yandex ID connected';
+
+  @override
+  String get accountLocal =>
+      'Tasks stay on this device. The check only requests app folder metadata. Yandex may create the folder on first access.';
+
+  @override
+  String get diskCheck => 'Check Disk access';
+
+  @override
+  String get diskOk => 'App folder accessible';
+
+  @override
+  String get accountExit => 'Sign out on this device';
+
+  @override
+  String get accountExpired => 'Access expired or was revoked. Sign in again.';
+
+  @override
+  String get accountNetwork => 'Could not reach Yandex. Check your connection.';
+
+  @override
+  String get accountDenied =>
+      'Access denied. Check app permissions in Yandex ID.';
+
+  @override
+  String get accountError => 'Request failed. Please try again.';
+
+  @override
+  String get accountStorage =>
+      'Secure storage is unavailable. Try signing out and signing in again.';
+
+  @override
+  String get accountRetry => 'Retry check';
+
+  @override
+  String get accountCancelled => 'Sign-in cancelled';
+
+  @override
   String get separateStyles => 'Separate styles';
 
   @override

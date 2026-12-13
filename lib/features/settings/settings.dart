@@ -48,7 +48,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
             ListTile(
               leading: const Icon(Icons.cloud_outlined),
-              title: Text(s.connectYandex),
+              title: Text(s.cloudTitle),
               subtitle: Text(s.syncOff),
               onTap: () => context.push('/cloud'),
             ),

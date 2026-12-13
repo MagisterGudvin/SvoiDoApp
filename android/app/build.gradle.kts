@@ -3,6 +3,9 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val yandexClient = providers.environmentVariable("YANDEX_CLIENT_ID").orNull.orEmpty().trim()
+require(yandexClient.isEmpty() || yandexClient.matches(Regex("[a-z0-9]{32}"))) { "Invalid YANDEX_CLIENT_ID" }
+
 android {
     namespace = "app.svoido.android"
     compileSdk = flutter.compileSdkVersion
@@ -15,6 +18,7 @@ android {
 
     defaultConfig {
         applicationId = "app.svoido.android"
+        manifestPlaceholders["YANDEX_CLIENT_ID"] = yandexClient.ifEmpty { "disabled" }
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         minSdk = flutter.minSdkVersion
         targetSdk = flutter.targetSdkVersion
@@ -34,6 +38,7 @@ flutter {
 }
 
 dependencies {
+    implementation("com.yandex.android:authsdk:3.1.3")
     // The test runner and the tested app must use Flutter’s same AndroidX versions.
     androidTestImplementation(project(":integration_test"))
 }

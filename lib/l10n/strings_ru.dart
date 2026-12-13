@@ -10,6 +10,50 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get accountIntro =>
+      'Войдите через Яндекс ID, чтобы проверить доступ к папке SvoiDo на Яндекс Диске. Задачи пока хранятся только на устройстве.';
+
+  @override
+  String get accountConnected => 'Яндекс ID подключён';
+
+  @override
+  String get accountLocal =>
+      'Задачи остаются на устройстве. Проверка запрашивает только сведения о папке приложения. Яндекс может создать её при первом обращении.';
+
+  @override
+  String get diskCheck => 'Проверить доступ к Диску';
+
+  @override
+  String get diskOk => 'Папка приложения доступна';
+
+  @override
+  String get accountExit => 'Выйти на этом устройстве';
+
+  @override
+  String get accountExpired => 'Доступ истёк или отозван. Войдите снова.';
+
+  @override
+  String get accountNetwork =>
+      'Не удалось связаться с Яндексом. Проверьте подключение к сети.';
+
+  @override
+  String get accountDenied =>
+      'Нет разрешения на доступ. Проверьте права приложения в Яндекс ID.';
+
+  @override
+  String get accountError => 'Не удалось выполнить запрос. Попробуйте ещё раз.';
+
+  @override
+  String get accountStorage =>
+      'Не удалось открыть защищённое хранилище. Можно выйти и войти снова.';
+
+  @override
+  String get accountRetry => 'Повторить проверку';
+
+  @override
+  String get accountCancelled => 'Вход отменён';
+
+  @override
   String get separateStyles => 'Раздельное оформление';
 
   @override

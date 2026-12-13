@@ -1,3 +1,4 @@
+import 'package:svoido/features/profile/yandex_screen.dart';
 import 'package:svoido/app/reading.dart';
 import 'package:svoido/features/tasks/reminder_host.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';

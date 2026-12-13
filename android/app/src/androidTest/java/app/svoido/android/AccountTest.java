@@ -1,0 +1,69 @@
+package app.svoido.android;
+
+import android.content.Context;
+import androidx.test.platform.app.InstrumentationRegistry;
+import com.yandex.authsdk.YandexAuthOptions;
+import com.yandex.authsdk.YandexAuthSdk;
+import java.io.File;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.util.Map;
+import java.util.UUID;
+import org.json.JSONObject;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class AccountTest {
+    @Test
+    public void encryptedSessionSurvivesReopenAndHandlesRevocation() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        YandexAuthOptions options = new YandexAuthOptions(context);
+        assertNotNull(YandexAuthSdk.create(options).getContract());
+        String alias = "test." + UUID.randomUUID();
+        String sample = UUID.randomUUID().toString();
+        AccountVault vault = new AccountVault(context, alias);
+        long[] now = {1000L};
+        String[] error = {null};
+        JSONObject profile = new JSONObject().put("id", "42").put("display_name", "Tester");
+        JSONObject folder = new JSONObject().put("type", "dir");
+        YandexService service = new YandexService(vault, "test", (url, value) -> {
+            assertEquals(sample, value);
+            if (url.equals(YandexApi.PROFILE)) return profile;
+            assertEquals(YandexApi.DISK, url);
+            if (error[0] != null) throw new AccountError(error[0]);
+            return folder;
+        }, () -> now[0]);
+        try {
+            assertEquals("local", service.status().get("state"));
+            Map<String, String> summary = service.connect(sample, 60);
+            assertEquals("Tester", summary.get("name"));
+            assertEquals(2, summary.size());
+            File file = new File(context.getNoBackupFilesDir(), alias);
+            byte[] raw = Files.readAllBytes(file.toPath());
+            assertFalse(new String(raw, StandardCharsets.ISO_8859_1).contains(sample));
+            assertEquals(sample, new AccountVault(context, alias).read().getString("token"));
+            assertEquals("ok", service.checkDisk().get("disk"));
+            for (String reason : new String[]{"network", "denied"}) {
+                error[0] = reason;
+                try {
+                    service.checkDisk();
+                    fail("Expected access error");
+                } catch (AccountError e) {
+                    assertEquals(reason, e.getCode());
+                }
+                assertEquals("connected", service.status().get("state"));
+            }
+            now[0] += 60000;
+            assertEquals("expired", service.status().get("state"));
+            service.connect(sample, Long.MAX_VALUE);
+            error[0] = "expired";
+            assertEquals("expired", service.checkDisk().get("state"));
+            assertFalse(file.exists());
+            service.connect(sample, 60);
+            assertEquals("local", service.disconnect().get("state"));
+            assertNull(vault.read());
+        } finally {
+            vault.clear();
+        }
+    }
+}

@@ -97,6 +97,84 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @accountIntro.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Yandex ID to check access to the SvoiDo folder on Yandex Disk. Tasks are still stored only on this device.'**
+  String get accountIntro;
+
+  /// No description provided for @accountConnected.
+  ///
+  /// In en, this message translates to:
+  /// **'Yandex ID connected'**
+  String get accountConnected;
+
+  /// No description provided for @accountLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks stay on this device. The check only requests app folder metadata. Yandex may create the folder on first access.'**
+  String get accountLocal;
+
+  /// No description provided for @diskCheck.
+  ///
+  /// In en, this message translates to:
+  /// **'Check Disk access'**
+  String get diskCheck;
+
+  /// No description provided for @diskOk.
+  ///
+  /// In en, this message translates to:
+  /// **'App folder accessible'**
+  String get diskOk;
+
+  /// No description provided for @accountExit.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign out on this device'**
+  String get accountExit;
+
+  /// No description provided for @accountExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Access expired or was revoked. Sign in again.'**
+  String get accountExpired;
+
+  /// No description provided for @accountNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach Yandex. Check your connection.'**
+  String get accountNetwork;
+
+  /// No description provided for @accountDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'Access denied. Check app permissions in Yandex ID.'**
+  String get accountDenied;
+
+  /// No description provided for @accountError.
+  ///
+  /// In en, this message translates to:
+  /// **'Request failed. Please try again.'**
+  String get accountError;
+
+  /// No description provided for @accountStorage.
+  ///
+  /// In en, this message translates to:
+  /// **'Secure storage is unavailable. Try signing out and signing in again.'**
+  String get accountStorage;
+
+  /// No description provided for @accountRetry.
+  ///
+  /// In en, this message translates to:
+  /// **'Retry check'**
+  String get accountRetry;
+
+  /// No description provided for @accountCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign-in cancelled'**
+  String get accountCancelled;
+
   /// No description provided for @separateStyles.
   ///
   /// In en, this message translates to:

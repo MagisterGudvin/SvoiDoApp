@@ -323,39 +323,3 @@ class _ProfileCard extends StatelessWidget {
     );
   }
 }
-
-class CloudInfoScreen extends ConsumerWidget {
-  const CloudInfoScreen({super.key});
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = context.words;
-    return Scaffold(
-      appBar: AppBar(title: Text(s.cloudTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(24),
-          children: [
-            Text(s.cloudMessage, style: Theme.of(context).textTheme.bodyLarge),
-            const SizedBox(height: 24),
-            if (ref.watch(profileProvider).asData?.value == null)
-              FilledButton(
-                onPressed: () async {
-                  final ok = await saveAction(
-                    context,
-                    ref.read(profilesProvider).start,
-                  );
-                  if (ok && context.mounted) context.go('/');
-                },
-                child: Text(s.useDevice),
-              )
-            else
-              OutlinedButton(
-                onPressed: () => context.pop(),
-                child: Text(s.back),
-              ),
-          ],
-        ),
-      ),
-    );
-  }
-}
