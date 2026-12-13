@@ -10,6 +10,69 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get automaticSync => 'Automatic sync';
+
+  @override
+  String get autoHelp => 'About every 15 minutes. Android may delay a run.';
+
+  @override
+  String get autoFirst => 'Confirm the first manual sync to enable this.';
+
+  @override
+  String get wifiOnly => 'Wi-Fi only';
+
+  @override
+  String get wifiHelp => 'For both manual and automatic task sync';
+
+  @override
+  String get wifiWait => 'Connect to Wi-Fi with internet access to sync.';
+
+  @override
+  String get syncRunning => 'Sync is already running. Try again later.';
+
+  @override
+  String get autoOk => 'Last background sync completed';
+
+  @override
+  String get autoFail =>
+      'Background sync failed. Check your connection and account.';
+
+  @override
+  String get localData => 'On-device storage';
+
+  @override
+  String get diskSettings => 'Account and sync';
+
+  @override
+  String get recoveryTitle => 'Pre-sync backup';
+
+  @override
+  String get recoverGroup => 'Recovered from backup';
+
+  @override
+  String get recoveryEmpty =>
+      'A backup is created at the first merge with Disk. There is nothing to recover yet.';
+
+  @override
+  String get recoveryDone =>
+      'Copies were added to the Recovered from backup group.';
+
+  @override
+  String get recoveryError => 'Recovery failed. Current data is unchanged.';
+
+  @override
+  String get recoveryHelp =>
+      'Creates a separate group and keeps current tasks. Trash, reminders, repeat rules and My Day flags are excluded. New copies join the sync queue.';
+
+  @override
+  String recoveryCount(Object steps, Object tasks) {
+    return 'Tasks — $tasks, steps — $steps.';
+  }
+
+  @override
+  String get recoverCopies => 'Add copies';
+
+  @override
   String syncPending(Object count) {
     return 'Queued records — $count';
   }
@@ -46,7 +109,7 @@ class StringsEn extends Strings {
 
   @override
   String get accountIntro =>
-      'Connect Yandex ID. Task sync runs only when you request it.';
+      'Connect Yandex ID. Start the first sync manually.';
 
   @override
   String get accountConnected => 'Yandex ID connected';

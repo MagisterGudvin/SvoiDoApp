@@ -38,6 +38,7 @@ flutter {
 }
 
 dependencies {
+    implementation("androidx.work:work-runtime:2.10.1")
     implementation("com.yandex.android:authsdk:3.1.3")
     // The test runner and the tested app must use Flutter’s same AndroidX versions.
     androidTestImplementation(project(":integration_test"))

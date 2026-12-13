@@ -9,6 +9,19 @@ import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
 
 class MainActivity : FlutterActivity() {
+    companion object {
+        private var foreground = java.lang.ref.WeakReference<MainActivity>(null)
+        fun refreshWorkspace() {
+            foreground.get()?.bridge?.invokeMethod("workspaceChanged", null)
+        }
+    }
+
+    override fun onDestroy() {
+        if (foreground.get() === this) foreground.clear()
+        account.release()
+        super.onDestroy()
+    }
+
     private val account by lazy { YandexAccount(this) }
     private val picker by lazy { WallpaperPicker(this) }
 
@@ -25,6 +38,7 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        foreground = java.lang.ref.WeakReference(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/yandex")
             .setMethodCallHandler(account)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/wallpaper")

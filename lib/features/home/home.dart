@@ -68,7 +68,7 @@ class AccountHeader extends StatelessWidget {
                   ],
                 ),
                 subtitle: Text(
-                  s.syncOff,
+                  s.localData,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),

@@ -28,6 +28,18 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
     if (!Platform.isAndroid) return;
     reminderChannel.setMethodCallHandler((call) async {
       if (call.method == 'incoming') await consume();
+      if (call.method == "workspaceChanged" && mounted) {
+        final db = ref.read(databaseProvider);
+        db.markTablesUpdated({
+          db.tasks,
+          db.taskLists,
+          db.listGroups,
+          db.taskSteps,
+          db.diskLink,
+          db.syncOperations,
+          db.localIdentity,
+        });
+      }
     });
     lifecycle = AppLifecycleListener(onResume: refresh);
     WidgetsBinding.instance.addPostFrameCallback((_) {

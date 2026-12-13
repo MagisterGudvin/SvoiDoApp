@@ -10,6 +10,72 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get automaticSync => 'Автосинхронизация';
+
+  @override
+  String get autoHelp =>
+      'Примерно каждые 15 минут. Android может отложить запуск.';
+
+  @override
+  String get autoFirst => 'Сначала подтвердите первый ручной обмен.';
+
+  @override
+  String get wifiOnly => 'Только по Wi-Fi';
+
+  @override
+  String get wifiHelp => 'Для ручного и фонового обмена задачами';
+
+  @override
+  String get wifiWait =>
+      'Для обмена подключитесь к Wi-Fi с доступом в интернет.';
+
+  @override
+  String get syncRunning => 'Обмен уже выполняется. Попробуйте позже.';
+
+  @override
+  String get autoOk => 'Последний фоновый обмен завершён';
+
+  @override
+  String get autoFail =>
+      'Не удалось выполнить фоновый обмен. Проверьте подключение и аккаунт.';
+
+  @override
+  String get localData => 'Данные на устройстве';
+
+  @override
+  String get diskSettings => 'Аккаунт и синхронизация';
+
+  @override
+  String get recoveryTitle => 'Копия до синхронизации';
+
+  @override
+  String get recoverGroup => 'Восстановлено из копии';
+
+  @override
+  String get recoveryEmpty =>
+      'Копия создаётся при первом объединении с Диском. Сейчас нет данных для восстановления.';
+
+  @override
+  String get recoveryDone =>
+      'Копии уже добавлены в группу «Восстановлено из копии».';
+
+  @override
+  String get recoveryError =>
+      'Не удалось восстановить копию. Текущие данные сохранены.';
+
+  @override
+  String get recoveryHelp =>
+      'Будет создана отдельная группа. Текущие задачи сохранятся. Корзина, напоминания, повторы и отметки «Мой день» не переносятся. Новые копии попадут в очередь синхронизации.';
+
+  @override
+  String recoveryCount(Object steps, Object tasks) {
+    return 'Задач — $tasks, шагов — $steps.';
+  }
+
+  @override
+  String get recoverCopies => 'Добавить копии';
+
+  @override
   String syncPending(Object count) {
     return 'В очереди записей — $count';
   }
@@ -48,7 +114,7 @@ class StringsRu extends Strings {
 
   @override
   String get accountIntro =>
-      'Подключите Яндекс ID. Обмен задачами запускается вручную.';
+      'Подключите Яндекс ID. Первый обмен задачами запускается вручную.';
 
   @override
   String get accountConnected => 'Яндекс ID подключён';

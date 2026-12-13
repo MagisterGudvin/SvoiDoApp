@@ -97,6 +97,120 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @automaticSync.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic sync'**
+  String get automaticSync;
+
+  /// No description provided for @autoHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'About every 15 minutes. Android may delay a run.'**
+  String get autoHelp;
+
+  /// No description provided for @autoFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirm the first manual sync to enable this.'**
+  String get autoFirst;
+
+  /// No description provided for @wifiOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Wi-Fi only'**
+  String get wifiOnly;
+
+  /// No description provided for @wifiHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'For both manual and automatic task sync'**
+  String get wifiHelp;
+
+  /// No description provided for @wifiWait.
+  ///
+  /// In en, this message translates to:
+  /// **'Connect to Wi-Fi with internet access to sync.'**
+  String get wifiWait;
+
+  /// No description provided for @syncRunning.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync is already running. Try again later.'**
+  String get syncRunning;
+
+  /// No description provided for @autoOk.
+  ///
+  /// In en, this message translates to:
+  /// **'Last background sync completed'**
+  String get autoOk;
+
+  /// No description provided for @autoFail.
+  ///
+  /// In en, this message translates to:
+  /// **'Background sync failed. Check your connection and account.'**
+  String get autoFail;
+
+  /// No description provided for @localData.
+  ///
+  /// In en, this message translates to:
+  /// **'On-device storage'**
+  String get localData;
+
+  /// No description provided for @diskSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Account and sync'**
+  String get diskSettings;
+
+  /// No description provided for @recoveryTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Pre-sync backup'**
+  String get recoveryTitle;
+
+  /// No description provided for @recoverGroup.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovered from backup'**
+  String get recoverGroup;
+
+  /// No description provided for @recoveryEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'A backup is created at the first merge with Disk. There is nothing to recover yet.'**
+  String get recoveryEmpty;
+
+  /// No description provided for @recoveryDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Copies were added to the Recovered from backup group.'**
+  String get recoveryDone;
+
+  /// No description provided for @recoveryError.
+  ///
+  /// In en, this message translates to:
+  /// **'Recovery failed. Current data is unchanged.'**
+  String get recoveryError;
+
+  /// No description provided for @recoveryHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Creates a separate group and keeps current tasks. Trash, reminders, repeat rules and My Day flags are excluded. New copies join the sync queue.'**
+  String get recoveryHelp;
+
+  /// No description provided for @recoveryCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks — {tasks}, steps — {steps}.'**
+  String recoveryCount(Object steps, Object tasks);
+
+  /// No description provided for @recoverCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Add copies'**
+  String get recoverCopies;
+
   /// No description provided for @syncPending.
   ///
   /// In en, this message translates to:
@@ -154,7 +268,7 @@ abstract class Strings {
   /// No description provided for @accountIntro.
   ///
   /// In en, this message translates to:
-  /// **'Connect Yandex ID. Task sync runs only when you request it.'**
+  /// **'Connect Yandex ID. Start the first sync manually.'**
   String get accountIntro;
 
   /// No description provided for @accountConnected.

@@ -20,18 +20,33 @@ class CloudInfoScreen extends ConsumerStatefulWidget {
 class _CloudState extends ConsumerState<CloudInfoScreen> {
   String? state, error, name, account;
   int? pendingCount;
+  bool automatic = false, wifi = true, linked = false;
+  String latest = '';
+
+  Future<void> configure(bool enabled, bool wifiOnly) async {
+    if (busy || account == null || (enabled && !linked)) return;
+    await request('schedule', {
+      'account': account,
+      'automatic': enabled,
+      'wifi': wifiOnly,
+    });
+  }
+
   ({int sent, int received})? report;
 
   Future<void> refreshQueue() async {
     final id = account;
     pendingCount = null;
+    linked = false;
     if (id == null ||
         !mounted ||
         ref.read(profileProvider).asData?.value == null) {
       return;
     }
     try {
-      pendingCount = (await ref.read(diskSyncProvider).preview(id)).pending;
+      final preview = await ref.read(diskSyncProvider).preview(id);
+      pendingCount = preview.pending;
+      linked = !preview.first;
     } on WrongAccount {
       error = 'wrongAccount';
     } on Exception {
@@ -78,7 +93,12 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
         if (yes != true || !mounted) return;
         setState(() => busy = true);
       }
-      report = await service.sync(id, AndroidDisk(id), consent: info.first);
+      await accountChannel.invokeMethod<bool>('acquire');
+      try {
+        report = await service.sync(id, AndroidDisk(id), consent: info.first);
+      } finally {
+        await accountChannel.invokeMethod<void>('release');
+      }
     } on WrongAccount {
       error = 'wrongAccount';
     } on PlatformException catch (e) {
@@ -105,7 +125,10 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     request('status');
   }
 
-  Future<void> request(String command) async {
+  Future<void> request(
+    String command, [
+    Map<String, Object?>? arguments,
+  ]) async {
     if (busy) return;
     setState(() {
       busy = true;
@@ -114,7 +137,10 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       report = null;
     });
     try {
-      final pending = accountChannel.invokeMapMethod<String, String>(command);
+      final pending = accountChannel.invokeMapMethod<String, String>(
+        command,
+        arguments,
+      );
       final response = command == 'status'
           ? await pending.timeout(const Duration(seconds: 5))
           : await pending;
@@ -123,6 +149,9 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       name = response?['name'];
       verified = response?['disk'] == 'ok';
       account = response?['account'];
+      automatic = response?['automatic'] == 'true';
+      wifi = response?['wifi'] != 'false';
+      latest = response?['latest'] ?? '';
       await refreshQueue();
     } on TimeoutException {
       error = "unavailable";
@@ -141,6 +170,8 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     final theme = Theme.of(context);
     final connected = state == 'connected';
     final message = switch (error) {
+      'busy' => s.syncRunning,
+      'wifi' => s.wifiWait,
       'wrongAccount' => s.syncWrong,
       'invalid' => s.syncInvalid,
       'rate' => s.syncRate,
@@ -253,6 +284,30 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                 onPressed: busy ? null : () => request('status'),
                 child: Text(s.accountRetry),
               ),
+            if (connected && account != null && pendingCount != null) ...[
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text(s.wifiOnly),
+                subtitle: Text(s.wifiHelp),
+                value: wifi,
+                onChanged: busy ? null : (v) => configure(automatic, v),
+              ),
+              SwitchListTile.adaptive(
+                contentPadding: EdgeInsets.zero,
+                title: Text(s.automaticSync),
+                subtitle: Text(linked ? s.autoHelp : s.autoFirst),
+                value: automatic,
+                onChanged: busy || !linked ? null : (v) => configure(v, wifi),
+              ),
+              if (automatic && latest.isNotEmpty)
+                Text(switch (latest) {
+                  'ok' => s.autoOk,
+                  'wifi' => s.wifiWait,
+                  'rate' => s.syncRate,
+                  'full' => s.syncFull,
+                  _ => s.autoFail,
+                }, style: theme.textTheme.bodySmall),
+            ],
             if (connected || state == 'expired' || error == 'storage')
               TextButton(
                 onPressed: busy ? null : () => request('disconnect'),

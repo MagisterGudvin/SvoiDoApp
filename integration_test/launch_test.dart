@@ -4,6 +4,10 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/main.dart' as app;
 
+// The instrumentation APK has its own Dart root library.
+@pragma('vm:entry-point')
+Future<void> backgroundSync() => app.backgroundSync();
+
 void main() {
   IntegrationTestWidgetsFlutterBinding.ensureInitialized();
   testWidgets(

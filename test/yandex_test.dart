@@ -25,10 +25,18 @@ void main() {
       await LocalTasks(db)
           .createTask('keep', const TaskDraft(title: 'Local task'));
       final queue = (await db.select(db.syncOperations).get()).length;
+      var auto = false, wifi = true;
       var uploads = 0, calls = 0, checks = 0, connected = false;
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(accountChannel, (call) async {
         switch (call.method) {
+          case 'acquire':
+            return true;
+          case 'release':
+            return null;
+          case 'schedule':
+            auto = call.arguments['automatic'] as bool;
+            wifi = call.arguments['wifi'] as bool;
           case 'connect':
             if (calls++ == 0) throw PlatformException(code: 'cancelled');
             connected = true;
@@ -55,7 +63,13 @@ void main() {
             fail(call.method);
         }
         return connected
-            ? {'state': 'connected', 'name': 'Ada', 'account': 'one'}
+            ? {
+                'state': 'connected',
+                'name': 'Ada',
+                'account': 'one',
+                'automatic': '$auto',
+                'wifi': '$wifi',
+              }
             : {'state': 'local'};
       });
       addTearDown(
@@ -98,11 +112,27 @@ void main() {
       await tap(find.text('Sync now').last);
       expect(uploads, 1);
       expect(find.textContaining('sent — 1, received — 0'), findsOneWidget);
+      await tap(find.text('Automatic sync'));
+      expect(auto, isTrue);
+      expect(wifi, isTrue);
+      await tap(find.text('Wi-Fi only'));
+      expect(wifi, isFalse);
       await tap(find.text('Sign out on this device'));
       expect(find.text('Ada'), findsNothing);
       expect(find.text('Connect Yandex ID'), findsOneWidget);
       expect((await db.select(db.syncOperations).get()).length, queue);
       expect((await db.select(db.tasks).getSingle()).title, 'Local task');
+      await tap(find.byType(BackButton));
+      await tap(find.byTooltip('Profile menu'));
+      await tap(find.text('Settings'));
+      await tap(find.text('Pre-sync backup'));
+      expect(find.textContaining('Tasks — 1, steps — 0'), findsOneWidget);
+      await tap(find.text('Cancel'));
+      expect((await db.select(db.tasks).get()).length, 1);
+      await tap(find.text('Pre-sync backup'));
+      await tap(find.text('Add copies'));
+      expect(find.textContaining('Copies were added'), findsOneWidget);
+      expect((await db.select(db.tasks).get()).length, 2);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
       await db.close();

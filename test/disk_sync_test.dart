@@ -1,3 +1,5 @@
+import 'package:svoido/features/synchronization/recovery.dart';
+
 import 'dart:convert';
 
 import 'package:sqlite3/sqlite3.dart';
@@ -213,4 +215,69 @@ void main() {
       expect(tasks.where((t) => !t.completed).length, 1);
     }
   });
+  test(
+    'Recover once as copies, preserve newer edits and replicate the copies',
+    () async {
+      final recovery = LocalRecovery(a);
+      expect(await recovery.preview(), isNull);
+      final list = await x.createList('Work', '💼', null);
+      final draft = TaskDraft(
+        title: 'Old',
+        note: 'note',
+        listId: list,
+        important: true,
+        dueDay: '2026-12-31',
+        reminder: '2026-12-30T12:00',
+        recurrence: 'daily',
+      );
+      await x.createTask('old', draft);
+      await x.createTask('trash', const TaskDraft(title: 'Discard'));
+      await x.setDeleted('trash', true);
+      await x.createTask('inbox', const TaskDraft(title: 'Inbox'));
+      await x.setCompleted('inbox', true);
+      await StepsRepository(a).add('s', 'old', 'read');
+      await StepsRepository(a).complete('s', true);
+      await exchange();
+      await x.editTask('old', draft, const TaskDraft(title: 'New'));
+      final plan = (await recovery.preview())!;
+      expect(plan.tasks.length, 2);
+      expect(plan.steps.length, 1);
+      final before = (await a.select(a.syncOperations).get()).length;
+      await expectLater(
+        recovery.restore(plan, 'Recovered', ''),
+        throwsFormatException,
+      );
+      expect(await a.select(a.listGroups).get(), isEmpty);
+      expect((await a.select(a.syncOperations).get()).length, before);
+      await recovery.restore(plan, 'Recovered', 'Inbox');
+      expect((await recovery.preview())!.restored, isTrue);
+      await expectLater(
+        recovery.restore(plan, 'Recovered', 'Inbox'),
+        throwsStateError,
+      );
+      await exchange();
+      for (final db in [a, b]) {
+        final tasks = await db.select(db.tasks).get();
+        expect(tasks.length, 5);
+        expect(tasks.singleWhere((t) => t.id == 'old').title, 'New');
+        final copy = tasks.singleWhere((t) => t.title == 'Old');
+        expect(copy.listId, isNot(list));
+        expect(copy.important, isTrue);
+        expect(copy.dueDay, draft.dueDay);
+        expect(copy.reminder, isNull);
+        expect(copy.recurrence, isNull);
+        expect(tasks.where((t) => t.completed).length, 2);
+        expect(
+          (await db.select(db.taskSteps).get())
+              .singleWhere((s) => s.taskId == copy.id)
+              .completed,
+          isTrue,
+        );
+        expect(
+          await db.customSelect('PRAGMA foreign_key_check').get(),
+          isEmpty,
+        );
+      }
+    },
+  );
 }

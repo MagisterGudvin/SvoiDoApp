@@ -1,3 +1,4 @@
+import 'package:svoido/features/synchronization/recovery.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,8 +50,16 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.cloud_outlined),
               title: Text(s.cloudTitle),
-              subtitle: Text(s.syncOff),
+              subtitle: Text(s.diskSettings),
               onTap: () => context.push('/cloud'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.restore),
+              title: Text(s.recoveryTitle),
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (_) => const _RecoveryDialog(),
+              ),
             ),
             const Divider(),
             ListTile(
@@ -122,4 +131,71 @@ class _NameState extends State<_NameDialog> {
       ),
     ],
   );
+}
+
+class _RecoveryDialog extends ConsumerStatefulWidget {
+  const _RecoveryDialog();
+  @override
+  ConsumerState<_RecoveryDialog> createState() => _RecoveryState();
+}
+
+class _RecoveryState extends ConsumerState<_RecoveryDialog> {
+  late final plan = ref.read(recoveryProvider).preview();
+  bool busy = false, failed = false, done = false;
+  @override
+  Widget build(BuildContext context) {
+    final s = context.words;
+    return FutureBuilder<RestorePlan?>(
+      future: plan,
+      builder: (context, snapshot) {
+        final data = snapshot.data;
+        final loading = snapshot.connectionState != ConnectionState.done;
+        final ready =
+            !done && !failed && data != null && !data.empty && !data.restored;
+        return PopScope(
+          canPop: !busy,
+          child: AlertDialog(
+            scrollable: true,
+            title: Text(s.recoveryTitle),
+            content: loading || busy
+                ? const LinearProgressIndicator()
+                : Text(
+                    failed || snapshot.hasError
+                        ? s.recoveryError
+                        : done || data?.restored == true
+                        ? s.recoveryDone
+                        : data == null || data.empty
+                        ? s.recoveryEmpty
+                        : '${s.recoveryCount(data.steps.length, data.tasks.length)}\n\n${s.recoveryHelp}',
+                  ),
+            actions: [
+              TextButton(
+                onPressed: busy ? null : () => Navigator.pop(context),
+                child: Text(ready ? s.cancel : s.close),
+              ),
+              if (ready)
+                FilledButton(
+                  onPressed: busy
+                      ? null
+                      : () async {
+                          setState(() => busy = true);
+                          try {
+                            await ref
+                                .read(recoveryProvider)
+                                .restore(data, s.recoverGroup, s.inbox);
+                            done = true;
+                          } on Object {
+                            failed = true;
+                          } finally {
+                            if (mounted) setState(() => busy = false);
+                          }
+                        },
+                  child: Text(s.recoverCopies),
+                ),
+            ],
+          ),
+        );
+      },
+    );
+  }
 }

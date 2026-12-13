@@ -82,13 +82,15 @@ class YandexService(
         }
     }
 
+    var network: android.net.Network? = null
+
     fun packet(action: String, account: String?, file: String?, body: String?): Map<String, String> {
         val record = vault.read() ?: throw AccountError("expired")
         val status = summary(record)
         if (status["state"] != "connected") throw AccountError("expired")
         if (account == null || account != status["account"]) throw AccountError("wrongAccount")
         try {
-            return mapOf("value" to DiskPackets(record.getString("token")).execute(action, file, body))
+            return mapOf("value" to DiskPackets(record.getString("token"), network).execute(action, file, body))
         } catch (e: AccountError) {
             if (e.code == "expired") vault.clear()
             throw e

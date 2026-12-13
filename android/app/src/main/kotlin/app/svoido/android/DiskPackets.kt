@@ -8,7 +8,7 @@ import javax.net.ssl.HttpsURLConnection
 import org.json.JSONArray
 import org.json.JSONObject
 
-class DiskPackets(private val token: String) {
+class DiskPackets(private val token: String, private val network: android.net.Network? = null) {
     companion object {
         private const val API = "https://cloud-api.yandex.net/v1/disk/resources"
         private const val ROOT = "app%3A%2F"
@@ -27,7 +27,7 @@ class DiskPackets(private val token: String) {
     private fun request(address: String, api: Boolean, body: String? = null): String {
         val url = URL(address)
         if (api) require(address.startsWith(API)) else require(transferAllowed(url))
-        val http = url.openConnection() as HttpsURLConnection
+        val http = (network?.openConnection(url) ?: url.openConnection()) as HttpsURLConnection
         try {
             http.connectTimeout = 10000
             http.readTimeout = 20000

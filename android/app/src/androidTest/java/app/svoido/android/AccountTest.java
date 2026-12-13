@@ -1,6 +1,13 @@
 package app.svoido.android;
 
 import android.content.Context;
+import io.flutter.FlutterInjector;
+import io.flutter.embedding.engine.FlutterEngine;
+import io.flutter.embedding.engine.dart.DartExecutor;
+import io.flutter.plugin.common.MethodChannel;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicReference;
 import androidx.test.platform.app.InstrumentationRegistry;
 import com.yandex.authsdk.YandexAuthOptions;
 import com.yandex.authsdk.YandexAuthSdk;
@@ -14,6 +21,68 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class AccountTest {
+    @Test
+    public void launchesBackgroundEntryWithoutAnActivity() throws Exception {
+        android.app.Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
+        Context context = instrumentation.getTargetContext().getApplicationContext();
+        CountDownLatch complete = new CountDownLatch(1);
+        AtomicReference<FlutterEngine> engine = new AtomicReference<>();
+        AtomicReference<String> status = new AtomicReference<>();
+        instrumentation.runOnMainSync(() -> {
+            io.flutter.embedding.engine.loader.FlutterLoader loader = FlutterInjector.instance().flutterLoader();
+            loader.startInitialization(context);
+            loader.ensureInitializationComplete(context, new String[]{"--enable-impeller=false","--enable-software-rendering"});
+            FlutterEngine flutter = new FlutterEngine(context);
+            engine.set(flutter);
+            MethodChannel channel = new MethodChannel(flutter.getDartExecutor().getBinaryMessenger(),
+                "app.svoido.android/yandex");
+            channel.setMethodCallHandler((call, reply) -> {
+                if (call.method.equals("start")) {
+                    // Signed out. No workspace should be opened or sent.
+                    status.set("started");
+                    reply.success(null);
+                } else if (call.method.equals("complete")) {
+                    reply.success(null);
+                    complete.countDown();
+                } else {
+                    status.set("unexpected");
+                    reply.notImplemented();
+                }
+            });
+            flutter.getDartExecutor().executeDartEntrypoint(
+                new DartExecutor.DartEntrypoint(loader.findAppBundlePath(), "backgroundSync"));
+        });
+        try {
+            assertTrue(complete.await(35, TimeUnit.SECONDS));
+            assertEquals("started", status.get());
+        } finally {
+            instrumentation.runOnMainSync(() -> engine.get().destroy());
+        }
+    }
+
+    @Test
+    public void schedulesOnlyOneJobAndCancelsOnDisable() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        SyncSchedule schedule = SyncSchedule.INSTANCE;
+        androidx.work.WorkManager work = androidx.work.WorkManager.getInstance(context);
+        String owner = UUID.randomUUID().toString();
+        try {
+            schedule.configure(context, owner, true, true);
+            assertTrue(schedule.enabled(context, owner));
+            assertFalse(schedule.enabled(context, "different"));
+            assertEquals("true", schedule.settings(context, owner).get("wifi"));
+            schedule.configure(context, owner, true, false);
+            assertNull(schedule.network(context));
+            assertEquals(1L, work.getWorkInfosForUniqueWork(SyncSchedule.NAME).get().stream()
+                .filter(item -> !item.getState().isFinished()).count());
+        } finally {
+            schedule.configure(context, owner, false, true);
+        }
+        assertFalse(schedule.enabled(context, owner));
+        assertTrue(work.getWorkInfosForUniqueWork(SyncSchedule.NAME).get().stream()
+            .allMatch(item -> item.getState().isFinished()));
+    }
+
     @Test
     public void encryptedSessionSurvivesReopenAndHandlesRevocation() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();

@@ -7,6 +7,7 @@ import 'package:sqlite3/sqlite3.dart' as sqlite;
 import 'package:svoido/core/storage/database.dart';
 
 void configureSqlite(sqlite.Database connection) {
+  connection.execute("PRAGMA busy_timeout = 5000");
   connection.createFunction(
     functionName: 'svoido_fold',
     argumentCount: const sqlite.AllowedArgumentCount(1),
