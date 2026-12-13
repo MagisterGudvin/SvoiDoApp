@@ -37,7 +37,16 @@ public class AccountTest {
             assertEquals("local", service.status().get("state"));
             Map<String, String> summary = service.connect(sample, 60);
             assertEquals("Tester", summary.get("name"));
-            assertEquals(2, summary.size());
+            assertEquals(3, summary.size());
+            assertEquals(DiskPackets.digest("42"), summary.get("account"));
+            assertTrue(DiskPackets.transferAllowed(new java.net.URL("https://downloader.disk.yandex.ru/download")));
+            assertFalse(DiskPackets.transferAllowed(new java.net.URL("https://disk.yandex.ru.example.org/")));
+            try {
+                service.packet("listPackets", "other", null, null);
+                fail("Must reject a different account before network access");
+            } catch (AccountError e) {
+                assertEquals("wrongAccount", e.getCode());
+            }
             File file = new File(context.getNoBackupFilesDir(), alias);
             byte[] raw = Files.readAllBytes(file.toPath());
             assertFalse(new String(raw, StandardCharsets.ISO_8859_1).contains(sample));

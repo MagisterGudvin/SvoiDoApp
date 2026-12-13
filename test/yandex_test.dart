@@ -25,7 +25,7 @@ void main() {
       await LocalTasks(db)
           .createTask('keep', const TaskDraft(title: 'Local task'));
       final queue = (await db.select(db.syncOperations).get()).length;
-      var calls = 0, checks = 0, connected = false;
+      var uploads = 0, calls = 0, checks = 0, connected = false;
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(accountChannel, (call) async {
         switch (call.method) {
@@ -34,7 +34,19 @@ void main() {
             connected = true;
           case 'checkDisk':
             if (checks++ == 0) throw PlatformException(code: 'network');
-            return {'state': 'connected', 'name': 'Ada', 'disk': 'ok'};
+            return {
+              'state': 'connected',
+              'name': 'Ada',
+              'account': 'one',
+              'disk': 'ok',
+            };
+          case 'listPackets':
+            return {'value': '[]'};
+          case 'putPacket':
+            expect(call.arguments['account'], 'one');
+            expect(call.arguments['body'], contains('Local task'));
+            uploads++;
+            return {'value': 'ok'};
           case 'disconnect':
             connected = false;
           case 'status':
@@ -43,7 +55,7 @@ void main() {
             fail(call.method);
         }
         return connected
-            ? {'state': 'connected', 'name': 'Ada'}
+            ? {'state': 'connected', 'name': 'Ada', 'account': 'one'}
             : {'state': 'local'};
       });
       addTearDown(
@@ -74,6 +86,18 @@ void main() {
       expect(find.textContaining('Could not reach'), findsOneWidget);
       await tap(find.text('Check Disk access'));
       expect(find.text('App folder accessible'), findsOneWidget);
+      await tap(find.text('Sync now'));
+      expect(
+        find.textContaining('Tasks on this device — 1. Lists — 0'),
+        findsOneWidget,
+      );
+      await tap(find.text('Cancel'));
+      expect(uploads, 0);
+      expect(await db.select(db.diskLink).get(), isEmpty);
+      await tap(find.text('Sync now'));
+      await tap(find.text('Sync now').last);
+      expect(uploads, 1);
+      expect(find.textContaining('sent — 1, received — 0'), findsOneWidget);
       await tap(find.text('Sign out on this device'));
       expect(find.text('Ada'), findsNothing);
       expect(find.text('Connect Yandex ID'), findsOneWidget);

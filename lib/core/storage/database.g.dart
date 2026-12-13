@@ -3792,6 +3792,353 @@ class QuickDraftsCompanion extends UpdateCompanion<QuickDraft> {
   }
 }
 
+class DiskLink extends Table with TableInfo<DiskLink, DiskLinkData> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  DiskLink(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _slotMeta = const VerificationMeta('slot');
+  late final GeneratedColumn<int> slot = GeneratedColumn<int>(
+    'slot',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL PRIMARY KEY CHECK (slot = 1)',
+  );
+  static const VerificationMeta _accountMeta = const VerificationMeta(
+    'account',
+  );
+  late final GeneratedColumn<String> account = GeneratedColumn<String>(
+    'account',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _backupMeta = const VerificationMeta('backup');
+  late final GeneratedColumn<String> backup = GeneratedColumn<String>(
+    'backup',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  static const VerificationMeta _uploadedMeta = const VerificationMeta(
+    'uploaded',
+  );
+  late final GeneratedColumn<int> uploaded = GeneratedColumn<int>(
+    'uploaded',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT 0',
+    defaultValue: const CustomExpression('0'),
+  );
+  static const VerificationMeta _receiptsMeta = const VerificationMeta(
+    'receipts',
+  );
+  late final GeneratedColumn<String> receipts = GeneratedColumn<String>(
+    'receipts',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    $customConstraints: 'NOT NULL DEFAULT \'[]\'',
+    defaultValue: const CustomExpression('\'[]\''),
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    slot,
+    account,
+    backup,
+    uploaded,
+    receipts,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'disk_link';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<DiskLinkData> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('slot')) {
+      context.handle(
+        _slotMeta,
+        slot.isAcceptableOrUnknown(data['slot']!, _slotMeta),
+      );
+    }
+    if (data.containsKey('account')) {
+      context.handle(
+        _accountMeta,
+        account.isAcceptableOrUnknown(data['account']!, _accountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_accountMeta);
+    }
+    if (data.containsKey('backup')) {
+      context.handle(
+        _backupMeta,
+        backup.isAcceptableOrUnknown(data['backup']!, _backupMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_backupMeta);
+    }
+    if (data.containsKey('uploaded')) {
+      context.handle(
+        _uploadedMeta,
+        uploaded.isAcceptableOrUnknown(data['uploaded']!, _uploadedMeta),
+      );
+    }
+    if (data.containsKey('receipts')) {
+      context.handle(
+        _receiptsMeta,
+        receipts.isAcceptableOrUnknown(data['receipts']!, _receiptsMeta),
+      );
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {slot};
+  @override
+  DiskLinkData map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return DiskLinkData(
+      slot: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}slot'],
+      )!,
+      account: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}account'],
+      )!,
+      backup: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}backup'],
+      )!,
+      uploaded: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}uploaded'],
+      )!,
+      receipts: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}receipts'],
+      )!,
+    );
+  }
+
+  @override
+  DiskLink createAlias(String alias) {
+    return DiskLink(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class DiskLinkData extends DataClass implements Insertable<DiskLinkData> {
+  final int slot;
+  final String account;
+  final String backup;
+  final int uploaded;
+  final String receipts;
+  const DiskLinkData({
+    required this.slot,
+    required this.account,
+    required this.backup,
+    required this.uploaded,
+    required this.receipts,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['slot'] = Variable<int>(slot);
+    map['account'] = Variable<String>(account);
+    map['backup'] = Variable<String>(backup);
+    map['uploaded'] = Variable<int>(uploaded);
+    map['receipts'] = Variable<String>(receipts);
+    return map;
+  }
+
+  DiskLinkCompanion toCompanion(bool nullToAbsent) {
+    return DiskLinkCompanion(
+      slot: Value(slot),
+      account: Value(account),
+      backup: Value(backup),
+      uploaded: Value(uploaded),
+      receipts: Value(receipts),
+    );
+  }
+
+  factory DiskLinkData.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return DiskLinkData(
+      slot: serializer.fromJson<int>(json['slot']),
+      account: serializer.fromJson<String>(json['account']),
+      backup: serializer.fromJson<String>(json['backup']),
+      uploaded: serializer.fromJson<int>(json['uploaded']),
+      receipts: serializer.fromJson<String>(json['receipts']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'slot': serializer.toJson<int>(slot),
+      'account': serializer.toJson<String>(account),
+      'backup': serializer.toJson<String>(backup),
+      'uploaded': serializer.toJson<int>(uploaded),
+      'receipts': serializer.toJson<String>(receipts),
+    };
+  }
+
+  DiskLinkData copyWith({
+    int? slot,
+    String? account,
+    String? backup,
+    int? uploaded,
+    String? receipts,
+  }) => DiskLinkData(
+    slot: slot ?? this.slot,
+    account: account ?? this.account,
+    backup: backup ?? this.backup,
+    uploaded: uploaded ?? this.uploaded,
+    receipts: receipts ?? this.receipts,
+  );
+  DiskLinkData copyWithCompanion(DiskLinkCompanion data) {
+    return DiskLinkData(
+      slot: data.slot.present ? data.slot.value : this.slot,
+      account: data.account.present ? data.account.value : this.account,
+      backup: data.backup.present ? data.backup.value : this.backup,
+      uploaded: data.uploaded.present ? data.uploaded.value : this.uploaded,
+      receipts: data.receipts.present ? data.receipts.value : this.receipts,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DiskLinkData(')
+          ..write('slot: $slot, ')
+          ..write('account: $account, ')
+          ..write('backup: $backup, ')
+          ..write('uploaded: $uploaded, ')
+          ..write('receipts: $receipts')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(slot, account, backup, uploaded, receipts);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is DiskLinkData &&
+          other.slot == this.slot &&
+          other.account == this.account &&
+          other.backup == this.backup &&
+          other.uploaded == this.uploaded &&
+          other.receipts == this.receipts);
+}
+
+class DiskLinkCompanion extends UpdateCompanion<DiskLinkData> {
+  final Value<int> slot;
+  final Value<String> account;
+  final Value<String> backup;
+  final Value<int> uploaded;
+  final Value<String> receipts;
+  const DiskLinkCompanion({
+    this.slot = const Value.absent(),
+    this.account = const Value.absent(),
+    this.backup = const Value.absent(),
+    this.uploaded = const Value.absent(),
+    this.receipts = const Value.absent(),
+  });
+  DiskLinkCompanion.insert({
+    this.slot = const Value.absent(),
+    required String account,
+    required String backup,
+    this.uploaded = const Value.absent(),
+    this.receipts = const Value.absent(),
+  }) : account = Value(account),
+       backup = Value(backup);
+  static Insertable<DiskLinkData> custom({
+    Expression<int>? slot,
+    Expression<String>? account,
+    Expression<String>? backup,
+    Expression<int>? uploaded,
+    Expression<String>? receipts,
+  }) {
+    return RawValuesInsertable({
+      if (slot != null) 'slot': slot,
+      if (account != null) 'account': account,
+      if (backup != null) 'backup': backup,
+      if (uploaded != null) 'uploaded': uploaded,
+      if (receipts != null) 'receipts': receipts,
+    });
+  }
+
+  DiskLinkCompanion copyWith({
+    Value<int>? slot,
+    Value<String>? account,
+    Value<String>? backup,
+    Value<int>? uploaded,
+    Value<String>? receipts,
+  }) {
+    return DiskLinkCompanion(
+      slot: slot ?? this.slot,
+      account: account ?? this.account,
+      backup: backup ?? this.backup,
+      uploaded: uploaded ?? this.uploaded,
+      receipts: receipts ?? this.receipts,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (slot.present) {
+      map['slot'] = Variable<int>(slot.value);
+    }
+    if (account.present) {
+      map['account'] = Variable<String>(account.value);
+    }
+    if (backup.present) {
+      map['backup'] = Variable<String>(backup.value);
+    }
+    if (uploaded.present) {
+      map['uploaded'] = Variable<int>(uploaded.value);
+    }
+    if (receipts.present) {
+      map['receipts'] = Variable<String>(receipts.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('DiskLinkCompanion(')
+          ..write('slot: $slot, ')
+          ..write('account: $account, ')
+          ..write('backup: $backup, ')
+          ..write('uploaded: $uploaded, ')
+          ..write('receipts: $receipts')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   _$WorkspaceDatabase(QueryExecutor e) : super(e);
   late final LocalIdentity localIdentity = LocalIdentity(this);
@@ -3818,6 +4165,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'CREATE INDEX steps_by_task ON task_steps (task_id, deleted)',
   );
   late final QuickDrafts quickDrafts = QuickDrafts(this);
+  late final DiskLink diskLink = DiskLink(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -3835,6 +4183,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     taskSteps,
     stepsByTask,
     quickDrafts,
+    diskLink,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([

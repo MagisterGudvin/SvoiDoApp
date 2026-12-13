@@ -44,7 +44,8 @@ class YandexService(
         record == null -> mapOf("state" to "local")
         record.getString("client") != client || record.getLong("until") <= now() ->
             mapOf("state" to "expired")
-        else -> mapOf("state" to "connected", "name" to record.getString("name"))
+        else -> mapOf("state" to "connected", "name" to record.getString("name"),
+            "account" to DiskPackets.digest(record.getString("id")))
     }
 
     fun status() = summary(vault.read())
@@ -78,6 +79,19 @@ class YandexService(
             if (e.code != "expired") throw e
             vault.clear()
             return mapOf("state" to "expired")
+        }
+    }
+
+    fun packet(action: String, account: String?, file: String?, body: String?): Map<String, String> {
+        val record = vault.read() ?: throw AccountError("expired")
+        val status = summary(record)
+        if (status["state"] != "connected") throw AccountError("expired")
+        if (account == null || account != status["account"]) throw AccountError("wrongAccount")
+        try {
+            return mapOf("value" to DiskPackets(record.getString("token")).execute(action, file, body))
+        } catch (e: AccountError) {
+            if (e.code == "expired") vault.clear()
+            throw e
         }
     }
 

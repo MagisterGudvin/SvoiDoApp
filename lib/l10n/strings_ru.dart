@@ -10,15 +10,52 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String syncPending(Object count) {
+    return 'В очереди записей — $count';
+  }
+
+  @override
+  String get syncFull =>
+      'Недостаточно места на Диске. Изменения остались в очереди.';
+
+  @override
+  String get syncRate =>
+      'Диск временно ограничил запросы. Повторите синхронизацию позже.';
+
+  @override
+  String get syncInvalid =>
+      'Журнал неполный, повреждён или превышает лимит. Синхронизация остановлена.';
+
+  @override
+  String get syncWrong =>
+      'Эти задачи привязаны к другому Яндекс ID. Войдите в исходный аккаунт.';
+
+  @override
+  String syncResult(Object received, Object sent) {
+    return 'Отправлено записей журнала — $sent, получено — $received.';
+  }
+
+  @override
+  String syncConfirm(Object lists, Object tasks) {
+    return 'Задач на устройстве — $tasks, списков — $lists. Учтена корзина. Журнал изменений, включая заметки и удалённые записи, будет сохранён на Яндекс Диске без сквозного шифрования. Данные этого устройства будут привязаны к выбранному аккаунту. Выход не снимет привязку.';
+  }
+
+  @override
+  String get syncTitle => 'Объединить задачи?';
+
+  @override
+  String get syncNow => 'Синхронизировать';
+
+  @override
   String get accountIntro =>
-      'Войдите через Яндекс ID, чтобы проверить доступ к папке SvoiDo на Яндекс Диске. Задачи пока хранятся только на устройстве.';
+      'Подключите Яндекс ID. Обмен задачами запускается вручную.';
 
   @override
   String get accountConnected => 'Яндекс ID подключён';
 
   @override
   String get accountLocal =>
-      'Задачи остаются на устройстве. Проверка запрашивает только сведения о папке приложения. Яндекс может создать её при первом обращении.';
+      'Проверка запрашивает только сведения о папке. Синхронизация объединяет списки, задачи и шаги на ваших устройствах.';
 
   @override
   String get diskCheck => 'Проверить доступ к Диску';
@@ -454,7 +491,8 @@ class StringsRu extends Strings {
   String get cloudTitle => 'Яндекс Диск';
 
   @override
-  String get cloudBody => 'Синхронизация через Яндекс Диск пока недоступна.';
+  String get cloudBody =>
+      'Личный Яндекс Диск. Для обмена задачами нужен настроенный Яндекс ID.';
 
   @override
   String get cloudMessage =>
@@ -491,7 +529,7 @@ class StringsRu extends Strings {
   String get localProfile => 'Локальный профиль';
 
   @override
-  String get syncOff => 'Синхронизация отключена';
+  String get syncOff => 'Без фоновой синхронизации';
 
   @override
   String get profileMenu => 'Меню профиля';

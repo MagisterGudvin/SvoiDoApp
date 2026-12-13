@@ -10,11 +10,12 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
   WorkspaceDatabase(super.executor);
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
+      if (from < 7) await migrator.createTable(diskLink);
       if (from >= 2 && from < 6) {
         await migrator.alterTable(
           TableMigration(
@@ -64,6 +65,23 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
     required Future<void> Function() write,
   }) => transaction(() async {
     final identity = await select(localIdentity).getSingle();
+    // A restore clears only deletes this replica has actually observed.
+    if (fields['deleted'] == false) {
+      final history =
+          await (select(syncOperations)..where(
+                (row) =>
+                    row.entityType.equals(entityType) &
+                    row.entityId.equals(entityId),
+              ))
+              .get();
+      fields = {
+        ...fields,
+        'observed': [
+          for (final op in history)
+            if (jsonDecode(op.fields)['deleted'] == true) [op.deviceId, op.seq],
+        ],
+      };
+    }
     await write();
     final clock = identity.logicalClock + 1;
     await into(syncOperations).insert(

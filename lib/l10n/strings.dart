@@ -97,10 +97,64 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @syncPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Queued records — {count}'**
+  String syncPending(Object count);
+
+  /// No description provided for @syncFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk is full. Changes remain queued.'**
+  String get syncFull;
+
+  /// No description provided for @syncRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk has limited requests. Try syncing later.'**
+  String get syncRate;
+
+  /// No description provided for @syncInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'The journal is incomplete, damaged or too large. Sync stopped.'**
+  String get syncInvalid;
+
+  /// No description provided for @syncWrong.
+  ///
+  /// In en, this message translates to:
+  /// **'These tasks belong to another Yandex ID. Sign in with the original account.'**
+  String get syncWrong;
+
+  /// No description provided for @syncResult.
+  ///
+  /// In en, this message translates to:
+  /// **'Journal records sent — {sent}, received — {received}.'**
+  String syncResult(Object received, Object sent);
+
+  /// No description provided for @syncConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks on this device — {tasks}. Lists — {lists}. Includes trash. Change history, including notes and deleted entries, will be stored on Yandex Disk without end-to-end encryption. This workspace will be linked to the selected account even after sign-out.'**
+  String syncConfirm(Object lists, Object tasks);
+
+  /// No description provided for @syncTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Merge tasks?'**
+  String get syncTitle;
+
+  /// No description provided for @syncNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNow;
+
   /// No description provided for @accountIntro.
   ///
   /// In en, this message translates to:
-  /// **'Sign in with Yandex ID to check access to the SvoiDo folder on Yandex Disk. Tasks are still stored only on this device.'**
+  /// **'Connect Yandex ID. Task sync runs only when you request it.'**
   String get accountIntro;
 
   /// No description provided for @accountConnected.
@@ -112,7 +166,7 @@ abstract class Strings {
   /// No description provided for @accountLocal.
   ///
   /// In en, this message translates to:
-  /// **'Tasks stay on this device. The check only requests app folder metadata. Yandex may create the folder on first access.'**
+  /// **'The access check only reads folder metadata. Sync merges lists, tasks and steps across your devices.'**
   String get accountLocal;
 
   /// No description provided for @diskCheck.
@@ -964,7 +1018,7 @@ abstract class Strings {
   /// No description provided for @cloudBody.
   ///
   /// In en, this message translates to:
-  /// **'Sync with Yandex Disk is currently unavailable.'**
+  /// **'Use your personal Yandex Disk with a configured Yandex ID.'**
   String get cloudBody;
 
   /// No description provided for @cloudMessage.
@@ -1036,7 +1090,7 @@ abstract class Strings {
   /// No description provided for @syncOff.
   ///
   /// In en, this message translates to:
-  /// **'Sync is off'**
+  /// **'Auto-sync is off'**
   String get syncOff;
 
   /// No description provided for @profileMenu.

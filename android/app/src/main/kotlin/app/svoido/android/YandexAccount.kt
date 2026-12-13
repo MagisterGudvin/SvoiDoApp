@@ -31,6 +31,9 @@ class YandexAccount(private val activity: Activity) : MethodChannel.MethodCallHa
                 options.clientId == "disabled" -> result.success(mapOf("state" to "disabled"))
                 call.method == "status" -> run(result) { service.status() }
                 call.method == "checkDisk" -> run(result) { service.checkDisk() }
+                call.method in setOf("listPackets", "readPacket", "putPacket") -> run(result) {
+                    service.packet(call.method, call.argument("account"), call.argument("file"), call.argument("body"))
+                }
                 call.method == "connect" -> {
                     val intent = contract.createIntent(activity, YandexAuthLoginOptions())
                     login = result

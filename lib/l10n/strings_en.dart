@@ -10,15 +10,50 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String syncPending(Object count) {
+    return 'Queued records — $count';
+  }
+
+  @override
+  String get syncFull => 'Disk is full. Changes remain queued.';
+
+  @override
+  String get syncRate => 'Disk has limited requests. Try syncing later.';
+
+  @override
+  String get syncInvalid =>
+      'The journal is incomplete, damaged or too large. Sync stopped.';
+
+  @override
+  String get syncWrong =>
+      'These tasks belong to another Yandex ID. Sign in with the original account.';
+
+  @override
+  String syncResult(Object received, Object sent) {
+    return 'Journal records sent — $sent, received — $received.';
+  }
+
+  @override
+  String syncConfirm(Object lists, Object tasks) {
+    return 'Tasks on this device — $tasks. Lists — $lists. Includes trash. Change history, including notes and deleted entries, will be stored on Yandex Disk without end-to-end encryption. This workspace will be linked to the selected account even after sign-out.';
+  }
+
+  @override
+  String get syncTitle => 'Merge tasks?';
+
+  @override
+  String get syncNow => 'Sync now';
+
+  @override
   String get accountIntro =>
-      'Sign in with Yandex ID to check access to the SvoiDo folder on Yandex Disk. Tasks are still stored only on this device.';
+      'Connect Yandex ID. Task sync runs only when you request it.';
 
   @override
   String get accountConnected => 'Yandex ID connected';
 
   @override
   String get accountLocal =>
-      'Tasks stay on this device. The check only requests app folder metadata. Yandex may create the folder on first access.';
+      'The access check only reads folder metadata. Sync merges lists, tasks and steps across your devices.';
 
   @override
   String get diskCheck => 'Check Disk access';
@@ -451,7 +486,8 @@ class StringsEn extends Strings {
   String get cloudTitle => 'Yandex Disk';
 
   @override
-  String get cloudBody => 'Sync with Yandex Disk is currently unavailable.';
+  String get cloudBody =>
+      'Use your personal Yandex Disk with a configured Yandex ID.';
 
   @override
   String get cloudMessage =>
@@ -488,7 +524,7 @@ class StringsEn extends Strings {
   String get localProfile => 'Local profile';
 
   @override
-  String get syncOff => 'Sync is off';
+  String get syncOff => 'Auto-sync is off';
 
   @override
   String get profileMenu => 'Profile menu';

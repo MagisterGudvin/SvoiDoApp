@@ -1,3 +1,5 @@
+import 'package:svoido/features/synchronization/disk_sync.dart';
+
 import 'dart:async';
 
 import 'package:flutter/services.dart';
@@ -16,7 +18,85 @@ class CloudInfoScreen extends ConsumerStatefulWidget {
 }
 
 class _CloudState extends ConsumerState<CloudInfoScreen> {
-  String? state, error, name;
+  String? state, error, name, account;
+  int? pendingCount;
+  ({int sent, int received})? report;
+
+  Future<void> refreshQueue() async {
+    final id = account;
+    pendingCount = null;
+    if (id == null ||
+        !mounted ||
+        ref.read(profileProvider).asData?.value == null) {
+      return;
+    }
+    try {
+      pendingCount = (await ref.read(diskSyncProvider).preview(id)).pending;
+    } on WrongAccount {
+      error = 'wrongAccount';
+    } on Exception {
+      error = 'storage';
+    }
+  }
+
+  Future<void> synchronize() async {
+    final id = account;
+    if (id == null || busy) return;
+    setState(() {
+      busy = true;
+      verified = false;
+      error = null;
+      report = null;
+    });
+    try {
+      final service = ref.read(diskSyncProvider);
+      final info = await service.preview(id);
+      if (!mounted) return;
+      if (info.first) {
+        final s = context.words;
+        setState(() => busy = false);
+        final yes = await showDialog<bool>(
+          context: context,
+          builder: (c) => AlertDialog(
+            scrollable: true,
+            title: Text(s.syncTitle),
+            content: Text(
+              '${name ?? ""}\n\n${s.syncConfirm(info.lists, info.tasks)}',
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(c, false),
+                child: Text(s.cancel),
+              ),
+              FilledButton(
+                onPressed: () => Navigator.pop(c, true),
+                child: Text(s.syncNow),
+              ),
+            ],
+          ),
+        );
+        if (yes != true || !mounted) return;
+        setState(() => busy = true);
+      }
+      report = await service.sync(id, AndroidDisk(id), consent: info.first);
+    } on WrongAccount {
+      error = 'wrongAccount';
+    } on PlatformException catch (e) {
+      error = e.code;
+      if (error == 'expired') {
+        state = 'expired';
+        account = null;
+      }
+    } on SyncBusy {
+      error = 'busy';
+    } on Object {
+      error = 'invalid';
+    } finally {
+      await refreshQueue();
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   bool busy = false, verified = false;
 
   @override
@@ -31,6 +111,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       busy = true;
       error = null;
       verified = false;
+      report = null;
     });
     try {
       final pending = accountChannel.invokeMapMethod<String, String>(command);
@@ -41,6 +122,8 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       state = response?['state'] ?? 'disabled';
       name = response?['name'];
       verified = response?['disk'] == 'ok';
+      account = response?['account'];
+      await refreshQueue();
     } on TimeoutException {
       error = "unavailable";
     } on MissingPluginException {
@@ -58,6 +141,10 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     final theme = Theme.of(context);
     final connected = state == 'connected';
     final message = switch (error) {
+      'wrongAccount' => s.syncWrong,
+      'invalid' => s.syncInvalid,
+      'rate' => s.syncRate,
+      'full' => s.syncFull,
       'denied' => s.accountDenied,
       'network' => s.accountNetwork,
       'storage' => s.accountStorage,
@@ -99,6 +186,24 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                         'expired' => s.accountExpired,
                         _ => s.accountIntro,
                       }),
+                    if (pendingCount != null)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: Text(
+                          s.syncPending(pendingCount!),
+                          style: theme.textTheme.labelLarge,
+                        ),
+                      ),
+                    if (report case final result?)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Semantics(
+                          liveRegion: true,
+                          child: Text(
+                            s.syncResult(result.received, result.sent),
+                          ),
+                        ),
+                      ),
                     if (busy)
                       const Padding(
                         padding: EdgeInsets.only(top: 16),
@@ -110,7 +215,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                         child: Semantics(
                           liveRegion: true,
                           child: Text(
-                            verified ? s.diskOk : message,
+                            verified && error == null ? s.diskOk : message,
                             style: TextStyle(
                               color: verified || error == 'cancelled'
                                   ? theme.colorScheme.primary
@@ -124,8 +229,16 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
               ),
             ),
             const SizedBox(height: 14),
-            if (connected)
+            if (connected &&
+                account != null &&
+                ref.watch(profileProvider).asData?.value != null)
               FilledButton.icon(
+                onPressed: busy || error == 'wrongAccount' ? null : synchronize,
+                icon: const Icon(Icons.sync),
+                label: Text(s.syncNow),
+              ),
+            if (connected)
+              OutlinedButton.icon(
                 onPressed: busy ? null : () => request('checkDisk'),
                 icon: const Icon(Icons.folder_outlined),
                 label: Text(s.diskCheck),
