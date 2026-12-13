@@ -1844,6 +1844,12 @@ abstract class Strings {
   /// **'English'**
   String get english;
 
+  /// No description provided for @signInYandex.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in with Yandex ID'**
+  String get signInYandex;
+
   /// No description provided for @connectYandex.
   ///
   /// In en, this message translates to:

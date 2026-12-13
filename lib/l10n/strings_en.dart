@@ -934,6 +934,9 @@ class StringsEn extends Strings {
   String get english => 'English';
 
   @override
+  String get signInYandex => 'Sign in with Yandex ID';
+
+  @override
   String get connectYandex => 'Connect Yandex ID';
 
   @override

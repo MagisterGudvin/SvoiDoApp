@@ -1,3 +1,4 @@
+import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/synchronization/recovery.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +14,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = context.words;
+    final identity = ref.watch(identityProvider).asData?.value;
     final repo = ref.read(profilesProvider);
     final profile = ref.watch(profileProvider).asData?.value;
     if (profile == null) return const SizedBox.shrink();
@@ -49,9 +51,12 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
             ListTile(
-              leading: const Icon(Icons.cloud_outlined),
+              leading: AccountPhoto(
+                identity?["avatar"],
+                fallback: const YandexMark(),
+              ),
               title: Text(s.cloudTitle),
-              subtitle: Text(s.diskSettings),
+              subtitle: Text(identity?["name"] ?? s.diskSettings),
               onTap: () => context.push('/cloud'),
             ),
             ListTile(

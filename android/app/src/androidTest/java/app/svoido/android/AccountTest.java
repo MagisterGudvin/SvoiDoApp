@@ -119,6 +119,13 @@ public class AccountTest {
             Map<String, String> summary = service.connect(sample, 60);
             assertEquals("Tester", summary.get("name"));
             assertEquals(3, summary.size());
+            profile.put("display_name", "  ").put("real_name", " Ada ").put("default_avatar_id", "123/test-id");
+            assertEquals("Ada", service.connect(sample, 60).get("name"));
+            assertEquals("123/test-id", service.status().get("avatar"));
+            profile.put("is_avatar_empty", true);
+            assertNull(service.connect(sample, 60).get("avatar"));
+            profile.put("is_avatar_empty", false).put("default_avatar_id", "../invalid");
+            assertNull(service.connect(sample, 60).get("avatar"));
             assertEquals(DiskPackets.digest("42"), summary.get("account"));
             assertTrue(DiskPackets.transferAllowed(new java.net.URL("https://downloader.disk.yandex.ru/download")));
             assertFalse(DiskPackets.transferAllowed(new java.net.URL("https://disk.yandex.ru.example.org/")));

@@ -1,3 +1,4 @@
+import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:svoido/app/reading.dart';
 import 'package:svoido/features/home/list_symbols.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -9,15 +10,17 @@ import 'package:svoido/app/providers.dart';
 import 'package:svoido/features/profile/profile.dart';
 import 'package:svoido/features/tasks/task.dart';
 
-class AccountHeader extends StatelessWidget {
+class AccountHeader extends ConsumerWidget {
   const AccountHeader(this.profile, {super.key});
   final LocalProfile profile;
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final s = context.words, theme = Theme.of(context);
     final colors = theme.colorScheme;
-    final name = profile.name.isEmpty ? s.localProfile : profile.name;
+    final identity = ref.watch(identityProvider).asData?.value;
+    final display = identity?['name'] ?? profile.name;
+    final name = display.isEmpty ? s.localProfile : display;
     final avatar = Container(
       width: 46,
       height: 46,
@@ -31,7 +34,7 @@ class AccountHeader extends StatelessWidget {
         ),
         border: Border.all(color: colors.outlineVariant),
       ),
-      child: profile.name.isEmpty
+      child: display.isEmpty
           ? const Icon(Icons.person_outline_rounded, color: Colors.white)
           : Text(
               name.characters.first.toUpperCase(),
@@ -51,7 +54,9 @@ class AccountHeader extends StatelessWidget {
                 shape: RoundedRectangleBorder(
                   borderRadius: SvoiDoDesign.controlRadius,
                 ),
-                leading: ExcludeSemantics(child: avatar),
+                leading: ExcludeSemantics(
+                  child: AccountPhoto(identity?["avatar"], fallback: avatar),
+                ),
                 title: Row(
                   children: [
                     Flexible(
@@ -68,7 +73,7 @@ class AccountHeader extends StatelessWidget {
                   ],
                 ),
                 subtitle: Text(
-                  s.localData,
+                  identity == null ? s.localData : s.accountConnected,
                   style: theme.textTheme.bodySmall?.copyWith(
                     color: colors.onSurfaceVariant,
                   ),

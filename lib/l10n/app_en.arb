@@ -290,6 +290,7 @@
   "amoled": "AMOLED",
   "russian": "Russian",
   "english": "English",
+  "signInYandex": "Sign in with Yandex ID",
   "connectYandex": "Connect Yandex ID",
   "about": "About SvoiDo",
   "privacyText": "Tasks and profile settings are stored on this device.",

@@ -12,6 +12,82 @@ import 'package:flutter/services.dart';
 import 'package:svoido/features/profile/yandex_screen.dart';
 
 void main() {
+  for (final cancel in [false, true]) {
+    testWidgets('First launch Yandex ID, cancel = $cancel', (tester) async {
+      final db = WorkspaceDatabase(
+        DatabaseConnection(
+          NativeDatabase.memory(),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      final messenger = tester.binding.defaultBinaryMessenger;
+      var connected = false, calls = 0;
+      messenger.setMockMethodCallHandler(accountChannel, (call) async {
+        if (call.method == 'connect') {
+          calls++;
+          if (cancel) throw PlatformException(code: 'cancelled');
+          connected = true;
+        } else if (call.method == 'disconnect') {
+          connected = false;
+        } else {
+          expect(call.method, 'status');
+        }
+        return connected
+            ? {
+                'state': 'connected',
+                'name': 'Ariadna',
+                'account': 'one',
+                'avatar': '123/test-id',
+              }
+            : {'state': 'local'};
+      });
+      addTearDown(
+        () => messenger.setMockMethodCallHandler(accountChannel, null),
+      );
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const SvoiDoApp(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      Future<void> tap(Finder f) async {
+        await tester.ensureVisible(f);
+        await tester.pumpAndSettle();
+        await tester.tap(f);
+        await tester.pumpAndSettle();
+      }
+
+      await tap(find.text('Get started'));
+      expect(calls, 0);
+      await tap(find.text('Sign in with Yandex ID'));
+      expect(calls, 1);
+      if (cancel) {
+        expect(find.text('Sign-in cancelled'), findsOneWidget);
+        await tap(find.text('Continue on this device'));
+      } else {
+        expect(find.text('Ariadna'), findsOneWidget);
+        final picture = tester.widget<Image>(
+          find.byWidgetPredicate((w) => w is Image && w.image is NetworkImage),
+        );
+        expect(
+          (picture.image as NetworkImage).url,
+          'https://avatars.yandex.net/get-yapic/123/test-id/islands-200',
+        );
+        expect(find.text('A'), findsOneWidget);
+        await tap(find.byTooltip('Profile menu'));
+        await tap(find.text('Yandex Disk'));
+        await tap(find.text('Sign out on this device'));
+        await tap(find.byType(BackButton));
+      }
+      expect(find.text('Ariadna'), findsNothing);
+      expect(find.text('Local profile'), findsOneWidget);
+      expect(await db.select(db.diskLink).get(), isEmpty);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await db.close();
+    });
+  }
   testWidgets(
     'Login cancellation, offline retry and sign-out preserve local tasks and queue',
     (tester) async {

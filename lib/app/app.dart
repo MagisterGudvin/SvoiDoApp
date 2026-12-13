@@ -48,7 +48,10 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
         ],
       ),
       GoRoute(path: '/appearance', builder: (_, _) => const AppearanceScreen()),
-      GoRoute(path: '/cloud', builder: (_, _) => const CloudInfoScreen()),
+      GoRoute(
+        path: '/cloud',
+        builder: (_, state) => CloudInfoScreen(signIn: state.extra == true),
+      ),
       GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
       GoRoute(
         path: '/view/:scope',

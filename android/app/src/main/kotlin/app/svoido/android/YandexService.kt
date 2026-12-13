@@ -45,7 +45,9 @@ class YandexService(
         record.getString("client") != client || record.getLong("until") <= now() ->
             mapOf("state" to "expired")
         else -> mapOf("state" to "connected", "name" to record.getString("name"),
-            "account" to DiskPackets.digest(record.getString("id")))
+            "account" to DiskPackets.digest(record.getString("id"))).let { details ->
+                if (record.has("avatar")) details + ("avatar" to record.getString("avatar")) else details
+            }
     }
 
     fun status() = summary(vault.read())
@@ -59,11 +61,16 @@ class YandexService(
         val profile = get(YandexApi.PROFILE, token)
         val id = profile.getString("id")
         require(id.isNotBlank() && id != "null")
-        val name = listOf("display_name", "real_name", "login")
+        val name = listOf("display_name", "real_name", "first_name", "login")
             .firstOrNull { !profile.isNull(it) && profile.optString(it).isNotBlank() }
-            ?.let { profile.getString(it).take(160) } ?: id
+            ?.let { profile.getString(it).trim().take(160) } ?: "Yandex ID"
         val record = JSONObject().put("client", client).put("id", id).put("name", name)
             .put("token", token).put("until", until)
+        val avatar = profile.optString("default_avatar_id")
+        if (!profile.optBoolean("is_avatar_empty") && avatar.length in 3..256 &&
+            avatar.matches(Regex("[A-Za-z0-9_-]+/[A-Za-z0-9_-]+"))) {
+            record.put("avatar", avatar)
+        }
         vault.write(record)
         return summary(record)
     }

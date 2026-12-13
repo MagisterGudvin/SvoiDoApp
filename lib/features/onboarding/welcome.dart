@@ -1,3 +1,4 @@
+import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -242,10 +243,21 @@ class _ProfileChoiceState extends ConsumerState<ProfileChoiceScreen> {
                   title: s.cloudProfile,
                   description: s.cloudBody,
                   benefits: const [],
-                  button: FilledButton.icon(
-                    onPressed: busy ? null : () => context.push('/cloud'),
-                    icon: const Icon(Icons.info_outline, size: 19),
-                    label: Text(s.cloudDetails),
+                  button: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      FilledButton.icon(
+                        onPressed: busy
+                            ? null
+                            : () => context.push('/cloud', extra: true),
+                        icon: const YandexMark(),
+                        label: Text(s.signInYandex),
+                      ),
+                      TextButton(
+                        onPressed: busy ? null : () => context.push('/cloud'),
+                        child: Text(s.cloudDetails),
+                      ),
+                    ],
                   ),
                 ),
               ],

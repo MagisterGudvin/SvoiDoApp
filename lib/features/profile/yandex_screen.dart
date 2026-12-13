@@ -9,16 +9,19 @@ import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 
-const accountChannel = MethodChannel('app.svoido.android/yandex');
+import 'package:svoido/features/profile/yandex_identity.dart';
+
+export 'yandex_identity.dart' show accountChannel;
 
 class CloudInfoScreen extends ConsumerStatefulWidget {
-  const CloudInfoScreen({super.key});
+  const CloudInfoScreen({this.signIn = false, super.key});
+  final bool signIn;
   @override
   ConsumerState<CloudInfoScreen> createState() => _CloudState();
 }
 
 class _CloudState extends ConsumerState<CloudInfoScreen> {
-  String? state, error, name, account;
+  String? state, error, name, account, avatar;
   int? pendingCount;
   bool automatic = false, wifi = true, linked = false;
   String latest = '';
@@ -105,6 +108,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       error = e.code;
       if (error == 'expired') {
         state = 'expired';
+        if (mounted) ref.invalidate(identityProvider);
         account = null;
       }
     } on SyncBusy {
@@ -122,7 +126,23 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
   @override
   void initState() {
     super.initState();
-    request('status');
+    initialize();
+  }
+
+  Future<void> initialize() async {
+    await request('status');
+    if (!mounted || !widget.signIn || error != null) return;
+    if (state == 'local' || state == 'expired') {
+      await request('connect');
+    } else if (state == 'connected') {
+      await finishOnboarding();
+    }
+  }
+
+  Future<void> finishOnboarding() async {
+    if (ref.read(profileProvider).asData?.value != null) return;
+    final ok = await saveAction(context, ref.read(profilesProvider).start);
+    if (ok && mounted) context.go('/');
   }
 
   Future<void> request(
@@ -147,6 +167,15 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       if (!mounted) return;
       state = response?['state'] ?? 'disabled';
       name = response?['name'];
+      avatar = response?['avatar'];
+      if (command == 'connect' ||
+          command == 'disconnect' ||
+          state == 'expired') {
+        ref.invalidate(identityProvider);
+      }
+      if (command == 'connect' && state == 'connected') {
+        await finishOnboarding();
+      }
       verified = response?['disk'] == 'ok';
       account = response?['account'];
       automatic = response?['automatic'] == 'true';
@@ -195,12 +224,9 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Icon(
-                      connected
-                          ? Icons.cloud_done_outlined
-                          : Icons.cloud_outlined,
-                      size: 36,
-                      color: theme.colorScheme.primary,
+                    AccountPhoto(
+                      connected ? avatar : null,
+                      fallback: const YandexMark(),
                     ),
                     const SizedBox(height: 12),
                     Text(
@@ -275,9 +301,10 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                 label: Text(s.diskCheck),
               )
             else if (state == 'local' || state == 'expired')
-              FilledButton(
+              FilledButton.icon(
                 onPressed: busy ? null : () => request('connect'),
-                child: Text(s.connectYandex),
+                icon: const YandexMark(),
+                label: Text(s.connectYandex),
               )
             else if (state == null && error != null)
               OutlinedButton(

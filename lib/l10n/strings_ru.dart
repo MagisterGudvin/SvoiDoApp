@@ -942,6 +942,9 @@ class StringsRu extends Strings {
   String get english => 'Английский';
 
   @override
+  String get signInYandex => 'Войти с Яндекс ID';
+
+  @override
   String get connectYandex => 'Подключить Яндекс ID';
 
   @override
