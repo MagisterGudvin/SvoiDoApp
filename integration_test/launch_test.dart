@@ -139,7 +139,7 @@ void main() {
       );
       await tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
-      final task = find.text('Android smoke task').first;
+      final task = find.text('Android smoke task');
       await waitFor(task);
       await tap(task);
       await tester.pumpAndSettle();
@@ -161,15 +161,12 @@ void main() {
       await tester.pumpAndSettle();
       await waitFor(find.byTooltip('Add a task'));
       await waitFor(find.byTooltip('Remove importance'));
-      final row = find
-          .ancestor(
-            of: find.text('Android smoke task'),
-            matching: find.byType(Dismissible),
-          )
-          .first;
+      final rows = find.ancestor(of: task, matching: find.byType(Dismissible));
+      await waitFor(rows);
+      final row = rows.first;
       await tester.drag(row, Offset(tester.getSize(row).width * .75, 0));
       await tester.pumpAndSettle();
-      final completed = find.textContaining('Completed (').first;
+      final completed = find.textContaining('Completed (');
       await waitFor(completed);
       await tap(completed);
       await tester.pumpAndSettle();
