@@ -96,3 +96,13 @@ CREATE TABLE disk_link (
   uploaded INTEGER NOT NULL DEFAULT 0,
   receipts TEXT NOT NULL DEFAULT '[]'
 );
+
+CREATE TABLE attachments (
+  id TEXT NOT NULL PRIMARY KEY,
+  task_id TEXT NOT NULL REFERENCES tasks(id) ON DELETE CASCADE,
+  name TEXT NOT NULL CHECK(length(name) BETWEEN 1 AND 255),
+  mime TEXT NOT NULL,
+  digest TEXT NOT NULL CHECK(length(digest) = 64),
+  payload BLOB NOT NULL CHECK(length(payload) BETWEEN 1 AND 5242880),
+  UNIQUE(task_id, digest)
+);

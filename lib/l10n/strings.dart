@@ -97,6 +97,199 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @bytesUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'B'**
+  String get bytesUnit;
+
+  /// No description provided for @kiloUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'KB'**
+  String get kiloUnit;
+
+  /// No description provided for @megaUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'MB'**
+  String get megaUnit;
+
+  /// No description provided for @attachmentHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get attachmentHeader;
+
+  /// No description provided for @addFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Attach a file'**
+  String get addFile;
+
+  /// No description provided for @attachmentLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 5 MB per file. Attachments are saved immediately on this device and included in JSON backups. They are not synced to Yandex Disk.'**
+  String get attachmentLocal;
+
+  /// No description provided for @fileOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'Open file'**
+  String get fileOpen;
+
+  /// No description provided for @fileSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Save a copy'**
+  String get fileSave;
+
+  /// No description provided for @fileDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete attachment?'**
+  String get fileDelete;
+
+  /// No description provided for @fileDeleteHint.
+  ///
+  /// In en, this message translates to:
+  /// **'The original file will be kept.'**
+  String get fileDeleteHint;
+
+  /// No description provided for @fileError.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read or save the file. Check its format and available space.'**
+  String get fileError;
+
+  /// No description provided for @fileExists.
+  ///
+  /// In en, this message translates to:
+  /// **'This file is already attached.'**
+  String get fileExists;
+
+  /// No description provided for @fileBig.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an attachment up to 5 MB.'**
+  String get fileBig;
+
+  /// No description provided for @fileViewer.
+  ///
+  /// In en, this message translates to:
+  /// **'No app can open this file. You can save a copy.'**
+  String get fileViewer;
+
+  /// No description provided for @fileSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'File saved'**
+  String get fileSaved;
+
+  /// No description provided for @dataTransfer.
+  ///
+  /// In en, this message translates to:
+  /// **'Import and export'**
+  String get dataTransfer;
+
+  /// No description provided for @fileBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'JSON backup'**
+  String get fileBackup;
+
+  /// No description provided for @backupHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups, lists, tasks, steps and attachments, including trash. No profile, settings or tokens.'**
+  String get backupHelp;
+
+  /// No description provided for @fileCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get fileCsv;
+
+  /// No description provided for @csvHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Editable table without attachments. Keep headers and IDs to import it back.'**
+  String get csvHelp;
+
+  /// No description provided for @fileImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from file'**
+  String get fileImport;
+
+  /// No description provided for @importHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'SvoiDo JSON or CSV. Review the contents before importing.'**
+  String get importHelp;
+
+  /// No description provided for @filePrivacy.
+  ///
+  /// In en, this message translates to:
+  /// **'These files are not encrypted. Save them in a secure place. Maximum file size is 16 MB.'**
+  String get filePrivacy;
+
+  /// No description provided for @importPreview.
+  ///
+  /// In en, this message translates to:
+  /// **'Review import'**
+  String get importPreview;
+
+  /// No description provided for @importSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'Groups — {groups}\nLists — {lists}\nTasks — {tasks}\nSteps — {steps}\nAttachments — {files}\nDuplicates skipped — {skipped}'**
+  String importSummary(
+    Object files,
+    Object groups,
+    Object lists,
+    Object skipped,
+    Object steps,
+    Object tasks,
+  );
+
+  /// No description provided for @importNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Existing records are kept. Imported reminders and repeats will be active. New tasks join the sync queue.'**
+  String get importNotice;
+
+  /// No description provided for @importNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Add records'**
+  String get importNow;
+
+  /// No description provided for @importComplete.
+  ///
+  /// In en, this message translates to:
+  /// **'Records added — {count}'**
+  String importComplete(Object count);
+
+  /// No description provided for @importInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not verify the SvoiDo file. Data was not changed.'**
+  String get importInvalid;
+
+  /// No description provided for @importLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Limit of 16 MB and 50,000 records. Choose CSV to transfer without attachments.'**
+  String get importLimit;
+
+  /// No description provided for @importAgain.
+  ///
+  /// In en, this message translates to:
+  /// **'Data has changed. Select the file again.'**
+  String get importAgain;
+
   /// No description provided for @automaticSync.
   ///
   /// In en, this message translates to:

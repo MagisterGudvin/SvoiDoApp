@@ -23,7 +23,7 @@ const _allowed = {
   'step': {'taskId', 'title', 'completed', 'deleted'},
 };
 
-void _validate(String type, Map<String, dynamic> data) {
+void validatePatch(String type, Map<String, dynamic> data) {
   _require(data.isNotEmpty && data.keys.every(_allowed[type]!.contains));
   for (final MapEntry(key: k, value: v) in data.entries) {
     switch (k) {
@@ -120,7 +120,7 @@ Future<int> _merge(
     final key = (type: op.entityType, id: op.entityId);
     if (!touched.contains(key) && key.type != 'step') continue;
     final data = jsonDecode(op.fields) as Map<String, dynamic>;
-    _validate(key.type, data);
+    validatePatch(key.type, data);
     if (key.type == 'step' && data.containsKey('taskId')) {
       final ids = stepOrder.putIfAbsent(data['taskId'] as String, () => []);
       if (!ids.contains(key.id)) ids.add(key.id);

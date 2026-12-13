@@ -1,3 +1,4 @@
+import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/synchronization/recovery.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -83,6 +84,14 @@ class SettingsScreen extends ConsumerWidget {
               },
             ),
             const Divider(),
+            ListTile(
+              leading: const Icon(Icons.import_export_rounded),
+              title: Text(s.dataTransfer),
+              onTap: () => Navigator.push(
+                context,
+                MaterialPageRoute<void>(builder: (_) => const TransferScreen()),
+              ),
+            ),
             ListTile(
               leading: const Icon(Icons.lock_outline),
               title: Text(s.about),

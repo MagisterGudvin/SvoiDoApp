@@ -10,6 +10,119 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get bytesUnit => 'B';
+
+  @override
+  String get kiloUnit => 'KB';
+
+  @override
+  String get megaUnit => 'MB';
+
+  @override
+  String get attachmentHeader => 'Attachments';
+
+  @override
+  String get addFile => 'Attach a file';
+
+  @override
+  String get attachmentLocal =>
+      'Up to 5 MB per file. Attachments are saved immediately on this device and included in JSON backups. They are not synced to Yandex Disk.';
+
+  @override
+  String get fileOpen => 'Open file';
+
+  @override
+  String get fileSave => 'Save a copy';
+
+  @override
+  String get fileDelete => 'Delete attachment?';
+
+  @override
+  String get fileDeleteHint => 'The original file will be kept.';
+
+  @override
+  String get fileError =>
+      'Could not read or save the file. Check its format and available space.';
+
+  @override
+  String get fileExists => 'This file is already attached.';
+
+  @override
+  String get fileBig => 'Choose an attachment up to 5 MB.';
+
+  @override
+  String get fileViewer => 'No app can open this file. You can save a copy.';
+
+  @override
+  String get fileSaved => 'File saved';
+
+  @override
+  String get dataTransfer => 'Import and export';
+
+  @override
+  String get fileBackup => 'JSON backup';
+
+  @override
+  String get backupHelp =>
+      'Groups, lists, tasks, steps and attachments, including trash. No profile, settings or tokens.';
+
+  @override
+  String get fileCsv => 'Export CSV';
+
+  @override
+  String get csvHelp =>
+      'Editable table without attachments. Keep headers and IDs to import it back.';
+
+  @override
+  String get fileImport => 'Import from file';
+
+  @override
+  String get importHelp =>
+      'SvoiDo JSON or CSV. Review the contents before importing.';
+
+  @override
+  String get filePrivacy =>
+      'These files are not encrypted. Save them in a secure place. Maximum file size is 16 MB.';
+
+  @override
+  String get importPreview => 'Review import';
+
+  @override
+  String importSummary(
+    Object files,
+    Object groups,
+    Object lists,
+    Object skipped,
+    Object steps,
+    Object tasks,
+  ) {
+    return 'Groups — $groups\nLists — $lists\nTasks — $tasks\nSteps — $steps\nAttachments — $files\nDuplicates skipped — $skipped';
+  }
+
+  @override
+  String get importNotice =>
+      'Existing records are kept. Imported reminders and repeats will be active. New tasks join the sync queue.';
+
+  @override
+  String get importNow => 'Add records';
+
+  @override
+  String importComplete(Object count) {
+    return 'Records added — $count';
+  }
+
+  @override
+  String get importInvalid =>
+      'Could not verify the SvoiDo file. Data was not changed.';
+
+  @override
+  String get importLimit =>
+      'Limit of 16 MB and 50,000 records. Choose CSV to transfer without attachments.';
+
+  @override
+  String get importAgain => 'Data has changed. Select the file again.';
+
+  @override
   String get automaticSync => 'Automatic sync';
 
   @override

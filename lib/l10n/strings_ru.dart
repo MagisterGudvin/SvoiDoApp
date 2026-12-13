@@ -10,6 +10,120 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get bytesUnit => 'Б';
+
+  @override
+  String get kiloUnit => 'КБ';
+
+  @override
+  String get megaUnit => 'МБ';
+
+  @override
+  String get attachmentHeader => 'Вложения';
+
+  @override
+  String get addFile => 'Прикрепить файл';
+
+  @override
+  String get attachmentLocal =>
+      'До 5 МБ на файл. Вложения сохраняются сразу на устройстве и входят в JSON-копию. На Яндекс Диск они не отправляются.';
+
+  @override
+  String get fileOpen => 'Открыть файл';
+
+  @override
+  String get fileSave => 'Сохранить копию';
+
+  @override
+  String get fileDelete => 'Удалить вложение?';
+
+  @override
+  String get fileDeleteHint => 'Исходный файл останется на месте.';
+
+  @override
+  String get fileError =>
+      'Не удалось прочитать или сохранить файл. Проверьте формат и свободное место.';
+
+  @override
+  String get fileExists => 'Этот файл уже прикреплён.';
+
+  @override
+  String get fileBig => 'Вложение должно быть не больше 5 МБ.';
+
+  @override
+  String get fileViewer =>
+      'Нет приложения для открытия файла. Можно сохранить копию.';
+
+  @override
+  String get fileSaved => 'Файл сохранён';
+
+  @override
+  String get dataTransfer => 'Импорт и экспорт';
+
+  @override
+  String get fileBackup => 'Резервная копия JSON';
+
+  @override
+  String get backupHelp =>
+      'Группы, списки, задачи, шаги и вложения, включая корзину. Без профиля, настроек и токенов.';
+
+  @override
+  String get fileCsv => 'Экспорт в CSV';
+
+  @override
+  String get csvHelp =>
+      'Таблица для редактирования. Вложения не включаются. Для обратного импорта сохраните заголовки и идентификаторы.';
+
+  @override
+  String get fileImport => 'Импорт из файла';
+
+  @override
+  String get importHelp =>
+      'JSON или CSV из SvoiDo. Перед добавлением можно проверить состав.';
+
+  @override
+  String get filePrivacy =>
+      'Файлы не зашифрованы. Сохраняйте их в надёжном месте. Размер копии до 16 МБ.';
+
+  @override
+  String get importPreview => 'Что будет добавлено';
+
+  @override
+  String importSummary(
+    Object files,
+    Object groups,
+    Object lists,
+    Object skipped,
+    Object steps,
+    Object tasks,
+  ) {
+    return 'Группы — $groups\nСписки — $lists\nЗадачи — $tasks\nШаги — $steps\nВложения — $files\nПропущено дубликатов — $skipped';
+  }
+
+  @override
+  String get importNotice =>
+      'Текущие записи сохранятся. Напоминания и повторы из файла будут активны. Новые задачи попадут в очередь синхронизации.';
+
+  @override
+  String get importNow => 'Добавить записи';
+
+  @override
+  String importComplete(Object count) {
+    return 'Добавлено записей — $count';
+  }
+
+  @override
+  String get importInvalid =>
+      'Не удалось проверить файл SvoiDo. Данные не изменены.';
+
+  @override
+  String get importLimit =>
+      'Лимит файла — 16 МБ и 50 000 записей. Для переноса без вложений выберите CSV.';
+
+  @override
+  String get importAgain => 'Данные изменились. Выберите файл заново.';
+
+  @override
   String get automaticSync => 'Автосинхронизация';
 
   @override

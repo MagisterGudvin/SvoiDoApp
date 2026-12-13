@@ -1,0 +1,293 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:svoido/app/common.dart';
+import 'package:svoido/app/design.dart';
+import 'package:svoido/features/files/files.dart';
+
+void _message(BuildContext context, String text) {
+  ScaffoldMessenger.of(context)
+    ..hideCurrentSnackBar()
+    ..showSnackBar(SnackBar(content: Text(text)));
+}
+
+Future<bool> _confirm(
+  BuildContext context,
+  String title,
+  String body,
+  String action,
+) async {
+  final s = context.words;
+  return await showDialog<bool>(
+        context: context,
+        builder: (c) => AlertDialog(
+          scrollable: true,
+          title: Text(title),
+          content: Text(body),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(c, false),
+              child: Text(s.cancel),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(c, true),
+              child: Text(action),
+            ),
+          ],
+        ),
+      ) ??
+      false;
+}
+
+class AttachmentsPanel extends ConsumerStatefulWidget {
+  const AttachmentsPanel(this.taskId, {super.key});
+  final String taskId;
+  @override
+  ConsumerState<AttachmentsPanel> createState() => _AttachmentsState();
+}
+
+class _AttachmentsState extends ConsumerState<AttachmentsPanel> {
+  bool busy = false;
+  Future<void> act([FileInfo? file]) async {
+    if (busy) return;
+    final s = context.words;
+    final repo = ref.read(filesProvider);
+    setState(() => busy = true);
+    try {
+      if (file == null) {
+        final choice = await choose(context, s.addFile, [
+          (value: 'photo', label: s.galleryLabel),
+          (value: 'pick', label: s.filesLabel),
+        ]);
+        if (choice == null || !mounted) return;
+        final data = await fileChannel.invokeMapMethod<String, dynamic>(choice);
+        if (data == null || !mounted) return;
+        await repo.add(
+          widget.taskId,
+          data['name'] as String,
+          data['mime'] as String,
+          data['bytes'] as Uint8List,
+        );
+      } else {
+        final choice = await choose(context, file.name, [
+          (value: 'view', label: s.fileOpen),
+          (value: 'save', label: s.fileSave),
+          (value: 'delete', label: s.remove),
+        ]);
+        if (choice == null || !mounted) return;
+        if (choice == 'delete') {
+          if (await _confirm(
+            context,
+            s.fileDelete,
+            '${file.name}\n\n${s.fileDeleteHint}',
+            s.remove,
+          )) {
+            await repo.remove(file.id);
+          }
+        } else {
+          final content = await repo.get(file.id);
+          if (!mounted) return;
+          final ok = await fileChannel.invokeMethod<bool>(choice, {
+            'name': content.name,
+            'mime': content.mime,
+            'bytes': content.payload,
+          });
+          if (mounted && ok == true && choice == 'save') {
+            _message(context, s.fileSaved);
+          }
+        }
+      }
+    } on Object catch (e) {
+      if (mounted) {
+        _message(context, switch (e) {
+          DuplicateFile() => s.fileExists,
+          FileLimit() || PlatformException(code: 'limit') => s.fileBig,
+          PlatformException(code: 'viewer') => s.fileViewer,
+          _ => s.fileError,
+        });
+      }
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.words, theme = Theme.of(context);
+    final provider = taskFilesProvider(widget.taskId);
+    return LoadView(
+      value: ref.watch(provider),
+      onRetry: () => ref.invalidate(provider),
+      data: (files) => Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Divider(height: 24),
+          Row(
+            children: [
+              const Icon(Icons.attach_file_rounded, size: 21),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  '${s.attachmentHeader} (${files.length})',
+                  style: theme.textTheme.titleMedium,
+                ),
+              ),
+              IconButton(
+                tooltip: s.addFile,
+                onPressed: busy ? null : () => act(),
+                icon: const Icon(Icons.add_rounded),
+              ),
+            ],
+          ),
+          for (final f in files)
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: Icon(
+                f.mime.startsWith('image/')
+                    ? Icons.image_outlined
+                    : Icons.description_outlined,
+                color: theme.colorScheme.primary,
+              ),
+              title: Text(f.name, maxLines: 2, overflow: TextOverflow.ellipsis),
+              subtitle: Text(
+                f.size < 1024
+                    ? '${f.size} ${s.bytesUnit}'
+                    : f.size < 1048576
+                    ? '${(f.size / 1024).ceil()} ${s.kiloUnit}'
+                    : '${(f.size / 1048576).toStringAsFixed(1)} ${s.megaUnit}',
+              ),
+              trailing: const Icon(Icons.more_vert),
+              onTap: busy ? null : () => act(f),
+            ),
+          Text(
+            s.attachmentLocal,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class TransferScreen extends ConsumerStatefulWidget {
+  const TransferScreen({super.key});
+  @override
+  ConsumerState<TransferScreen> createState() => _TransferState();
+}
+
+class _TransferState extends ConsumerState<TransferScreen> {
+  bool busy = false;
+  String? report;
+  Future<void> run(String format) async {
+    if (busy) return;
+    final s = context.words, repo = ref.read(transferProvider);
+    setState(() {
+      busy = true;
+      report = null;
+    });
+    try {
+      if (format == 'import') {
+        final data = await fileChannel.invokeMapMethod<String, dynamic>(
+          'import',
+        );
+        if (!mounted || data == null) return;
+        final plan = await repo.preview(data['bytes'] as Uint8List);
+        if (!mounted) return;
+        final summary = s.importSummary(
+          plan.number('file'),
+          plan.number('group'),
+          plan.number('list'),
+          plan.skipped,
+          plan.number('step'),
+          plan.number('task'),
+        );
+        if (plan.count == 0) {
+          report = summary;
+          return;
+        }
+        setState(() => busy = false);
+        final accepted = await _confirm(
+          context,
+          s.importPreview,
+          '$summary\n\n${s.importNotice}',
+          s.importNow,
+        );
+        if (!accepted || !mounted) return;
+        setState(() => busy = true);
+        await repo.apply(plan);
+        report = '${s.importComplete(plan.count)}\n$summary';
+      } else {
+        final csv = format == 'csv';
+        final bytes = await repo.export(csv: csv);
+        if (!mounted) return;
+        final date = DateTime.now().toIso8601String().substring(0, 10);
+        final ok = await fileChannel.invokeMethod<bool>('save', {
+          'name': 'SvoiDo-$date.$format',
+          'mime': csv ? 'text/csv' : 'application/json',
+          'bytes': bytes,
+        });
+        if (ok == true) report = s.fileSaved;
+      }
+    } on Object catch (e) {
+      report = switch (e) {
+        FileLimit() || PlatformException(code: 'limit') => s.importLimit,
+        ChangedWorkspace() => s.importAgain,
+        PlatformException() => s.fileError,
+        _ => format == 'import' ? s.importInvalid : s.fileError,
+      };
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.words, theme = Theme.of(context);
+    return Scaffold(
+      appBar: AppBar(title: Text(s.dataTransfer)),
+      body: SafeArea(
+        child: ListView(
+          padding: const EdgeInsets.all(16),
+          children: [
+            if (busy) const LinearProgressIndicator(),
+            if (report != null)
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Semantics(liveRegion: true, child: Text(report!)),
+                ),
+              ),
+            for (final (format, icon, title, body) in [
+              ('json', Icons.inventory_2_outlined, s.fileBackup, s.backupHelp),
+              ('csv', Icons.table_chart_outlined, s.fileCsv, s.csvHelp),
+              (
+                'import',
+                Icons.file_download_outlined,
+                s.fileImport,
+                s.importHelp,
+              ),
+            ])
+              Card(
+                child: ListTile(
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 14,
+                    vertical: 10,
+                  ),
+                  leading: Icon(icon, color: theme.colorScheme.primary),
+                  title: Text(title),
+                  subtitle: Text(body),
+                  onTap: busy ? null : () => run(format),
+                ),
+              ),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: Text(s.filePrivacy, style: theme.textTheme.bodySmall),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

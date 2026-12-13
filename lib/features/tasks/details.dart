@@ -1,3 +1,4 @@
+import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -345,6 +346,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                 maxLines: null,
                 onChanged: (_) => setState(() {}),
               ),
+              AttachmentsPanel(widget.item.id),
               Padding(
                 padding: const EdgeInsets.only(top: 28, bottom: 8),
                 child: Text(

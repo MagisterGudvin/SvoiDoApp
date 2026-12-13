@@ -23,11 +23,13 @@ class MainActivity : FlutterActivity() {
     }
 
     private val account by lazy { YandexAccount(this) }
+    private val documents by lazy { Documents(this) }
     private val picker by lazy { WallpaperPicker(this) }
 
     @Deprecated("FlutterActivity result bridge")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == WallpaperPicker.REQUEST) picker.finish(resultCode, data)
+        else if (requestCode == Documents.REQUEST) documents.finish(resultCode, data)
         else if (requestCode == YandexAccount.REQUEST) account.finish(resultCode, data)
         else super.onActivityResult(requestCode, resultCode, data)
     }
@@ -38,6 +40,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/files")
+            .setMethodCallHandler(documents)
         foreground = java.lang.ref.WeakReference(this)
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/yandex")
             .setMethodCallHandler(account)
