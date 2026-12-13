@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -31,13 +33,16 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       verified = false;
     });
     try {
-      final response = await accountChannel.invokeMapMethod<String, String>(
-        command,
-      );
+      final pending = accountChannel.invokeMapMethod<String, String>(command);
+      final response = command == 'status'
+          ? await pending.timeout(const Duration(seconds: 5))
+          : await pending;
       if (!mounted) return;
       state = response?['state'] ?? 'disabled';
       name = response?['name'];
       verified = response?['disk'] == 'ok';
+    } on TimeoutException {
+      error = "unavailable";
     } on MissingPluginException {
       state = 'disabled';
     } on PlatformException catch (e) {
@@ -143,7 +148,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
             const SizedBox(height: 14),
             if (ref.watch(profileProvider).asData?.value == null)
               OutlinedButton(
-                onPressed: busy
+                onPressed: busy && state != null
                     ? null
                     : () async {
                         final ok = await saveAction(

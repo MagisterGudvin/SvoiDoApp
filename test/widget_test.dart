@@ -1,3 +1,4 @@
+import 'package:svoido/features/profile/yandex_screen.dart';
 import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
@@ -74,7 +75,12 @@ void main() {
     tester,
   ) async {
     final db = openTestWorkspace();
-
+    final messenger = tester.binding.defaultBinaryMessenger;
+    messenger.setMockMethodCallHandler(accountChannel, (call) async {
+      expect(call.method, 'status');
+      return {'state': 'disabled'};
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(accountChannel, null));
     await tester.pumpWidget(
       ProviderScope(
         overrides: [databaseProvider.overrideWithValue(db)],
@@ -89,6 +95,7 @@ void main() {
     await tester.ensureVisible(find.text('About cloud sync'));
     await tester.tap(find.text('About cloud sync'));
     await tester.pumpAndSettle();
+    expect(find.textContaining('registered Yandex ID'), findsOneWidget);
     await tester.tap(find.text('Continue on this device'));
     await tester.pumpAndSettle();
     expect(find.text('Local profile'), findsOneWidget);
