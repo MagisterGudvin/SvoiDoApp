@@ -22,6 +22,18 @@ import static org.junit.Assert.*;
 
 public class AccountTest {
     @Test
+    public void enforcesLocalDataAndNetworkPolicy() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        assertFalse(android.security.NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted());
+        assertEquals(0, context.getApplicationInfo().flags & android.content.pm.ApplicationInfo.FLAG_ALLOW_BACKUP);
+        android.content.pm.PackageManager pm = context.getPackageManager();
+        for (Class<?> receiver : new Class<?>[]{DayWidget.class, ReminderReceiver.class}) {
+            assertFalse(pm.getReceiverInfo(new android.content.ComponentName(context, receiver), 0).exported);
+        }
+        assertFalse(pm.resolveContentProvider(context.getPackageName() + ".viewer", 0).exported);
+    }
+
+    @Test
     public void launchesBackgroundEntryWithoutAnActivity() throws Exception {
         android.app.Instrumentation instrumentation = InstrumentationRegistry.getInstrumentation();
         Context context = instrumentation.getTargetContext().getApplicationContext();

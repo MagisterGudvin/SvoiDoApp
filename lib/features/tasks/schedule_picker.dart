@@ -5,6 +5,23 @@ import 'package:svoido/app/design.dart';
 
 const reminderChannel = MethodChannel('app.svoido.android/reminders');
 
+// Imported dates can be valid but outside the Material calendar range.
+// Only change the picker cursor. Cancelling leaves the recorded date intact.
+DateTime pickerStart(
+  String? current,
+  DateTime fallback,
+  DateTime first,
+  DateTime last,
+) {
+  final candidate = DateTime.tryParse(current ?? '');
+  if (candidate == null ||
+      candidate.isBefore(first) ||
+      DateUtils.dateOnly(candidate).isAfter(DateUtils.dateOnly(last))) {
+    return fallback;
+  }
+  return candidate;
+}
+
 String reminderLabel(BuildContext context, String time) {
   final date = DateTime.parse(time);
   return '${MaterialLocalizations.of(context).formatCompactDate(date)} · ${TimeOfDay.fromDateTime(date).format(context)}';
@@ -25,15 +42,18 @@ Future<String?> pickReminder(BuildContext context, String? current) async {
       ? now.add(const Duration(hours: 1))
       : DateTime(now.year, now.month, now.day + option, 9);
   if (option == -1) {
-    final old = DateTime.tryParse(current ?? '');
-    final start = old != null && old.isAfter(now)
-        ? old
-        : now.add(const Duration(hours: 1));
+    final last = DateTime(2200, 12, 31);
+    final start = pickerStart(
+      current,
+      now.add(const Duration(hours: 1)),
+      now,
+      last,
+    );
     final date = await showDatePicker(
       context: context,
       initialDate: start,
       firstDate: now,
-      lastDate: DateTime(2200, 12, 31),
+      lastDate: last,
     );
     if (date == null || !context.mounted) return null;
     final time = await showTimePicker(

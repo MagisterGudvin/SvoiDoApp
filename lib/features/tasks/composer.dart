@@ -27,12 +27,13 @@ Future<String?> pickDueDay(BuildContext context, String? current) async {
     (value: '', label: s.noDate),
   ]);
   if (result != 'pick' || !context.mounted) return result;
-  final initial = DateTime.tryParse(current ?? '') ?? now;
+  final first = DateTime(1900), last = DateTime(2200, 12, 31);
+  final initial = pickerStart(current, now, first, last);
   final value = await showDatePicker(
     context: context,
     initialDate: initial,
-    firstDate: DateTime(1900),
-    lastDate: DateTime(2200, 12, 31),
+    firstDate: first,
+    lastDate: last,
   );
   return value == null ? null : calendarDay(value);
 }

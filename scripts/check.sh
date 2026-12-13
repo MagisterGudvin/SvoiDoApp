@@ -10,3 +10,4 @@ flutter analyze --no-pub
 flutter test --no-pub
 python3 scripts/check_dependencies.py
 flutter build apk --debug --no-pub
+scripts/verify_apk.sh
