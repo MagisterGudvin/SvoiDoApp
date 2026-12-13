@@ -1,3 +1,5 @@
+import 'package:svoido/features/tasks/day_widget.dart';
+
 import 'dart:async';
 import 'dart:io';
 
@@ -60,6 +62,19 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
 
   Future<void> consume() async {
     try {
+      final target = await reminderChannel.invokeMethod<String>(
+        'dayDestination',
+      );
+      if (!mounted) return;
+      if (target == 'day' || target == 'add') {
+        widget.router.push(target == 'add' ? '/view/day?add=1' : '/view/day');
+        return;
+      }
+      if (target != null &&
+          RegExp(r'^task/[a-zA-Z0-9_-]{1,160}$').hasMatch(target)) {
+        widget.router.push('/$target');
+        return;
+      }
       final info = await reminderChannel.invokeMapMethod<String, String>(
         'consume',
       );
@@ -98,18 +113,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
     if (!mounted || latest == null) return;
     final s = context.words;
     try {
-      await reminderChannel.invokeMethod<void>('sync', [
-        for (final task in latest!)
-          {
-            'id': task.id,
-            'title': task.draft.title,
-            'time': task.draft.reminder!,
-            'label': s.reminder,
-            'finish': s.finish,
-            'snooze': s.snooze,
-            'open': s.openTask,
-          },
-      ]);
+      await reminderChannel.invokeMethod<void>('sync', alarmRows(s, latest!));
     } on PlatformException {
       error();
     }
@@ -133,5 +137,28 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
   }
 
   @override
-  Widget build(BuildContext context) => widget.child;
+  Widget build(BuildContext context) {
+    if (Platform.isAndroid) {
+      final day = ref.watch(todayProvider).asData?.value;
+      if (day != null) {
+        final provider = tasksInViewProvider((
+          query: dayQuery(day),
+          sort: TaskSort.newest,
+        ));
+        final rows = ref.watch(provider).asData?.value;
+        if (rows != null) {
+          final panel = dayPanel(day, context.words, rows);
+          WidgetsBinding.instance.addPostFrameCallback((_) async {
+            if (!mounted) return;
+            try {
+              await reminderChannel.invokeMethod<void>('dayPanel', panel);
+            } on PlatformException {
+              // A launcher may disappear while removing a widget.
+            }
+          });
+        }
+      }
+    }
+    return widget.child;
+  }
 }

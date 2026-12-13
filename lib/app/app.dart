@@ -58,7 +58,12 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
           if (scope == null || scope == TaskScope.list) {
             return const _MissingRoute();
           }
-          return _StyledTasks(scope);
+          return _StyledTasks(
+            scope,
+            compose:
+                scope == TaskScope.day &&
+                state.uri.queryParameters['add'] == '1',
+          );
         },
         routes: [
           GoRoute(
@@ -93,7 +98,8 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
 });
 
 class _StyledTasks extends ConsumerWidget {
-  const _StyledTasks(this.scope, {this.listId});
+  const _StyledTasks(this.scope, {this.listId, this.compose = false});
+  final bool compose;
   final TaskScope scope;
   final String? listId;
   @override
@@ -116,7 +122,12 @@ class _StyledTasks extends ConsumerWidget {
               rgb: style.rgb,
               amoled: amoled,
             ),
-      child: TaskListScreen(scope: scope, listId: listId, key: ValueKey(id)),
+      child: TaskListScreen(
+        compose: compose,
+        scope: scope,
+        listId: listId,
+        key: ValueKey(id),
+      ),
     );
   }
 }

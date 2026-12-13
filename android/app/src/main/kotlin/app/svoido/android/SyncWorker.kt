@@ -20,6 +20,7 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : Worker(contex
     private var engine: FlutterEngine? = null
 
     override fun doWork(): Result {
+        if (inputData.getBoolean("widget", false)) return updateWidget()
         val owner = inputData.getString("owner") ?: return Result.failure()
         val context = applicationContext
         if (!SyncSchedule.enabled(context, owner)) return Result.success()
@@ -87,6 +88,7 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : Worker(contex
             main.post {
                 try { engine?.destroy() } finally {
                     SyncSchedule.running.set(false)
+                    DayWidget.schedule(context)
                     MainActivity.refreshWorkspace()
                 }
             }
@@ -94,6 +96,56 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : Worker(contex
         SyncSchedule.record(context, owner, outcome)
         return if (outcome in setOf("network", "unavailable", "rate", "busy") && runAttemptCount < 3)
             Result.retry() else Result.success()
+    }
+
+    // Local work is independent of account state, connectivity and the disk sync lock.
+    private fun updateWidget(): Result {
+        val context = applicationContext
+        main.post {
+            if (isStopped || done.count == 0L) return@post
+            try {
+                val loader = FlutterInjector.instance().flutterLoader()
+                loader.startInitialization(context)
+                loader.ensureInitializationComplete(context, null)
+                val flutter = FlutterEngine(context)
+                engine = flutter
+                MethodChannel(flutter.dartExecutor.binaryMessenger, "app.svoido.android/day")
+                    .setMethodCallHandler { call, reply ->
+                        try {
+                            when (call.method) {
+                                "start" -> reply.success(mapOf("id" to inputData.getString("id"), "day" to inputData.getString("day")))
+                                "dayPanel" -> {
+                                    DayWidget.publish(context, call.arguments<Map<String, Any>>()!!)
+                                    reply.success(null)
+                                }
+                                "alarms" -> {
+                                    Reminders(context).sync(call.arguments<List<Map<String,String>>>()!!)
+                                    reply.success(null)
+                                }
+                                "complete" -> {
+                                    outcome = call.arguments as? String ?: "invalid"
+                                    reply.success(null)
+                                    done.countDown()
+                                }
+                                else -> reply.notImplemented()
+                            }
+                        } catch (_: Exception) { reply.error("widget", null, null) }
+                    }
+                flutter.dartExecutor.executeDartEntrypoint(
+                    DartExecutor.DartEntrypoint(loader.findAppBundlePath(), "backgroundDay"))
+            } catch (_: Exception) { done.countDown() }
+        }
+        try {
+            done.await(1, TimeUnit.MINUTES)
+        } catch (_: InterruptedException) {
+            return Result.retry()
+        } finally {
+            done.countDown()
+            main.post {
+                try { engine?.destroy() } finally { MainActivity.refreshWorkspace() }
+            }
+        }
+        return if (outcome != "ok" && runAttemptCount < 2) Result.retry() else Result.success()
     }
 
     override fun onStopped() { done.countDown() }

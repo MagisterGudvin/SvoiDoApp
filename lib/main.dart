@@ -3,7 +3,7 @@ import 'package:svoido/core/storage/open.dart';
 import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/features/synchronization/disk_sync.dart';
 import 'package:svoido/features/tasks/local_tasks.dart';
-import 'package:svoido/l10n/strings.dart';
+import 'package:svoido/features/tasks/day_widget.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:svoido/app/app.dart';
@@ -35,23 +35,9 @@ Future<void> runBackgroundSync(WorkspaceDatabase db) async {
     } finally {
       // A download may have committed even if a later upload failed.
       final language = (await db.select(db.localIdentity).getSingle()).language;
-      final code = language == 'system'
-          ? WidgetsBinding.instance.platformDispatcher.locale.languageCode
-          : language;
-      final s = await Strings.delegate.load(Locale(code == 'ru' ? 'ru' : 'en'));
+      final s = await workspaceStrings(language);
       final tasks = await LocalTasks(db).watchReminders().first;
-      await channel.invokeMethod<void>('alarms', [
-        for (final t in tasks)
-          {
-            'id': t.id,
-            'title': t.draft.title,
-            'time': t.draft.reminder!,
-            'label': s.reminder,
-            'finish': s.finish,
-            'snooze': s.snooze,
-            'open': s.openTask,
-          },
-      ]);
+      await channel.invokeMethod<void>('alarms', alarmRows(s, tasks));
     }
   } on PlatformException catch (e) {
     outcome = e.code;
@@ -66,4 +52,10 @@ Future<void> runBackgroundSync(WorkspaceDatabase db) async {
       await channel.invokeMethod<void>('complete', outcome);
     }
   }
+}
+
+@pragma('vm:entry-point')
+Future<void> backgroundDay() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await runDayWidget(openLocalWorkspace());
 }

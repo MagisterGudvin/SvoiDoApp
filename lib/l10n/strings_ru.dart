@@ -10,6 +10,9 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get widgetSetup => 'Откройте SvoiDo и выберите профиль';
+
+  @override
   String get bytesUnit => 'Б';
 
   @override

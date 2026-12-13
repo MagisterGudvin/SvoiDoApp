@@ -12,7 +12,13 @@ import 'package:svoido/features/tasks/composer.dart';
 import 'package:svoido/features/tasks/task.dart';
 
 class TaskListScreen extends ConsumerStatefulWidget {
-  const TaskListScreen({required this.scope, this.listId, super.key});
+  const TaskListScreen({
+    required this.scope,
+    this.listId,
+    this.compose = false,
+    super.key,
+  });
+  final bool compose;
   final TaskScope scope;
   final String? listId;
 
@@ -103,6 +109,16 @@ class _ViewState extends ConsumerState<TaskListScreen> {
   }
 
   String sentenceCase(String text) => text[0].toUpperCase() + text.substring(1);
+
+  @override
+  void initState() {
+    super.initState();
+    if (widget.compose) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) openComposer();
+      });
+    }
+  }
 
   void openComposer() {
     showModalBottomSheet<void>(

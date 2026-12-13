@@ -54,6 +54,15 @@ class MainActivity : FlutterActivity() {
         bridge?.setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
+                    "dayDestination" -> {
+                        val target = intent.getStringExtra(DayWidget.NAV)
+                        intent.removeExtra(DayWidget.NAV)
+                        result.success(target)
+                    }
+                    "dayPanel" -> {
+                        DayWidget.publish(this, call.arguments<Map<String, Any>>()!!)
+                        result.success(null)
+                    }
                     "permission" -> {
                         if (Build.VERSION.SDK_INT >= 33 &&
                             checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED &&
@@ -82,7 +91,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (intent.hasExtra("alarmId")) bridge?.invokeMethod("incoming", null)
+        if (intent.hasExtra("alarmId") || intent.hasExtra(DayWidget.NAV)) bridge?.invokeMethod("incoming", null)
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {

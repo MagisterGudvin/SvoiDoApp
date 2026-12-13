@@ -10,6 +10,9 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get widgetSetup => 'Open SvoiDo and choose a profile';
+
+  @override
   String get bytesUnit => 'B';
 
   @override

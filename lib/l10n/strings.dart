@@ -97,6 +97,12 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @widgetSetup.
+  ///
+  /// In en, this message translates to:
+  /// **'Open SvoiDo and choose a profile'**
+  String get widgetSetup;
+
   /// No description provided for @bytesUnit.
   ///
   /// In en, this message translates to:
