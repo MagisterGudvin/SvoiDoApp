@@ -122,7 +122,33 @@ public class AccountTest {
             profile.put("display_name", "  ").put("real_name", " Ada ").put("default_avatar_id", "123/test-id");
             assertEquals("Ada", service.connect(sample, 60).get("name"));
             assertEquals("123/test-id", service.status().get("avatar"));
+            String owner = summary.get("account");
+            android.graphics.Bitmap bitmap = android.graphics.Bitmap.createBitmap(2, 2, android.graphics.Bitmap.Config.ARGB_8888);
+            java.io.ByteArrayOutputStream image = new java.io.ByteArrayOutputStream();
+            bitmap.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, image);
+            Map<String, String> cached = service.photo(owner, "123/test-id", id -> image.toByteArray());
+            YandexService reopened = new YandexService(new AccountVault(context, alias), "test",
+                (url, value) -> profile, () -> now[0]);
+            assertEquals(cached, reopened.photo(owner, "123/test-id", id -> { throw new AssertionError("offline"); }));
+            try {
+                reopened.photo("other", "123/test-id", id -> image.toByteArray());
+                fail("Wrong owner read a portrait");
+            } catch (AccountError e) {
+                assertEquals("wrongAccount", e.getCode());
+            }
+            profile.put("real_name", "Alex 🌙");
+            assertEquals("Alex 🌙", service.refresh(owner).get("name"));
+            profile.put("id", "43");
+            try {
+                service.refresh(owner);
+                fail("Identity changed during profile refresh");
+            } catch (AccountError e) {
+                assertEquals("wrongAccount", e.getCode());
+            }
+            profile.put("id", "42");
             profile.put("is_avatar_empty", true);
+            assertNull(service.refresh(owner).get("avatar"));
+            assertFalse(vault.read().has("photo"));
             assertNull(service.connect(sample, 60).get("avatar"));
             profile.put("is_avatar_empty", false).put("default_avatar_id", "../invalid");
             assertNull(service.connect(sample, 60).get("avatar"));

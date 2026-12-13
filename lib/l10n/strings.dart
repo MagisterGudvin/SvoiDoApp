@@ -542,6 +542,12 @@ abstract class Strings {
   /// **'Sync now'**
   String get syncNow;
 
+  /// No description provided for @authTimeout.
+  ///
+  /// In en, this message translates to:
+  /// **'Request timed out. Try again or continue offline.'**
+  String get authTimeout;
+
   /// No description provided for @accountIntro.
   ///
   /// In en, this message translates to:
@@ -1406,10 +1412,28 @@ abstract class Strings {
   /// **'Yandex Disk'**
   String get cloudTitle;
 
+  /// No description provided for @refreshProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Refresh name and photo'**
+  String get refreshProfile;
+
+  /// No description provided for @localName.
+  ///
+  /// In en, this message translates to:
+  /// **'Local profile name'**
+  String get localName;
+
+  /// No description provided for @exitHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Signing out stops sync and removes the Yandex name and photo from this device. Tasks stay on the device and on Disk.'**
+  String get exitHelp;
+
   /// No description provided for @cloudBody.
   ///
   /// In en, this message translates to:
-  /// **'Use your personal Yandex Disk with a configured Yandex ID.'**
+  /// **'Sign in to load your name and photo. You can enable task sync with Disk later.'**
   String get cloudBody;
 
   /// No description provided for @cloudMessage.

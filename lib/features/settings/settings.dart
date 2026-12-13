@@ -36,7 +36,7 @@ class SettingsScreen extends ConsumerWidget {
           children: [
             ListTile(
               leading: const Icon(Icons.person_outline),
-              title: Text(s.displayName),
+              title: Text(identity == null ? s.displayName : s.localName),
               subtitle: Text(
                 profile.name.isEmpty ? s.localProfile : profile.name,
               ),
@@ -52,11 +52,16 @@ class SettingsScreen extends ConsumerWidget {
             ),
             ListTile(
               leading: AccountPhoto(
+                identity?["account"],
                 identity?["avatar"],
                 fallback: const YandexMark(),
               ),
               title: Text(s.cloudTitle),
-              subtitle: Text(identity?["name"] ?? s.diskSettings),
+              subtitle: Text(
+                identity?["name"] ?? s.diskSettings,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
               onTap: () => context.push('/cloud'),
             ),
             ListTile(

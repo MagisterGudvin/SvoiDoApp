@@ -271,6 +271,9 @@ class StringsEn extends Strings {
   String get syncNow => 'Sync now';
 
   @override
+  String get authTimeout => 'Request timed out. Try again or continue offline.';
+
+  @override
   String get accountIntro =>
       'Connect Yandex ID. Start the first sync manually.';
 
@@ -712,8 +715,18 @@ class StringsEn extends Strings {
   String get cloudTitle => 'Yandex Disk';
 
   @override
+  String get refreshProfile => 'Refresh name and photo';
+
+  @override
+  String get localName => 'Local profile name';
+
+  @override
+  String get exitHelp =>
+      'Signing out stops sync and removes the Yandex name and photo from this device. Tasks stay on the device and on Disk.';
+
+  @override
   String get cloudBody =>
-      'Use your personal Yandex Disk with a configured Yandex ID.';
+      'Sign in to load your name and photo. You can enable task sync with Disk later.';
 
   @override
   String get cloudMessage =>

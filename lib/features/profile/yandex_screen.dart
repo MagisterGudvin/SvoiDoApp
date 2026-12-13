@@ -161,17 +161,21 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
         command,
         arguments,
       );
-      final response = command == 'status'
-          ? await pending.timeout(const Duration(seconds: 5))
-          : await pending;
+      final response = await pending.timeout(switch (command) {
+        'status' => const Duration(seconds: 5),
+        'connect' => const Duration(minutes: 4),
+        _ => const Duration(seconds: 60),
+      });
       if (!mounted) return;
       state = response?['state'] ?? 'disabled';
       name = response?['name'];
       avatar = response?['avatar'];
       if (command == 'connect' ||
+          command == 'refreshProfile' ||
           command == 'disconnect' ||
           state == 'expired') {
         ref.invalidate(identityProvider);
+        if (command == 'refreshProfile') ref.invalidate(accountPhotoProvider);
       }
       if (command == 'connect' && state == 'connected') {
         await finishOnboarding();
@@ -183,11 +187,16 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       latest = response?['latest'] ?? '';
       await refreshQueue();
     } on TimeoutException {
-      error = "unavailable";
+      error = 'timeout';
     } on MissingPluginException {
       state = 'disabled';
     } on PlatformException catch (e) {
       error = e.code;
+      if (mounted && error == 'expired') {
+        state = 'expired';
+        account = null;
+        ref.invalidate(identityProvider);
+      }
     } finally {
       if (mounted) setState(() => busy = false);
     }
@@ -199,6 +208,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     final theme = Theme.of(context);
     final connected = state == 'connected';
     final message = switch (error) {
+      'timeout' => s.authTimeout,
       'busy' => s.syncRunning,
       'wifi' => s.wifiWait,
       'wrongAccount' => s.syncWrong,
@@ -212,154 +222,195 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       'cancelled' => s.accountCancelled,
       _ => s.accountError,
     };
-    return Scaffold(
-      appBar: AppBar(title: Text(s.cloudTitle)),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(22),
-          children: [
-            Card(
-              child: Padding(
-                padding: const EdgeInsets.all(18),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    AccountPhoto(
-                      connected ? avatar : null,
-                      fallback: const YandexMark(),
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      connected ? s.accountConnected : s.cloudTitle,
-                      style: theme.textTheme.titleLarge,
-                    ),
-                    if (connected && name != null)
-                      Text(name!, style: theme.textTheme.titleMedium),
-                    const SizedBox(height: 10),
-                    if (state != null)
-                      Text(switch (state) {
-                        'disabled' => s.cloudMessage,
-                        'connected' => s.accountLocal,
-                        'expired' => s.accountExpired,
-                        _ => s.accountIntro,
-                      }),
-                    if (pendingCount != null)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: Text(
-                          s.syncPending(pendingCount!),
-                          style: theme.textTheme.labelLarge,
+    return PopScope(
+      canPop: !busy || state == null,
+      child: Scaffold(
+        appBar: AppBar(title: Text(s.cloudTitle)),
+        body: SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.all(16),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(18),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Row(
+                          children: [
+                            AccountPhoto(
+                              account,
+                              connected ? avatar : null,
+                              fallback: const YandexMark(),
+                            ),
+                            const Spacer(),
+                            if (connected)
+                              IconButton(
+                                tooltip: s.refreshProfile,
+                                onPressed: busy
+                                    ? null
+                                    : () => request('refreshProfile', {
+                                        'account': account,
+                                      }),
+                                icon: const Icon(Icons.refresh),
+                              ),
+                          ],
                         ),
-                      ),
-                    if (report case final result?)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            s.syncResult(result.received, result.sent),
+                        const SizedBox(height: 12),
+                        Text(
+                          connected ? s.accountConnected : s.cloudTitle,
+                          style: theme.textTheme.titleLarge,
+                        ),
+                        if (connected && name != null)
+                          Text(
+                            name!,
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: theme.textTheme.titleMedium,
                           ),
-                        ),
-                      ),
-                    if (busy)
-                      const Padding(
-                        padding: EdgeInsets.only(top: 16),
-                        child: LinearProgressIndicator(),
-                      ),
-                    if (error != null || verified)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 14),
-                        child: Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            verified && error == null ? s.diskOk : message,
-                            style: TextStyle(
-                              color: verified || error == 'cancelled'
-                                  ? theme.colorScheme.primary
-                                  : theme.colorScheme.error,
+                        const SizedBox(height: 10),
+                        if (state != null)
+                          Text(switch (state) {
+                            'disabled' => s.cloudMessage,
+                            'connected' => s.accountLocal,
+                            'expired' => s.accountExpired,
+                            _ => s.accountIntro,
+                          }),
+                        if (pendingCount != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Text(
+                              s.syncPending(pendingCount!),
+                              style: theme.textTheme.labelLarge,
                             ),
                           ),
-                        ),
-                      ),
-                  ],
+                        if (report case final result?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 8),
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                s.syncResult(result.received, result.sent),
+                              ),
+                            ),
+                          ),
+                        if (busy)
+                          const Padding(
+                            padding: EdgeInsets.only(top: 16),
+                            child: LinearProgressIndicator(),
+                          ),
+                        if (error != null || verified)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 14),
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                verified && error == null ? s.diskOk : message,
+                                style: TextStyle(
+                                  color: verified || error == 'cancelled'
+                                      ? theme.colorScheme.primary
+                                      : theme.colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
                 ),
-              ),
+                const SizedBox(height: 14),
+                if (connected &&
+                    account != null &&
+                    ref.watch(profileProvider).asData?.value != null)
+                  FilledButton.icon(
+                    onPressed: busy || error == 'wrongAccount'
+                        ? null
+                        : synchronize,
+                    icon: const Icon(Icons.sync),
+                    label: Text(s.syncNow),
+                  ),
+                if (connected)
+                  OutlinedButton.icon(
+                    onPressed: busy ? null : () => request('checkDisk'),
+                    icon: const Icon(Icons.folder_outlined),
+                    label: Text(s.diskCheck),
+                  )
+                else if (state == 'local' || state == 'expired')
+                  FilledButton.icon(
+                    onPressed: busy ? null : () => request('connect'),
+                    icon: const YandexMark(),
+                    label: Text(s.connectYandex),
+                  )
+                else if (state == null && error != null)
+                  OutlinedButton(
+                    onPressed: busy ? null : () => request('status'),
+                    child: Text(s.accountRetry),
+                  ),
+                if (connected && account != null && pendingCount != null) ...[
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(s.wifiOnly),
+                    subtitle: Text(s.wifiHelp),
+                    value: wifi,
+                    onChanged: busy ? null : (v) => configure(automatic, v),
+                  ),
+                  SwitchListTile.adaptive(
+                    contentPadding: EdgeInsets.zero,
+                    title: Text(s.automaticSync),
+                    subtitle: Text(
+                      linked ? s.autoHelp : s.autoFirst,
+                      style: TextStyle(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                    value: automatic,
+                    onChanged: busy || !linked
+                        ? null
+                        : (v) => configure(v, wifi),
+                  ),
+                  if (automatic && latest.isNotEmpty)
+                    Text(switch (latest) {
+                      'ok' => s.autoOk,
+                      'wifi' => s.wifiWait,
+                      'rate' => s.syncRate,
+                      'full' => s.syncFull,
+                      _ => s.autoFail,
+                    }, style: theme.textTheme.bodySmall),
+                ],
+                if (connected || state == 'expired')
+                  Padding(
+                    padding: const EdgeInsets.only(top: 16),
+                    child: Text(s.exitHelp, style: theme.textTheme.bodySmall),
+                  ),
+                if (connected || state == 'expired' || error == 'storage')
+                  TextButton(
+                    onPressed: busy ? null : () => request('disconnect'),
+                    child: Text(s.accountExit),
+                  ),
+                const SizedBox(height: 14),
+                if (ref.watch(profileProvider).asData?.value == null)
+                  OutlinedButton(
+                    onPressed: busy && state != null
+                        ? null
+                        : () async {
+                            final ok = await saveAction(
+                              context,
+                              ref.read(profilesProvider).start,
+                            );
+                            if (ok && context.mounted) context.go('/');
+                          },
+                    child: Text(s.useDevice),
+                  )
+                else
+                  OutlinedButton(
+                    onPressed: busy ? null : () => context.pop(),
+                    child: Text(s.back),
+                  ),
+              ],
             ),
-            const SizedBox(height: 14),
-            if (connected &&
-                account != null &&
-                ref.watch(profileProvider).asData?.value != null)
-              FilledButton.icon(
-                onPressed: busy || error == 'wrongAccount' ? null : synchronize,
-                icon: const Icon(Icons.sync),
-                label: Text(s.syncNow),
-              ),
-            if (connected)
-              OutlinedButton.icon(
-                onPressed: busy ? null : () => request('checkDisk'),
-                icon: const Icon(Icons.folder_outlined),
-                label: Text(s.diskCheck),
-              )
-            else if (state == 'local' || state == 'expired')
-              FilledButton.icon(
-                onPressed: busy ? null : () => request('connect'),
-                icon: const YandexMark(),
-                label: Text(s.connectYandex),
-              )
-            else if (state == null && error != null)
-              OutlinedButton(
-                onPressed: busy ? null : () => request('status'),
-                child: Text(s.accountRetry),
-              ),
-            if (connected && account != null && pendingCount != null) ...[
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: Text(s.wifiOnly),
-                subtitle: Text(s.wifiHelp),
-                value: wifi,
-                onChanged: busy ? null : (v) => configure(automatic, v),
-              ),
-              SwitchListTile.adaptive(
-                contentPadding: EdgeInsets.zero,
-                title: Text(s.automaticSync),
-                subtitle: Text(linked ? s.autoHelp : s.autoFirst),
-                value: automatic,
-                onChanged: busy || !linked ? null : (v) => configure(v, wifi),
-              ),
-              if (automatic && latest.isNotEmpty)
-                Text(switch (latest) {
-                  'ok' => s.autoOk,
-                  'wifi' => s.wifiWait,
-                  'rate' => s.syncRate,
-                  'full' => s.syncFull,
-                  _ => s.autoFail,
-                }, style: theme.textTheme.bodySmall),
-            ],
-            if (connected || state == 'expired' || error == 'storage')
-              TextButton(
-                onPressed: busy ? null : () => request('disconnect'),
-                child: Text(s.accountExit),
-              ),
-            const SizedBox(height: 14),
-            if (ref.watch(profileProvider).asData?.value == null)
-              OutlinedButton(
-                onPressed: busy && state != null
-                    ? null
-                    : () async {
-                        final ok = await saveAction(
-                          context,
-                          ref.read(profilesProvider).start,
-                        );
-                        if (ok && context.mounted) context.go('/');
-                      },
-                child: Text(s.useDevice),
-              )
-            else
-              OutlinedButton(
-                onPressed: () => context.pop(),
-                child: Text(s.back),
-              ),
-          ],
+          ),
         ),
       ),
     );

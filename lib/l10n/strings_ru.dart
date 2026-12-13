@@ -276,6 +276,10 @@ class StringsRu extends Strings {
   String get syncNow => 'Синхронизировать';
 
   @override
+  String get authTimeout =>
+      'Время ожидания истекло. Повторите попытку или продолжите без входа.';
+
+  @override
   String get accountIntro =>
       'Подключите Яндекс ID. Первый обмен задачами запускается вручную.';
 
@@ -720,8 +724,18 @@ class StringsRu extends Strings {
   String get cloudTitle => 'Яндекс Диск';
 
   @override
+  String get refreshProfile => 'Обновить имя и фото';
+
+  @override
+  String get localName => 'Имя без Яндекс ID';
+
+  @override
+  String get exitHelp =>
+      'При выходе задачи останутся на устройстве и на Диске. Синхронизация остановится. Имя и фото Яндекса будут удалены с устройства.';
+
+  @override
   String get cloudBody =>
-      'Личный Яндекс Диск. Для обмена задачами нужен настроенный Яндекс ID.';
+      'Войдите для загрузки имени и фото. Синхронизацию задач с Диском можно включить позже.';
 
   @override
   String get cloudMessage =>

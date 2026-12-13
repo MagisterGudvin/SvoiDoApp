@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -5,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 const accountChannel = MethodChannel('app.svoido.android/yandex');
 
 final identityProvider = FutureProvider.autoDispose((ref) async {
+  final listener = AppLifecycleListener(onResume: ref.invalidateSelf);
+  ref.onDispose(listener.dispose);
   try {
     final summary = await accountChannel.invokeMapMethod<String, String>(
       'status',
@@ -56,21 +60,48 @@ class _YandexGlyph extends CustomPainter {
   bool shouldRepaint(_YandexGlyph oldDelegate) => false;
 }
 
-class AccountPhoto extends StatelessWidget {
-  const AccountPhoto(this.avatar, {required this.fallback, super.key});
-  final String? avatar;
+final accountPhotoProvider = FutureProvider.autoDispose
+    .family<MemoryImage?, (String, String)>((ref, key) async {
+      try {
+        final data = await accountChannel.invokeMapMethod<String, String>(
+          'photo',
+          {'account': key.$1, 'avatar': key.$2},
+        );
+        final value = data?['photo'];
+        if (value == null || !ref.mounted) return null;
+        final image = MemoryImage(base64Decode(value));
+        ref.onDispose(() {
+          image.evict();
+        });
+        return image;
+      } on PlatformException {
+        return null;
+      } on MissingPluginException {
+        return null;
+      } on FormatException {
+        return null;
+      }
+    });
+
+class AccountPhoto extends ConsumerWidget {
+  const AccountPhoto(
+    this.owner,
+    this.avatar, {
+    required this.fallback,
+    super.key,
+  });
+  final String? owner, avatar;
   final Widget fallback;
 
   @override
-  Widget build(BuildContext context) {
-    final id = avatar;
-    if (id == null ||
-        !RegExp(r'^[a-zA-Z0-9_-]+/[a-zA-Z0-9_-]+$').hasMatch(id)) {
-      return fallback;
-    }
+  Widget build(BuildContext context, WidgetRef ref) {
+    final account = owner, id = avatar;
+    if (account == null || id == null) return fallback;
+    final image = ref.watch(accountPhotoProvider((account, id))).asData?.value;
+    if (image == null) return fallback;
     return ClipOval(
-      child: Image.network(
-        'https://avatars.yandex.net/get-yapic/$id/islands-200',
+      child: Image(
+        image: image,
         width: 46,
         height: 46,
         fit: BoxFit.cover,

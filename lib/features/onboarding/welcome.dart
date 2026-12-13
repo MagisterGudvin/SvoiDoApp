@@ -187,6 +187,16 @@ class ProfileChoiceScreen extends ConsumerStatefulWidget {
 class _ProfileChoiceState extends ConsumerState<ProfileChoiceScreen> {
   bool busy = false;
 
+  Future<void> openAccount({bool signIn = false}) async {
+    if (busy) return;
+    setState(() => busy = true);
+    try {
+      await context.push('/cloud', extra: signIn);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   Future<void> start() async {
     if (busy) return;
     setState(() => busy = true);
@@ -249,12 +259,12 @@ class _ProfileChoiceState extends ConsumerState<ProfileChoiceScreen> {
                       FilledButton.icon(
                         onPressed: busy
                             ? null
-                            : () => context.push('/cloud', extra: true),
+                            : () => openAccount(signIn: true),
                         icon: const YandexMark(),
                         label: Text(s.signInYandex),
                       ),
                       TextButton(
-                        onPressed: busy ? null : () => context.push('/cloud'),
+                        onPressed: busy ? null : openAccount,
                         child: Text(s.cloudDetails),
                       ),
                     ],

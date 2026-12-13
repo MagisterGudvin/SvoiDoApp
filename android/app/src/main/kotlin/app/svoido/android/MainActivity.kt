@@ -18,7 +18,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         if (foreground.get() === this) foreground.clear()
-        account.release()
+        account.destroy()
         super.onDestroy()
     }
 
@@ -30,7 +30,7 @@ class MainActivity : FlutterActivity() {
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == WallpaperPicker.REQUEST) picker.finish(resultCode, data)
         else if (requestCode == Documents.REQUEST) documents.finish(resultCode, data)
-        else if (requestCode == YandexAccount.REQUEST) account.finish(resultCode, data)
+        else if (account.accepts(requestCode)) account.finish(resultCode, data)
         else super.onActivityResult(requestCode, resultCode, data)
     }
 

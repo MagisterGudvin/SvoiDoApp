@@ -12,7 +12,7 @@ import java.util.concurrent.Executors
 
 class YandexAccount(private val activity: Activity) : MethodChannel.MethodCallHandler {
     companion object {
-        const val REQUEST = 4812
+        private var nextRequest = 5000
         internal val worker = Executors.newSingleThreadExecutor()
     }
 
@@ -33,6 +33,25 @@ class YandexAccount(private val activity: Activity) : MethodChannel.MethodCallHa
     }
 
     private var login: MethodChannel.Result? = null
+    private var request = 0
+    private val handler = android.os.Handler(android.os.Looper.getMainLooper())
+    private val deadline = Runnable {
+        takeLogin()?.error("timeout", null, null)
+    }
+
+    fun accepts(code: Int) = login != null && code == request
+
+    private fun takeLogin(): MethodChannel.Result? {
+        handler.removeCallbacks(deadline)
+        val pending = login
+        login = null
+        return pending
+    }
+
+    fun destroy() {
+        takeLogin()?.error("cancelled", null, null)
+        release()
+    }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         try {
@@ -59,6 +78,12 @@ class YandexAccount(private val activity: Activity) : MethodChannel.MethodCallHa
                 }
                 options.clientId == "disabled" -> result.success(mapOf("state" to "disabled"))
                 call.method == "status" -> run(result) { decorated(service.status()) }
+                call.method == "photo" -> run(result) {
+                    service.photo(call.argument("account"), call.argument("avatar"), YandexApi::portrait)
+                }
+                call.method == "refreshProfile" -> run(result) {
+                    decorated(service.refresh(call.argument("account")))
+                }
                 call.method == "checkDisk" -> run(result) { decorated(service.checkDisk()) }
                 call.method in setOf("listPackets", "readPacket", "putPacket") -> run(result) {
                     service.network = SyncSchedule.network(activity)
@@ -67,19 +92,21 @@ class YandexAccount(private val activity: Activity) : MethodChannel.MethodCallHa
                 call.method == "connect" -> {
                     val intent = contract.createIntent(activity, YandexAuthLoginOptions())
                     login = result
-                    activity.startActivityForResult(intent, REQUEST)
+                    request = nextRequest
+                    nextRequest = if (request >= 32000) 5000 else request + 1
+                    activity.startActivityForResult(intent, request)
+                    handler.postDelayed(deadline, 180000L)
                 }
                 else -> result.notImplemented()
             }
         } catch (_: Exception) {
-            login = null
+            takeLogin()
             result.error("unavailable", null, null)
         }
     }
 
     fun finish(code: Int, data: Intent?) {
-        val result = login ?: return
-        login = null
+        val result = takeLogin() ?: return
         try {
             when (val response = contract.parseResult(code, data)) {
                 is YandexAuthResult.Success -> run(result) {

@@ -55,13 +55,18 @@ class AccountHeader extends ConsumerWidget {
                   borderRadius: SvoiDoDesign.controlRadius,
                 ),
                 leading: ExcludeSemantics(
-                  child: AccountPhoto(identity?["avatar"], fallback: avatar),
+                  child: AccountPhoto(
+                    identity?["account"],
+                    identity?["avatar"],
+                    fallback: avatar,
+                  ),
                 ),
                 title: Row(
                   children: [
                     Flexible(
                       child: Text(
                         name,
+                        maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w600,

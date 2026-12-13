@@ -1,3 +1,8 @@
+import 'dart:async';
+
+import 'package:svoido/features/profile/local_profiles.dart';
+import 'package:svoido/features/profile/profile.dart';
+
 import 'package:svoido/features/tasks/local_tasks.dart';
 import 'package:svoido/features/tasks/task.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
@@ -12,6 +17,83 @@ import 'package:flutter/services.dart';
 import 'package:svoido/features/profile/yandex_screen.dart';
 
 void main() {
+  testWidgets('One attempt per tap burst, timeout, denial, retry and expiry', (
+    t,
+  ) async {
+    final db = WorkspaceDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    final messenger = t.binding.defaultBinaryMessenger;
+    var calls = 0, linked = false;
+    final missing = Completer<Map<String, String>>();
+    messenger.setMockMethodCallHandler(accountChannel, (call) async {
+      if (call.method == 'connect') {
+        calls++;
+        if (calls == 1) return missing.future;
+        if (calls == 2) throw PlatformException(code: 'denied');
+        if (calls == 3) throw PlatformException(code: 'network');
+        linked = true;
+      } else if (call.method == 'refreshProfile') {
+        expect(call.arguments['account'], 'new');
+        linked = false;
+        return {'state': 'expired'};
+      } else {
+        expect(call.method, 'status');
+      }
+      return linked
+          ? {'state': 'connected', 'account': 'new', 'name': 'Новое имя 🌙'}
+          : {'state': 'local'};
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(accountChannel, null));
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const SvoiDoApp(),
+      ),
+    );
+    await t.pumpAndSettle();
+    Future<void> tap(Finder f) async {
+      await t.ensureVisible(f);
+      await t.pumpAndSettle();
+      await t.tap(f);
+      await t.pumpAndSettle();
+    }
+
+    await tap(find.text('Get started'));
+    final login = find.text('Sign in with Yandex ID');
+    await t.ensureVisible(login);
+    await t.pumpAndSettle();
+    await t.tap(login);
+    await t.tap(login);
+    await t.pump();
+    await t.pump(const Duration(seconds: 1));
+    expect(calls, 1);
+    await t.pump(const Duration(minutes: 5));
+    await t.pumpAndSettle();
+    expect(find.textContaining('timed out'), findsOneWidget);
+    missing.complete({'state': 'connected', 'name': 'Old'});
+    await t.pumpAndSettle();
+    expect(find.text('Old'), findsNothing);
+    await tap(find.text('Connect Yandex ID'));
+    expect(find.textContaining('Access denied'), findsOneWidget);
+    await tap(find.text('Connect Yandex ID'));
+    expect(find.textContaining('Could not reach'), findsOneWidget);
+    await tap(find.text('Connect Yandex ID'));
+    expect(find.text('Новое имя 🌙'), findsOneWidget);
+    await tap(find.byTooltip('Profile menu'));
+    await tap(find.text('Yandex Disk'));
+    await tap(find.byTooltip('Refresh name and photo'));
+    expect(find.text('Connect Yandex ID'), findsOneWidget);
+    await tap(find.byType(BackButton));
+    expect(find.text('Local profile'), findsOneWidget);
+    expect(find.text('Новое имя 🌙'), findsNothing);
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pump();
+    await db.close();
+  });
   for (final cancel in [false, true]) {
     testWidgets('First launch Yandex ID, cancel = $cancel', (tester) async {
       final db = WorkspaceDatabase(
@@ -21,8 +103,14 @@ void main() {
         ),
       );
       final messenger = tester.binding.defaultBinaryMessenger;
-      var connected = false, calls = 0;
+      var connected = false, calls = 0, photos = 0;
       messenger.setMockMethodCallHandler(accountChannel, (call) async {
+        if (call.method == 'photo') {
+          expect(call.arguments['account'], 'one');
+          expect(call.arguments['avatar'], '123/test-id');
+          photos++;
+          throw PlatformException(code: 'network');
+        }
         if (call.method == 'connect') {
           calls++;
           if (cancel) throw PlatformException(code: 'cancelled');
@@ -67,13 +155,7 @@ void main() {
         await tap(find.text('Continue on this device'));
       } else {
         expect(find.text('Ariadna'), findsOneWidget);
-        final picture = tester.widget<Image>(
-          find.byWidgetPredicate((w) => w is Image && w.image is NetworkImage),
-        );
-        expect(
-          (picture.image as NetworkImage).url,
-          'https://avatars.yandex.net/get-yapic/123/test-id/islands-200',
-        );
+        expect(photos, 1);
         expect(find.text('A'), findsOneWidget);
         await tap(find.byTooltip('Profile menu'));
         await tap(find.text('Yandex Disk'));
@@ -98,8 +180,11 @@ void main() {
         ),
       );
       await db.createLocalProfile();
-      await LocalTasks(db)
-          .createTask('keep', const TaskDraft(title: 'Local task'));
+      await LocalProfiles(db).setTheme(DisplayTheme.light);
+      await LocalTasks(db).createTask(
+        'keep',
+        const TaskDraft(title: 'Local task', reminder: '2035-01-02T12:30'),
+      );
       final queue = (await db.select(db.syncOperations).get()).length;
       var auto = false, wifi = true;
       var uploads = 0, calls = 0, checks = 0, connected = false;
@@ -196,6 +281,14 @@ void main() {
       await tap(find.text('Sign out on this device'));
       expect(find.text('Ada'), findsNothing);
       expect(find.text('Connect Yandex ID'), findsOneWidget);
+      expect(
+        (await db.select(db.tasks).getSingle()).reminder,
+        '2035-01-02T12:30',
+      );
+      expect(
+        (await db.select(db.localIdentity).getSingle()).theme,
+        DisplayTheme.light.name,
+      );
       expect((await db.select(db.syncOperations).get()).length, queue);
       expect((await db.select(db.tasks).getSingle()).title, 'Local task');
       await tap(find.byType(BackButton));
