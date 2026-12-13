@@ -55,12 +55,9 @@ void main() {
       await tester.ensureVisible(find.byTooltip('Stars'));
       await tester.tap(find.byTooltip('Stars'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Save'));
+      await tester.tap(find.text('Save appearance'));
       await tester.pumpAndSettle();
       final save = find.text('Save');
-      await tester.ensureVisible(save);
-      await tester.tap(save);
-      await tester.pumpAndSettle();
       final override = db.select(db.appearanceSettings)
         ..where((s) => s.listId.equals(id));
       final stored = await override.getSingle();

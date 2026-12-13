@@ -6,7 +6,8 @@ import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 
 class WelcomeScreen extends StatelessWidget {
-  const WelcomeScreen({super.key});
+  const WelcomeScreen({this.loading = false, super.key});
+  final bool loading;
 
   @override
   Widget build(BuildContext context) {
@@ -52,18 +53,19 @@ class WelcomeScreen extends StatelessWidget {
                             ),
                             const SizedBox(height: 32),
                             const Spacer(flex: 4),
-                            FilledButton(
-                              style: FilledButton.styleFrom(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 20,
-                                  vertical: 15,
+                            if (!loading)
+                              FilledButton(
+                                style: FilledButton.styleFrom(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 20,
+                                    vertical: 15,
+                                  ),
+                                  backgroundColor: const Color(0xffb7aaff),
+                                  foregroundColor: const Color(0xff161026),
                                 ),
-                                backgroundColor: const Color(0xffb7aaff),
-                                foregroundColor: const Color(0xff161026),
+                                onPressed: () => context.go('/welcome/profile'),
+                                child: Text(s.getStarted),
                               ),
-                              onPressed: () => context.go('/welcome/profile'),
-                              child: Text(s.getStarted),
-                            ),
                           ],
                         ),
                       ),

@@ -225,21 +225,20 @@ class _BackgroundState extends State<_BackgroundScreen> {
       bytes: bytes,
     );
     return Scaffold(
-      appBar: AppBar(
-        title: Text(s.background),
-        actions: [
-          IconButton(
-            tooltip: s.save,
-            icon: const Icon(Icons.check),
-            onPressed: busy
-                ? null
-                : () => Navigator.pop(context, (
-                    wall: wall,
-                    pattern: pattern,
-                    bytes: bytes,
-                  )),
-          ),
-        ],
+      appBar: AppBar(title: Text(s.background)),
+      bottomNavigationBar: SafeArea(
+        top: false,
+        minimum: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+        child: FilledButton(
+          onPressed: busy
+              ? null
+              : () => Navigator.pop(context, (
+                  wall: wall,
+                  pattern: pattern,
+                  bytes: bytes,
+                )),
+          child: Text(s.saveAppearance),
+        ),
       ),
       body: SafeArea(
         top: false,

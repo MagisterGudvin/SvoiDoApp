@@ -15,14 +15,15 @@ class DayBackdrop extends ConsumerWidget {
   final String? listId;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final style =
-        ref
-            .watch(appearanceProvider(listId))
-            .asData
-            ?.value
-            .forLight(Theme.of(context).brightness == Brightness.light) ??
-        const AppearanceStyle();
-    return Wallpaper(style: style, child: child);
+    final settings = ref.watch(appearanceProvider(listId));
+    final style = (settings.asData?.value ?? const AppearanceStyle()).forLight(
+      Theme.of(context).brightness == Brightness.light,
+    );
+    return Wallpaper(
+      style: style,
+      loading: settings.isLoading && !settings.hasValue,
+      child: child,
+    );
   }
 }
 
@@ -62,12 +63,13 @@ class Wallpaper extends ConsumerWidget {
   const Wallpaper({
     required this.style,
     this.compact = false,
+    this.loading = false,
     this.child,
     this.photo,
     super.key,
   });
   final AppearanceStyle style;
-  final bool compact;
+  final bool compact, loading;
   final Widget? child;
   final Uint8List? photo;
 
@@ -87,7 +89,10 @@ class Wallpaper extends ConsumerWidget {
         style.accent == 0 && style.rgb == null,
       ),
     );
-    Widget background = fallback;
+    final placeholder = ColoredBox(
+      color: Theme.of(context).scaffoldBackgroundColor,
+    );
+    Widget background = loading ? placeholder : fallback;
     if (wall.kind == WallKind.gradient || wall.kind == WallKind.solid) {
       final a = wall.angle * math.pi / 180;
       final axis = Alignment(math.cos(a), math.sin(a));
@@ -106,8 +111,13 @@ class Wallpaper extends ConsumerWidget {
         ),
       );
     } else if (wall.kind == WallKind.photo && wall.image != null) {
-      final bytes =
-          photo ?? ref.watch(photoProvider(wall.image!)).asData?.value;
+      final source = photo == null
+          ? ref.watch(photoProvider(wall.image!))
+          : null;
+      final bytes = photo ?? source?.asData?.value;
+      if (source?.isLoading == true && bytes == null) {
+        background = placeholder;
+      }
       if (bytes != null) {
         final alignment = Alignment(wall.x / 100, wall.y / 100);
         final sigma = wall.blur.toDouble();
@@ -159,7 +169,7 @@ class Wallpaper extends ConsumerWidget {
         );
       }
     }
-    final custom = background != fallback;
+    final custom = background != fallback && background != placeholder;
     return RepaintBoundary(
       child: Stack(
         fit: StackFit.passthrough,
@@ -193,7 +203,10 @@ class Wallpaper extends ConsumerWidget {
                 ),
               ),
             ),
-          if (child != null) child! else const SizedBox.expand(),
+          if (child != null)
+            KeyedSubtree(key: const ValueKey('content'), child: child!)
+          else
+            const SizedBox.expand(),
         ],
       ),
     );
@@ -461,8 +474,7 @@ class _WallpaperPainter extends CustomPainter {
   }
 
   void _mountains(Canvas canvas, Size size, Color hue) {
-    canvas.scale(size.width, size.height);
-    const frame = Rect.fromLTWH(0, 0, 1, 1);
+    final frame = Offset.zero & size;
     final twilight = dark
         ? const [Color(0xff263c67), Color(0xff9a718f), Color(0xffe6a396)]
         : const [Color(0xfff3e7ed), Color(0xffffd6bd), Color(0xffebc3cf)];
@@ -476,11 +488,16 @@ class _WallpaperPainter extends CustomPainter {
         ).createShader(frame),
     );
 
+    // Keep the peaks proportional in tall windows and extend the foreground.
+    final height = math.min(size.height, size.width * .92);
+    canvas.translate(0, (size.height - height) * .46);
+    canvas.scale(size.width, height);
+    final bottom = size.height / height;
     void ridge(List<Offset> skyline, Color color) {
       final polygon = Path()
         ..addPolygon(skyline, false)
-        ..lineTo(1, 1)
-        ..lineTo(0, 1)
+        ..lineTo(1, bottom)
+        ..lineTo(0, bottom)
         ..close();
       canvas.drawPath(polygon, Paint()..color = Color.lerp(color, hue, .15)!);
     }

@@ -156,11 +156,12 @@ class SvoiDoApp extends ConsumerWidget {
         ],
         supportedLocales: Strings.supportedLocales,
         home: Builder(
-          builder: (c) => Scaffold(
-            body: SafeArea(
-              child: Center(
-                child: session.hasError
-                    ? Column(
+          builder: (c) => !session.hasError
+              ? const WelcomeScreen(loading: true)
+              : Scaffold(
+                  body: SafeArea(
+                    child: Center(
+                      child: Column(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(c.words.storageError),
@@ -169,11 +170,10 @@ class SvoiDoApp extends ConsumerWidget {
                             child: Text(c.words.retry),
                           ),
                         ],
-                      )
-                    : const CircularProgressIndicator(),
-              ),
-            ),
-          ),
+                      ),
+                    ),
+                  ),
+                ),
         ),
       );
     }

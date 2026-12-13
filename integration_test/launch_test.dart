@@ -95,9 +95,7 @@ void main() {
       await tester.pumpAndSettle();
       await tap(find.byTooltip('Lagoon'));
       await tester.pumpAndSettle();
-      await tap(find.byTooltip('Save'));
-      await tester.pumpAndSettle();
-      await tap(find.text('Save'));
+      await tap(find.text('Save appearance'));
       await tester.pumpAndSettle();
       await tap(find.byTooltip('Suggestions'));
       await tester.pumpAndSettle();

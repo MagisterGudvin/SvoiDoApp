@@ -725,7 +725,7 @@ class StringsRu extends Strings {
 
   @override
   String get cloudMessage =>
-      'Для подключения нужен зарегистрированный клиент Яндекс ID. Сейчас можно начать работу на устройстве.';
+      'В этой сборке вход через Яндекс ID отключён. Для входа нужна версия с настроенным Яндекс ID. Задачи доступны на устройстве.';
 
   @override
   String get useDevice => 'Продолжить на устройстве';
@@ -735,6 +735,9 @@ class StringsRu extends Strings {
 
   @override
   String get cancel => 'Отмена';
+
+  @override
+  String get saveAppearance => 'Сохранить оформление';
 
   @override
   String get save => 'Сохранить';

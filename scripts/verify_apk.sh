@@ -7,7 +7,32 @@ sdk=${ANDROID_HOME:-${ANDROID_SDK_ROOT:?Set ANDROID_HOME}}
 tools=$(find "$sdk/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
 version=$(awk '/^version:/ {print $2}' pubspec.yaml)
 test -n "$version"
-"$tools/apksigner" verify --verbose --print-certs "$apk"
+signature=$("$tools/apksigner" verify --verbose --print-certs "$apk")
+printf '%s\n' "$signature"
+# Validate both Yandex SDK entry points in the packaged Android manifest.
+manifest=$("$tools/aapt" dump xmltree "$apk" AndroidManifest.xml)
+client=$(printf '%s' "${YANDEX_CLIENT_ID:-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+client=${client:-disabled}
+grep -F -A1 '="com.yandex.auth.CLIENT_ID"' <<< "$manifest" | grep -F "=\"$client\"" >/dev/null
+grep -F "=\"yx$client.oauth.yandex.ru\"" <<< "$manifest" >/dev/null
+if [[ "$client" == disabled ]]; then
+    echo "::warning::Yandex ID is disabled. Set the YANDEX_CLIENT_ID repository variable and rebuild."
+fi
+if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+    fingerprint=$(awk '/certificate SHA-256 digest:/ {print $NF; exit}' <<< "$signature")
+    [[ "$fingerprint" =~ ^[[:xdigit:]]{64}$ ]]
+    {
+        echo '### Яндекс ID · app.svoido.android'
+        if [[ "$client" == disabled ]]; then
+            echo 'Вход отключён. Задайте переменную репозитория `YANDEX_CLIENT_ID` и пересоберите APK.'
+        else
+            echo 'Client ID и адрес возврата проверены в APK. Вход требует проверки на устройстве.'
+        fi
+        echo
+        echo "SHA-256 сертификата этого APK — \`$fingerprint\`"
+    } >> "$GITHUB_STEP_SUMMARY"
+fi
+
 "$tools/zipalign" -c -P 16 4 "$apk"
 badging=$("$tools/aapt" dump badging "$apk")
 grep -F "package: name='app.svoido.android' versionCode='${version#*+}' versionName='${version%+*}'" <<< "$badging"

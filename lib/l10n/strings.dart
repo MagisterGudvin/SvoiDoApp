@@ -1415,7 +1415,7 @@ abstract class Strings {
   /// No description provided for @cloudMessage.
   ///
   /// In en, this message translates to:
-  /// **'Cloud setup needs a registered Yandex ID app. You can start on this device now.'**
+  /// **'Yandex sign-in is disabled in this build. Install a build configured with a registered Yandex ID app to sign in. Tasks remain available offline.'**
   String get cloudMessage;
 
   /// No description provided for @useDevice.
@@ -1435,6 +1435,12 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Cancel'**
   String get cancel;
+
+  /// No description provided for @saveAppearance.
+  ///
+  /// In en, this message translates to:
+  /// **'Save appearance'**
+  String get saveAppearance;
 
   /// No description provided for @save.
   ///

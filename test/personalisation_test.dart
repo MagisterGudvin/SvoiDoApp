@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:typed_data';
@@ -9,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:sqlite3/sqlite3.dart';
 import 'package:svoido/app/app.dart';
+import 'package:svoido/app/backdrop.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/core/storage/database.dart';
@@ -17,6 +19,39 @@ import 'package:svoido/features/settings/photo_store.dart';
 import 'package:svoido/features/settings/wall_settings.dart';
 
 void main() {
+  testWidgets(
+    'Reading a saved background skips the default pattern and keeps the editor alive',
+    (tester) async {
+      final styles = StreamController<AppearanceStyle>();
+      addTearDown(styles.close);
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            appearanceProvider('view/day').overrideWith((ref) => styles.stream),
+          ],
+          child: const MaterialApp(
+            home: Material(
+              child: DayBackdrop(listId: 'view/day', child: TextField()),
+            ),
+          ),
+        ),
+      );
+      final stack = find
+          .descendant(of: find.byType(Wallpaper), matching: find.byType(Stack))
+          .first;
+      Widget background() =>
+          (tester.widget<Stack>(stack).children.first as Positioned).child;
+      expect(background(), isA<ColoredBox>());
+      await tester.enterText(find.byType(TextField), 'Draft');
+      styles.add(
+        AppearanceStyle(wall: defaultWall.change(kind: WallKind.gradient)),
+      );
+      await tester.pumpAndSettle();
+      expect(background(), isA<DecoratedBox>());
+      expect(find.text('Draft'), findsOneWidget);
+    },
+  );
+
   test('v5 upgrade preserves old themes, smart overrides and file references survive restart', () async {
     final dir = await Directory.systemTemp.createTemp('visual');
     addTearDown(() => dir.delete(recursive: true));
@@ -154,9 +189,8 @@ void main() {
       await tap(find.text('Background'));
       await tap(find.text('Gradients'));
       await tap(find.byTooltip('Lagoon'));
-      await tap(find.byTooltip('Save'));
       expect(await db.select(db.appearanceSettings).get(), isEmpty);
-      await tap(find.text('Save'));
+      await tap(find.text('Save appearance'));
       final row = await db.select(db.appearanceSettings).getSingle();
       expect(row.scope, 'view/day');
       final style = readVisual(row.visual);
@@ -220,9 +254,9 @@ void main() {
       expect(find.text('Remove background'), findsNothing);
       await tap(find.text('From files'));
       expect(find.text('Remove background'), findsOneWidget);
-      await tap(find.byTooltip('Save'));
       expect(photos.data, isEmpty);
-      await tap(find.text('Save'));
+      expect(find.text('Save appearance').hitTestable(), findsOneWidget);
+      await tap(find.text('Save appearance'));
       final id = PhotoStore.digest(bytes);
       expect(photos.data.keys, [id]);
       expect(
@@ -233,8 +267,7 @@ void main() {
       );
       await tap(find.byTooltip('More'));
       await tap(find.text('Appearance'));
-      await tester.drag(find.byType(ListView).first, const Offset(0, -400));
-      await tester.pumpAndSettle();
+
       await tap(find.text('Reset appearance'));
       await tap(find.text('Save'));
       expect(photos.data, isEmpty);

@@ -12,6 +12,23 @@ import 'package:svoido/core/storage/open.dart';
 
 void main() {
   testWidgets(
+    'Cold start shows the brand without onboarding controls or a spinner',
+    (tester) async {
+      await tester.pumpWidget(
+        ProviderScope(
+          overrides: [
+            profileProvider.overrideWith((ref) => const Stream.empty()),
+          ],
+          child: const SvoiDoApp(),
+        ),
+      );
+      expect(find.text('SvoiDo'), findsOneWidget);
+      expect(find.text('Get started'), findsNothing);
+      expect(find.byType(CircularProgressIndicator), findsNothing);
+    },
+  );
+
+  testWidgets(
     'Declined notifications leave the task editable, repeat survives a draft',
     (tester) async {
       final db = openTestWorkspace();
@@ -95,7 +112,8 @@ void main() {
     await tester.ensureVisible(find.text('About cloud sync'));
     await tester.tap(find.text('About cloud sync'));
     await tester.pumpAndSettle();
-    expect(find.textContaining('registered Yandex ID'), findsOneWidget);
+    expect(find.textContaining('disabled in this build'), findsOneWidget);
+    expect(find.text('Connect Yandex ID'), findsNothing);
     await tester.tap(find.text('Continue on this device'));
     await tester.pumpAndSettle();
     expect(find.text('Local profile'), findsOneWidget);

@@ -151,6 +151,7 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
       draft.pattern = result.pattern;
       draft.pending = result.bytes;
     });
+    await save();
   }
 
   void reset() => setState(() {
@@ -246,8 +247,8 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
         ),
       ),
     );
-    return ListView(
-      padding: const EdgeInsets.fromLTRB(18, 8, 18, 24),
+    final controls = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Theme(
           data: previewTheme,
@@ -485,8 +486,25 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
           ),
         ],
         const SizedBox(height: 20),
-        FilledButton(onPressed: busy ? null : save, child: Text(s.save)),
         TextButton(onPressed: busy ? null : reset, child: Text(s.resetStyle)),
+      ],
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Expanded(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
+            child: controls,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 6, 18, 10),
+          child: FilledButton(
+            onPressed: busy ? null : save,
+            child: Text(s.save),
+          ),
+        ),
       ],
     );
   }

@@ -12,9 +12,11 @@ final appearanceStoreProvider = Provider(
   (ref) => AppearanceStore(ref.watch(databaseProvider)),
 );
 final appearanceProvider = StreamProvider.autoDispose
-    .family<AppearanceStyle, String?>(
-      (ref, listId) => ref.watch(appearanceStoreProvider).watch(listId),
-    );
+    .family<AppearanceStyle, String?>((ref, listId) {
+      // Keep only the finite set of smart views warm between visits.
+      if (listId != null && listId.startsWith('view/')) ref.keepAlive();
+      return ref.watch(appearanceStoreProvider).watch(listId);
+    });
 final appearanceOverrideProvider = StreamProvider.autoDispose
     .family<bool, String>(
       (ref, listId) => ref.watch(appearanceStoreProvider).watchOverride(listId),

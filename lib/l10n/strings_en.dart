@@ -717,7 +717,7 @@ class StringsEn extends Strings {
 
   @override
   String get cloudMessage =>
-      'Cloud setup needs a registered Yandex ID app. You can start on this device now.';
+      'Yandex sign-in is disabled in this build. Install a build configured with a registered Yandex ID app to sign in. Tasks remain available offline.';
 
   @override
   String get useDevice => 'Continue on this device';
@@ -727,6 +727,9 @@ class StringsEn extends Strings {
 
   @override
   String get cancel => 'Cancel';
+
+  @override
+  String get saveAppearance => 'Save appearance';
 
   @override
   String get save => 'Save';
