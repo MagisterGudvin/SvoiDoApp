@@ -285,6 +285,15 @@ class StringsEn extends Strings {
       'The access check only reads folder metadata. Sync merges lists, tasks and steps across your devices.';
 
   @override
+  String get diskListingFailed => 'Could not list files on Disk.';
+
+  @override
+  String get diskDownloadFailed => 'Could not download changes.';
+
+  @override
+  String get diskUploadFailed => 'Could not upload changes.';
+
+  @override
   String get diskFolderMissing =>
       'App folder not found. Check Disk access and the app folder permission in Yandex ID.';
 
@@ -296,8 +305,7 @@ class StringsEn extends Strings {
   String get diskLocked => 'Disk is temporarily read-only. Try syncing later.';
 
   @override
-  String get diskRequest =>
-      'Disk rejected the request. Check app folder access.';
+  String get diskRequest => 'Disk rejected the request.';
 
   @override
   String get diskResponse => 'Could not read the Disk response. Sync stopped.';

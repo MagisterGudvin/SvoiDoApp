@@ -291,6 +291,15 @@ class StringsRu extends Strings {
       'Проверка запрашивает только сведения о папке. Синхронизация объединяет списки, задачи и шаги на ваших устройствах.';
 
   @override
+  String get diskListingFailed => 'Не удалось получить список файлов на Диске.';
+
+  @override
+  String get diskDownloadFailed => 'Не удалось скачать изменения.';
+
+  @override
+  String get diskUploadFailed => 'Не удалось отправить изменения.';
+
+  @override
   String get diskFolderMissing =>
       'Папка приложения не найдена. Проверьте доступ к Диску и разрешение на папку приложения в Яндекс ID.';
 
@@ -303,8 +312,7 @@ class StringsRu extends Strings {
       'Диск временно доступен только для чтения. Повторите обмен позже.';
 
   @override
-  String get diskRequest =>
-      'Диск отклонил запрос. Проверьте доступ к папке приложения.';
+  String get diskRequest => 'Диск отклонил запрос.';
 
   @override
   String get diskResponse =>

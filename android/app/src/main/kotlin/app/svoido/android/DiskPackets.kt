@@ -8,7 +8,13 @@ import javax.net.ssl.HttpsURLConnection
 import org.json.JSONArray
 import org.json.JSONObject
 
-class DiskPackets(private val token: String, private val network: android.net.Network? = null) {
+class DiskPackets @JvmOverloads constructor(
+    private val token: String,
+    network: android.net.Network? = null,
+    private val open: (URL) -> HttpsURLConnection = { url ->
+        (network?.openConnection(url) ?: url.openConnection()) as HttpsURLConnection
+    },
+) {
     companion object {
         private const val API = "https://cloud-api.yandex.net/v1/disk/resources"
         private const val ROOT = "app%3A%2F"
@@ -24,10 +30,12 @@ class DiskPackets(private val token: String, private val network: android.net.Ne
                     .any { url.host.endsWith(it) }
     }
 
-    private fun request(address: String, api: Boolean, body: String? = null): String {
+    private fun request(
+        address: String, api: Boolean, body: String? = null, redirected: Boolean = false,
+    ): String {
         val url = URL(address)
         if (api) require(address.startsWith(API)) else require(transferAllowed(url))
-        val http = (network?.openConnection(url) ?: url.openConnection()) as HttpsURLConnection
+        val http = open(url)
         try {
             http.connectTimeout = 10000
             http.readTimeout = 20000
@@ -45,6 +53,21 @@ class DiskPackets(private val token: String, private val network: android.net.Ne
             }
             when (val status = http.responseCode) {
                 200, 201 -> if (body != null) return ""
+                // Disk download links may return a single 302 to Yandex storage.
+                // Never replay a PUT or forward the API authorization header.
+                302 -> {
+                    if (api || body != null || redirected) throw AccountError("diskResponse", status)
+                    val location = http.getHeaderField("Location") ?: throw AccountError("diskResponse", status)
+                    val target = try {
+                        java.net.URI(location).parseServerAuthority()
+                    } catch (_: java.net.URISyntaxException) {
+                        throw AccountError("diskResponse", status)
+                    }
+                    if (target.scheme != "https" || target.userInfo != null || target.fragment != null ||
+                        target.port !in listOf(-1, 443) || target.host?.endsWith(".storage.yandex.net") != true)
+                        throw AccountError("diskResponse", status)
+                    return request(location, api = false, redirected = true)
+                }
                 else -> throw diskError(status, api)
             }
             val out = ByteArrayOutputStream()

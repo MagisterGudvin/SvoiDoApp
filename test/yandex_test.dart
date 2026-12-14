@@ -187,7 +187,7 @@ void main() {
       );
       final queue = (await db.select(db.syncOperations).get()).length;
       var auto = false, wifi = true;
-      var listings = 0;
+      var listings = 0, attempts = 0;
       var uploads = 0, calls = 0, checks = 0, connected = false;
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(accountChannel, (call) async {
@@ -218,8 +218,18 @@ void main() {
             if (listings == 2) {
               throw PlatformException(code: 'diskMissing', details: 404);
             }
+            if (listings == 3) {
+              const device = '12345678-1234-1234-1234-123456789abc';
+              final digest = 'a' * 64;
+              return {'value': '["sv1-$device-1-1-$digest.json"]'};
+            }
             return {'value': '[]'};
+          case 'readPacket':
+            throw PlatformException(code: 'diskMissing', details: 404);
           case 'putPacket':
+            if (++attempts == 1) {
+              throw PlatformException(code: 'unavailable', details: 503);
+            }
             expect(call.arguments['account'], 'one');
             expect(call.arguments['body'], contains('Local task'));
             uploads++;
@@ -280,6 +290,7 @@ void main() {
       await tap(find.text('Sync now'));
       await tap(find.text('Sync now').last);
       expect(find.textContaining('HTTP 503'), findsOneWidget);
+      expect(find.textContaining('Could not list files'), findsOneWidget);
       expect(find.textContaining('Queued records — 1'), findsOneWidget);
       expect(uploads, 0);
       expect(await db.select(db.diskLink).get(), isEmpty);
@@ -290,6 +301,17 @@ void main() {
       expect((await db.select(db.syncOperations).get()).length, queue);
       await tap(find.text('Sync now'));
       await tap(find.text('Sync now').last);
+      expect(find.textContaining('Could not download changes'), findsOneWidget);
+      expect(find.textContaining('App folder not found'), findsNothing);
+      expect(await db.select(db.diskLink).get(), isEmpty);
+      await tap(find.text('Sync now'));
+      await tap(find.text('Sync now').last);
+      expect(find.textContaining('Could not upload changes'), findsOneWidget);
+      expect(find.textContaining('Queued records — 1'), findsOneWidget);
+      expect((await db.select(db.diskLink).getSingle()).uploaded, 0);
+      expect(uploads, 0);
+      await tap(find.text('Sync now'));
+      expect(find.textContaining('Could not upload changes'), findsNothing);
       expect(uploads, 1);
       expect(find.textContaining('sent — 1, received — 0'), findsOneWidget);
       await tap(find.text('Automatic sync'));

@@ -18,27 +18,41 @@ abstract interface class JournalDisk {
   Future<void> put(String file, String data);
 }
 
+enum DiskOperation { listPackets, readPacket, putPacket }
+
 class AndroidDisk implements JournalDisk {
   AndroidDisk(this.account);
   final String account;
-  Future<String> _call(String action, [String? file, String? body]) async {
+  DiskOperation? failedOperation;
+
+  Future<String> _call(
+    DiskOperation action, [
+    String? file,
+    String? body,
+  ]) async {
     const channel = MethodChannel('app.svoido.android/yandex');
-    final result = await channel.invokeMapMethod<String, String>(action, {
-      'account': account,
-      'file': file,
-      'body': body,
-    });
-    return result!['value']!;
+    failedOperation = null;
+    try {
+      final result = await channel.invokeMapMethod<String, String>(
+        action.name,
+        {'account': account, 'file': file, 'body': body},
+      );
+      return result!['value']!;
+    } on PlatformException {
+      failedOperation = action;
+      rethrow;
+    }
   }
 
   @override
   Future<List<String>> list() async =>
-      (jsonDecode(await _call('listPackets')) as List).cast<String>();
+      (jsonDecode(await _call(DiskOperation.listPackets)) as List)
+          .cast<String>();
   @override
-  Future<String> read(String file) => _call('readPacket', file);
+  Future<String> read(String file) => _call(DiskOperation.readPacket, file);
   @override
   Future<void> put(String file, String data) async {
-    await _call('putPacket', file, data);
+    await _call(DiskOperation.putPacket, file, data);
   }
 }
 

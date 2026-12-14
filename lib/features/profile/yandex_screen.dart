@@ -23,6 +23,7 @@ class CloudInfoScreen extends ConsumerStatefulWidget {
 class _CloudState extends ConsumerState<CloudInfoScreen> {
   String? state, error, name, account, avatar;
   int? pendingCount, diskStatus;
+  DiskOperation? failedOperation;
 
   void recordFailure(PlatformException failure) {
     error = failure.code;
@@ -73,8 +74,10 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       verified = false;
       error = null;
       diskStatus = null;
+      failedOperation = null;
       report = null;
     });
+    final disk = AndroidDisk(id);
     try {
       final service = ref.read(diskSyncProvider);
       final info = await service.preview(id);
@@ -107,13 +110,14 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       }
       await accountChannel.invokeMethod<bool>('acquire');
       try {
-        report = await service.sync(id, AndroidDisk(id), consent: info.first);
+        report = await service.sync(id, disk, consent: info.first);
       } finally {
         await accountChannel.invokeMethod<void>('release');
       }
     } on WrongAccount {
       error = 'wrongAccount';
     } on PlatformException catch (e) {
+      failedOperation = disk.failedOperation;
       recordFailure(e);
       if (error == 'expired') {
         state = 'expired';
@@ -163,6 +167,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       busy = true;
       error = null;
       diskStatus = null;
+      failedOperation = null;
       verified = false;
       report = null;
     });
@@ -218,7 +223,11 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     final theme = Theme.of(context);
     final connected = state == 'connected';
     final reason = switch (error) {
-      'diskMissing' => linked ? s.diskFileMissing : s.diskFolderMissing,
+      'diskMissing' => switch (failedOperation) {
+        DiskOperation.readPacket ||
+        DiskOperation.putPacket => s.diskFileMissing,
+        _ => s.diskFolderMissing,
+      },
       'diskRequest' => s.diskRequest,
       'diskLocked' => s.diskLocked,
       'diskResponse' => s.diskResponse,
@@ -238,7 +247,17 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       'cancelled' => s.accountCancelled,
       _ => s.accountError,
     };
-    final message = diskStatus == null ? reason : '$reason (HTTP $diskStatus)';
+    final stage = switch (failedOperation) {
+      DiskOperation.listPackets => s.diskListingFailed,
+      DiskOperation.readPacket => s.diskDownloadFailed,
+      DiskOperation.putPacket => s.diskUploadFailed,
+      null => null,
+    };
+    final message = [
+      ?stage,
+      reason,
+      if (diskStatus != null) '(HTTP $diskStatus)',
+    ].join(' ');
     return PopScope(
       canPop: !busy || state == null,
       child: Scaffold(

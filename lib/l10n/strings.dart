@@ -566,6 +566,24 @@ abstract class Strings {
   /// **'The access check only reads folder metadata. Sync merges lists, tasks and steps across your devices.'**
   String get accountLocal;
 
+  /// No description provided for @diskListingFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not list files on Disk.'**
+  String get diskListingFailed;
+
+  /// No description provided for @diskDownloadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not download changes.'**
+  String get diskDownloadFailed;
+
+  /// No description provided for @diskUploadFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not upload changes.'**
+  String get diskUploadFailed;
+
   /// No description provided for @diskFolderMissing.
   ///
   /// In en, this message translates to:
@@ -587,7 +605,7 @@ abstract class Strings {
   /// No description provided for @diskRequest.
   ///
   /// In en, this message translates to:
-  /// **'Disk rejected the request. Check app folder access.'**
+  /// **'Disk rejected the request.'**
   String get diskRequest;
 
   /// No description provided for @diskResponse.
