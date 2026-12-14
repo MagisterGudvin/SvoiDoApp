@@ -1,0 +1,27 @@
+name: Attach verified Android beta to draft
+on: workflow_dispatch
+permissions:
+  actions: read
+  contents: write
+jobs:
+  attach:
+    if: github.ref == 'refs/heads/main' && github.repository == 'MagisterGudvin/SvoiDoApp'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check draft and copy the exact QA build without rebuilding or publishing
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GH_REPO/releases/480955792" | jq -e '
+            .draft and .prerelease and .tag_name == "v0.13.2-beta.22" and
+            .target_commitish == "3a700fd266f731a06a9f59ec3a4c061358e88151" and (.assets | length == 0)'
+          gh run download 49172203558 --name svoido-debug
+          echo 'af4a3671e92f4455188166f3d631270f99a33009010f49bead736fead3215d73  app-debug.apk' | sha256sum --check
+          apk=SvoiDo-0.13.2-22-debug.apk
+          mv app-debug.apk "$apk"
+          gh api --method POST -H 'Content-Type: application/vnd.android.package-archive' \
+            "https://uploads.github.com/repos/$GH_REPO/releases/480955792/assets?name=$apk" \
+            --input "$apk" --jq '[.name, .size, .digest]'
