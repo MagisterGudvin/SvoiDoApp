@@ -27,28 +27,21 @@ class DayBackdrop extends ConsumerWidget {
   }
 }
 
-class TaskCardSurface extends ConsumerWidget {
+class TaskCardSurface extends StatelessWidget {
   const TaskCardSurface({
     required this.child,
-    this.listId,
+    required this.opacity,
     this.borderRadius,
     super.key,
   });
   final Widget child;
-  final String? listId;
+  final int opacity;
   final BorderRadius? borderRadius;
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final style =
-        ref
-            .watch(appearanceProvider(listId))
-            .asData
-            ?.value
-            .forLight(Theme.of(context).brightness == Brightness.light) ??
-        const AppearanceStyle();
+  Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Material(
-      color: colors.surface.withValues(alpha: style.opacity / 100),
+      color: colors.surface.withValues(alpha: opacity / 100),
       shape: RoundedRectangleBorder(
         borderRadius:
             borderRadius ?? const BorderRadius.all(SvoiDoDesign.cardCorner),
@@ -184,7 +177,11 @@ class Wallpaper extends ConsumerWidget {
       child: Stack(
         fit: StackFit.passthrough,
         children: [
-          Positioned.fill(child: background),
+          Positioned.fill(
+            child: wall.kind == WallKind.photo
+                ? RepaintBoundary(child: background)
+                : background,
+          ),
           if (custom && wall.shade > 0)
             Positioned.fill(
               child: ColoredBox(
@@ -200,13 +197,13 @@ class Wallpaper extends ConsumerWidget {
                     end: Alignment.bottomCenter,
                     colors: [
                       (dark ? Colors.black : Colors.white).withValues(
-                        alpha: dark ? .68 : .82,
+                        alpha: dark ? .74 : .84,
                       ),
                       (dark ? Colors.black : Colors.white).withValues(
-                        alpha: dark ? .42 : .58,
+                        alpha: dark ? .58 : .72,
                       ),
                       (dark ? Colors.black : Colors.white).withValues(
-                        alpha: dark ? .32 : .46,
+                        alpha: dark ? .56 : .71,
                       ),
                     ],
                   ),

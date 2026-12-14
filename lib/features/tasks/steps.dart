@@ -48,6 +48,19 @@ class StepsRepository {
   Future<void> complete(String id, bool done) => _update(id, {
     'completed': done,
   }, TaskStepsCompanion(completed: Value(done)));
+  Future<UndoDelete> trash(String id) => db.reversibleDelete(
+    'step',
+    {id},
+    (deleted) => deleted
+        ? remove(id)
+        : _update(
+            id,
+            {'deleted': false},
+            const TaskStepsCompanion(deleted: Value(false)),
+            restoring: true,
+          ),
+  );
+
   Future<void> remove(String id) => _update(id, {
     'deleted': true,
   }, const TaskStepsCompanion(deleted: Value(true)));
@@ -55,15 +68,17 @@ class StepsRepository {
   Future<void> _update(
     String id,
     Map<String, Object?> fields,
-    TaskStepsCompanion patch,
-  ) => db.recordChange(
+    TaskStepsCompanion patch, {
+    bool restoring = false,
+  }) => db.recordChange(
     entityType: 'step',
     entityId: id,
     fields: fields,
     write: () async {
-      final count = await (db.update(
-        db.taskSteps,
-      )..where((s) => s.id.equals(id) & s.deleted.not())).write(patch);
+      final count =
+          await (db.update(db.taskSteps)
+                ..where((s) => s.id.equals(id) & s.deleted.equals(restoring)))
+              .write(patch);
       if (count != 1) throw StateError('Step unavailable');
     },
   );

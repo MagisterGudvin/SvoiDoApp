@@ -53,8 +53,22 @@ class StepsPanel extends ConsumerWidget {
               trailing: IconButton(
                 tooltip: s.remove,
                 icon: const Icon(Icons.close),
-                onPressed: () =>
-                    saveAction(context, () => repo.remove(step.id)),
+                onPressed: () async {
+                  final messenger = ScaffoldMessenger.of(context);
+                  await saveAction(context, () async {
+                    final undo = await repo.trash(step.id);
+                    if (messenger.mounted) {
+                      showTaskUndo(
+                        messenger,
+                        s.stepDeleted,
+                        s.undo,
+                        s.undoFailed,
+                        undo,
+                        subject: step.title,
+                      );
+                    }
+                  });
+                },
               ),
             ),
           ListTile(

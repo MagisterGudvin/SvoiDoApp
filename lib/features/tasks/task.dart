@@ -81,7 +81,11 @@ typedef PersonalList = ({
 });
 typedef ListGroupItem = ({String id, String name});
 
+typedef UndoDelete = Future<void> Function();
+
 abstract interface class TaskRepository {
+  Future<UndoDelete> trashTasks(Set<String> ids);
+  Future<UndoDelete> trashList(String id);
   Stream<List<TaskItem>> watchReminders();
   Stream<List<TaskItem>> watchTasks(
     TaskQuery query, {

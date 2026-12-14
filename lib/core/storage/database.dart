@@ -63,6 +63,32 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
     );
   });
 
+  /// A short-lived undo handle. The journal is append-only, including remote
+  /// changes. Check insertion order here, not a remote device's logical clock.
+  Future<Future<void> Function()> reversibleDelete(
+    String type,
+    Set<String> ids,
+    Future<void> Function(bool deleted) change,
+  ) => transaction(() async {
+    await change(true);
+    final cursor = (await customSelect(
+      'SELECT max(rowid) AS last_op FROM sync_operations',
+    ).getSingle()).read<int>('last_op');
+    return () => transaction(() async {
+      final newer = await customSelect(
+        'SELECT entity_id, fields FROM sync_operations WHERE rowid > ? AND entity_type = ?',
+        variables: [Variable(cursor), Variable(type)],
+      ).get();
+      for (final row in newer) {
+        if (ids.contains(row.read<String>('entity_id')) &&
+            jsonDecode(row.read<String>('fields'))['deleted'] != null) {
+          throw StateError('superseded_delete');
+        }
+      }
+      await change(false);
+    });
+  });
+
   /// Commits the entity change, device counter and immutable operation together.
   Future<void> recordChange({
     required String entityType,

@@ -6,9 +6,7 @@ import 'package:svoido/app/design.dart';
 import 'package:svoido/features/files/files.dart';
 
 void _message(BuildContext context, String text) {
-  ScaffoldMessenger.of(context)
-    ..hideCurrentSnackBar()
-    ..showSnackBar(SnackBar(content: Text(text)));
+  ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(text)));
 }
 
 Future<bool> _confirm(

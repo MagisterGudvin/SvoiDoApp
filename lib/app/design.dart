@@ -8,6 +8,8 @@ extension SvoiDoStrings on BuildContext {
 }
 
 class SvoiDoDesign {
+  static const tapSize = 48.0;
+  static const gutter = 12.0;
   static const controlRadius = BorderRadius.all(Radius.circular(14));
   static const cardCorner = Radius.circular(16);
   static const panelCorner = Radius.circular(22);
@@ -52,7 +54,7 @@ class SvoiDoDesign {
     for (var step = 0; step < 100; step++) {
       final candidate = Color.lerp(source, target, step / 100)!;
       final luminance = candidate.computeLuminance();
-      if (dark ? luminance >= .32 : luminance <= .15) return candidate;
+      if (dark ? luminance >= .40 : luminance <= .12) return candidate;
     }
     return target;
   }
@@ -98,7 +100,37 @@ class SvoiDoDesign {
       borderRadius: controlRadius,
       borderSide: BorderSide(color: scheme.outlineVariant),
     );
+    const panel = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(cardCorner),
+    );
+    final notice = Color.alphaBlend(
+      primary.withValues(alpha: .07),
+      scheme.surfaceContainer,
+    );
     return ThemeData(
+      snackBarTheme: SnackBarThemeData(
+        behavior: SnackBarBehavior.floating,
+        backgroundColor: notice,
+        contentTextStyle: TextStyle(color: scheme.onSurface, fontSize: 15),
+        actionTextColor: primary,
+        shape: panel.copyWith(side: BorderSide(color: scheme.outlineVariant)),
+        elevation: 0,
+        insetPadding: const EdgeInsets.all(gutter),
+      ),
+      popupMenuTheme: PopupMenuThemeData(
+        color: scheme.surfaceContainer,
+        shape: panel,
+        elevation: 3,
+      ),
+      iconButtonTheme: IconButtonThemeData(
+        style: IconButton.styleFrom(minimumSize: const Size.square(tapSize)),
+      ),
+      textButtonTheme: TextButtonThemeData(
+        style: TextButton.styleFrom(
+          minimumSize: const Size(64, tapSize),
+          shape: const RoundedRectangleBorder(borderRadius: controlRadius),
+        ),
+      ),
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
       appBarTheme: AppBarTheme(
@@ -117,7 +149,7 @@ class SvoiDoDesign {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(64, 48),
+          minimumSize: const Size(64, tapSize),
           shape: const RoundedRectangleBorder(borderRadius: controlRadius),
         ),
       ),

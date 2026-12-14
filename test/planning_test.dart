@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -139,6 +140,10 @@ void main() {
   testWidgets('Pick suggestions, sort, multi-select and undo trash', (
     tester,
   ) async {
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      const MethodChannel('app.svoido.android/accessibility'),
+      (call) async => call.arguments,
+    );
     await repo.createTask('a', const TaskDraft(title: 'Alpha'));
     await repo.createTask('b', const TaskDraft(title: 'Beta'));
     await tester.pumpWidget(
@@ -172,7 +177,12 @@ void main() {
       await tap(find.text('Beta'));
       expect(find.text('Selected · 2'), findsOneWidget);
       await tap(find.byTooltip('More'));
-      await tap(find.text('Delete'));
+      await tester.tap(find.text('Delete'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
+      await tester.pump();
       expect(find.text('Alpha'), findsNothing);
       expect(find.text('Beta'), findsNothing);
     }

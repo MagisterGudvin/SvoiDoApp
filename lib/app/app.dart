@@ -126,6 +126,7 @@ class _StyledTasks extends ConsumerWidget {
               amoled: amoled,
             ),
       child: TaskListScreen(
+        cardOpacity: style?.opacity ?? const AppearanceStyle().opacity,
         compose: compose,
         scope: scope,
         listId: listId,

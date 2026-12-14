@@ -4,6 +4,7 @@ import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
+import android.view.accessibility.AccessibilityManager
 import io.flutter.embedding.android.FlutterActivity
 import io.flutter.embedding.engine.FlutterEngine
 import io.flutter.plugin.common.MethodChannel
@@ -40,6 +41,19 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/accessibility")
+            .setMethodCallHandler { call, result ->
+                if (call.method != "timeout") {
+                    result.notImplemented()
+                } else {
+                    val minimum = call.arguments as Int
+                    val flags = AccessibilityManager.FLAG_CONTENT_CONTROLS or
+                        AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_ICONS
+                    val manager = getSystemService(AccessibilityManager::class.java)
+                    result.success(if (Build.VERSION.SDK_INT >= 29 && manager != null)
+                        manager.getRecommendedTimeoutMillis(minimum, flags) else minimum)
+                }
+            }
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/files")
             .setMethodCallHandler(documents)
         foreground = java.lang.ref.WeakReference(this)

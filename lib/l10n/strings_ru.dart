@@ -950,6 +950,16 @@ class StringsRu extends Strings {
   String get deleted => 'Задача удалена';
 
   @override
+  String get listDeleted => 'Список удалён';
+
+  @override
+  String get stepDeleted => 'Шаг удалён';
+
+  @override
+  String get undoFailed =>
+      'Не удалось отменить. Проверьте текущее состояние записи.';
+
+  @override
   String get undo => 'Отменить';
 
   @override

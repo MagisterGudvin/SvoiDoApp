@@ -289,7 +289,8 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
-                if (failed) Text(s.saveError),
+                if (failed)
+                  Semantics(liveRegion: true, child: Text(s.saveError)),
                 Row(
                   children: [
                     if (widget.shared == null && dirty)
@@ -526,7 +527,7 @@ class _ComposerTool extends StatelessWidget {
           selected: selected,
           child: InkWell(
             onTap: action,
-            borderRadius: BorderRadius.circular(10),
+            borderRadius: SvoiDoDesign.controlRadius,
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 9),
               child: Column(
@@ -538,7 +539,10 @@ class _ComposerTool extends StatelessWidget {
                     maxLines: 2,
                     textAlign: TextAlign.center,
                     overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(color: color),
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: color,
+                      decoration: selected ? TextDecoration.underline : null,
+                    ),
                   ),
                 ],
               ),

@@ -939,6 +939,16 @@ class StringsEn extends Strings {
   String get deleted => 'Task deleted';
 
   @override
+  String get listDeleted => 'List deleted';
+
+  @override
+  String get stepDeleted => 'Step deleted';
+
+  @override
+  String get undoFailed =>
+      'Could not undo. Check the current state of the item.';
+
+  @override
   String get undo => 'Undo';
 
   @override

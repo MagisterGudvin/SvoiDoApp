@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -63,6 +64,10 @@ void main() {
       );
       final repo = LocalTasks(db);
       await db.createLocalProfile();
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('app.svoido.android/accessibility'),
+        (call) async => call.arguments,
+      );
       await repo.createTask('id', const TaskDraft(title: 'Plan trip'));
       await tester.pumpWidget(
         ProviderScope(
@@ -80,7 +85,11 @@ void main() {
         );
         final distance = tester.getSize(row).width * fraction;
         await tester.drag(row, Offset(distance, 0));
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 220));
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 220));
+        await tester.pump();
       }
 
       Future<void> expectUndoTimeout() async {
@@ -100,9 +109,23 @@ void main() {
       await tester.pumpAndSettle();
       await swipe(.8);
       expect((await db.select(db.tasks).getSingle()).completed, false);
+      await tester.pumpAndSettle();
       await swipe(-.8);
       expect((await db.select(db.tasks).getSingle()).deleted, true);
-      expect(find.text('Plan trip'), findsNothing);
+      expect(
+        find.ancestor(
+          of: find.text('Plan trip'),
+          matching: find.byType(CustomScrollView),
+        ),
+        findsNothing,
+      );
+      expect(
+        find.descendant(
+          of: find.byType(SnackBar),
+          matching: find.text('Plan trip'),
+        ),
+        findsOneWidget,
+      );
       await tester.tap(find.text('Undo'));
       await tester.pumpAndSettle();
       expect((await db.select(db.tasks).getSingle()).deleted, false);
@@ -114,7 +137,10 @@ void main() {
       await tester.tap(find.text('Delete'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Delete').last);
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 200));
       await expectUndoTimeout();
       await repo.setDeleted('id', false);
       await tester.pumpAndSettle();

@@ -436,6 +436,22 @@ class LocalTasks implements TaskRepository {
     'important': value,
   }, TasksCompanion(important: Value(value)));
   @override
+  Future<UndoDelete> trashTasks(Set<String> ids) {
+    final snapshot = Set<String>.unmodifiable(ids);
+    return db.reversibleDelete(
+      'task',
+      snapshot,
+      (deleted) =>
+          applyTasks(snapshot, deleted ? TaskAction.trash : TaskAction.restore),
+    );
+  }
+
+  @override
+  Future<UndoDelete> trashList(String id) => db.reversibleDelete('list', {
+    id,
+  }, (deleted) => setListDeleted(id, deleted, requireChange: true));
+
+  @override
   Future<void> setDeleted(String id, bool value) =>
       _writeTask(id, {'deleted': value}, TasksCompanion(deleted: Value(value)));
 
@@ -538,20 +554,26 @@ class LocalTasks implements TaskRepository {
       });
 
   @override
-  Future<void> setListDeleted(String id, bool deleted) =>
-      db.transaction(() async {
-        final list = await (db.select(
-          db.taskLists,
-        )..where((l) => l.id.equals(id))).getSingle();
-        if (list.deleted == deleted) return;
-        await db.recordChange(
-          entityType: 'list',
-          entityId: id,
-          fields: {'deleted': deleted},
-          write: () => (db.update(db.taskLists)..where((l) => l.id.equals(id)))
-              .write(TaskListsCompanion(deleted: Value(deleted))),
-        );
-      });
+  Future<void> setListDeleted(
+    String id,
+    bool deleted, {
+    bool requireChange = false,
+  }) => db.transaction(() async {
+    final list = await (db.select(
+      db.taskLists,
+    )..where((l) => l.id.equals(id))).getSingle();
+    if (list.deleted == deleted) {
+      if (requireChange) throw StateError('list_unchanged');
+      return;
+    }
+    await db.recordChange(
+      entityType: 'list',
+      entityId: id,
+      fields: {'deleted': deleted},
+      write: () => (db.update(db.taskLists)..where((l) => l.id.equals(id)))
+          .write(TaskListsCompanion(deleted: Value(deleted))),
+    );
+  });
 
   Future<void> _requireVisibleList(String? id) async {
     if (id == null) return;

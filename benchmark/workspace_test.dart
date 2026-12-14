@@ -61,6 +61,20 @@ void main() {
       final add = await median(
         (i) => repo.createTask('a$i', const TaskDraft(title: 'Купить хлеб')),
       );
+      for (var i = 0; i < 12; i++) {
+        await repo.createTask('b$i', const TaskDraft(title: 'Купить хлеб'));
+      }
+      final legacyRoundTrip = await median((i) async {
+        await repo.setDeleted('a$i', true);
+        await repo.setDeleted('a$i', false);
+      });
+      final guardedRoundTrip = await median((i) async {
+        final undo = await repo.trashTasks({'b$i'});
+        await undo();
+      });
+      stdout.writeln(
+        'UNDO tasks=$n direct=$legacyRoundTrip guarded=$guardedRoundTrip',
+      );
       stdout.writeln(
         'BENCH tasks=$n all=$all search=$search miss=$miss list=$list alarms=$alarms counts=$counts create=$add rssMiB=${ProcessInfo.currentRss ~/ 1048576}',
       );

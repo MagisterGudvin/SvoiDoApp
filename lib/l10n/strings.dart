@@ -1844,6 +1844,24 @@ abstract class Strings {
   /// **'Task deleted'**
   String get deleted;
 
+  /// No description provided for @listDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'List deleted'**
+  String get listDeleted;
+
+  /// No description provided for @stepDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Step deleted'**
+  String get stepDeleted;
+
+  /// No description provided for @undoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not undo. Check the current state of the item.'**
+  String get undoFailed;
+
   /// No description provided for @undo.
   ///
   /// In en, this message translates to:

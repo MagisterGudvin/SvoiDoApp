@@ -99,6 +99,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
     final confirm = await showDialog<bool>(
       context: context,
       builder: (c) => AlertDialog(
+        scrollable: true,
         title: Text(s.remove),
         content: Text(title.text),
         actions: [
@@ -116,7 +117,11 @@ class _EditorState extends ConsumerState<_TaskEditor> {
     if (confirm != true || !mounted) return;
     setState(() => busy = true);
     final nav = Navigator.of(context);
-    final ok = await saveAction(context, () => repo.setDeleted(id, true));
+    final subject = initial.title;
+    late UndoDelete undo;
+    final ok = await saveAction(context, () async {
+      undo = await repo.trashTasks({id});
+    });
     if (!ok) {
       if (mounted) setState(() => busy = false);
       return;
@@ -127,8 +132,9 @@ class _EditorState extends ConsumerState<_TaskEditor> {
         messenger,
         s.deleted,
         s.undo,
-        s.saveError,
-        () => repo.setDeleted(id, false),
+        s.undoFailed,
+        undo,
+        subject: subject,
       );
     }
   }

@@ -11,13 +11,21 @@ import 'package:svoido/app/providers.dart';
 import 'package:svoido/features/tasks/composer.dart';
 import 'package:svoido/features/tasks/task.dart';
 
+final _listsByIdProvider = Provider.autoDispose((ref) {
+  final lists =
+      ref.watch(listsProvider).asData?.value ?? const <PersonalList>[];
+  return {for (final list in lists) list.id: list};
+});
+
 class TaskListScreen extends ConsumerStatefulWidget {
   const TaskListScreen({
     required this.scope,
+    required this.cardOpacity,
     this.listId,
     this.compose = false,
     super.key,
   });
+  final int cardOpacity;
   final bool compose;
   final TaskScope scope;
   final String? listId;
@@ -62,10 +70,14 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     if (ids.isEmpty) return;
     final repo = ref.read(tasksProvider), s = context.words;
     setState(() => busy = true);
-    final ok = await saveAction(
-      context,
-      () => repo.applyTasks(ids, action, today: today),
-    );
+    late UndoDelete undo;
+    final ok = await saveAction(context, () async {
+      if (action == TaskAction.trash) {
+        undo = await repo.trashTasks(ids);
+      } else {
+        await repo.applyTasks(ids, action, today: today);
+      }
+    });
     if (!mounted) return;
     setState(() => busy = false);
     if (!ok) return;
@@ -76,11 +88,11 @@ class _ViewState extends ConsumerState<TaskListScreen> {
         messenger,
         s.bulkDeleted,
         s.undo,
-        s.saveError,
-        () => repo.applyTasks(ids, TaskAction.restore),
+        s.undoFailed,
+        undo,
+        subject: '× ${ids.length}',
       );
     } else if (!suggesting) {
-      messenger.clearSnackBars();
       messenger.showSnackBar(
         SnackBar(
           content: Text(s.applied),
@@ -143,12 +155,10 @@ class _ViewState extends ConsumerState<TaskListScreen> {
         limit: size + 1,
       ),
     );
-    final lists = ref.watch(listsProvider).asData?.value ?? const [];
-    final symbol =
-        lists.where((l) => l.id == widget.listId).firstOrNull?.symbol ?? '';
-    final names = {for (final list in lists) list.id: list.name};
+    final lists = ref.watch(_listsByIdProvider);
+    final symbol = lists[widget.listId]?.symbol ?? '';
     final name = scope == TaskScope.list
-        ? names[widget.listId] ?? s.list
+        ? lists[widget.listId]?.name ?? s.list
         : scopeName(s, scope);
     final canCreate = !{
       TaskScope.done,
@@ -399,7 +409,10 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(s.storageError),
+                            Semantics(
+                              liveRegion: true,
+                              child: Text(s.storageError),
+                            ),
                             TextButton(
                               onPressed: () =>
                                   ref.invalidate(tasksInViewProvider(q)),
@@ -475,7 +488,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                       if (active.isNotEmpty)
                         group(
                           active,
-                          names,
+                          lists,
                           today,
                           more: hasMore && done.isEmpty,
                         ),
@@ -507,7 +520,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                           ),
                         ),
                       if (showCompleted && done.isNotEmpty)
-                        group(done, names, today),
+                        group(done, lists, today),
                       if (hasMore && (done.isEmpty || showCompleted))
                         SliverToBoxAdapter(
                           child: TextButton(
@@ -533,10 +546,15 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     final s = context.words;
     final repo = ref.read(tasksProvider);
     final delete = direction == DismissDirection.endToStart;
-    Future<void> change(bool undo) => delete
-        ? repo.setDeleted(item.id, !undo)
-        : repo.setCompleted(item.id, undo ? item.completed : !item.completed);
-    final ok = await saveAction(context, () => change(false));
+    late UndoDelete undo;
+    final ok = await saveAction(context, () async {
+      if (delete) {
+        undo = await repo.trashTasks({item.id});
+      } else {
+        await repo.setCompleted(item.id, !item.completed);
+        undo = () => repo.setCompleted(item.id, item.completed);
+      }
+    });
     if (ok && mounted) {
       final message = delete
           ? s.deleted
@@ -547,8 +565,14 @@ class _ViewState extends ConsumerState<TaskListScreen> {
         ScaffoldMessenger.of(context),
         message,
         s.undo,
-        s.saveError,
-        () => change(true),
+        s.undoFailed,
+        undo,
+        subject: item.draft.title,
+        icon: delete
+            ? Icons.delete_outline
+            : item.completed
+            ? Icons.undo
+            : Icons.check_circle_outline,
       );
     }
     // SQLite drives row removal and regrouping, including in search results.
@@ -557,13 +581,13 @@ class _ViewState extends ConsumerState<TaskListScreen> {
 
   Widget group(
     List<TaskItem> items,
-    Map<String, String> names,
+    Map<String, PersonalList> lists,
     String today, {
     bool more = false,
   }) {
     const radius = SvoiDoDesign.cardCorner;
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 12),
+      padding: const EdgeInsets.symmetric(horizontal: SvoiDoDesign.gutter),
       sliver: SliverList.builder(
         itemCount: items.length,
         itemBuilder: (context, index) {
@@ -612,11 +636,11 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                 widget.scope == TaskScope.list ||
                     widget.scope == TaskScope.inbox
                 ? null
-                : names[item.draft.listId] ?? context.words.inbox,
+                : lists[item.draft.listId]?.name ?? context.words.inbox,
           );
           return TaskCardSurface(
             key: ValueKey(item.id),
-            listId: appearanceId,
+            opacity: widget.cardOpacity,
             borderRadius: BorderRadius.vertical(
               top: first ? radius : Radius.zero,
               bottom: last ? radius : Radius.zero,
@@ -701,21 +725,29 @@ class _TaskRow extends ConsumerWidget {
         child: Row(
           children: [
             if (selected != null)
-              Checkbox(value: selected, onChanged: (_) => toggle())
+              Checkbox(
+                semanticLabel: draft.title,
+                value: selected,
+                onChanged: (_) => toggle(),
+              )
             else if (item.deleted)
               SizedBox(width: 48, child: Icon(Icons.delete_outline, color: ink))
             else
-              IconButton(
-                tooltip: item.completed ? s.reopen : s.finish,
-                icon: Icon(
-                  item.completed
-                      ? Icons.check_circle_rounded
-                      : Icons.radio_button_unchecked,
-                  color: item.completed ? theme.colorScheme.primary : ink,
-                ),
-                onPressed: () => saveAction(
-                  context,
-                  () => repo.setCompleted(item.id, !item.completed),
+              Semantics(
+                label: draft.title,
+                checked: item.completed,
+                child: IconButton(
+                  tooltip: item.completed ? s.reopen : s.finish,
+                  icon: Icon(
+                    item.completed
+                        ? Icons.check_circle_rounded
+                        : Icons.radio_button_unchecked,
+                    color: item.completed ? theme.colorScheme.primary : ink,
+                  ),
+                  onPressed: () => saveAction(
+                    context,
+                    () => repo.setCompleted(item.id, !item.completed),
+                  ),
                 ),
               ),
             Expanded(
@@ -788,19 +820,23 @@ class _TaskRow extends ConsumerWidget {
                   ),
                 )
               else
-                IconButton(
-                  tooltip: draft.important
-                      ? s.unmarkImportant
-                      : s.markImportant,
-                  icon: Icon(
-                    draft.important
-                        ? Icons.star_rounded
-                        : Icons.star_border_rounded,
-                    color: draft.important ? importanceColor(theme) : ink,
-                  ),
-                  onPressed: () => saveAction(
-                    context,
-                    () => repo.setImportant(item.id, !draft.important),
+                Semantics(
+                  label: draft.title,
+                  toggled: draft.important,
+                  child: IconButton(
+                    tooltip: draft.important
+                        ? s.unmarkImportant
+                        : s.markImportant,
+                    icon: Icon(
+                      draft.important
+                          ? Icons.star_rounded
+                          : Icons.star_border_rounded,
+                      color: draft.important ? importanceColor(theme) : ink,
+                    ),
+                    onPressed: () => saveAction(
+                      context,
+                      () => repo.setImportant(item.id, !draft.important),
+                    ),
                   ),
                 ),
             ],

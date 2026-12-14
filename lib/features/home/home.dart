@@ -570,10 +570,21 @@ class _CreateState extends ConsumerState<_CreateDialog> {
     );
     if (confirmed != true || !mounted || busy) return;
     setState(() => busy = true);
-    final ok = await saveAction(
-      context,
-      () => ref.read(tasksProvider).setListDeleted(item.id, true),
-    );
+    late UndoDelete undo;
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await saveAction(context, () async {
+      undo = await ref.read(tasksProvider).trashList(item.id);
+    });
+    if (ok && messenger.mounted) {
+      showTaskUndo(
+        messenger,
+        s.listDeleted,
+        s.undo,
+        s.undoFailed,
+        undo,
+        subject: item.name,
+      );
+    }
     if (!mounted) return;
     if (ok) {
       Navigator.pop(context);
