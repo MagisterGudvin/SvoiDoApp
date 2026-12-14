@@ -35,7 +35,7 @@ jobs:
           flutter pub get --enforce-lockfile
           flutter gen-l10n
           dart run build_runner build
-          flutter build apk --release --no-pub
+          flutter build apk --release
           git diff --exit-code -- pubspec.lock lib
           test -s build/app/outputs/mapping/release/mapping.txt
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
