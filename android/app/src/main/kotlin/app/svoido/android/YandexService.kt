@@ -5,7 +5,23 @@ import java.net.URL
 import javax.net.ssl.HttpsURLConnection
 import org.json.JSONObject
 
-class AccountError(val code: String) : RuntimeException()
+class AccountError @JvmOverloads constructor(val code: String, val status: Int? = null) : RuntimeException()
+
+// Only the status crosses the platform channel, never URLs, response bodies or headers.
+fun diskError(status: Int, api: Boolean = true): AccountError {
+    val code = when (status) {
+        401 -> if (api) "expired" else "network"
+        403 -> "denied"
+        404 -> "diskMissing"
+        409, 412 -> "conflict"
+        423 -> "diskLocked"
+        429 -> "rate"
+        507 -> "full"
+        in 400..499 -> "diskRequest"
+        else -> "unavailable"
+    }
+    return AccountError(code, status)
+}
 
 object YandexApi {
     const val PROFILE = "https://login.yandex.ru/info?format=json"
@@ -47,11 +63,16 @@ object YandexApi {
             http.instanceFollowRedirects = false
             http.useCaches = false
             http.setRequestProperty("Authorization", "OAuth $token")
-            return when (http.responseCode) {
+            return when (val status = http.responseCode) {
                 200 -> JSONObject(http.inputStream.bufferedReader().use { it.readText() })
-                401 -> throw AccountError("expired")
-                403 -> throw AccountError("denied")
-                else -> throw AccountError("unavailable")
+                else -> {
+                    if (endpoint == DISK) throw diskError(status)
+                    throw AccountError(when (status) {
+                        401 -> "expired"
+                        403 -> "denied"
+                        else -> "unavailable"
+                    })
+                }
             }
         } catch (_: IOException) {
             throw AccountError("network")
@@ -152,7 +173,7 @@ class YandexService(
         if (summary(record)["state"] != "connected") throw AccountError("expired")
         try {
             val folder = get(YandexApi.DISK, record.getString("token"))
-            if (folder.optString("type") != "dir") throw AccountError("unavailable")
+            if (folder.optString("type") != "dir") throw AccountError("diskResponse")
             return summary(record) + ("disk" to "ok")
         } catch (e: AccountError) {
             if (e.code != "expired") throw e

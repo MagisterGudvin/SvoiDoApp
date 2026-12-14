@@ -291,6 +291,34 @@ class StringsRu extends Strings {
       'Проверка запрашивает только сведения о папке. Синхронизация объединяет списки, задачи и шаги на ваших устройствах.';
 
   @override
+  String get diskFolderMissing =>
+      'Папка приложения не найдена. Проверьте доступ к Диску и разрешение на папку приложения в Яндекс ID.';
+
+  @override
+  String get diskFileMissing =>
+      'Не найден файл обмена или папка приложения. Проверьте папку на Диске перед повтором.';
+
+  @override
+  String get diskLocked =>
+      'Диск временно доступен только для чтения. Повторите обмен позже.';
+
+  @override
+  String get diskRequest =>
+      'Диск отклонил запрос. Проверьте доступ к папке приложения.';
+
+  @override
+  String get diskResponse =>
+      'Не удалось прочитать ответ Диска. Обмен остановлен.';
+
+  @override
+  String get diskConflict =>
+      'Конфликт на Диске. Проверьте папку приложения и повторите обмен.';
+
+  @override
+  String get diskUnavailable =>
+      'Диск временно недоступен. Повторите попытку позже.';
+
+  @override
   String get diskCheck => 'Проверить доступ к Диску';
 
   @override

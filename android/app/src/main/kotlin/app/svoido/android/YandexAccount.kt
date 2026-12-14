@@ -127,7 +127,7 @@ class YandexAccount(private val activity: Activity) : MethodChannel.MethodCallHa
                 activity.runOnUiThread { result.success(state) }
             } catch (e: Exception) {
                 val reason = (e as? AccountError)?.code ?: "storage"
-                activity.runOnUiThread { result.error(reason, null, null) }
+                activity.runOnUiThread { result.error(reason, null, (e as? AccountError)?.status) }
             }
         }
     }

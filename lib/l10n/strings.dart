@@ -566,6 +566,48 @@ abstract class Strings {
   /// **'The access check only reads folder metadata. Sync merges lists, tasks and steps across your devices.'**
   String get accountLocal;
 
+  /// No description provided for @diskFolderMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'App folder not found. Check Disk access and the app folder permission in Yandex ID.'**
+  String get diskFolderMissing;
+
+  /// No description provided for @diskFileMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'A sync file or folder is missing. Check the app folder on Disk before retrying.'**
+  String get diskFileMissing;
+
+  /// No description provided for @diskLocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk is temporarily read-only. Try syncing later.'**
+  String get diskLocked;
+
+  /// No description provided for @diskRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk rejected the request. Check app folder access.'**
+  String get diskRequest;
+
+  /// No description provided for @diskResponse.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not read the Disk response. Sync stopped.'**
+  String get diskResponse;
+
+  /// No description provided for @diskConflict.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk reported a conflict. Check the app folder and retry.'**
+  String get diskConflict;
+
+  /// No description provided for @diskUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disk is temporarily unavailable. Please retry later.'**
+  String get diskUnavailable;
+
   /// No description provided for @diskCheck.
   ///
   /// In en, this message translates to:

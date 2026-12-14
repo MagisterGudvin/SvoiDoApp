@@ -22,7 +22,15 @@ class CloudInfoScreen extends ConsumerStatefulWidget {
 
 class _CloudState extends ConsumerState<CloudInfoScreen> {
   String? state, error, name, account, avatar;
-  int? pendingCount;
+  int? pendingCount, diskStatus;
+
+  void recordFailure(PlatformException failure) {
+    error = failure.code;
+    if (failure.details case int status when status >= 300 && status <= 599) {
+      diskStatus = status;
+    }
+  }
+
   bool automatic = false, wifi = true, linked = false;
   String latest = '';
 
@@ -64,6 +72,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       busy = true;
       verified = false;
       error = null;
+      diskStatus = null;
       report = null;
     });
     try {
@@ -105,7 +114,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     } on WrongAccount {
       error = 'wrongAccount';
     } on PlatformException catch (e) {
-      error = e.code;
+      recordFailure(e);
       if (error == 'expired') {
         state = 'expired';
         if (mounted) ref.invalidate(identityProvider);
@@ -153,6 +162,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     setState(() {
       busy = true;
       error = null;
+      diskStatus = null;
       verified = false;
       report = null;
     });
@@ -191,7 +201,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     } on MissingPluginException {
       state = 'disabled';
     } on PlatformException catch (e) {
-      error = e.code;
+      recordFailure(e);
       if (mounted && error == 'expired') {
         state = 'expired';
         account = null;
@@ -207,7 +217,13 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     final s = context.words;
     final theme = Theme.of(context);
     final connected = state == 'connected';
-    final message = switch (error) {
+    final reason = switch (error) {
+      'diskMissing' => linked ? s.diskFileMissing : s.diskFolderMissing,
+      'diskRequest' => s.diskRequest,
+      'diskLocked' => s.diskLocked,
+      'diskResponse' => s.diskResponse,
+      'conflict' => s.diskConflict,
+      'unavailable' when diskStatus != null => s.diskUnavailable,
       'timeout' => s.authTimeout,
       'busy' => s.syncRunning,
       'wifi' => s.wifiWait,
@@ -222,6 +238,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       'cancelled' => s.accountCancelled,
       _ => s.accountError,
     };
+    final message = diskStatus == null ? reason : '$reason (HTTP $diskStatus)';
     return PopScope(
       canPop: !busy || state == null,
       child: Scaffold(

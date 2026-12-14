@@ -22,6 +22,44 @@ import static org.junit.Assert.*;
 
 public class AccountTest {
     @Test
+    public void diskListingRetriesOnlyRejectedProjectionAndNeverAssumesEmpty() throws Exception {
+        DiskPackets packets = new DiskPackets("synthetic", null);
+        for (int status : new int[]{400, 406}) {
+            java.util.List<String> urls = new java.util.ArrayList<>();
+            String names = packets.listPages(url -> {
+                urls.add(url);
+                if (urls.size() == 1) throw YandexServiceKt.diskError(status, true);
+                assertFalse(url.contains("fields="));
+                String name = urls.size() == 2 ? "sv1-one" : "sv1-two";
+                return "{\"_embedded\":{\"items\":[{\"name\":\"" + name + "\"}],\"total\":2}}";
+            });
+            assertEquals("[\"sv1-one\",\"sv1-two\"]", names);
+            assertEquals(3, urls.size());
+            assertTrue(urls.get(0).contains("fields="));
+            assertTrue(urls.get(1).contains("offset=0"));
+            assertTrue(urls.get(2).contains("offset=1"));
+        }
+        for (int status : new int[]{400, 401, 403, 404, 409, 423, 429, 503, 507}) {
+            int[] calls = {0};
+            try {
+                packets.listPages(url -> {
+                    calls[0]++;
+                    throw YandexServiceKt.diskError(status, true);
+                });
+                fail("Failed listing must not become an empty journal");
+            } catch (AccountError e) {
+                assertEquals(Integer.valueOf(status), e.getStatus());
+                assertEquals(status == 400 ? 2 : 1, calls[0]);
+            }
+        }
+        assertEquals("expired", YandexServiceKt.diskError(401, true).getCode());
+        assertEquals("network", YandexServiceKt.diskError(401, false).getCode());
+        assertEquals("denied", YandexServiceKt.diskError(403, true).getCode());
+        assertEquals("diskMissing", YandexServiceKt.diskError(404, true).getCode());
+        assertEquals("unavailable", YandexServiceKt.diskError(503, true).getCode());
+    }
+
+    @Test
     public void enforcesLocalDataAndNetworkPolicy() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         assertFalse(android.security.NetworkSecurityPolicy.getInstance().isCleartextTrafficPermitted());

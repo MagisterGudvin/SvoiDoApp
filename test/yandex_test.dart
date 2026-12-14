@@ -187,6 +187,7 @@ void main() {
       );
       final queue = (await db.select(db.syncOperations).get()).length;
       var auto = false, wifi = true;
+      var listings = 0;
       var uploads = 0, calls = 0, checks = 0, connected = false;
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(accountChannel, (call) async {
@@ -210,6 +211,13 @@ void main() {
               'disk': 'ok',
             };
           case 'listPackets':
+            listings++;
+            if (listings == 1) {
+              throw PlatformException(code: 'unavailable', details: 503);
+            }
+            if (listings == 2) {
+              throw PlatformException(code: 'diskMissing', details: 404);
+            }
             return {'value': '[]'};
           case 'putPacket':
             expect(call.arguments['account'], 'one');
@@ -269,6 +277,17 @@ void main() {
       await tap(find.text('Cancel'));
       expect(uploads, 0);
       expect(await db.select(db.diskLink).get(), isEmpty);
+      await tap(find.text('Sync now'));
+      await tap(find.text('Sync now').last);
+      expect(find.textContaining('HTTP 503'), findsOneWidget);
+      expect(find.textContaining('Queued records — 1'), findsOneWidget);
+      expect(uploads, 0);
+      expect(await db.select(db.diskLink).get(), isEmpty);
+      await tap(find.text('Sync now'));
+      await tap(find.text('Sync now').last);
+      expect(find.textContaining('App folder not found'), findsOneWidget);
+      expect(await db.select(db.diskLink).get(), isEmpty);
+      expect((await db.select(db.syncOperations).get()).length, queue);
       await tap(find.text('Sync now'));
       await tap(find.text('Sync now').last);
       expect(uploads, 1);

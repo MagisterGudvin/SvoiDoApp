@@ -43,14 +43,9 @@ class DiskPackets(private val token: String, private val network: android.net.Ne
                 http.setRequestProperty("Content-Type", "application/json")
                 http.outputStream.use { it.write(bytes) }
             }
-            when (http.responseCode) {
+            when (val status = http.responseCode) {
                 200, 201 -> if (body != null) return ""
-                401 -> throw AccountError(if (api) "expired" else "network")
-                403 -> throw AccountError("denied")
-                409, 412 -> throw AccountError("conflict")
-                429 -> throw AccountError("rate")
-                507 -> throw AccountError("full")
-                else -> throw AccountError("unavailable")
+                else -> throw diskError(status, api)
             }
             val out = ByteArrayOutputStream()
             http.inputStream.use { stream ->
@@ -70,13 +65,22 @@ class DiskPackets(private val token: String, private val network: android.net.Ne
         }
     }
 
-    private fun list(): String {
+    // Some API responses reject the optional projection. Retry only the first
+    // read, never a write, and keep pagination consistent for subsequent pages.
+    fun listPages(fetch: (String) -> String): String {
+        var projection = "&fields=_embedded.items.name,_embedded.total"
         val names = JSONArray()
         var offset = 0
         do {
-            val page = JSONObject(request(
-                "$API?path=$ROOT&limit=100&offset=$offset&sort=name&fields=_embedded.items.name,_embedded.total", true
-            )).getJSONObject("_embedded")
+            val base = "$API?path=$ROOT&limit=100&offset=$offset&sort=name"
+            val data = try {
+                fetch(base + projection)
+            } catch (e: AccountError) {
+                if (offset != 0 || (e.status != 400 && e.status != 406)) throw e
+                projection = ""
+                fetch(base)
+            }
+            val page = JSONObject(data).getJSONObject("_embedded")
             val items = page.getJSONArray("items")
             for (i in 0 until items.length()) {
                 val name = items.getJSONObject(i).getString("name")
@@ -93,7 +97,11 @@ class DiskPackets(private val token: String, private val network: android.net.Ne
         JSONObject(request("$API/$path", true)).getString("href")
 
     fun execute(action: String, file: String?, body: String?): String {
-        if (action == "listPackets") return list()
+        if (action == "listPackets") return try {
+            listPages { request(it, true) }
+        } catch (_: org.json.JSONException) {
+            throw AccountError("diskResponse")
+        }
         require(file != null && filename.matches(file))
         val path = "path=$ROOT$file"
         fun read() = request(link("download?$path"), false)
