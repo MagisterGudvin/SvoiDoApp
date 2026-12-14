@@ -4,6 +4,8 @@
 
 FAIL 0.13.3+23, критический. [Установка опубликованного APK на API 35](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/49245351132) воспроизвела NoSuchMethodException в WorkManagerInitializer при создании WorkDatabase_Impl. В 0.13.4 добавлены точечные правила сохранения конструкторов базы и SyncWorker. Оптимизация R8 включена. Схема пользовательских данных не менялась.
 
+FIXED на эмуляторе Android 15 x86_64. [Подписанный APK](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/49245808343) дважды показал Get started после force-stop. [Регрессионная проверка](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/49245796510) прошла. SHA-256 опубликованного APK после скачивания совпал с проверенным файлом. Реальный телефон и вход с Яндекс ID требуют отдельной проверки.
+
 База проверки — `111461d`, main. Изолированные SQLite, сгенерированные задачи и имитация внешних сервисов. Личные файлы, реальный OAuth и Яндекс Диск не использовались.
 
 ## Журнал
