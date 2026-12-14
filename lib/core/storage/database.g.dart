@@ -4579,6 +4579,14 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'tasks_by_day',
     'CREATE INDEX tasks_by_day ON tasks (deleted, my_day)',
   );
+  late final Index tasksByOverview = Index(
+    'tasks_by_overview',
+    'CREATE INDEX tasks_by_overview ON tasks (list_id, deleted, completed, created_at DESC, position, id, important, my_day, due_day) WHERE NOT paused_copy',
+  );
+  late final Index tasksWithReminder = Index(
+    'tasks_with_reminder',
+    'CREATE INDEX tasks_with_reminder ON tasks (reminder) WHERE reminder IS NOT NULL',
+  );
   late final SyncOperations syncOperations = SyncOperations(this);
   late final TaskSteps taskSteps = TaskSteps(this);
   late final Index stepsByTask = Index(
@@ -4602,6 +4610,8 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     tasksByDue,
     tasksByPage,
     tasksByDay,
+    tasksByOverview,
+    tasksWithReminder,
     syncOperations,
     taskSteps,
     stepsByTask,

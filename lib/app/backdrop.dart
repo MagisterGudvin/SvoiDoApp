@@ -123,51 +123,60 @@ class Wallpaper extends ConsumerWidget {
         final alignment = Alignment(wall.x / 100, wall.y / 100);
         final sigma = wall.blur.toDouble();
         final light = wall.brightness / 100;
-        background = ClipRect(
-          child: Transform.scale(
+        Widget image = Image.memory(
+          bytes,
+          fit: BoxFit.cover,
+          alignment: alignment,
+          excludeFromSemantics: true,
+          errorBuilder: (_, _, _) => fallback,
+        );
+        if (wall.brightness != 100) {
+          image = ColorFiltered(
+            colorFilter: ColorFilter.matrix([
+              light,
+              0,
+              0,
+              0,
+              0,
+              0,
+              light,
+              0,
+              0,
+              0,
+              0,
+              0,
+              light,
+              0,
+              0,
+              0,
+              0,
+              0,
+              1,
+              0,
+            ]),
+            child: image,
+          );
+        }
+        if (sigma > 0) {
+          image = ImageFiltered(
+            imageFilter: ui.ImageFilter.blur(
+              sigmaX: sigma,
+              sigmaY: sigma,
+              tileMode: ui.TileMode.clamp,
+            ),
+            child: image,
+          );
+        }
+        if (wall.zoom != 100) {
+          image = Transform.scale(
             scale: wall.zoom / 100,
             alignment: alignment,
-            child: ImageFiltered(
-              enabled: sigma > 0,
-              imageFilter: ui.ImageFilter.blur(
-                sigmaX: sigma,
-                sigmaY: sigma,
-                tileMode: ui.TileMode.clamp,
-              ),
-              child: ColorFiltered(
-                colorFilter: ColorFilter.matrix([
-                  light,
-                  0,
-                  0,
-                  0,
-                  0,
-                  0,
-                  light,
-                  0,
-                  0,
-                  0,
-                  0,
-                  0,
-                  light,
-                  0,
-                  0,
-                  0,
-                  0,
-                  0,
-                  1,
-                  0,
-                ]),
-                child: Image.memory(
-                  bytes,
-                  fit: BoxFit.cover,
-                  alignment: alignment,
-                  excludeFromSemantics: true,
-                  errorBuilder: (_, _, _) => fallback,
-                ),
-              ),
-            ),
-          ),
-        );
+            child: image,
+          );
+        }
+        background = wall.zoom != 100 || sigma > 0
+            ? ClipRect(child: image)
+            : image;
       }
     }
     final custom = background != fallback && background != placeholder;

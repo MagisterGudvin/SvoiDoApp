@@ -19,6 +19,23 @@ import 'package:svoido/features/settings/photo_store.dart';
 import 'package:svoido/features/settings/wall_settings.dart';
 
 void main() {
+  test(
+    'Large wallpaper validation preserves bytes and rejects damaged files',
+    () async {
+      final dir = await Directory.systemTemp.createTemp('photo-worker');
+      addTearDown(() => dir.delete(recursive: true));
+      final store = PhotoStore(() async => dir);
+      final bytes = Uint8List(256 * 1024)..last = 13;
+      final id = await PhotoStore.checksum(bytes);
+      expect(id, PhotoStore.digest(bytes));
+      await store.put(id, bytes);
+      expect(await store.load(id), bytes);
+      bytes.last = 1;
+      await File('${dir.path}/wallpapers/$id.jpg').writeAsBytes(bytes);
+      expect(await store.load(id), isNull);
+      await expectLater(store.put(id, bytes), throwsFormatException);
+    },
+  );
   testWidgets(
     'Reading a saved background skips the default pattern and keeps the editor alive',
     (tester) async {

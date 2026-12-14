@@ -25,6 +25,21 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
   StreamSubscription<List<TaskItem>>? stream;
   AppLifecycleListener? lifecycle;
   List<TaskItem>? latest;
+  Locale? alarmLocale;
+  bool widgetInstalled = false;
+
+  Future<void> checkWidget() async {
+    try {
+      final installed =
+          await reminderChannel.invokeMethod<bool>('dayInstalled') ?? false;
+      if (mounted && installed != widgetInstalled) {
+        setState(() => widgetInstalled = installed);
+      }
+    } on PlatformException {
+      // Keep the last known launcher state until the next resume.
+    }
+  }
+
   @override
   void initState() {
     super.initState();
@@ -109,6 +124,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
   }
 
   Future<void> refresh() async {
+    unawaited(checkWidget());
     await consume();
     if (!mounted) return;
     try {
@@ -132,8 +148,11 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
   void didChangeDependencies() {
     super.didChangeDependencies();
     if (Platform.isAndroid) {
-      Localizations.localeOf(context);
-      sync();
+      final locale = Localizations.localeOf(context);
+      if (locale != alarmLocale) {
+        alarmLocale = locale;
+        sync();
+      }
     }
   }
 
@@ -147,7 +166,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
 
   @override
   Widget build(BuildContext context) {
-    if (Platform.isAndroid) {
+    if (widgetInstalled) {
       final day = ref.watch(todayProvider).asData?.value;
       if (day != null) {
         final provider = tasksInViewProvider((

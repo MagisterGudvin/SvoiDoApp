@@ -64,6 +64,12 @@ class Reminders(private val context: Context) {
     }
 
     fun sync(rows: List<Map<String, String>>) {
+        if (Build.VERSION.SDK_INT >= 26 && rows.isNotEmpty()) {
+            // All alarms use one localized channel. Register it before scheduling.
+            notices.createNotificationChannel(NotificationChannel(
+                channel, rows.first().getValue("label"), NotificationManager.IMPORTANCE_HIGH
+            ))
+        }
         val removed = cache.all.keys.toMutableSet()
         val edit = cache.edit()
         for (row in rows) {
@@ -75,12 +81,10 @@ class Reminders(private val context: Context) {
                 JSONObject().put("token", UUID.randomUUID().toString())
             } else old
             for ((key, value) in row) entry.put(key, value)
-            if (Build.VERSION.SDK_INT >= 26) {
-                notices.createNotificationChannel(NotificationChannel(channel, row.getValue("label"), NotificationManager.IMPORTANCE_HIGH))
-            }
-            if (entry.toString() != cache.getString(id, null)) {
+            val encoded = entry.toString()
+            if (encoded != cache.getString(id, null)) {
                 schedule(id, entry)
-                edit.putString(id, entry.toString())
+                edit.putString(id, encoded)
             }
         }
         for (id in removed) {

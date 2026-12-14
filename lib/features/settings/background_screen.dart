@@ -63,7 +63,8 @@ class _BackgroundState extends State<_BackgroundScreen> {
     try {
       final data = await imageChannel.invokeMethod<Uint8List>('pick', source);
       if (data == null || !mounted) return;
-      final id = PhotoStore.digest(data);
+      final id = await PhotoStore.checksum(data);
+      if (!mounted) return;
       setState(() {
         bytes = data;
         pattern = 0;

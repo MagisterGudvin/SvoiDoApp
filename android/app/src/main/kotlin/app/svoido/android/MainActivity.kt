@@ -60,6 +60,7 @@ class MainActivity : FlutterActivity() {
                         intent.removeExtra(DayWidget.NAV)
                         result.success(target)
                     }
+                    "dayInstalled" -> result.success(DayWidget.installed(this))
                     "dayPanel" -> {
                         DayWidget.publish(this, call.arguments<Map<String, Any>>()!!)
                         result.success(null)

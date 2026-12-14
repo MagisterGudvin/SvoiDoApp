@@ -55,6 +55,19 @@ jobs:
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/release-info"
           grep -F "package: name='app.svoido.android'" "$RUNNER_TEMP/release-info"
           if grep -q '^application-debuggable' "$RUNNER_TEMP/release-info"; then exit 1; fi
+          test -s build/app/outputs/mapping/release/mapping.txt
+          manifest=$("$tools/aapt" dump xmltree "$apk" AndroidManifest.xml)
+          client=$(printf '%s' "${YANDEX_CLIENT_ID:-}" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+          grep -F "yx${client:-disabled}.oauth.yandex.ru" <<< "$manifest" >/dev/null
+          for component in MainActivity ReminderReceiver DayWidget; do
+            grep -F "app.svoido.android.$component" <<< "$manifest" >/dev/null
+          done
+          unzip -Z1 "$apk" > "$RUNNER_TEMP/release-files"
+          if grep -qx 'assets/dexopt/baseline.prof' "$RUNNER_TEMP/release-files"; then
+            echo "Packaged baseline profile present"
+          else
+            echo "No packaged baseline profile"
+          fi
           stat -c 'Release APK bytes %s' "$apk"
       - name: Build x86_64 Flutter integration test and instrumentation APKs
         run: |
@@ -84,7 +97,9 @@ jobs:
           ram-size: 1536M
           emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -skin 720x1280
           disable-animations: true
-          script: scripts/run_instrumentation.sh device-tests
+          script: |
+            scripts/measure_emulator.sh "${{ runner.temp }}/app-debug.apk"
+            scripts/run_instrumentation.sh device-tests
       - name: Inspect emulator resource failures
         if: failure()
         run: |

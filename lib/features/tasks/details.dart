@@ -163,6 +163,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                 icon: const Icon(Icons.check_rounded),
               ),
             PopupMenuButton<String>(
+              popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
               enabled: !busy,
               tooltip: s.more,
               onSelected: (_) => remove(),

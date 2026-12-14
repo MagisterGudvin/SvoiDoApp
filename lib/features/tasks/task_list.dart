@@ -29,7 +29,8 @@ class TaskListScreen extends ConsumerStatefulWidget {
 class _ViewState extends ConsumerState<TaskListScreen> {
   String get appearanceId => widget.listId ?? 'view/${widget.scope.name}';
   String phrase = '';
-  int limit = 80;
+  static const pageSize = 80;
+  int limit = pageSize;
   bool showCompleted = false;
   TaskSort sort = TaskSort.newest;
   bool suggesting = false, selecting = false, busy = false;
@@ -103,7 +104,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     if (choice != null && mounted) {
       setState(() {
         sort = choice;
-        limit = 80;
+        limit = pageSize;
       });
     }
   }
@@ -132,14 +133,14 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     final s = context.words, scope = widget.scope;
     final today =
         ref.watch(todayProvider).asData?.value ?? calendarDay(DateTime.now());
-    final q = (
+    queryFor(int size) => (
       sort: suggesting ? TaskSort.suggestions : sort,
       query: (
         scope: suggesting ? TaskScope.all : scope,
         listId: widget.listId,
         today: today,
-        phrase: phrase,
-        limit: limit + 1,
+        phrase: phrase.trim().toLowerCase(),
+        limit: size + 1,
       ),
     );
     final lists = ref.watch(listsProvider).asData?.value ?? const [];
@@ -157,7 +158,20 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     final deletedLists = scope == TaskScope.trash
         ? ref.watch(deletedListsProvider)
         : null;
-    final rows = ref.watch(tasksInViewProvider(q));
+    final q = queryFor(limit);
+    var rows = ref.watch(tasksInViewProvider(q));
+    var visibleLimit = limit;
+    // Keep the current slivers mounted until SQLite has the larger page.
+    if (rows.isLoading && limit > pageSize) {
+      final previous = tasksInViewProvider(queryFor(limit - pageSize));
+      if (ref.read(previous.exists)) {
+        final current = ref.watch(previous);
+        if (current.hasValue) {
+          rows = current;
+          visibleLimit -= pageSize;
+        }
+      }
+    }
     final theme = Theme.of(context);
     return PopScope(
       canPop: !selecting && !suggesting,
@@ -185,6 +199,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
             actions: [
               if (selecting)
                 PopupMenuButton<TaskAction>(
+                  popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
                   tooltip: s.more,
                   enabled: selected.isNotEmpty && !busy,
                   onSelected: (action) => apply(action, today),
@@ -241,6 +256,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                   ),
                 ),
                 PopupMenuButton<String>(
+                  popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
                   tooltip: s.more,
                   onSelected: (path) {
                     if (path == 'select') {
@@ -336,7 +352,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                             ),
                             onChanged: (v) => setState(() {
                               phrase = v;
-                              limit = 80;
+                              limit = pageSize;
                             }),
                           ),
                         ),
@@ -439,18 +455,22 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                         ),
                       ];
                     }
-                    final paged = items.take(limit).toList(growable: false);
-                    final hasMore = items.length > limit;
+                    final hasMore = items.length > visibleLimit;
+                    final paged = hasMore
+                        ? items.sublist(0, visibleLimit)
+                        : items;
                     final separateCompleted =
                         scope != TaskScope.done &&
                         scope != TaskScope.trash &&
                         scope != TaskScope.search;
-                    final active = separateCompleted
-                        ? paged.where((t) => !t.completed).toList()
-                        : paged;
-                    final done = separateCompleted
-                        ? paged.where((t) => t.completed).toList()
-                        : <TaskItem>[];
+                    // Every SQL ordering starts with completed ASC.
+                    final split = separateCompleted
+                        ? paged.indexWhere((t) => t.completed)
+                        : -1;
+                    final active = split < 0 ? paged : paged.sublist(0, split);
+                    final done = split < 0
+                        ? const <TaskItem>[]
+                        : paged.sublist(split);
                     return [
                       if (active.isNotEmpty)
                         group(
@@ -491,7 +511,9 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                       if (hasMore && (done.isEmpty || showCompleted))
                         SliverToBoxAdapter(
                           child: TextButton(
-                            onPressed: () => setState(() => limit += 80),
+                            onPressed: visibleLimit != limit
+                                ? null
+                                : () => setState(() => limit += pageSize),
                             child: Text(s.more),
                           ),
                         ),

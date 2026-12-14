@@ -90,6 +90,11 @@ void main() {
           await t.pumpWidget(const SizedBox.shrink());
           await t.pump();
           await db.close();
+          if (const bool.fromEnvironment("MEASURE_RSS") && (i + 1) % 5 == 0) {
+            stdout.writeln(
+              "LIFECYCLE linked=$linked cycles=${i + 1} rssMiB=${ProcessInfo.currentRss ~/ 1048576}",
+            );
+          }
         }
       },
     );

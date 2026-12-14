@@ -1,5 +1,5 @@
 import 'package:drift/drift.dart';
-import 'package:flutter/foundation.dart' show listEquals;
+import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/features/tasks/recurrence.dart';
 import 'package:svoido/features/tasks/steps.dart';
@@ -138,12 +138,15 @@ class LocalTasks implements TaskRepository {
 
   @override
   Stream<List<PersonalList>> watchLists({bool deleted = false}) =>
-      _orderedLists(deleted).watch().map(
-        (rows) => [
-          for (final l in rows)
-            (id: l.id, name: l.name, symbol: l.symbol, groupId: l.groupId),
-        ],
-      );
+      _orderedLists(deleted)
+          .watch()
+          .distinct(listEquals)
+          .map(
+            (rows) => [
+              for (final l in rows)
+                (id: l.id, name: l.name, symbol: l.symbol, groupId: l.groupId),
+            ],
+          );
 
   SimpleSelectStatement<TaskLists, TaskList> _orderedLists(bool deleted) =>
       (db.select(db.taskLists)
@@ -164,6 +167,7 @@ class LocalTasks implements TaskRepository {
               (g) => OrderingTerm.asc(g.id),
             ]))
           .watch()
+          .distinct(listEquals)
           .map((rows) => [for (final g in rows) (id: g.id, name: g.name)]);
 
   @override
@@ -176,8 +180,9 @@ class LocalTasks implements TaskRepository {
        COUNT(*) FILTER (WHERE NOT deleted AND NOT completed AND due_day IS NOT NULL) AS planned,
        COUNT(*) FILTER (WHERE NOT deleted AND completed) AS done,
        COUNT(*) FILTER (WHERE deleted) AS trash
-       FROM tasks WHERE NOT paused_copy AND (list_id IS NULL OR list_id IN (SELECT id FROM task_lists WHERE NOT deleted))
+       FROM tasks WHERE NOT paused_copy
        GROUP BY list_id
+       HAVING list_id IS NULL OR list_id IN (SELECT id FROM task_lists WHERE NOT deleted)
        UNION ALL SELECT NULL, 0, 0, 0, 0, 0, COUNT(*) FROM task_lists WHERE deleted""",
         variables: [Variable(today)],
         readsFrom: {db.tasks, db.taskLists},
@@ -195,7 +200,8 @@ class LocalTasks implements TaskRepository {
           }
         }
         return counts;
-      });
+      })
+      .distinct(mapEquals);
 
   String? _checkedDate(String? day) {
     if (day == null) return null;
@@ -268,14 +274,16 @@ class LocalTasks implements TaskRepository {
       });
 
   @override
-  Future<void> createTask(String id, TaskDraft draft) => _insertTask(id, draft);
+  Future<void> createTask(String id, TaskDraft draft) =>
+      db.transaction(() => _insertTask(id, draft));
 
+  // All callers own the transaction, including draft submission and recurrence.
   Future<void> _insertTask(
     String id,
     TaskDraft draft, {
     int? batchTime,
     int position = 0,
-  }) => db.transaction(() async {
+  }) async {
     final existing = await (db.select(
       db.tasks,
     )..where((t) => t.id.equals(id))).getSingleOrNull();
@@ -318,7 +326,7 @@ class LocalTasks implements TaskRepository {
             ),
           ),
     );
-  });
+  }
 
   @override
   Future<void> editTask(String id, TaskDraft original, TaskDraft draft) =>

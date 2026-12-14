@@ -8,52 +8,60 @@ import 'package:sqlite3/sqlite3.dart' show sqlite3;
 import 'package:svoido/core/storage/database.dart';
 
 void main() {
-  test(
-    'v8 upgrades in place and the first page no longer needs a temporary sort',
-    () async {
-      final dir = await Directory.systemTemp.createTemp('index');
-      addTearDown(() => dir.delete(recursive: true));
-      final file = File('${dir.path}/old.db');
-      final fixture = jsonDecode(
-        await File('test/schema/drift_schema_v8.json').readAsString(),
-      ) as Map;
-      final old = sqlite3.open(file.path);
-      try {
-        for (final entry in fixture['fixed_sql'] as List) {
-          old.execute(
-            (entry['sql'] as List).singleWhere(
-                  (s) => s['dialect'] == 'sqlite',
-                )['sql']
-                as String,
-          );
-        }
-        old.execute('''PRAGMA user_version=8;
+  for (final version in [8, 9]) {
+    test(
+      'v$version upgrades in place and the first page no longer needs a temporary sort',
+      () async {
+        final dir = await Directory.systemTemp.createTemp('index');
+        addTearDown(() => dir.delete(recursive: true));
+        final file = File('${dir.path}/old.db');
+        final fixture = jsonDecode(
+          await File('test/schema/drift_schema_v$version.json').readAsString(),
+        ) as Map;
+        final old = sqlite3.open(file.path);
+        try {
+          for (final entry in fixture['fixed_sql'] as List) {
+            old.execute(
+              (entry['sql'] as List).singleWhere(
+                    (s) => s['dialect'] == 'sqlite',
+                  )['sql']
+                  as String,
+            );
+          }
+          old.execute('''PRAGMA user_version=$version;
         INSERT INTO local_identity(slot,profile_id,device_id) VALUES(1,'p','d');
         INSERT INTO tasks(id,title,created_at) VALUES('t','Before',1);''');
-      } finally {
-        old.close();
-      }
-      for (var i = 0; i < 2; i++) {
-        final db = WorkspaceDatabase(NativeDatabase(file));
-        try {
-          expect((await db.select(db.tasks).getSingle()).title, 'Before');
-          expect(
-            await db.customSelect('PRAGMA foreign_key_check').get(),
-            isEmpty,
-          );
-          final plan = (await db.customSelect(
-            '''EXPLAIN QUERY PLAN SELECT t.* FROM tasks t LEFT JOIN task_lists l ON l.id=t.list_id
+        } finally {
+          old.close();
+        }
+        for (var i = 0; i < 2; i++) {
+          final db = WorkspaceDatabase(NativeDatabase(file));
+          try {
+            expect((await db.select(db.tasks).getSingle()).title, 'Before');
+            expect(
+              await db.customSelect('PRAGMA foreign_key_check').get(),
+              isEmpty,
+            );
+            final plan = (await db.customSelect(
+              '''EXPLAIN QUERY PLAN SELECT t.* FROM tasks t LEFT JOIN task_lists l ON l.id=t.list_id
           WHERE t.deleted=0 AND NOT t.paused_copy AND (t.list_id IS NULL OR l.deleted=0)
           ORDER BY t.completed, t.created_at DESC,t.position,t.id LIMIT 80''',
-          ).get()).map((r) => r.read<String>('detail')).join(' ');
-          expect(plan, contains('tasks_by_page'));
-          expect(plan, isNot(contains('TEMP B-TREE')));
-        } finally {
-          await db.close();
+            ).get()).map((r) => r.read<String>('detail')).join(' ');
+            final indexes = await db
+                .customSelect(
+                  "SELECT name FROM sqlite_master WHERE type='index' AND name IN ('tasks_with_reminder','tasks_by_overview')",
+                )
+                .get();
+            expect(indexes, hasLength(2));
+            expect(plan, contains('tasks_by_page'));
+            expect(plan, isNot(contains('TEMP B-TREE')));
+          } finally {
+            await db.close();
+          }
         }
-      }
-    },
-  );
+      },
+    );
+  }
 
   test(
     'First launch is explicit and the same profile survives reopening',

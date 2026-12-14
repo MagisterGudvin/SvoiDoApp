@@ -62,7 +62,11 @@ final todayProvider = StreamProvider<String>((ref) {
     timer = Timer(remaining < interval ? remaining : interval, publish);
   }
 
-  final listener = AppLifecycleListener(onResume: publish);
+  final listener = AppLifecycleListener(
+    onResume: publish,
+    onHide: () => timer?.cancel(),
+    onShow: publish,
+  );
   ref.onDispose(() {
     listener.dispose();
     timer?.cancel();

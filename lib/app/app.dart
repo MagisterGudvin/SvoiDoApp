@@ -149,11 +149,9 @@ class SvoiDoApp extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final session = ref.watch(profileProvider);
-    final appearance = !session.hasValue
-        ? null
-        : ref.watch(appearanceProvider(null));
-    if (!session.hasValue ||
-        (appearance != null && !appearance.hasValue && appearance.isLoading)) {
+    // Both local reads can start in one frame. Keep the splash until both resolve.
+    final appearance = ref.watch(appearanceProvider(null));
+    if (!session.hasValue || (!appearance.hasValue && appearance.isLoading)) {
       return MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: SvoiDoDesign.theme(Brightness.dark),
@@ -185,7 +183,7 @@ class SvoiDoApp extends ConsumerWidget {
       );
     }
     final profile = session.asData?.value;
-    final style = appearance?.asData?.value ?? const AppearanceStyle();
+    final style = appearance.asData?.value ?? const AppearanceStyle();
     final language = profile?.language ?? AppLanguage.system;
     final router = ref.watch(_routerProvider(profile != null));
     return MaterialApp.router(

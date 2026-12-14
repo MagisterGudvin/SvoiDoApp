@@ -17,6 +17,39 @@ void main() {
     repo = LocalTasks(db);
   });
   tearDown(() => db.close());
+  test(
+    'Overview ignores note edits but updates for completion and hidden lists',
+    () async {
+      final id = await repo.createList('Дом', '', null);
+      final task = TaskDraft(title: 'Книга', listId: id);
+      await repo.createTask('a', task);
+      final snapshots = <Map<String, int>>[];
+      final sub = repo.watchCounts('2026-12-14').listen(snapshots.add);
+      addTearDown(sub.cancel);
+      Future<void> settle() async {
+        await repo.watchCounts('2026-12-14').first;
+        await Future<void>.delayed(Duration.zero);
+      }
+
+      await settle();
+      await repo.editTask(
+        'a',
+        task,
+        TaskDraft(title: 'Книга', note: 'Заметка', listId: id),
+      );
+      await settle();
+      expect(snapshots, hasLength(1));
+      expect(snapshots.single[id], 1);
+      await repo.setCompleted('a', true);
+      await settle();
+      expect(snapshots.last['done'], 1);
+      await repo.setListDeleted(id, true);
+      await settle();
+      expect(snapshots.last['done'], 0);
+      expect(snapshots.last['trash'], 1);
+      expect(snapshots.last.containsKey(id), isFalse);
+    },
+  );
   TaskQuery query(TaskScope scope, {String phrase = ''}) => (
     scope: scope,
     listId: null,

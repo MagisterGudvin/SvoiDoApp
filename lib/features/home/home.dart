@@ -178,36 +178,45 @@ class HomeScreen extends ConsumerWidget {
                   child: LoadView(
                     value: counts,
                     onRetry: () => ref.invalidate(countsProvider(day)),
-                    data: (values) => ListView(
-                      padding: const EdgeInsets.fromLTRB(12, 2, 12, 12),
-                      children: [
-                        for (final (scope, icon, darkColor, lightColor)
-                            in smart)
-                          _OverviewRow(
-                            leading: Icon(
-                              icon,
-                              color: dark ? darkColor : lightColor,
-                            ),
-                            title: scopeName(s, scope),
-                            trailing: _CountPill(values[scope.name] ?? 0),
-                            onTap: () => context.push('/view/${scope.name}'),
+                    data: (values) => Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      child: CustomScrollView(
+                        slivers: [
+                          SliverList.list(
+                            children: [
+                              const SizedBox(height: 2),
+                              for (final (scope, icon, darkColor, lightColor)
+                                  in smart)
+                                _OverviewRow(
+                                  leading: Icon(
+                                    icon,
+                                    color: dark ? darkColor : lightColor,
+                                  ),
+                                  title: scopeName(s, scope),
+                                  trailing: _CountPill(values[scope.name] ?? 0),
+                                  onTap: () =>
+                                      context.push('/view/${scope.name}'),
+                                ),
+                              if ((values['trash'] ?? 0) > 0)
+                                _OverviewRow(
+                                  leading: Icon(
+                                    Icons.delete_outline_rounded,
+                                    color: theme.colorScheme.onSurfaceVariant,
+                                  ),
+                                  title: s.trash,
+                                  trailing: _CountPill(values['trash']!),
+                                  onTap: () => context.push('/view/trash'),
+                                ),
+                              const Padding(
+                                padding: EdgeInsets.fromLTRB(8, 12, 8, 4),
+                                child: Divider(height: 1),
+                              ),
+                            ],
                           ),
-                        if ((values['trash'] ?? 0) > 0)
-                          _OverviewRow(
-                            leading: Icon(
-                              Icons.delete_outline_rounded,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                            title: s.trash,
-                            trailing: _CountPill(values['trash']!),
-                            onTap: () => context.push('/view/trash'),
-                          ),
-                        const Padding(
-                          padding: EdgeInsets.fromLTRB(8, 12, 8, 4),
-                          child: Divider(height: 1),
-                        ),
-                        _PersonalLists(counts: values),
-                      ],
+                          _PersonalLists(counts: values),
+                          const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                        ],
+                      ),
                     ),
                   ),
                 ),
@@ -261,8 +270,7 @@ class _PersonalLists extends ConsumerStatefulWidget {
 class _PersonalListsState extends ConsumerState<_PersonalLists> {
   bool showLists = true;
   bool manageLists = false;
-  List<Widget> personalRows(Iterable<PersonalList> members) {
-    final rows = members.toList();
+  List<Widget> personalRows(List<PersonalList> rows) {
     return [
       for (final (index, item) in rows.indexed)
         personal(item, index, rows.length),
@@ -307,10 +315,11 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
     onLongPress: () => _showEditor(context, group: false, item: item),
   );
 
-  Widget _groupTile(ListGroupItem group, Iterable<PersonalList> members) {
+  Widget _groupTile(ListGroupItem group, List<PersonalList> members) {
     final s = context.words, theme = Theme.of(context);
     return ExpansionTile(
       key: PageStorageKey(group.id),
+      expansionAnimationStyle: SvoiDoDesign.sheetMotion(context),
       tilePadding: const EdgeInsets.symmetric(horizontal: 10),
       childrenPadding: const EdgeInsetsDirectional.only(start: 22),
       shape: const Border(),
@@ -336,73 +345,88 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
   Widget build(BuildContext context) {
     final s = context.words, theme = Theme.of(context);
     final lists = ref.watch(listsProvider), groups = ref.watch(groupsProvider);
+    final items = lists.asData?.value;
+    final folders = groups.asData?.value;
     final hasLists =
-        (lists.asData?.value.isNotEmpty ?? false) ||
-        (groups.asData?.value.isNotEmpty ?? false);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Row(
-          children: [
-            Expanded(
-              child: Semantics(
-                expanded: showLists,
-                child: TextButton(
-                  style: TextButton.styleFrom(
-                    alignment: AlignmentDirectional.centerStart,
-                    foregroundColor: theme.colorScheme.onSurfaceVariant,
-                    padding: const EdgeInsets.symmetric(horizontal: 10),
-                  ),
-                  onPressed: () => setState(() => showLists = !showLists),
-                  child: Row(
-                    children: [
-                      Expanded(child: Text(s.yourLists)),
-                      Icon(
-                        showLists ? Icons.expand_less : Icons.expand_more,
-                        size: 20,
-                      ),
-                    ],
+        (items?.isNotEmpty ?? false) || (folders?.isNotEmpty ?? false);
+    final members = <String?, List<PersonalList>>{};
+    if (showLists && items != null) {
+      for (final item in items) {
+        (members[item.groupId] ??= []).add(item);
+      }
+    }
+    final loose = members[null] ?? const <PersonalList>[];
+    return SliverMainAxisGroup(
+      slivers: [
+        SliverToBoxAdapter(
+          child: Row(
+            children: [
+              Expanded(
+                child: Semantics(
+                  expanded: showLists,
+                  child: TextButton(
+                    style: TextButton.styleFrom(
+                      alignment: AlignmentDirectional.centerStart,
+                      foregroundColor: theme.colorScheme.onSurfaceVariant,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                    ),
+                    onPressed: () => setState(() => showLists = !showLists),
+                    child: Row(
+                      children: [
+                        Expanded(child: Text(s.yourLists)),
+                        Icon(
+                          showLists ? Icons.expand_less : Icons.expand_more,
+                          size: 20,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
-            ),
-            if (hasLists && showLists)
-              IconButton(
-                tooltip: manageLists ? s.finishManagingLists : s.manageLists,
-                onPressed: () => setState(() => manageLists = !manageLists),
-                icon: Icon(
-                  manageLists ? Icons.check_rounded : Icons.edit_outlined,
-                  size: 18,
+              if (hasLists && showLists)
+                IconButton(
+                  tooltip: manageLists ? s.finishManagingLists : s.manageLists,
+                  onPressed: () => setState(() => manageLists = !manageLists),
+                  icon: Icon(
+                    manageLists ? Icons.check_rounded : Icons.edit_outlined,
+                    size: 18,
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
         if (showLists)
-          LoadView(
-            value: lists,
-            onRetry: () => ref.invalidate(listsProvider),
-            data: (items) => LoadView(
-              value: groups,
-              onRetry: () => ref.invalidate(groupsProvider),
-              data: (folders) => Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ...personalRows(items.where((l) => l.groupId == null)),
-                  for (final group in folders)
-                    _groupTile(
-                      group,
-                      items.where((l) => l.groupId == group.id),
-                    ),
-                  if (!hasLists)
-                    ListTile(
-                      leading: const Icon(Icons.dashboard_customize_outlined),
-                      title: Text(s.listTemplates),
-                      onTap: () => _chooseTemplate(context),
-                    ),
-                ],
+          if (items == null || folders == null)
+            SliverToBoxAdapter(
+              child: LoadView(
+                value: lists,
+                onRetry: () => ref.invalidate(listsProvider),
+                data: (_) => LoadView(
+                  value: groups,
+                  onRetry: () => ref.invalidate(groupsProvider),
+                  data: (_) => const SizedBox.shrink(),
+                ),
               ),
+            )
+          else if (!hasLists)
+            SliverToBoxAdapter(
+              child: ListTile(
+                leading: const Icon(Icons.dashboard_customize_outlined),
+                title: Text(s.listTemplates),
+                onTap: () => _chooseTemplate(context),
+              ),
+            )
+          else
+            SliverList.builder(
+              itemCount: loose.length + folders.length,
+              itemBuilder: (context, index) {
+                if (index < loose.length) {
+                  return personal(loose[index], index, loose.length);
+                }
+                final group = folders[index - loose.length];
+                return _groupTile(group, members[group.id] ?? const []);
+              },
             ),
-          ),
       ],
     );
   }

@@ -77,9 +77,11 @@ void main() {
   testWidgets(
     'Cold start shows the brand without onboarding controls or a spinner',
     (tester) async {
+      final db = openTestWorkspace();
       await tester.pumpWidget(
         ProviderScope(
           overrides: [
+            databaseProvider.overrideWithValue(db),
             profileProvider.overrideWith((ref) => const Stream.empty()),
           ],
           child: const SvoiDoApp(),
@@ -88,6 +90,11 @@ void main() {
       expect(find.text('SvoiDo'), findsOneWidget);
       expect(find.text('Get started'), findsNothing);
       expect(find.byType(CircularProgressIndicator), findsNothing);
+      // Appearance starts alongside the pending profile. Dispose its Drift
+      // subscription and flush the query-store cleanup in the test clock.
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      await db.close();
     },
   );
 

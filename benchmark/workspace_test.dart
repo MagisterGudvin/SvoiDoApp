@@ -33,18 +33,28 @@ void main() {
         return (samples[4] / 1000).toStringAsFixed(2);
       }
 
-      Future<String> read(TaskScope scope, int expected) => median((_) async {
+      Future<String> read(
+        TaskScope scope,
+        int expected, {
+        String phrase = 'срочно',
+        String? id,
+      }) => median((_) async {
         final rows = await repo.watchTasks((
           scope: scope,
-          listId: null,
+          listId: id,
           today: '2026-12-13',
-          phrase: 'срочно',
+          phrase: phrase,
           limit: 80,
         )).first;
         expect(rows.length, expected.clamp(0, 80));
       });
       final all = await read(TaskScope.all, n);
       final search = await read(TaskScope.search, n ~/ 10);
+      final list = await read(TaskScope.list, n ~/ 100, id: 'l0');
+      final miss = await read(TaskScope.search, 0, phrase: 'нет такой задачи');
+      final alarms = await median((_) async {
+        expect(await repo.watchReminders().first, isEmpty);
+      });
       final counts = await median((_) async {
         expect((await repo.watchCounts('2026-12-13').first)['all'], n);
       });
@@ -52,7 +62,7 @@ void main() {
         (i) => repo.createTask('a$i', const TaskDraft(title: 'Купить хлеб')),
       );
       stdout.writeln(
-        'BENCH tasks=$n all=$all search=$search counts=$counts create=$add rssMiB=${ProcessInfo.currentRss ~/ 1048576}',
+        'BENCH tasks=$n all=$all search=$search miss=$miss list=$list alarms=$alarms counts=$counts create=$add rssMiB=${ProcessInfo.currentRss ~/ 1048576}',
       );
       await db.close();
     }

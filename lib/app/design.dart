@@ -13,6 +13,17 @@ class SvoiDoDesign {
   static const panelCorner = Radius.circular(22);
   static const motion = Duration(milliseconds: 180);
   static const easing = Curves.easeOutCubic;
+  static const menuDuration = Duration(milliseconds: 150);
+  static const microDuration = Duration(milliseconds: 100);
+  static AnimationStyle menuMotion(BuildContext context) =>
+      MediaQuery.disableAnimationsOf(context)
+      ? AnimationStyle.noAnimation
+      : const AnimationStyle(
+          duration: menuDuration,
+          reverseDuration: microDuration,
+          curve: easing,
+          reverseCurve: Curves.easeInCubic,
+        );
   static AnimationStyle sheetMotion(BuildContext context) =>
       MediaQuery.disableAnimationsOf(context)
       ? AnimationStyle.noAnimation

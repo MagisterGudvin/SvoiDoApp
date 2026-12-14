@@ -10,7 +10,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
   WorkspaceDatabase(super.executor);
 
   @override
-  int get schemaVersion => 9;
+  int get schemaVersion => 10;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -41,6 +41,10 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
         await migrator.createTable(taskSteps);
         await migrator.createIndex(stepsByTask);
       }
+      if (from < 10) {
+        await migrator.createIndex(tasksByOverview);
+        await migrator.createIndex(tasksWithReminder);
+      }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
   );
@@ -66,7 +70,13 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
     required Map<String, Object?> fields,
     required Future<void> Function() write,
   }) => transaction(() async {
-    final identity = await select(localIdentity).getSingle();
+    // Reserve both counters in the same transaction as the entity and journal.
+    final identity = (await update(localIdentity).writeReturning(
+      LocalIdentityCompanion.custom(
+        nextSeq: localIdentity.nextSeq + const Constant(1),
+        logicalClock: localIdentity.logicalClock + const Constant(1),
+      ),
+    )).single;
     // A restore clears only deletes this replica has actually observed.
     if (fields['deleted'] == false) {
       final history =
@@ -85,21 +95,14 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
       };
     }
     await write();
-    final clock = identity.logicalClock + 1;
     await into(syncOperations).insert(
       SyncOperationsCompanion.insert(
         deviceId: identity.deviceId,
-        seq: identity.nextSeq,
-        clock: clock,
+        seq: identity.nextSeq - 1,
+        clock: identity.logicalClock,
         entityType: entityType,
         entityId: entityId,
         fields: jsonEncode(fields),
-      ),
-    );
-    await update(localIdentity).write(
-      LocalIdentityCompanion(
-        nextSeq: Value(identity.nextSeq + 1),
-        logicalClock: Value(clock),
       ),
     );
   });

@@ -12,6 +12,47 @@ import 'package:svoido/features/tasks/task.dart';
 
 void main() {
   testWidgets(
+    'Loading a second page preserves scroll position and keeps rows lazy',
+    (t) async {
+      final db = WorkspaceDatabase(
+        DatabaseConnection(
+          NativeDatabase.memory(setup: configureSqlite),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      await db.createLocalProfile();
+      await db.customStatement(
+        '''WITH RECURSIVE seq(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM seq WHERE i<120)
+    INSERT INTO tasks(id,title,created_at) SELECT 't'||i,'Row '||i,i FROM seq''',
+      );
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const SvoiDoApp(),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.text('Tasks'));
+      await t.pumpAndSettle();
+      final scroll = find.byType(Scrollable).first;
+      await t.scrollUntilVisible(find.text('More'), 500, scrollable: scroll);
+      await t.pumpAndSettle();
+      final position = t.state<ScrollableState>(scroll).position;
+      final before = position.pixels;
+      expect(before, greaterThan(1000));
+      await t.tap(find.text('More'));
+      await t.pumpAndSettle();
+      expect(position.pixels, closeTo(before, 1));
+      expect(find.byType(Dismissible).evaluate().length, lessThan(40));
+      await t.scrollUntilVisible(find.text('Row 1'), 500, scrollable: scroll);
+      await t.pumpAndSettle();
+      expect(find.text('Row 1'), findsOneWidget);
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump();
+      await db.close();
+    },
+  );
+  testWidgets(
     'Swipe tasks both ways, undo deletion and reopen a completed task',
     (tester) async {
       final db = WorkspaceDatabase(
