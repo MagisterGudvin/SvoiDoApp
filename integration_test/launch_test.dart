@@ -159,7 +159,10 @@ void main() {
       await tester.pumpAndSettle();
       await waitFor(find.byTooltip('Add a task'));
       await waitFor(find.byTooltip('Remove importance'));
-      final rows = find.ancestor(of: task, matching: find.byType(Dismissible));
+      final rows = find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.ancestor(of: task, matching: find.byType(Dismissible)),
+      );
       await waitFor(rows);
       final row = rows.first;
       await tester.drag(row, Offset(tester.getSize(row).width * .75, 0));
@@ -171,7 +174,7 @@ void main() {
       expect(find.text('Android smoke task'), findsAtLeastNWidgets(1));
       expect(find.byTooltip('Reopen'), findsAtLeastNWidgets(1));
       await tester.drag(row, Offset(-tester.getSize(row).width * .75, 0));
-      await tester.pumpAndSettle();
+      // Waiting for all frames would also wait out the undo countdown.
       await waitFor(find.text('Task deleted'));
       await tap(find.text('Undo'));
       await waitFor(find.text('Android smoke task'));

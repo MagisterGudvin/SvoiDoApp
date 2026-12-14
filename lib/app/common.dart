@@ -122,7 +122,9 @@ Future<void> showTaskUndo(
       persist: false,
       duration: duration,
       onVisible: () {
-        visibleAt.value ??= WidgetsBinding.instance.currentFrameTimeStamp;
+        WidgetsBinding.instance.addPostFrameCallback((time) {
+          visibleAt.value ??= time;
+        });
       },
       content: Builder(
         builder: (context) {
@@ -202,7 +204,13 @@ Future<void> showTaskUndo(
         },
       ),
     ),
-    snackBarAnimationStyle: SvoiDoDesign.menuMotion(messenger.context),
+    // A zero-duration transition advances the queue synchronously before
+    // ScaffoldMessenger clears the previous timer. Keep the controller stable
+    // and let Flutter shorten transitions automatically under reduced motion.
+    snackBarAnimationStyle: const AnimationStyle(
+      duration: SvoiDoDesign.menuDuration,
+      reverseDuration: SvoiDoDesign.microDuration,
+    ),
   );
 }
 

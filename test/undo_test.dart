@@ -142,6 +142,45 @@ void main() {
     await reopened.close();
   });
   testWidgets(
+    'Reduced motion expires the first action and keeps the next usable',
+    (t) async {
+      final messenger = GlobalKey<ScaffoldMessengerState>();
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        channel,
+        (call) async => call.arguments,
+      );
+      t.binding.platformDispatcher.accessibilityFeaturesTestValue =
+          const FakeAccessibilityFeatures(disableAnimations: true);
+      addTearDown(
+        t.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
+      );
+      await t.pumpWidget(
+        MaterialApp(scaffoldMessengerKey: messenger, home: const Scaffold()),
+      );
+      final restored = <String>[];
+      for (final id in ['A', 'B']) {
+        await showTaskUndo(
+          messenger.currentState!,
+          id,
+          'Undo',
+          'Error',
+          () async {
+            restored.add(id);
+          },
+        );
+        await t.pumpAndSettle();
+      }
+      expect(find.text('A'), findsOneWidget);
+      await t.pump(const Duration(seconds: 5));
+      await t.pumpAndSettle();
+      expect(find.text('B'), findsOneWidget);
+      await t.tap(find.text('Undo'));
+      await t.pumpAndSettle();
+      expect(restored, ['B']);
+      expect(find.byType(SnackBar), findsNothing);
+    },
+  );
+  testWidgets(
     'Queued actions get independent Android timeouts and do not rebuild the page',
     (t) async {
       final messenger = GlobalKey<ScaffoldMessengerState>();
