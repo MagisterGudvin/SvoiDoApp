@@ -1,7 +1,7 @@
 name: svoido
 description: Личный менеджер задач с автономным хранением.
 publish_to: none
-version: 0.13.4+24
+version: 0.13.5+25
 
 environment:
   sdk: ">=3.14.0 <4.0.0"
