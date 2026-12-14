@@ -1,27 +1,71 @@
-name: Attach verified Android beta to draft
-on: workflow_dispatch
+name: Build Android beta for draft
+on:
+  workflow_dispatch:
+    inputs:
+      draft_id:
+        required: true
+        type: string
 permissions:
-  actions: read
   contents: write
 jobs:
   attach:
     if: github.ref == 'refs/heads/main' && github.repository == 'MagisterGudvin/SvoiDoApp'
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 40
+    env:
+      YANDEX_CLIENT_ID: ${{ vars.YANDEX_CLIENT_ID }}
+      DRAFT_ID: ${{ inputs.draft_id }}
     steps:
-      - name: Check draft and copy the exact QA build without rebuilding or publishing
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+      - name: Build optimized APK with a disposable beta certificate
         run: |
           set -euo pipefail
-          gh api "repos/$GH_REPO/releases/480955792" | jq -e '
-            .draft and .prerelease and .tag_name == "v0.13.2-beta.22" and
-            .target_commitish == "3a700fd266f731a06a9f59ec3a4c061358e88151" and (.assets | length == 0)'
-          gh run download 49172203558 --name svoido-debug
-          echo 'af4a3671e92f4455188166f3d631270f99a33009010f49bead736fead3215d73  app-debug.apk' | sha256sum --check
-          apk=SvoiDo-0.13.2-22-debug.apk
-          mv app-debug.apk "$apk"
+          [[ -n "$YANDEX_CLIENT_ID" ]]
+          flutter pub get --enforce-lockfile
+          flutter gen-l10n
+          dart run build_runner build
+          flutter build apk --release --no-pub
+          git diff --exit-code -- pubspec.lock lib
+          test -s build/app/outputs/mapping/release/mapping.txt
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          apk="$RUNNER_TEMP/beta.apk"
+          export BETA_PASS=$(openssl rand -hex 24)
+          trap 'rm -f "$RUNNER_TEMP/beta.p12"' EXIT
+          keytool -genkeypair -keystore "$RUNNER_TEMP/beta.p12" -storetype PKCS12 \
+            -storepass:env BETA_PASS -keyalg RSA -keysize 3072 \
+            -alias beta -dname "CN=SvoiDo Test Beta" -validity 3650
+          "$tools/apksigner" sign --ks "$RUNNER_TEMP/beta.p12" --ks-pass env:BETA_PASS \
+            --out "$apk" build/app/outputs/flutter-apk/app-release.apk
+          scripts/verify_apk.sh "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
+      - name: Attach only to a matching empty draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          [[ "$DRAFT_ID" =~ ^[0-9]+$ ]]
+          version=$(awk '/^version:/ {print $2}' pubspec.yaml)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]]
+          tag="v${version%+*}-beta.${version#*+}"
+          name="SvoiDo-${version%+*}-${version#*+}-beta.apk"
+          path="repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID"
+          gh api "$path" | jq -e --arg tag "$tag" --arg sha "$GITHUB_SHA" '
+            .draft and .prerelease and .tag_name == $tag and
+            .target_commitish == $sha and (.assets | length == 0)'
+          apk="$RUNNER_TEMP/beta.apk"
+          digest="sha256:$(sha256sum "$apk" | cut -d' ' -f1)"
           gh api --method POST -H 'Content-Type: application/vnd.android.package-archive' \
-            "https://uploads.github.com/repos/$GH_REPO/releases/480955792/assets?name=$apk" \
-            --input "$apk" --jq '[.name, .size, .digest]'
+            "https://uploads.github.com/$path/assets?name=$name" --input "$apk" |
+            jq -e --arg digest "$digest" '.state == "uploaded" and .digest == $digest'
