@@ -10,6 +10,41 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String greet(String name) {
+    return 'Привет, $name!';
+  }
+
+  @override
+  String get navLists => 'Списки';
+
+  @override
+  String get navPlan => 'План';
+
+  @override
+  String get editTask => 'Редактировать задачу';
+
+  @override
+  String get reminderTime => 'Время';
+
+  @override
+  String undoClock(int seconds) {
+    return 'Отменить можно ещё $seconds сек.';
+  }
+
+  @override
+  String listTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count задачи',
+      many: '$count задач',
+      few: '$count задачи',
+      one: '$count задача',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get msTitle => 'Перенос из Microsoft To Do';
 
   @override

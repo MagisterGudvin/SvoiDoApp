@@ -8,8 +8,8 @@ import 'package:svoido/features/tasks/task.dart';
 import 'package:uuid/uuid.dart';
 
 Color importanceColor(ThemeData theme) => theme.brightness == Brightness.dark
-    ? const Color(0xfff39bd7)
-    : const Color(0xff9d286b);
+    ? const Color(0xffffc848)
+    : const Color(0xff986000);
 
 Future<String?> pickDueDay(BuildContext context, String? current) async {
   final s = context.words, now = DateTime.now();

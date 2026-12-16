@@ -127,7 +127,7 @@ void main() {
       }
 
       await tap(find.byTooltip('Profile menu'));
-      await tap(find.text('Settings'));
+      await tap(find.text('Settings').last);
       await tap(find.text('Import and export'));
       for (final action in ['Cancel', 'Add records']) {
         await tap(find.text('Import from Microsoft To Do'));

@@ -82,14 +82,14 @@ void main() {
     await tap(find.text('Connect Yandex ID'));
     expect(find.textContaining('Could not reach'), findsOneWidget);
     await tap(find.text('Connect Yandex ID'));
-    expect(find.text('Новое имя 🌙'), findsOneWidget);
+    expect(find.text('Hello, Новое имя 🌙!'), findsOneWidget);
     await tap(find.byTooltip('Profile menu'));
     await tap(find.text('Yandex Disk'));
     await tap(find.byTooltip('Refresh name and photo'));
     expect(find.text('Connect Yandex ID'), findsOneWidget);
     await tap(find.byType(BackButton));
     expect(find.text('Local profile'), findsOneWidget);
-    expect(find.text('Новое имя 🌙'), findsNothing);
+    expect(find.text('Hello, Новое имя 🌙!'), findsNothing);
     await t.pumpWidget(const SizedBox.shrink());
     await t.pump();
     await db.close();
@@ -154,7 +154,7 @@ void main() {
         expect(find.text('Sign-in cancelled'), findsOneWidget);
         await tap(find.text('Continue on this device'));
       } else {
-        expect(find.text('Ariadna'), findsOneWidget);
+        expect(find.text('Hello, Ariadna!'), findsOneWidget);
         expect(photos, 1);
         expect(find.text('A'), findsOneWidget);
         await tap(find.byTooltip('Profile menu'));
@@ -162,7 +162,7 @@ void main() {
         await tap(find.text('Sign out on this device'));
         await tap(find.byType(BackButton));
       }
-      expect(find.text('Ariadna'), findsNothing);
+      expect(find.text('Hello, Ariadna!'), findsNothing);
       expect(find.text('Local profile'), findsOneWidget);
       expect(await db.select(db.diskLink).get(), isEmpty);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -334,7 +334,7 @@ void main() {
       expect((await db.select(db.tasks).getSingle()).title, 'Local task');
       await tap(find.byType(BackButton));
       await tap(find.byTooltip('Profile menu'));
-      await tap(find.text('Settings'));
+      await tap(find.text('Settings').last);
       await tap(find.text('Pre-sync backup'));
       expect(find.textContaining('Tasks — 1, steps — 0'), findsOneWidget);
       await tap(find.text('Cancel'));

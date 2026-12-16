@@ -1,0 +1,200 @@
+import 'dart:io';
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart';
+import 'package:flutter/services.dart';
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:svoido/app/app.dart';
+import 'package:svoido/app/providers.dart';
+import 'package:svoido/core/storage/database.dart';
+import 'package:svoido/core/storage/open.dart';
+import 'package:svoido/features/tasks/local_tasks.dart';
+import 'package:svoido/features/tasks/task.dart';
+import 'package:svoido/features/profile/local_profiles.dart';
+import 'package:svoido/features/profile/profile.dart';
+
+void main() {
+  for (final theme in [DisplayTheme.dark, DisplayTheme.light]) {
+    testWidgets('capture ${theme.name}', (t) async {
+      await t.runAsync(() async {
+        for (final font in ['Roboto', 'MaterialIcons']) {
+          final loader = FontLoader(font);
+          for (final file
+              in font == 'Roboto'
+                  ? [
+                      'Roboto-Regular.ttf',
+                      'Roboto-Medium.ttf',
+                      'Roboto-Bold.ttf',
+                    ]
+                  : ['MaterialIcons-Regular.otf']) {
+            loader.addFont(
+              File(
+                '${Platform.environment['FLUTTER_ROOT']}/bin/cache/artifacts/material_fonts/$file',
+              ).readAsBytes().then((b) => ByteData.sublistView(b)),
+            );
+          }
+          await loader.load();
+        }
+      });
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        const MethodChannel('app.svoido.android/accessibility'),
+        (call) async => 5000,
+      );
+      t.view.physicalSize = const Size(390, 790);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final db = WorkspaceDatabase(
+        DatabaseConnection(
+          NativeDatabase.memory(setup: configureSqlite),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      const day = '2030-01-20';
+      t.platformDispatcher.localesTestValue = const [Locale('ru')];
+      addTearDown(t.platformDispatcher.clearLocalesTestValue);
+      final root = GlobalKey();
+      await t.pumpWidget(
+        RepaintBoundary(
+          key: root,
+          child: ProviderScope(
+            overrides: [
+              databaseProvider.overrideWithValue(db),
+              todayProvider.overrideWith((_) => Stream.value(day)),
+            ],
+            child: const SvoiDoApp(),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      Future<void> capture(String page) async {
+        await t.runAsync(() async {
+          final img =
+              await (root.currentContext!.findRenderObject()
+                      as RenderRepaintBoundary)
+                  .toImage(pixelRatio: 1);
+          final data = await img.toByteData(format: ui.ImageByteFormat.png);
+          await File('docs/previews/modern-$page-${theme.name}.png')
+              .writeAsBytes(data!.buffer.asUint8List());
+          img.dispose();
+        });
+      }
+
+      Future<void> tap(Finder f) async {
+        await t.tap(f);
+        await t.pumpAndSettle();
+      }
+
+      if (theme == DisplayTheme.dark) {
+        await capture('welcome');
+        await tap(find.text('Начать'));
+        await capture('profile');
+        await tap(find.text('Продолжить на устройстве'));
+        await capture('empty');
+      } else {
+        await db.createLocalProfile();
+      }
+      await LocalProfiles(db).setLanguage(AppLanguage.ru);
+      await LocalProfiles(db).setTheme(theme);
+      final repo = LocalTasks(db);
+      await LocalProfiles(db).rename('Алексей');
+
+      final home = await repo.createList(
+        'Дом',
+        'icon:home:1',
+        null,
+        initialTasks: ['Купить молоко', 'Позвонить родителям'],
+      );
+      final work = await repo.createList('Работа', 'icon:work:0', null);
+      await repo.createList(
+        'Личные проекты',
+        'icon:rocket:2',
+        null,
+        initialTasks: ['Составить план'],
+      );
+      await repo.createList('Здоровье', 'icon:health:4', null);
+      await repo.createList('Обучение', 'icon:books:3', null);
+      for (final name in [
+        'Обновить документацию',
+        'Подготовить релиз',
+        'Исправить баги',
+        'Доработать дизайн',
+        'Купить билеты',
+      ]) {
+        await repo.createTask(
+          name,
+          TaskDraft(
+            title: name,
+            listId: work,
+            important: name == 'Доработать дизайн',
+            dueDay: name == 'Исправить баги' ? day : null,
+          ),
+        );
+      }
+      for (final name in [
+        'Тренировка',
+        'Проверить почту',
+        'Подготовить презентацию',
+        'Завершить сборку SvoiDo',
+      ]) {
+        await repo.createTask(
+          name,
+          TaskDraft(
+            title: name,
+            myDay: day,
+            reminder: name.startsWith('Завершить') ? '${day}T16:00' : null,
+            listId: name == 'Тренировка' ? home : work,
+            dueDay: name.startsWith('Завершить') ? day : null,
+            note: 'Проверить финальные исправления, протестировать на устройстве и подготовить релиз.',
+          ),
+        );
+      }
+      await repo.setCompleted('Проверить почту', true);
+      await t.pumpAndSettle();
+      await tap(find.byIcon(Icons.expand_more).first);
+      await capture('day');
+      await tap(find.text('Завершить сборку SvoiDo'));
+      await capture('edit');
+      await tap(find.byType(BackButton));
+      await tap(find.byKey(const ValueKey('tab-3')));
+      await capture('settings');
+      await tap(find.byKey(const ValueKey('tab-2')));
+      await capture('plan');
+      await tap(find.byKey(const ValueKey('tab-1')));
+      await capture('lists');
+      await tap(find.text('Создать список'));
+      await capture('create');
+      await tap(find.text('Отмена'));
+      await tap(find.text('Работа'));
+      await t.drag(find.text('Купить билеты'), const Offset(-290, 0));
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(milliseconds: 110));
+      }
+      await t.pump(const Duration(milliseconds: 1200));
+      expect(find.text('Отменить'), findsOneWidget);
+      expect(find.text('Отменить можно ещё 4 сек.'), findsOneWidget);
+      await capture('list');
+      await tap(find.text('Отменить'));
+      expect(find.text('Купить билеты'), findsOneWidget);
+      await tap(find.byType(BackButton));
+      await tap(find.byKey(const ValueKey('tab-0')));
+      await t.drag(find.text('Тренировка'), const Offset(-290, 0));
+      for (var i = 0; i < 6; i++) {
+        await t.pump(const Duration(milliseconds: 110));
+      }
+      expect(find.text('Отменить'), findsOneWidget);
+      expect(
+        t.getBottomLeft(find.byType(SnackBar)).dy,
+        lessThanOrEqualTo(t.getTopLeft(find.byTooltip('Добавить задачу')).dy),
+      );
+      await tap(find.text('Отменить'));
+      expect(find.text('Тренировка'), findsOneWidget);
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump();
+      await db.close();
+    });
+  }
+}

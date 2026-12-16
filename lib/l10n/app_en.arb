@@ -1,4 +1,32 @@
 {
+  "greet": "Hello, {name}!",
+  "navLists": "Lists",
+  "navPlan": "Plan",
+  "editTask": "Edit task",
+  "reminderTime": "Time",
+  "undoClock": "Undo for {seconds}s",
+  "listTotal": "{count, plural, one{{count} task} other{{count} tasks}}",
+  "@greet": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "@listTotal": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "@undoClock": {
+    "placeholders": {
+      "seconds": {
+        "type": "int"
+      }
+    }
+  },
   "msTitle": "Import from Microsoft To Do",
   "msHelp": "Choose JSON from export-todo.ps1. You can select lists before importing.",
   "msChoose": "Choose lists",

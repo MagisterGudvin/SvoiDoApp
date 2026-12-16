@@ -1,3 +1,4 @@
+import 'package:svoido/features/home/navigation.dart';
 import 'package:svoido/features/profile/yandex_screen.dart';
 import 'package:svoido/app/reading.dart';
 import 'package:svoido/features/tasks/reminder_host.dart';
@@ -36,7 +37,17 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
       return null;
     },
     routes: [
-      GoRoute(path: '/', builder: (_, _) => const HomeScreen()),
+      GoRoute(
+        path: '/',
+        builder: (_, _) => const WorkspaceTabs(
+          pages: [
+            _StyledTasks(TaskScope.day, dashboard: true),
+            HomeScreen(),
+            _StyledTasks(TaskScope.planned),
+            SettingsScreen(),
+          ],
+        ),
+      ),
       GoRoute(
         path: '/welcome',
         builder: (_, _) => const WelcomeScreen(),
@@ -101,8 +112,13 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
 });
 
 class _StyledTasks extends ConsumerWidget {
-  const _StyledTasks(this.scope, {this.listId, this.compose = false});
-  final bool compose;
+  const _StyledTasks(
+    this.scope, {
+    this.listId,
+    this.compose = false,
+    this.dashboard = false,
+  });
+  final bool compose, dashboard;
   final TaskScope scope;
   final String? listId;
   @override
@@ -114,10 +130,17 @@ class _StyledTasks extends ConsumerWidget {
         ?.value
         .forLight(Theme.of(context).brightness == Brightness.light);
     final app = Theme.of(context);
+    final global = ref
+        .watch(appearanceProvider(null))
+        .asData
+        ?.value
+        .forLight(app.brightness == Brightness.light);
     final amoled =
         ref.watch(profileProvider).asData?.value?.theme == DisplayTheme.amoled;
     return Theme(
-      data: style == null
+      data:
+          style == null ||
+              (global?.accent == style.accent && global?.rgb == style.rgb)
           ? app
           : SvoiDoDesign.theme(
               app.brightness,
@@ -128,6 +151,7 @@ class _StyledTasks extends ConsumerWidget {
       child: TaskListScreen(
         cardOpacity: style?.opacity ?? const AppearanceStyle().opacity,
         compose: compose,
+        dashboard: dashboard,
         scope: scope,
         listId: listId,
         key: ValueKey(id),

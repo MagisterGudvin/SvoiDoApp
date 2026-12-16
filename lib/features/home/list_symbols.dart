@@ -239,6 +239,9 @@ Color _colour(BuildContext context, int tone) {
       : SvoiDoDesign.lightAccents)[tone];
 }
 
+Color symbolColor(BuildContext context, String symbol) =>
+    _colour(context, _tone(symbol));
+
 class ListSymbol extends StatelessWidget {
   const ListSymbol(this.symbol, {this.size = 23, super.key});
   final String symbol;
@@ -264,8 +267,8 @@ class ListSymbol extends StatelessWidget {
         .firstOrNull
         ?.glyph;
     return Icon(
-      glyph ?? Icons.list_alt_rounded,
-      color: _colour(context, _tone(symbol)),
+      glyph ?? Icons.folder_outlined,
+      color: symbolColor(context, symbol),
       size: size,
     );
   }

@@ -1,4 +1,11 @@
 {
+  "greet": "Привет, {name}!",
+  "navLists": "Списки",
+  "navPlan": "План",
+  "editTask": "Редактировать задачу",
+  "reminderTime": "Время",
+  "undoClock": "Отменить можно ещё {seconds} сек.",
+  "listTotal": "{count, plural, one{{count} задача} few{{count} задачи} many{{count} задач} other{{count} задачи}}",
   "msTitle": "Перенос из Microsoft To Do",
   "msHelp": "Выберите JSON из скрипта export-todo.ps1. Списки можно выбрать до переноса.",
   "msChoose": "Выберите списки",

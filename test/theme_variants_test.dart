@@ -78,7 +78,7 @@ void main() {
       }
 
       await tap(find.byTooltip('Profile menu'));
-      await tap(find.text('Settings'));
+      await tap(find.text('Settings').last);
       await tap(find.text('Appearance'));
       await tap(find.text('System default'));
       await tap(find.text('Separate styles'));

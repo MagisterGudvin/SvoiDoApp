@@ -63,6 +63,11 @@ Future<String?> pickReminder(BuildContext context, String? current) async {
     if (time == null || !context.mounted) return null;
     when = DateTime(date.year, date.month, date.day, time.hour, time.minute);
   }
+  return validateReminder(context, when);
+}
+
+Future<String?> validateReminder(BuildContext context, DateTime when) async {
+  final s = context.words;
   if (!DateTime(
     when.year,
     when.month,

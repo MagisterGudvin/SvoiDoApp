@@ -41,7 +41,7 @@ class TaskCardSurface extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Material(
-      color: colors.surface.withValues(alpha: opacity / 100),
+      color: colors.surfaceContainer.withValues(alpha: opacity / 100),
       shape: RoundedRectangleBorder(
         borderRadius:
             borderRadius ?? const BorderRadius.all(SvoiDoDesign.cardCorner),
@@ -86,7 +86,7 @@ class Wallpaper extends ConsumerWidget {
     final placeholder = ColoredBox(
       color: Theme.of(context).scaffoldBackgroundColor,
     );
-    Widget background = loading ? placeholder : fallback;
+    Widget background = loading || style.motif == 5 ? placeholder : fallback;
     if (wall.kind == WallKind.gradient || wall.kind == WallKind.solid) {
       final a = wall.angle * math.pi / 180;
       final axis = Alignment(math.cos(a), math.sin(a));

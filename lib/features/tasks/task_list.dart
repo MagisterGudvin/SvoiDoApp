@@ -1,5 +1,6 @@
-import 'package:svoido/app/reading.dart';
 import 'package:svoido/features/home/list_symbols.dart';
+import 'package:svoido/app/reading.dart';
+import 'package:svoido/features/home/home.dart';
 import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -23,10 +24,11 @@ class TaskListScreen extends ConsumerStatefulWidget {
     required this.cardOpacity,
     this.listId,
     this.compose = false,
+    this.dashboard = false,
     super.key,
   });
   final int cardOpacity;
-  final bool compose;
+  final bool compose, dashboard;
   final TaskScope scope;
   final String? listId;
 
@@ -121,8 +123,6 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     }
   }
 
-  String sentenceCase(String text) => text[0].toUpperCase() + text.substring(1);
-
   @override
   void initState() {
     super.initState();
@@ -156,7 +156,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
       ),
     );
     final lists = ref.watch(_listsByIdProvider);
-    final symbol = lists[widget.listId]?.symbol ?? '';
+    final dashboard = widget.dashboard && !selecting && !suggesting;
     final name = scope == TaskScope.list
         ? lists[widget.listId]?.name ?? s.list
         : scopeName(s, scope);
@@ -183,16 +183,23 @@ class _ViewState extends ConsumerState<TaskListScreen> {
       }
     }
     final theme = Theme.of(context);
+    final active = TickerMode.valuesOf(context).enabled;
     return PopScope(
-      canPop: !selecting && !suggesting,
+      canPop: !active || (!selecting && !suggesting),
       onPopInvokedWithResult: (p, _) {
-        if (!p) leaveMode();
+        if (!p && active) leaveMode();
       },
       child: DayBackdrop(
         listId: appearanceId,
         child: Scaffold(
           backgroundColor: Colors.transparent,
           appBar: AppBar(
+            toolbarHeight: dashboard
+                ? (MediaQuery.textScalerOf(context).scale(16) * 2.6 + 16).clamp(
+                    64,
+                    128,
+                  )
+                : null,
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,
@@ -203,8 +210,27 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                     icon: const Icon(Icons.close),
                   )
                 : null,
-            title: selecting
+            title: dashboard
+                ? const AccountHeader()
+                : selecting
                 ? Text('${s.selectedLabel} · ${selected.length}')
+                : scope == TaskScope.list
+                ? Row(
+                    children: [
+                      if (lists[widget.listId]?.symbol case final symbol?
+                          when symbol.isNotEmpty) ...[
+                        ListSymbol(symbol),
+                        const SizedBox(width: 8),
+                      ],
+                      Expanded(
+                        child: Text(
+                          name,
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  )
                 : null,
             actions: [
               if (selecting)
@@ -303,7 +329,29 @@ class _ViewState extends ConsumerState<TaskListScreen> {
               ],
             ],
           ),
-          floatingActionButton: canCreate && !selecting && !suggesting
+          bottomNavigationBar: dashboard
+              ? SafeArea(
+                  top: false,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    child: Tooltip(
+                      message: s.addTask,
+                      child: FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          alignment: AlignmentDirectional.centerStart,
+                          backgroundColor: theme.colorScheme.primaryContainer,
+                          foregroundColor: theme.colorScheme.onPrimaryContainer,
+                        ),
+                        onPressed: openComposer,
+                        icon: const Icon(Icons.add_rounded, size: 26),
+                        label: Text('${s.addTask}…'),
+                      ),
+                    ),
+                  ),
+                )
+              : null,
+          floatingActionButton:
+              !dashboard && canCreate && !selecting && !suggesting
               ? FloatingActionButton(
                   tooltip: s.addTask,
                   onPressed: openComposer,
@@ -315,39 +363,39 @@ class _ViewState extends ConsumerState<TaskListScreen> {
             child: CustomScrollView(
               slivers: [
                 SliverPadding(
-                  padding: const EdgeInsets.fromLTRB(20, 2, 20, 20),
+                  padding: EdgeInsets.fromLTRB(
+                    20,
+                    12,
+                    20,
+                    scope == TaskScope.list ? 0 : 24,
+                  ),
                   sliver: SliverList.list(
                     children: [
-                      Row(
-                        children: [
-                          if (symbol.isNotEmpty) ...[
-                            ListSymbol(symbol, size: 30),
-                            const SizedBox(width: 10),
-                          ],
-                          Expanded(
-                            child: Semantics(
-                              header: true,
-                              child: Text(
-                                suggesting ? s.suggestions : name,
-                                style: theme.textTheme.headlineLarge?.copyWith(
-                                  fontWeight: FontWeight.w700,
-                                  letterSpacing: -.8,
-                                  color: Color.lerp(
-                                    theme.colorScheme.onSurface,
-                                    theme.colorScheme.primary,
-                                    .4,
-                                  ),
+                      if (scope != TaskScope.list)
+                        Semantics(
+                          header: true,
+                          child: Text(
+                            suggesting ? s.suggestions : name,
+                            style: SvoiDoDesign.screenTitle,
+                          ),
+                        ),
+                      if (scope == TaskScope.day && !suggesting)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.calendar_today_outlined,
+                                size: 16,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '${s.today}, ${s.dayHeadingDate(DateTime.parse(today))}',
+                                  style: theme.textTheme.bodyMedium,
                                 ),
                               ),
-                            ),
-                          ),
-                        ],
-                      ),
-                      if (scope == TaskScope.day)
-                        Text(
-                          sentenceCase(s.dayHeadingDate(DateTime.parse(today))),
-                          style: theme.textTheme.bodyLarge?.copyWith(
-                            color: theme.colorScheme.onSurfaceVariant,
+                            ],
                           ),
                         ),
                       if (scope == TaskScope.search)
@@ -585,7 +633,6 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     String today, {
     bool more = false,
   }) {
-    const radius = SvoiDoDesign.cardCorner;
     return SliverPadding(
       padding: const EdgeInsets.symmetric(horizontal: SvoiDoDesign.gutter),
       sliver: SliverList.builder(
@@ -638,35 +685,34 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                 ? null
                 : lists[item.draft.listId]?.name ?? context.words.inbox,
           );
-          return TaskCardSurface(
+          return Padding(
             key: ValueKey(item.id),
-            opacity: widget.cardOpacity,
-            borderRadius: BorderRadius.vertical(
-              top: first ? radius : Radius.zero,
-              bottom: last ? radius : Radius.zero,
+            padding: const EdgeInsets.only(bottom: 8),
+            child: TaskCardSurface(
+              opacity: widget.cardOpacity,
+              child: item.deleted || selecting || suggesting
+                  ? row
+                  : Dismissible(
+                      key: ValueKey(item.id),
+                      movementDuration: MediaQuery.disableAnimationsOf(context)
+                          ? Duration.zero
+                          : SvoiDoDesign.motion,
+                      background: _SwipeHint(
+                        icon: item.completed ? Icons.undo : Icons.check,
+                        label: item.completed
+                            ? context.words.reopen
+                            : context.words.finish,
+                        delete: false,
+                      ),
+                      secondaryBackground: _SwipeHint(
+                        icon: Icons.delete_outline,
+                        label: context.words.remove,
+                        delete: true,
+                      ),
+                      confirmDismiss: (direction) => swipe(item, direction),
+                      child: row,
+                    ),
             ),
-            child: item.deleted || selecting || suggesting
-                ? row
-                : Dismissible(
-                    key: ValueKey(item.id),
-                    movementDuration: MediaQuery.disableAnimationsOf(context)
-                        ? Duration.zero
-                        : SvoiDoDesign.motion,
-                    background: _SwipeHint(
-                      icon: item.completed ? Icons.undo : Icons.check,
-                      label: item.completed
-                          ? context.words.reopen
-                          : context.words.finish,
-                      delete: false,
-                    ),
-                    secondaryBackground: _SwipeHint(
-                      icon: Icons.delete_outline,
-                      label: context.words.remove,
-                      delete: true,
-                    ),
-                    confirmDismiss: (direction) => swipe(item, direction),
-                    child: row,
-                  ),
           );
         },
       ),
@@ -719,8 +765,8 @@ class _TaskRow extends ConsumerWidget {
           : () => context.push('/task/${item.id}'),
       child: Padding(
         padding: EdgeInsets.symmetric(
-          horizontal: 3,
-          vertical: 3.0 + 3 * ReadingLayout.spacingOf(context),
+          horizontal: 4,
+          vertical: 4.0 + 3 * ReadingLayout.spacingOf(context),
         ),
         child: Row(
           children: [
@@ -740,8 +786,8 @@ class _TaskRow extends ConsumerWidget {
                   tooltip: item.completed ? s.reopen : s.finish,
                   icon: Icon(
                     item.completed
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked,
+                        ? Icons.check_box_rounded
+                        : Icons.check_box_outline_blank_rounded,
                     color: item.completed ? theme.colorScheme.primary : ink,
                   ),
                   onPressed: () => saveAction(
@@ -753,7 +799,7 @@ class _TaskRow extends ConsumerWidget {
             Expanded(
               child: Padding(
                 padding: EdgeInsets.symmetric(
-                  vertical: 7.0 + 3 * ReadingLayout.spacingOf(context),
+                  vertical: 8.0 + 3 * ReadingLayout.spacingOf(context),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -762,7 +808,9 @@ class _TaskRow extends ConsumerWidget {
                       draft.title,
                       maxLines: 3,
                       overflow: TextOverflow.ellipsis,
-                      style: theme.textTheme.titleSmall?.copyWith(
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w500,
+                        letterSpacing: -.2,
                         color: item.completed
                             ? ink
                             : theme.colorScheme.onSurface,
@@ -791,7 +839,11 @@ class _TaskRow extends ConsumerWidget {
                             if (draft.reminder case final time?)
                               metadata(
                                 Icons.notifications_none,
-                                reminderLabel(context, time),
+                                time.startsWith(today)
+                                    ? TimeOfDay.fromDateTime(
+                                        DateTime.parse(time),
+                                      ).format(context)
+                                    : reminderLabel(context, time),
                               ),
                             if (draft.recurrence case final rule?)
                               metadata(

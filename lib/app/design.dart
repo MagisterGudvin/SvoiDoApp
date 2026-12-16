@@ -9,10 +9,27 @@ extension SvoiDoStrings on BuildContext {
 
 class SvoiDoDesign {
   static const tapSize = 48.0;
-  static const gutter = 12.0;
-  static const controlRadius = BorderRadius.all(Radius.circular(14));
+  static const gutter = 16.0;
+  static const tileRadius = BorderRadius.all(Radius.circular(12));
+  static const smallRadius = BorderRadius.all(Radius.circular(8));
+  static const screenTitle = TextStyle(
+    fontSize: 30,
+    fontWeight: FontWeight.w700,
+    letterSpacing: -.8,
+    height: 1.16,
+  );
+  static const sectionTitle = TextStyle(
+    fontFamily: 'Roboto',
+    fontSize: 20,
+    fontWeight: FontWeight.w600,
+    letterSpacing: -.4,
+  );
+  static const lightCanvas = Color(0xfff3f5fc);
+  static const darkCanvas = Color(0xff171c26);
+
+  static const controlRadius = BorderRadius.all(Radius.circular(16));
   static const cardCorner = Radius.circular(16);
-  static const panelCorner = Radius.circular(22);
+  static const panelCorner = Radius.circular(20);
   static const motion = Duration(milliseconds: 180);
   static const easing = Curves.easeOutCubic;
   static const menuDuration = Duration(milliseconds: 150);
@@ -33,7 +50,7 @@ class SvoiDoDesign {
 
   static const accents = [
     Color(0xffb5a3ff),
-    Color(0xff65aaff),
+    Color(0xff6698ff),
     Color(0xff79d9af),
     Color(0xffffcd6c),
     Color(0xffffa68c),
@@ -41,7 +58,7 @@ class SvoiDoDesign {
   ];
   static const lightAccents = [
     Color(0xff5845a6),
-    Color(0xff245eaa),
+    Color(0xff1463f3),
     Color(0xff206a51),
     Color(0xff7c560b),
     Color(0xff983f30),
@@ -62,7 +79,7 @@ class SvoiDoDesign {
   static ThemeData theme(
     Brightness brightness, {
     bool amoled = false,
-    int accent = 0,
+    int accent = 1,
     int? rgb,
   }) {
     final dark = brightness == Brightness.dark;
@@ -77,23 +94,33 @@ class SvoiDoDesign {
           brightness: brightness,
         ).copyWith(
           primary: primary,
-          onPrimary: dark ? const Color(0xff171125) : Colors.white,
-          surface: dark
-              ? (amoled ? Colors.black : const Color(0xff101119))
-              : const Color(0xfff8f7fd),
+          primaryContainer: !dark && rgb == null && accent == 1
+              ? const Color(0xffdce7ff)
+              : Color.alphaBlend(
+                  primary.withValues(alpha: .16),
+                  dark ? darkCanvas : Colors.white,
+                ),
+          onPrimaryContainer: Color.lerp(
+            primary,
+            dark ? Colors.white : Colors.black,
+            .22,
+          ),
+
+          onPrimary: dark ? const Color(0xff101929) : Colors.white,
+          surface: dark ? (amoled ? Colors.black : darkCanvas) : lightCanvas,
           surfaceContainer: dark
-              ? const Color(0xff1d1e2c)
-              : const Color(0xffefedf7),
+              ? const Color(0xff252c38)
+              : const Color(0xffffffff),
           surfaceContainerHigh: dark
-              ? const Color(0xff262636)
-              : const Color(0xffe8e5f1),
-          onSurface: dark ? const Color(0xfff5f3fd) : const Color(0xff1d1c28),
+              ? const Color(0xff303848)
+              : const Color(0xffeef2fa),
+          onSurface: dark ? const Color(0xfff5f7fc) : const Color(0xff111827),
           onSurfaceVariant: dark
-              ? const Color(0xffc1bed0)
-              : const Color(0xff535060),
+              ? const Color(0xffa7b1c2)
+              : const Color(0xff58677e),
           outlineVariant: dark
-              ? const Color(0xff373647)
-              : const Color(0xffd5d1e1),
+              ? const Color(0xff343d4c)
+              : const Color(0xffe5e9f2),
           tertiary: dark ? const Color(0xff81e0d0) : const Color(0xff176957),
         );
     final border = OutlineInputBorder(
@@ -103,17 +130,39 @@ class SvoiDoDesign {
     const panel = RoundedRectangleBorder(
       borderRadius: BorderRadius.all(cardCorner),
     );
-    final notice = Color.alphaBlend(
-      primary.withValues(alpha: .07),
-      scheme.surfaceContainer,
+    const floating = RoundedRectangleBorder(
+      borderRadius: BorderRadius.all(panelCorner),
     );
+    final notice = dark
+        ? Color.lerp(scheme.surfaceContainer, scheme.surfaceContainerHigh, .4)!
+        : Color.alphaBlend(
+            primary.withValues(alpha: .07),
+            scheme.surfaceContainer,
+          );
     return ThemeData(
+      datePickerTheme: DatePickerThemeData(
+        backgroundColor: scheme.surfaceContainer,
+        shape: floating,
+      ),
+      timePickerTheme: TimePickerThemeData(
+        backgroundColor: scheme.surfaceContainer,
+        shape: floating,
+      ),
+      checkboxTheme: CheckboxThemeData(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
+      ),
       snackBarTheme: SnackBarThemeData(
         behavior: SnackBarBehavior.floating,
         backgroundColor: notice,
-        contentTextStyle: TextStyle(color: scheme.onSurface, fontSize: 15),
-        actionTextColor: primary,
-        shape: panel.copyWith(side: BorderSide(color: scheme.outlineVariant)),
+        contentTextStyle: TextStyle(
+          fontFamily: "Roboto",
+          color: scheme.onSurface,
+          fontSize: 15,
+        ),
+        actionTextColor: scheme.onPrimaryContainer,
+        shape: floating.copyWith(
+          side: BorderSide(color: scheme.outlineVariant),
+        ),
         elevation: 0,
         insetPadding: const EdgeInsets.all(gutter),
       ),
@@ -136,6 +185,7 @@ class SvoiDoDesign {
       appBarTheme: AppBarTheme(
         backgroundColor: scheme.surface,
         foregroundColor: scheme.onSurface,
+        titleTextStyle: sectionTitle.copyWith(color: scheme.onSurface),
         scrolledUnderElevation: 0,
         centerTitle: false,
       ),
@@ -149,12 +199,17 @@ class SvoiDoDesign {
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
+          textStyle: const TextStyle(
+            fontFamily: "Roboto",
+            fontSize: 16,
+            fontWeight: FontWeight.w600,
+          ),
           minimumSize: const Size(64, tapSize),
           shape: const RoundedRectangleBorder(borderRadius: controlRadius),
         ),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
-        elevation: 1,
+        elevation: 0,
         highlightElevation: 3,
         shape: const CircleBorder(),
         backgroundColor: primary,
@@ -168,6 +223,8 @@ class SvoiDoDesign {
         showDragHandle: false,
       ),
       inputDecorationTheme: InputDecorationTheme(
+        filled: true,
+        fillColor: scheme.surfaceContainer,
         border: border,
         enabledBorder: border,
       ),

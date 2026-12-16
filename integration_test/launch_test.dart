@@ -30,20 +30,24 @@ void main() {
 
       app.main();
       await tester.pumpAndSettle();
-      if (find.text('Tasks').evaluate().isEmpty) {
+      if (find.byKey(const ValueKey('tab-0')).evaluate().isEmpty) {
         await waitFor(find.text('Get started'));
         await tap(find.text('Get started'));
         await tester.pumpAndSettle();
         await tap(find.text('Continue on this device'));
         await tester.pumpAndSettle();
       }
-      await waitFor(find.text('Tasks'));
+      await waitFor(find.byKey(const ValueKey('tab-0')));
       expect(find.text('Local profile'), findsOneWidget);
       final account = await accountChannel.invokeMapMethod<String, String>(
         'status',
       );
       expect(account?['state'], anyOf('disabled', 'local'));
-      await tap(find.byTooltip('List templates'));
+      await tap(find.byKey(const ValueKey('tab-1')));
+      await tester.pumpAndSettle();
+      await tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      await tap(find.text('List templates').last);
       await tester.pumpAndSettle();
       await tap(find.textContaining('Home and family'));
       await tester.pumpAndSettle();
@@ -73,7 +77,7 @@ void main() {
       await waitFor(find.text('Prepare lunch'));
       await tap(find.byType(BackButton));
       await tester.pumpAndSettle();
-      await tap(find.text('My Day'));
+      await tap(find.byKey(const ValueKey('tab-0')));
       await tester.pumpAndSettle();
       await tap(find.byTooltip('More'));
       await tester.pumpAndSettle();
@@ -110,7 +114,7 @@ void main() {
       await tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       await waitFor(find.text('Prepare lunch'));
-      await tap(find.byType(BackButton));
+      await tap(find.byKey(const ValueKey('tab-1')));
       await tester.pumpAndSettle();
       await tap(find.text('Tasks'));
       await tester.pumpAndSettle();
@@ -145,7 +149,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextFormField), 'Review materials');
       await tester.pump();
-      await tap(find.text('Save'));
+      await tap(find.text('Save').last);
       await tester.pumpAndSettle();
       await waitFor(find.text('Review materials'));
       await tap(find.byType(Checkbox));

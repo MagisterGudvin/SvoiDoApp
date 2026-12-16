@@ -10,6 +10,39 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String greet(String name) {
+    return 'Hello, $name!';
+  }
+
+  @override
+  String get navLists => 'Lists';
+
+  @override
+  String get navPlan => 'Plan';
+
+  @override
+  String get editTask => 'Edit task';
+
+  @override
+  String get reminderTime => 'Time';
+
+  @override
+  String undoClock(int seconds) {
+    return 'Undo for ${seconds}s';
+  }
+
+  @override
+  String listTotal(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count tasks',
+      one: '$count task',
+    );
+    return '$_temp0';
+  }
+
+  @override
   String get msTitle => 'Import from Microsoft To Do';
 
   @override

@@ -182,7 +182,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tap(find.text('My Day'));
+      await tap(find.byKey(const ValueKey('tab-0')));
       await tap(find.byTooltip('More'));
       await tap(find.text('Appearance'));
       await tap(find.text('Use app appearance'));
@@ -261,7 +261,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tap(find.text('My Day'));
+      await tap(find.byKey(const ValueKey('tab-0')));
       await tap(find.byTooltip('More'));
       await tap(find.text('Appearance'));
       await tap(find.text('Use app appearance'));

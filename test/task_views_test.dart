@@ -33,6 +33,8 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('tab-1')));
+      await t.pumpAndSettle();
       await t.tap(find.text('Tasks'));
       await t.pumpAndSettle();
       final scroll = find.byType(Scrollable).first;
@@ -75,6 +77,8 @@ void main() {
           child: const SvoiDoApp(),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('tab-1')));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Tasks'));
       await tester.pumpAndSettle();
@@ -176,9 +180,9 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.text('My Day'));
+    await tester.tap(find.byKey(const ValueKey('tab-0')));
     await tester.pumpAndSettle();
-    expect(find.text('Thursday, December 3'), findsOneWidget);
+    expect(find.text('Today, Thursday, December 3'), findsOneWidget);
     expect(find.text('Pack bag'), findsNothing);
     await tester.tap(find.text('Completed (1)'));
     await tester.pumpAndSettle();
@@ -191,13 +195,20 @@ void main() {
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), 'Pack charger');
     await tester.pump();
-    await tester.tap(find.text('Save'));
+    await tester.tap(find.text('Save').last);
     await tester.pumpAndSettle();
     await tester.tap(find.byType(Checkbox));
     await tester.pumpAndSettle();
     expect((await db.select(db.taskSteps).getSingle()).completed, true);
     await tester.tap(find.byTooltip('Mark important'));
-    await tester.enterText(find.byType(TextField).last, 'Bring charger');
+    final note = find.byKey(const ValueKey("task-note"));
+    await tester.scrollUntilVisible(
+      note,
+      180,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.enterText(note, "Bring charger");
+    await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Save'));
     await tester.pumpAndSettle();
     expect(find.text('Pack bag'), findsOneWidget);
@@ -210,7 +221,7 @@ void main() {
     tester.platformDispatcher.localesTestValue = const [Locale('ru')];
     addTearDown(tester.platformDispatcher.clearLocalesTestValue);
     await tester.pumpAndSettle();
-    expect(find.text('Четверг, 3 декабря'), findsOneWidget);
+    expect(find.text('Сегодня, четверг, 3 декабря'), findsOneWidget);
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump();
     await db.close();

@@ -58,12 +58,13 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    await tap(find.byKey(const ValueKey('tab-1')));
     await tap(find.text('Tasks'));
     await tap(find.text('Task x'));
     await tap(find.text('Add a step'));
     await t.enterText(find.byType(TextFormField).last, 'A step');
     await t.pump();
-    final button = find.widgetWithText(FilledButton, 'Save');
+    final button = find.widgetWithText(FilledButton, 'Save').last;
     final point = t.getCenter(button);
     await t.tap(button);
     await t.tapAt(point);
@@ -125,6 +126,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
+      await tap(find.byKey(const ValueKey('tab-1')));
       await tap(find.text('Tasks'));
       await tap(find.byTooltip('Add a task'));
       await tester.enterText(find.byType(TextField).first, 'Read book');
@@ -187,7 +189,7 @@ void main() {
     await tester.tap(find.text('Continue on this device'));
     await tester.pumpAndSettle();
     expect(find.text('Local profile'), findsOneWidget);
-    await tester.tap(find.text('My Day'));
+    await tester.tap(find.byKey(const ValueKey('tab-0')));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Add a task'));
     await tester.pumpAndSettle();
@@ -250,7 +252,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(device);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Мой день'));
+      await tester.tap(find.byKey(const ValueKey('tab-0')));
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Добавить задачу'));
       await tester.pumpAndSettle();
@@ -269,11 +271,9 @@ void main() {
       await tester.tap(find.byTooltip('Закрыть'));
       await tester.pumpAndSettle();
       expect(find.text('Позвонить в библиотеку'), findsOneWidget);
-      await tester.tap(find.byType(BackButton));
-      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Меню профиля'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Настройки'));
+      await tester.tap(find.text('Настройки').last);
       await tester.pumpAndSettle();
       await tester.tap(find.text('Оформление'));
       await tester.pumpAndSettle();

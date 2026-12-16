@@ -41,11 +41,13 @@ void main() {
       await tester.pumpAndSettle();
     }
 
+    await tap(find.byKey(const ValueKey('tab-1')));
     await tap(find.text('Шаблоны списков'));
     await tap(find.textContaining('Дом и семья'));
     await tap(find.text('Отмена'));
     expect(await db.select(db.taskLists).get(), isEmpty);
-    await tap(find.byTooltip('Шаблоны списков'));
+    await tap(find.byTooltip('Ещё'));
+    await tap(find.text('Шаблоны списков').last);
     await tap(find.textContaining('Дом и семья'));
     await tester.enterText(find.byType(TextField).first, 'Квартира');
     await tester.enterText(
@@ -98,7 +100,9 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap(find.byTooltip('Manage lists'));
+    await tap(find.byKey(const ValueKey('tab-1')));
+    await tap(find.byTooltip('More'));
+    await tap(find.text('Manage lists'));
     await tap(find.byTooltip('Move down').first);
     expect(
       tester.getTopLeft(find.text('Second')).dy,
@@ -151,7 +155,7 @@ void main() {
       expect(
         find.descendant(
           of: find.widgetWithText(ListTile, 'Errands'),
-          matching: find.text('1'),
+          matching: find.text('1 task'),
         ),
         findsOneWidget,
       );
@@ -161,7 +165,9 @@ void main() {
       expect(find.text('Errands'), findsNothing);
       await tester.tap(find.text('My lists'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Manage lists'));
+      await tester.tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Manage lists'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Errands'));
       await tester.pumpAndSettle();

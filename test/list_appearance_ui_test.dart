@@ -22,7 +22,7 @@ void main() {
       );
       final store = AppearanceStore(db);
       await db.createLocalProfile();
-      await store.set(null, const AppearanceStyle(accent: 1));
+      await store.set(null, const AppearanceStyle(accent: 1, opacity: 88));
       final id = await LocalTasks(db).createList('Cycling', '', null);
       await tester.pumpWidget(
         ProviderScope(
@@ -30,6 +30,8 @@ void main() {
           child: const SvoiDoApp(),
         ),
       );
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('tab-1')));
       await tester.pumpAndSettle();
       final list = find.text('Cycling');
       await tester.ensureVisible(list);

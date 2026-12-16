@@ -7,17 +7,18 @@ import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/common.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
-import 'package:svoido/features/profile/profile.dart';
+
 import 'package:svoido/features/tasks/task.dart';
 
 class AccountHeader extends ConsumerWidget {
-  const AccountHeader(this.profile, {super.key});
-  final LocalProfile profile;
+  const AccountHeader({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = context.words, theme = Theme.of(context);
     final colors = theme.colorScheme;
+    final profile = ref.watch(profileProvider).asData?.value;
+    if (profile == null) return const SizedBox.shrink();
     final identity = ref.watch(identityProvider).asData?.value;
     final display = identity?['name'] ?? profile.name;
     final name = display.isEmpty ? s.localProfile : display;
@@ -30,7 +31,7 @@ class AccountHeader extends ConsumerWidget {
         gradient: const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xff486dc7), Color(0xff67439d)],
+          colors: [Color(0xff1463f3), Color(0xff184cb3)],
         ),
         border: Border.all(color: colors.outlineVariant),
       ),
@@ -41,64 +42,39 @@ class AccountHeader extends ConsumerWidget {
               style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
             ),
     );
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(12, 8, 12, 6),
-      child: Row(
-        children: [
-          Expanded(
-            child: Tooltip(
-              message: s.profileMenu,
-              child: ListTile(
-                contentPadding: const EdgeInsets.symmetric(horizontal: 6),
-                horizontalTitleGap: 12,
-                shape: RoundedRectangleBorder(
-                  borderRadius: SvoiDoDesign.controlRadius,
-                ),
-                leading: ExcludeSemantics(
-                  child: AccountPhoto(
-                    identity?["account"],
-                    identity?["avatar"],
-                    fallback: avatar,
-                  ),
-                ),
-                title: Row(
-                  children: [
-                    Flexible(
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                    const SizedBox(width: 4),
-                    const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
-                  ],
-                ),
-                subtitle: Text(
-                  identity == null ? s.localData : s.accountConnected,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-                onTap: () async {
-                  final route = await choose(context, s.account, [
-                    (value: '/settings', label: s.settings),
-                    (value: '/cloud', label: s.cloudTitle),
-                  ]);
-                  if (route != null && context.mounted) context.push(route);
-                },
+    return Tooltip(
+      message: s.profileMenu,
+      child: InkWell(
+        borderRadius: SvoiDoDesign.controlRadius,
+        child: Row(
+          children: [
+            ExcludeSemantics(
+              child: AccountPhoto(
+                identity?['account'],
+                identity?['avatar'],
+                fallback: avatar,
               ),
             ),
-          ),
-          IconButton(
-            tooltip: s.search,
-            onPressed: () => context.push('/view/search'),
-            icon: const Icon(Icons.search_rounded),
-          ),
-        ],
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                display.isEmpty ? name : s.greet(name),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+          ],
+        ),
+        onTap: () async {
+          final route = await choose(context, s.account, [
+            (value: '/settings', label: s.settings),
+            (value: '/cloud', label: s.cloudTitle),
+          ]);
+          if (route != null && context.mounted) context.push(route);
+        },
       ),
     );
   }
@@ -173,15 +149,15 @@ class HomeScreen extends ConsumerWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                AccountHeader(profile),
                 Expanded(
                   child: LoadView(
                     value: counts,
                     onRetry: () => ref.invalidate(countsProvider(day)),
                     data: (values) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: CustomScrollView(
                         slivers: [
+                          _PersonalLists(counts: values),
                           SliverList.list(
                             children: [
                               const SizedBox(height: 2),
@@ -213,41 +189,23 @@ class HomeScreen extends ConsumerWidget {
                               ),
                             ],
                           ),
-                          _PersonalLists(counts: values),
+
                           const SliverToBoxAdapter(child: SizedBox(height: 12)),
                         ],
                       ),
                     ),
                   ),
                 ),
-                const Divider(height: 1),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 6),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextButton.icon(
-                          style: TextButton.styleFrom(
-                            alignment: AlignmentDirectional.centerStart,
-                            padding: const EdgeInsets.symmetric(horizontal: 10),
-                            foregroundColor: theme.colorScheme.onSurface,
-                          ),
-                          onPressed: () => _showEditor(context, group: false),
-                          icon: const Icon(Icons.add_rounded),
-                          label: Text(s.newList),
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: s.listTemplates,
-                        onPressed: () => _chooseTemplate(context),
-                        icon: const Icon(Icons.dashboard_customize_outlined),
-                      ),
-                      IconButton(
-                        tooltip: s.newGroup,
-                        onPressed: () => _showEditor(context, group: true),
-                        icon: const Icon(Icons.create_new_folder_outlined),
-                      ),
-                    ],
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                  child: FilledButton.tonalIcon(
+                    style: FilledButton.styleFrom(
+                      backgroundColor: theme.colorScheme.primaryContainer,
+                      foregroundColor: theme.colorScheme.onPrimaryContainer,
+                    ),
+                    onPressed: () => _showEditor(context, group: false),
+                    icon: const Icon(Icons.add_rounded, size: 26),
+                    label: Text(s.newList),
                   ),
                 ),
               ],
@@ -280,6 +238,8 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
   Widget personal(PersonalList item, int index, int length) => _OverviewRow(
     title: item.name,
     leading: ListSymbol(item.symbol),
+    tone: symbolColor(context, item.symbol),
+    count: widget.counts[item.id] ?? 0,
     trailing: manageLists
         ? Row(
             mainAxisSize: MainAxisSize.min,
@@ -304,7 +264,7 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
               const Icon(Icons.edit_outlined, size: 18),
             ],
           )
-        : _CountPill(widget.counts[item.id] ?? 0),
+        : const Icon(Icons.chevron_right_rounded),
     onTap: () {
       if (manageLists) {
         _showEditor(context, group: false, item: item);
@@ -343,7 +303,7 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.words, theme = Theme.of(context);
+    final s = context.words;
     final lists = ref.watch(listsProvider), groups = ref.watch(groupsProvider);
     final items = lists.asData?.value;
     final folders = groups.asData?.value;
@@ -359,40 +319,72 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
-          child: Row(
-            children: [
-              Expanded(
-                child: Semantics(
-                  expanded: showLists,
-                  child: TextButton(
-                    style: TextButton.styleFrom(
-                      alignment: AlignmentDirectional.centerStart,
-                      foregroundColor: theme.colorScheme.onSurfaceVariant,
-                      padding: const EdgeInsets.symmetric(horizontal: 10),
-                    ),
-                    onPressed: () => setState(() => showLists = !showLists),
-                    child: Row(
-                      children: [
-                        Expanded(child: Text(s.yourLists)),
-                        Icon(
-                          showLists ? Icons.expand_less : Icons.expand_more,
-                          size: 20,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            child: Row(
+              children: [
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    expanded: showLists,
+                    button: true,
+                    child: InkWell(
+                      onTap: () => setState(() => showLists = !showLists),
+                      child: ConstrainedBox(
+                        constraints: const BoxConstraints(minHeight: 48),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          child: Text(
+                            s.yourLists,
+                            style: SvoiDoDesign.screenTitle,
+                          ),
                         ),
-                      ],
+                      ),
                     ),
                   ),
                 ),
-              ),
-              if (hasLists && showLists)
-                IconButton(
-                  tooltip: manageLists ? s.finishManagingLists : s.manageLists,
-                  onPressed: () => setState(() => manageLists = !manageLists),
-                  icon: Icon(
-                    manageLists ? Icons.check_rounded : Icons.edit_outlined,
-                    size: 18,
+                if (manageLists)
+                  IconButton(
+                    tooltip: s.finishManagingLists,
+                    onPressed: () => setState(() => manageLists = false),
+                    icon: const Icon(Icons.check_rounded),
+                  )
+                else
+                  IconButton(
+                    tooltip: s.search,
+                    onPressed: () => context.push('/view/search'),
+                    icon: const Icon(Icons.search_rounded),
                   ),
+                PopupMenuButton<String>(
+                  tooltip: s.more,
+                  popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
+                  onSelected: (value) {
+                    if (value == 'templates') _chooseTemplate(context);
+                    if (value == 'group') _showEditor(context, group: true);
+                    if (value == 'manage') {
+                      setState(() {
+                        manageLists = !manageLists;
+                        showLists = true;
+                      });
+                    }
+                  },
+                  itemBuilder: (_) => [
+                    if (hasLists)
+                      PopupMenuItem(
+                        value: 'manage',
+                        child: Text(
+                          manageLists ? s.finishManagingLists : s.manageLists,
+                        ),
+                      ),
+                    PopupMenuItem(
+                      value: 'templates',
+                      child: Text(s.listTemplates),
+                    ),
+                    PopupMenuItem(value: 'group', child: Text(s.newGroup)),
+                  ],
                 ),
-            ],
+              ],
+            ),
           ),
         ),
         if (showLists)
@@ -435,32 +427,71 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
 class _OverviewRow extends StatelessWidget {
   const _OverviewRow({
     required this.leading,
+    this.count,
+    this.tone,
     required this.title,
     required this.trailing,
     required this.onTap,
     this.onLongPress,
   });
   final Widget leading;
+  final int? count;
+  final Color? tone;
   final String title;
   final Widget trailing;
   final VoidCallback onTap;
   final VoidCallback? onLongPress;
 
   @override
-  Widget build(BuildContext context) => ListTile(
-    minTileHeight: 54.0 + 6 * ReadingLayout.spacingOf(context),
-    minLeadingWidth: 26,
-    horizontalTitleGap: 14,
-    contentPadding: const EdgeInsets.symmetric(horizontal: 10),
-    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-    leading: ExcludeSemantics(
-      child: SizedBox(width: 26, child: Center(child: leading)),
-    ),
-    title: Text(title, style: Theme.of(context).textTheme.bodyLarge),
-    trailing: trailing,
-    onTap: onTap,
-    onLongPress: onLongPress,
-  );
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context), colors = theme.colorScheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Material(
+        color: colors.surfaceContainer,
+        borderRadius: SvoiDoDesign.controlRadius,
+        clipBehavior: Clip.antiAlias,
+        child: ListTile(
+          minTileHeight:
+              (count == null ? 52.0 : 68.0) +
+              6 * ReadingLayout.spacingOf(context),
+          horizontalTitleGap: 16,
+          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
+          leading: ExcludeSemantics(
+            child: Container(
+              width: count == null ? 32 : 48,
+              height: count == null ? 32 : 48,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                color: tone?.withValues(alpha: .13),
+                borderRadius: SvoiDoDesign.tileRadius,
+              ),
+              child: leading,
+            ),
+          ),
+          title: Text(
+            title,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleMedium?.copyWith(
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          subtitle: count == null
+              ? null
+              : Text(
+                  context.words.listTotal(count!),
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colors.onSurfaceVariant,
+                  ),
+                ),
+          trailing: trailing,
+          onTap: onTap,
+          onLongPress: onLongPress,
+        ),
+      ),
+    );
+  }
 }
 
 class _CountPill extends StatelessWidget {

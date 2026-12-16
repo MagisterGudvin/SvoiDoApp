@@ -1,3 +1,6 @@
+import 'dart:async';
+
+import 'package:svoido/l10n/strings.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -118,7 +121,7 @@ Future<void> showTaskUndo(
   var used = false;
   messenger.showSnackBar(
     SnackBar(
-      padding: const EdgeInsets.fromLTRB(14, 8, 14, 12),
+      padding: const EdgeInsets.fromLTRB(12, 8, 12, 12),
       persist: false,
       duration: duration,
       onVisible: () {
@@ -133,20 +136,41 @@ Future<void> showTaskUndo(
           final large = MediaQuery.textScalerOf(context).scale(14) > 19;
           final title = Row(
             children: [
-              Icon(icon, color: colors.onSurfaceVariant),
-              const SizedBox(width: 10),
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  borderRadius: SvoiDoDesign.tileRadius,
+                  color: colors.primary.withValues(alpha: .12),
+                ),
+                child: Icon(icon, color: colors.onSurface),
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(message, style: theme.textTheme.titleMedium),
+                    Text(
+                      message,
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
                     if (subject != null)
                       Text(
                         subject,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.bodyMedium?.copyWith(
+                        style: theme.textTheme.bodySmall?.copyWith(
                           color: colors.onSurfaceVariant,
+                        ),
+                      ),
+                    if (Strings.of(context) != null)
+                      ExcludeSemantics(
+                        child: ValueListenableBuilder(
+                          valueListenable: visibleAt,
+                          builder: (_, start, _) =>
+                              _SecondsLeft(duration, start),
                         ),
                       ),
                   ],
@@ -155,6 +179,10 @@ Future<void> showTaskUndo(
             ],
           );
           final action = TextButton(
+            style: TextButton.styleFrom(
+              foregroundColor: colors.onPrimaryContainer,
+              padding: const EdgeInsets.symmetric(horizontal: 4),
+            ),
             onPressed: () async {
               if (used) return;
               used = true;
@@ -212,6 +240,70 @@ Future<void> showTaskUndo(
       reverseDuration: SvoiDoDesign.microDuration,
     ),
   );
+}
+
+// Keep the spoken message stable. Only this label needs second ticks.
+class _SecondsLeft extends StatefulWidget {
+  const _SecondsLeft(this.duration, this.start);
+  final Duration duration;
+  final Duration? start;
+  @override
+  State<_SecondsLeft> createState() => _SecondsLeftState();
+}
+
+class _SecondsLeftState extends State<_SecondsLeft> {
+  Timer? timer;
+  late int seconds;
+  @override
+  void initState() {
+    super.initState();
+    schedule();
+  }
+
+  @override
+  void didUpdateWidget(_SecondsLeft old) {
+    super.didUpdateWidget(old);
+    if (old.start != widget.start || old.duration != widget.duration) {
+      schedule();
+    }
+  }
+
+  void schedule() {
+    timer?.cancel();
+    final start = widget.start;
+    final elapsed = start == null
+        ? Duration.zero
+        : WidgetsBinding.instance.currentFrameTimeStamp - start;
+    final remaining = widget.duration - elapsed;
+    seconds = (remaining.inMilliseconds / 1000).ceil().clamp(
+      0,
+      widget.duration.inSeconds + 1,
+    );
+    if (start == null || seconds <= 1) return;
+    final initial = seconds;
+    timer = Timer.periodic(const Duration(seconds: 1), (tick) {
+      final next = initial - tick.tick;
+      if (next <= 1) tick.cancel();
+      setState(() => seconds = next < 1 ? 1 : next);
+    });
+  }
+
+  @override
+  void dispose() {
+    timer?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Text(
+      context.words.undoClock(seconds),
+      style: theme.textTheme.bodySmall?.copyWith(
+        color: theme.colorScheme.onSurfaceVariant,
+      ),
+    );
+  }
 }
 
 class _Countdown extends StatefulWidget {

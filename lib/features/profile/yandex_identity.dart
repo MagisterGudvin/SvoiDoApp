@@ -21,39 +21,47 @@ final identityProvider = FutureProvider.autoDispose((ref) async {
   }
 });
 
+// Yandex ID Suggest SDK 1.92.0, yaPreloadingSuggestBlockSvgYa (44×44).
+// https://yastatic.net/s3/passport-static/autofill/1.92.0/client/suggest.js
 class YandexMark extends StatelessWidget {
   const YandexMark({super.key});
   @override
   Widget build(BuildContext context) => const ExcludeSemantics(
-    child: CircleAvatar(
-      radius: 13,
-      backgroundColor: Colors.white,
-      child: CustomPaint(size: Size(13, 19), painter: _YandexGlyph()),
-    ),
+    child: CustomPaint(size: Size.square(26), painter: _YandexGlyph()),
   );
 }
 
 class _YandexGlyph extends CustomPainter {
   const _YandexGlyph();
-
   @override
   void paint(Canvas canvas, Size size) {
+    canvas.save();
+    canvas.scale(size.width / 44, size.height / 44);
+    canvas.drawCircle(
+      const Offset(22, 22),
+      22,
+      Paint()..color = const Color(0xfffc3f1d),
+    );
     final path = Path()
-      ..moveTo(13, 0)
-      ..lineTo(13, 19)
-      ..lineTo(9.7, 19)
-      ..lineTo(9.7, 2.6)
-      ..lineTo(8, 2.6)
-      ..cubicTo(5.5, 2.6, 4.2, 3.8, 4.2, 6)
-      ..cubicTo(4.2, 8, 5.1, 9, 7.1, 10.4)
-      ..lineTo(8.7, 11.5)
-      ..lineTo(3.7, 19)
-      ..lineTo(0, 19)
-      ..lineTo(4.6, 12.3)
-      ..cubicTo(2.2, 10.6, 0.8, 9, 0.8, 6)
-      ..cubicTo(0.8, 2.3, 3.4, 0, 8, 0)
+      ..moveTo(24.7407, 33.9778)
+      ..lineTo(29.0889, 33.9778)
+      ..lineTo(29.0889, 9.04443)
+      ..lineTo(22.7592, 9.04443)
+      ..cubicTo(16.3929, 9.04443, 13.0538, 12.303, 13.0538, 17.1176)
+      ..cubicTo(13.0538, 21.2731, 15.2187, 23.6163, 19.0532, 26.1609)
+      ..lineTo(21.3832, 27.6987)
+      ..lineTo(18.3927, 25.1907)
+      ..lineTo(12.4667, 33.9778)
+      ..lineTo(17.1818, 33.9778)
+      ..lineTo(23.5115, 24.5317)
+      ..lineTo(21.3098, 23.0671)
+      ..cubicTo(18.6496, 21.2731, 17.3469, 19.8818, 17.3469, 16.8613)
+      ..cubicTo(17.3469, 14.2068, 19.2183, 12.4128, 22.7776, 12.4128)
+      ..lineTo(24.7223, 12.4128)
+      ..lineTo(24.7223, 33.9778)
       ..close();
-    canvas.drawPath(path, Paint()..color = const Color(0xffff0000));
+    canvas.drawPath(path, Paint()..color = Colors.white);
+    canvas.restore();
   }
 
   @override

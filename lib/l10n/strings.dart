@@ -97,6 +97,48 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @greet.
+  ///
+  /// In en, this message translates to:
+  /// **'Hello, {name}!'**
+  String greet(String name);
+
+  /// No description provided for @navLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get navLists;
+
+  /// No description provided for @navPlan.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get navPlan;
+
+  /// No description provided for @editTask.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit task'**
+  String get editTask;
+
+  /// No description provided for @reminderTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Time'**
+  String get reminderTime;
+
+  /// No description provided for @undoClock.
+  ///
+  /// In en, this message translates to:
+  /// **'Undo for {seconds}s'**
+  String undoClock(int seconds);
+
+  /// No description provided for @listTotal.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} task} other{{count} tasks}}'**
+  String listTotal(int count);
+
   /// No description provided for @msTitle.
   ///
   /// In en, this message translates to:

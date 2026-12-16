@@ -29,84 +29,100 @@ class SettingsScreen extends ConsumerWidget {
       AppLanguage.ru: s.russian,
       AppLanguage.en: s.english,
     };
+    Widget section(List<Widget> children) => Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Material(
+        color: Theme.of(context).colorScheme.surfaceContainer,
+        borderRadius: SvoiDoDesign.controlRadius,
+        clipBehavior: Clip.antiAlias,
+        child: Column(children: children),
+      ),
+    );
     return Scaffold(
-      appBar: AppBar(title: Text(s.settings)),
+      appBar: AppBar(title: Text(s.settings, style: SvoiDoDesign.sectionTitle)),
       body: SafeArea(
         child: ListView(
+          padding: const EdgeInsets.all(16),
           children: [
-            ListTile(
-              leading: const Icon(Icons.person_outline),
-              title: Text(identity == null ? s.displayName : s.localName),
-              subtitle: Text(
-                profile.name.isEmpty ? s.localProfile : profile.name,
+            section([
+              ListTile(
+                leading: const Icon(Icons.person_outline),
+                title: Text(identity == null ? s.displayName : s.localName),
+                subtitle: Text(
+                  profile.name.isEmpty ? s.localProfile : profile.name,
+                ),
+                onTap: () async {
+                  final name = await showDialog<String>(
+                    context: context,
+                    builder: (context) => _NameDialog(profile.name),
+                  );
+                  if (name != null && context.mounted) {
+                    await saveAction(context, () => repo.rename(name));
+                  }
+                },
               ),
-              onTap: () async {
-                final name = await showDialog<String>(
+              ListTile(
+                leading: AccountPhoto(
+                  identity?["account"],
+                  identity?["avatar"],
+                  fallback: const YandexMark(),
+                ),
+                title: Text(s.cloudTitle),
+                subtitle: Text(
+                  identity?["name"] ?? s.diskSettings,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                onTap: () => context.push('/cloud'),
+              ),
+              ListTile(
+                leading: const Icon(Icons.restore),
+                title: Text(s.recoveryTitle),
+                onTap: () => showDialog<void>(
                   context: context,
-                  builder: (context) => _NameDialog(profile.name),
-                );
-                if (name != null && context.mounted) {
-                  await saveAction(context, () => repo.rename(name));
-                }
-              },
-            ),
-            ListTile(
-              leading: AccountPhoto(
-                identity?["account"],
-                identity?["avatar"],
-                fallback: const YandexMark(),
+                  builder: (_) => const _RecoveryDialog(),
+                ),
               ),
-              title: Text(s.cloudTitle),
-              subtitle: Text(
-                identity?["name"] ?? s.diskSettings,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
+            ]),
+            section([
+              ListTile(
+                leading: const Icon(Icons.palette_outlined),
+                title: Text(s.appearance),
+                subtitle: Text(themes[profile.theme]!),
+                onTap: () => context.push('/appearance'),
               ),
-              onTap: () => context.push('/cloud'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.restore),
-              title: Text(s.recoveryTitle),
-              onTap: () => showDialog<void>(
-                context: context,
-                builder: (_) => const _RecoveryDialog(),
+              ListTile(
+                leading: const Icon(Icons.language),
+                title: Text(s.language),
+                subtitle: Text(languages[profile.language]!),
+                onTap: () async {
+                  final v = await choose(context, s.language, [
+                    for (final e in languages.entries)
+                      (value: e.key, label: e.value),
+                  ]);
+                  if (v != null && context.mounted) {
+                    await saveAction(context, () => repo.setLanguage(v));
+                  }
+                },
               ),
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.palette_outlined),
-              title: Text(s.appearance),
-              subtitle: Text(themes[profile.theme]!),
-              onTap: () => context.push('/appearance'),
-            ),
-            ListTile(
-              leading: const Icon(Icons.language),
-              title: Text(s.language),
-              subtitle: Text(languages[profile.language]!),
-              onTap: () async {
-                final v = await choose(context, s.language, [
-                  for (final e in languages.entries)
-                    (value: e.key, label: e.value),
-                ]);
-                if (v != null && context.mounted) {
-                  await saveAction(context, () => repo.setLanguage(v));
-                }
-              },
-            ),
-            const Divider(),
-            ListTile(
-              leading: const Icon(Icons.import_export_rounded),
-              title: Text(s.dataTransfer),
-              onTap: () => Navigator.push(
-                context,
-                MaterialPageRoute<void>(builder: (_) => const TransferScreen()),
+            ]),
+            section([
+              ListTile(
+                leading: const Icon(Icons.import_export_rounded),
+                title: Text(s.dataTransfer),
+                onTap: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => const TransferScreen(),
+                  ),
+                ),
               ),
-            ),
-            ListTile(
-              leading: const Icon(Icons.lock_outline),
-              title: Text(s.about),
-              subtitle: Text(s.privacyText),
-            ),
+              ListTile(
+                leading: const Icon(Icons.lock_outline),
+                title: Text(s.about),
+                subtitle: Text(s.privacyText),
+              ),
+            ]),
           ],
         ),
       ),

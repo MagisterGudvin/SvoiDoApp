@@ -31,7 +31,8 @@ void main() {
  INSERT INTO tasks(id,list_id,title,created_at) SELECT 't'||i,'l'||(i%100),'Задача '||i,i FROM seq""",
     );
     var maxMounted = 0;
-    final opens = <int>[], updates = <int>[];
+    final firstFrames = <int>[], repeatSwitches = <int>[];
+    final switches = <int>[], opens = <int>[], updates = <int>[];
     for (var i = 0; i < 8; i++) {
       final watch = Stopwatch()..start();
       await t.pumpWidget(
@@ -42,7 +43,13 @@ void main() {
       );
       await t.pumpAndSettle();
       if (i > 0) opens.add(watch.elapsedMicroseconds);
-      expect(find.text('My Day'), findsOneWidget);
+      expect(find.byKey(const ValueKey('tab-0')), findsOneWidget);
+      watch.reset();
+      await t.tap(find.byKey(const ValueKey('tab-1')));
+      await t.pump();
+      if (i > 0) firstFrames.add(watch.elapsedMicroseconds);
+      await t.pumpAndSettle();
+      if (i > 0) switches.add(watch.elapsedMicroseconds);
       final mounted = find
           .textContaining('Дом ', skipOffstage: false)
           .evaluate()
@@ -58,10 +65,16 @@ void main() {
       );
       await t.pumpAndSettle();
       if (i > 0) updates.add(watch.elapsedMicroseconds);
+      await t.tap(find.byKey(const ValueKey('tab-0')));
+      await t.pumpAndSettle();
+      watch.reset();
+      await t.tap(find.byKey(const ValueKey('tab-1')));
+      await t.pumpAndSettle();
+      if (i > 0) repeatSwitches.add(watch.elapsedMicroseconds);
       if (i == 7) {
         await t.fling(
           find.byType(Scrollable).first,
-          const Offset(0, -5000),
+          const Offset(0, -8500),
           3000,
         );
         await t.pumpAndSettle();
@@ -71,9 +84,12 @@ void main() {
       await t.pump();
     }
     opens.sort();
+    switches.sort();
+    firstFrames.sort();
+    repeatSwitches.sort();
     updates.sort();
     stdout.writeln(
-      'BENCH overview us median=${opens[3]} note=${updates[3]} rssMiB=${ProcessInfo.currentRss ~/ 1048576}',
+      'BENCH overview us firstFrame=${firstFrames[3]} tab=${switches[3]} repeat=${repeatSwitches[3]} median=${opens[3]} note=${updates[3]} rssMiB=${ProcessInfo.currentRss ~/ 1048576}',
     );
     await db.close();
     expect(maxMounted, lessThan(40));

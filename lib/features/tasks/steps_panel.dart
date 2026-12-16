@@ -76,7 +76,6 @@ class StepsPanel extends ConsumerWidget {
             title: Text(s.addStep),
             onTap: edit,
           ),
-          const Divider(height: 1),
         ],
       ),
     );

@@ -14,70 +14,73 @@ class WelcomeScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.words;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: SystemUiOverlayStyle.light,
+      value: Theme.of(context).brightness == Brightness.dark
+          ? SystemUiOverlayStyle.light
+          : SystemUiOverlayStyle.dark,
       child: Scaffold(
-        backgroundColor: const Color(0xff0e1020),
-        body: CustomPaint(
-          painter: const _WelcomeWaves(),
-          child: SafeArea(
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: CustomScrollView(
-                  slivers: [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Padding(
-                        padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            const Spacer(flex: 2),
-                            const Center(child: BrandMark(size: 108)),
-                            const SizedBox(height: 17),
-                            Text(
-                              s.appTitle,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.displayMedium
-                                  ?.copyWith(
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w700,
-                                    letterSpacing: -1.6,
-                                  ),
-                            ),
-                            const SizedBox(height: 6),
-                            Text(
-                              s.tagline,
-                              textAlign: TextAlign.center,
-                              style: Theme.of(context).textTheme.titleMedium
-                                  ?.copyWith(color: const Color(0xffefecff)),
-                            ),
-                            const SizedBox(height: 32),
-                            const Spacer(flex: 4),
-                            // Reserve the action's measured height during cold start.
-                            Visibility.maintain(
-                              visible: !loading,
-                              child: FilledButton(
-                                style: FilledButton.styleFrom(
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 20,
-                                    vertical: 15,
-                                  ),
-                                  backgroundColor: const Color(0xffb7aaff),
-                                  foregroundColor: const Color(0xff161026),
+        backgroundColor: Theme.of(context).colorScheme.surface,
+        body: SafeArea(
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 480),
+              child: CustomScrollView(
+                slivers: [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          const Spacer(flex: 2),
+                          const Center(child: BrandMark(size: 108)),
+                          const SizedBox(height: 17),
+                          Text(
+                            s.appTitle,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.displayMedium
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurface,
+                                  fontWeight: FontWeight.w700,
+                                  letterSpacing: -1.6,
                                 ),
-                                onPressed: loading
-                                    ? null
-                                    : () => context.go('/welcome/profile'),
-                                child: Text(loading ? ' ' : s.getStarted),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            s.tagline,
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .onSurfaceVariant,
+                                ),
+                          ),
+                          const SizedBox(height: 32),
+                          const Spacer(flex: 4),
+                          // Reserve the action's measured height during cold start.
+                          Visibility.maintain(
+                            visible: !loading,
+                            child: FilledButton(
+                              style: FilledButton.styleFrom(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 15,
+                                ),
                               ),
+                              onPressed: loading
+                                  ? null
+                                  : () => context.go('/welcome/profile'),
+                              child: Text(loading ? ' ' : s.getStarted),
                             ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -85,96 +88,6 @@ class WelcomeScreen extends StatelessWidget {
       ),
     );
   }
-}
-
-class _WelcomeWaves extends CustomPainter {
-  const _WelcomeWaves();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final rect = Offset.zero & size;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xff0c0d19), Color(0xff171b38), Color(0xff100f22)],
-        ).createShader(rect),
-    );
-    final transform = Matrix4.diagonal3Values(
-      size.width,
-      size.height,
-      1,
-    ).storage;
-    final band = Path()
-      ..moveTo(0, .79)
-      ..cubicTo(.26, .71, .48, .79, .69, .66)
-      ..cubicTo(.82, .58, .86, .54, 1, .515)
-      ..lineTo(1, .79)
-      ..cubicTo(.73, .84, .39, .87, 0, .86)
-      ..close();
-    canvas.drawPath(
-      band.transform(transform),
-      Paint()
-        ..shader =
-            const LinearGradient(
-              begin: Alignment(.6, -1),
-              end: Alignment(.25, 1),
-              colors: [Color(0xff9b6dc2), Color(0xff65529d), Color(0xff293c7d)],
-            ).createShader(
-              Rect.fromLTRB(
-                0,
-                size.height * .51,
-                size.width,
-                size.height * .86,
-              ),
-            ),
-    );
-    final ribbon = Path()
-      ..moveTo(0, .63)
-      ..cubicTo(.29, .63, .42, .77, .68, .75)
-      ..cubicTo(.81, .75, .91, .71, 1, .68)
-      ..lineTo(1, .86)
-      ..cubicTo(.7, .86, .48, .76, .25, .765)
-      ..cubicTo(.12, .77, .06, .79, 0, .81)
-      ..close();
-    canvas.drawPath(
-      ribbon.transform(transform),
-      Paint()
-        ..shader =
-            const LinearGradient(
-              begin: Alignment(-.1, -1),
-              end: Alignment(.4, 1),
-              colors: [Color(0xff20294e), Color(0xff353874), Color(0xff232749)],
-            ).createShader(
-              Rect.fromLTRB(
-                0,
-                size.height * .63,
-                size.width,
-                size.height * .86,
-              ),
-            ),
-    );
-    final foreground = Path()
-      ..moveTo(0, .81)
-      ..cubicTo(.37, .702, .59, .856, 1, .86)
-      ..lineTo(1, 1)
-      ..lineTo(0, 1)
-      ..close();
-    canvas.drawPath(
-      foreground.transform(transform),
-      Paint()
-        ..shader = const LinearGradient(
-          begin: Alignment(-.65, .52),
-          end: Alignment(-.4, .9),
-          colors: [Color(0xff354683), Color(0xff1a2149), Color(0xff0d1023)],
-        ).createShader(rect),
-    );
-  }
-
-  @override
-  bool shouldRepaint(_WelcomeWaves oldDelegate) => false;
 }
 
 class ProfileChoiceScreen extends ConsumerStatefulWidget {
@@ -295,7 +208,11 @@ class _ProfileCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context), colors = theme.colorScheme;
-    return Card.outlined(
+    return Card(
+      shape: const RoundedRectangleBorder(
+        borderRadius: SvoiDoDesign.controlRadius,
+      ),
+      elevation: 0,
       color: colors.surfaceContainer,
       margin: EdgeInsets.zero,
       child: Padding(

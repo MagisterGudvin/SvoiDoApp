@@ -159,7 +159,7 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap(find.text('My Day'));
+    await tap(find.byKey(const ValueKey('tab-0')));
     await tap(find.byTooltip('Suggestions'));
     await tap(find.byTooltip('Add to My Day').first);
     await tap(find.byTooltip('Add to My Day'));

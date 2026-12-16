@@ -24,9 +24,9 @@ final appearanceOverrideProvider = StreamProvider.autoDispose
 
 class AppearanceStyle {
   const AppearanceStyle({
-    this.accent = 0,
-    this.pattern = 0,
-    this.opacity = 88,
+    this.accent = 1,
+    this.pattern = 5,
+    this.opacity = 100,
     this.rgb,
     this.wall = defaultWall,
     this.percent = 100,
