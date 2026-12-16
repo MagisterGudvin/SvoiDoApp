@@ -71,10 +71,22 @@ void main() {
       final before = offset();
       expect(before, greaterThan(0));
       await tab(2);
+      // A retained tab must refresh from SQLite after becoming visible again.
+      await repo.createTask(
+        'changed',
+        TaskDraft(title: 'Новая задача', myDay: day),
+      );
       await tab(3);
       await tab(1);
       expect(offset(), before);
       await tab(0);
+      expect(find.text('Новая задача'), findsOneWidget);
+      await t.scrollUntilVisible(
+        find.text('Сохранить договор'),
+        140,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await t.pumpAndSettle();
       await t.tap(find.text('Сохранить договор'));
       await t.pumpAndSettle();
       expect(find.text('Редактировать задачу'), findsOneWidget);

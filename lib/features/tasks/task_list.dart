@@ -155,11 +155,8 @@ class _ViewState extends ConsumerState<TaskListScreen> {
         limit: size + 1,
       ),
     );
-    final lists = ref.watch(_listsByIdProvider);
+
     final dashboard = widget.dashboard && !selecting && !suggesting;
-    final name = scope == TaskScope.list
-        ? lists[widget.listId]?.name ?? s.list
-        : scopeName(s, scope);
     final canCreate = !{
       TaskScope.done,
       TaskScope.trash,
@@ -182,12 +179,25 @@ class _ViewState extends ConsumerState<TaskListScreen> {
         }
       }
     }
+    // An empty day and the inbox do not display personal list names.
+    final lists =
+        scope == TaskScope.list ||
+            (scope != TaskScope.inbox &&
+                (rows.asData?.value.any((item) => item.draft.listId != null) ??
+                    false))
+        ? ref.watch(_listsByIdProvider)
+        : const <String, PersonalList>{};
+    final name = scope == TaskScope.list
+        ? lists[widget.listId]?.name ?? s.list
+        : scopeName(s, scope);
     final theme = Theme.of(context);
-    final active = TickerMode.valuesOf(context).enabled;
+    // Only a transient mode can intercept Back on an inactive tab.
+    final intercept =
+        (selecting || suggesting) && TickerMode.valuesOf(context).enabled;
     return PopScope(
-      canPop: !active || (!selecting && !suggesting),
+      canPop: !intercept,
       onPopInvokedWithResult: (p, _) {
-        if (!p && active) leaveMode();
+        if (!p && intercept) leaveMode();
       },
       child: DayBackdrop(
         listId: appearanceId,
@@ -683,7 +693,9 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                 widget.scope == TaskScope.list ||
                     widget.scope == TaskScope.inbox
                 ? null
-                : lists[item.draft.listId]?.name ?? context.words.inbox,
+                : item.draft.listId == null
+                ? context.words.inbox
+                : lists[item.draft.listId]?.name,
           );
           return Padding(
             key: ValueKey(item.id),

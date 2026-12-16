@@ -101,6 +101,10 @@ class HomeScreen extends ConsumerWidget {
     if (profile == null) return const SizedBox.shrink();
     final day =
         ref.watch(todayProvider).asData?.value ?? calendarDay(DateTime.now());
+    // Start all reads before the first layout. Otherwise the smart rows
+    // occupy the viewport until folders arrive and displace them again.
+    final lists = ref.watch(listsProvider);
+    final groups = ref.watch(groupsProvider);
     final counts = ref.watch(countsProvider(day));
     final dark = theme.brightness == Brightness.dark;
     const smart = [
@@ -156,8 +160,13 @@ class HomeScreen extends ConsumerWidget {
                     data: (values) => Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 16),
                       child: CustomScrollView(
+                        scrollCacheExtent: const ScrollCacheExtent.pixels(140),
                         slivers: [
-                          _PersonalLists(counts: values),
+                          _PersonalLists(
+                            counts: values,
+                            groups: groups,
+                            lists: lists,
+                          ),
                           SliverList.list(
                             children: [
                               const SizedBox(height: 2),
@@ -218,7 +227,13 @@ class HomeScreen extends ConsumerWidget {
 }
 
 class _PersonalLists extends ConsumerStatefulWidget {
-  const _PersonalLists({required this.counts});
+  const _PersonalLists({
+    required this.counts,
+    required this.groups,
+    required this.lists,
+  });
+  final AsyncValue<List<PersonalList>> lists;
+  final AsyncValue<List<ListGroupItem>> groups;
   final Map<String, int> counts;
 
   @override
@@ -228,12 +243,6 @@ class _PersonalLists extends ConsumerStatefulWidget {
 class _PersonalListsState extends ConsumerState<_PersonalLists> {
   bool showLists = true;
   bool manageLists = false;
-  List<Widget> personalRows(List<PersonalList> rows) {
-    return [
-      for (final (index, item) in rows.indexed)
-        personal(item, index, rows.length),
-    ];
-  }
 
   Widget personal(PersonalList item, int index, int length) => _OverviewRow(
     title: item.name,
@@ -294,9 +303,18 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
             )
           : null,
       children: [
-        ...personalRows(members),
         if (members.isEmpty)
-          ListTile(title: Text(s.emptyGroup, style: theme.textTheme.bodySmall)),
+          ListTile(title: Text(s.emptyGroup, style: theme.textTheme.bodySmall))
+        else
+          // Do not allocate cards or their callbacks for collapsed folders.
+          Builder(
+            builder: (_) => Column(
+              children: [
+                for (final (index, item) in members.indexed)
+                  personal(item, index, members.length),
+              ],
+            ),
+          ),
       ],
     );
   }
@@ -304,7 +322,7 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
   @override
   Widget build(BuildContext context) {
     final s = context.words;
-    final lists = ref.watch(listsProvider), groups = ref.watch(groupsProvider);
+    final lists = widget.lists, groups = widget.groups;
     final items = lists.asData?.value;
     final folders = groups.asData?.value;
     final hasLists =
@@ -450,44 +468,67 @@ class _OverviewRow extends StatelessWidget {
       child: Material(
         color: colors.surfaceContainer,
         borderRadius: SvoiDoDesign.controlRadius,
-        clipBehavior: Clip.antiAlias,
-        child: ListTile(
-          minTileHeight:
-              (count == null ? 52.0 : 68.0) +
-              6 * ReadingLayout.spacingOf(context),
-          horizontalTitleGap: 16,
-          contentPadding: const EdgeInsets.symmetric(horizontal: 12),
-          leading: ExcludeSemantics(
-            child: Container(
-              width: count == null ? 32 : 48,
-              height: count == null ? 32 : 48,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: tone?.withValues(alpha: .13),
-                borderRadius: SvoiDoDesign.tileRadius,
-              ),
-              child: leading,
-            ),
-          ),
-          title: Text(
-            title,
-            maxLines: 2,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w600,
-            ),
-          ),
-          subtitle: count == null
-              ? null
-              : Text(
-                  context.words.listTotal(count!),
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
-                ),
-          trailing: trailing,
+        child: InkWell(
+          borderRadius: SvoiDoDesign.controlRadius,
           onTap: onTap,
           onLongPress: onLongPress,
+          child: ConstrainedBox(
+            constraints: BoxConstraints(
+              minHeight:
+                  (count == null ? 52.0 : 68.0) +
+                  6 * ReadingLayout.spacingOf(context),
+            ),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              child: Row(
+                children: [
+                  ExcludeSemantics(
+                    child: Container(
+                      width: count == null ? 32 : 48,
+                      height: count == null ? 32 : 48,
+                      alignment: Alignment.center,
+                      decoration: tone == null
+                          ? null
+                          : BoxDecoration(
+                              color: tone!.withValues(alpha: .13),
+                              borderRadius: SvoiDoDesign.tileRadius,
+                            ),
+                      child: leading,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        if (count != null)
+                          Text(
+                            context.words.listTotal(count!),
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  IconTheme.merge(
+                    data: IconThemeData(color: colors.onSurfaceVariant),
+                    child: trailing,
+                  ),
+                ],
+              ),
+            ),
+          ),
         ),
       ),
     );

@@ -154,7 +154,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(
         find.descendant(
-          of: find.widgetWithText(ListTile, 'Errands'),
+          of: find.widgetWithText(InkWell, 'Errands'),
           matching: find.text('1 task'),
         ),
         findsOneWidget,

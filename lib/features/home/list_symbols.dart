@@ -10,7 +10,9 @@ typedef _Entry = ({
   int group,
 });
 
-List<_Entry> _entries(Strings s) => [
+// Share the immutable catalogue across visible rows in the same locale.
+final _catalogue = Expando<List<_Entry>>();
+List<_Entry> _entries(Strings s) => _catalogue[s] ??= [
   (
     id: 'home',
     glyph: Icons.home_outlined,
@@ -262,10 +264,9 @@ class ListSymbol extends StatelessWidget {
       );
     }
     final id = symbol.split(':').elementAtOrNull(1);
-    final glyph = _entries(context.words)
-        .where((e) => e.id == id)
-        .firstOrNull
-        ?.glyph;
+    final glyph = id == null
+        ? null
+        : _entries(context.words).where((e) => e.id == id).firstOrNull?.glyph;
     return Icon(
       glyph ?? Icons.folder_outlined,
       color: symbolColor(context, symbol),

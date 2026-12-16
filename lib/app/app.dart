@@ -124,23 +124,34 @@ class _StyledTasks extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = listId ?? 'view/${scope.name}';
-    final style = ref
-        .watch(appearanceProvider(id))
-        .asData
-        ?.value
-        .forLight(Theme.of(context).brightness == Brightness.light);
     final app = Theme.of(context);
-    final global = ref
-        .watch(appearanceProvider(null))
-        .asData
-        ?.value
-        .forLight(app.brightness == Brightness.light);
+    final light = app.brightness == Brightness.light;
+    // Wallpaper owns the full style. Rebuild the task screen only when the
+    // visible palette or opacity changes, including on first local read.
+    palette(AppearanceStyle value) {
+      final selected = value.forLight(light);
+      return (
+        accent: selected.accent,
+        rgb: selected.rgb,
+        opacity: selected.opacity,
+      );
+    }
+
+    final global = ref.watch(
+      appearanceProvider(null).select(
+        (result) => palette(result.asData?.value ?? const AppearanceStyle()),
+      ),
+    );
+    final style = ref.watch(
+      appearanceProvider(id).select((result) {
+        final own = result.asData?.value;
+        return own == null ? global : palette(own);
+      }),
+    );
     final amoled =
         ref.watch(profileProvider).asData?.value?.theme == DisplayTheme.amoled;
     return Theme(
-      data:
-          style == null ||
-              (global?.accent == style.accent && global?.rgb == style.rgb)
+      data: global.accent == style.accent && global.rgb == style.rgb
           ? app
           : SvoiDoDesign.theme(
               app.brightness,
@@ -149,7 +160,7 @@ class _StyledTasks extends ConsumerWidget {
               amoled: amoled,
             ),
       child: TaskListScreen(
-        cardOpacity: style?.opacity ?? const AppearanceStyle().opacity,
+        cardOpacity: style.opacity,
         compose: compose,
         dashboard: dashboard,
         scope: scope,
