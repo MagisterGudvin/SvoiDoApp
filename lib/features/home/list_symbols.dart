@@ -489,6 +489,7 @@ class _PickerState extends State<_Picker> {
                         borderRadius: SvoiDoDesign.controlRadius,
                         clipBehavior: Clip.antiAlias,
                         child: InkWell(
+                          borderRadius: SvoiDoDesign.controlRadius,
                           onTap: () => Navigator.pop(context, symbol),
                           child: Center(
                             child: ExcludeSemantics(

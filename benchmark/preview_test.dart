@@ -154,7 +154,15 @@ void main() {
       }
       await repo.setCompleted('Проверить почту', true);
       await t.pumpAndSettle();
-      await tap(find.byIcon(Icons.expand_more).first);
+      final press = await t.startGesture(
+        t.getCenter(find.byIcon(Icons.expand_more).first),
+      );
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 150));
+      await t.pump(const Duration(milliseconds: 220));
+      await capture('pressed');
+      await press.up();
+      await t.pumpAndSettle();
       await capture('day');
       await tap(find.byTooltip('Добавить задачу'));
       await capture('composer');

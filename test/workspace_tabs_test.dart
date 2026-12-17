@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/app.dart';
+import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/core/storage/open.dart';
@@ -133,10 +134,32 @@ void main() {
       }
 
       expect(find.textContaining('Александр'), findsOneWidget);
+      void checkRoundedHeader(IconData arrow) {
+        final ink = t.widget<InkWell>(
+          find
+              .ancestor(of: find.byIcon(arrow), matching: find.byType(InkWell))
+              .first,
+        );
+        expect(
+          ink.customBorder,
+          const RoundedRectangleBorder(
+            borderRadius: SvoiDoDesign.controlRadius,
+          ),
+        );
+      }
+
+      checkRoundedHeader(Icons.expand_more);
       await t.tap(find.byIcon(Icons.expand_more));
       await t.pumpAndSettle();
       expect(find.text('Сохранить договор'), findsOneWidget);
+      checkRoundedHeader(Icons.expand_less);
       await tab(1);
+      expect(
+        t
+            .widget<InkWell>(find.widgetWithText(InkWell, 'Мои списки'))
+            .borderRadius,
+        SvoiDoDesign.controlRadius,
+      );
       await t.drag(find.byType(CustomScrollView), const Offset(0, -600));
       await t.pumpAndSettle();
       double offset() => t

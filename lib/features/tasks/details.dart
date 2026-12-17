@@ -202,7 +202,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
               tooltip: s.more,
               onSelected: (_) => remove(),
               itemBuilder: (_) => [
-                PopupMenuItem(
+                RoundedMenuItem(
                   value: 'remove',
                   child: ListTile(
                     dense: true,

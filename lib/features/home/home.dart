@@ -347,6 +347,7 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
                     expanded: showLists,
                     button: true,
                     child: InkWell(
+                      borderRadius: SvoiDoDesign.controlRadius,
                       onTap: () => setState(() => showLists = !showLists),
                       child: ConstrainedBox(
                         constraints: const BoxConstraints(minHeight: 48),
@@ -388,17 +389,17 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
                   },
                   itemBuilder: (_) => [
                     if (hasLists)
-                      PopupMenuItem(
+                      RoundedMenuItem(
                         value: 'manage',
                         child: Text(
                           manageLists ? s.finishManagingLists : s.manageLists,
                         ),
                       ),
-                    PopupMenuItem(
+                    RoundedMenuItem(
                       value: 'templates',
                       child: Text(s.listTemplates),
                     ),
-                    PopupMenuItem(value: 'group', child: Text(s.newGroup)),
+                    RoundedMenuItem(value: 'group', child: Text(s.newGroup)),
                   ],
                 ),
               ],

@@ -141,6 +141,9 @@ class SvoiDoDesign {
           );
     return ThemeData(
       fontFamily: 'Roboto',
+      listTileTheme: const ListTileThemeData(shape: panel),
+      highlightColor: primary.withValues(alpha: .05),
+      splashColor: primary.withValues(alpha: dark ? .10 : .07),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           minimumSize: const Size(64, tapSize),
@@ -247,6 +250,30 @@ class SvoiDoDesign {
     null || DisplayTheme.dark || DisplayTheme.amoled => ThemeMode.dark,
     DisplayTheme.system => ThemeMode.system,
   };
+}
+
+// PopupMenuItem owns an InkWell outside its child, so rounding the label
+// alone cannot constrain the pressed state.
+class RoundedMenuItem<T> extends PopupMenuItem<T> {
+  const RoundedMenuItem({
+    super.key,
+    required super.value,
+    required super.child,
+  });
+
+  @override
+  PopupMenuItemState<T, RoundedMenuItem<T>> createState() =>
+      _RoundedMenuState<T>();
+}
+
+class _RoundedMenuState<T> extends PopupMenuItemState<T, RoundedMenuItem<T>> {
+  @override
+  Widget build(BuildContext context) => Material(
+    type: MaterialType.transparency,
+    borderRadius: SvoiDoDesign.tileRadius,
+    clipBehavior: Clip.antiAlias,
+    child: super.build(context),
+  );
 }
 
 class BrandMark extends StatelessWidget {

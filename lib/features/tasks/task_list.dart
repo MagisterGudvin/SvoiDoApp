@@ -253,27 +253,27 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                   enabled: selected.isNotEmpty && !busy,
                   onSelected: (action) => apply(action, today),
                   itemBuilder: (_) => [
-                    PopupMenuItem(
+                    RoundedMenuItem(
                       value: TaskAction.today,
                       child: Text(s.addToday),
                     ),
-                    PopupMenuItem(
+                    RoundedMenuItem(
                       value: TaskAction.complete,
                       child: Text(s.finish),
                     ),
-                    PopupMenuItem(
+                    RoundedMenuItem(
                       value: TaskAction.reopen,
                       child: Text(s.reopen),
                     ),
-                    PopupMenuItem(
+                    RoundedMenuItem(
                       value: TaskAction.important,
                       child: Text(s.markImportant),
                     ),
-                    PopupMenuItem(
+                    RoundedMenuItem(
                       value: TaskAction.unmark,
                       child: Text(s.unmarkImportant),
                     ),
-                    PopupMenuItem(
+                    RoundedMenuItem(
                       value: TaskAction.trash,
                       child: Text(s.remove),
                     ),
@@ -317,7 +317,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                   itemBuilder: (_) => [
                     if (scope != TaskScope.trash &&
                         (rows.asData?.value.isNotEmpty ?? false))
-                      PopupMenuItem(
+                      RoundedMenuItem(
                         value: 'select',
                         child: ListTile(
                           dense: true,
@@ -326,7 +326,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                           title: Text(s.selectTasks),
                         ),
                       ),
-                    PopupMenuItem(
+                    RoundedMenuItem(
                       value: widget.listId == null
                           ? '/view/${scope.name}/appearance'
                           : '/list/${widget.listId}/appearance',
@@ -557,13 +557,13 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                       if (done.isNotEmpty)
                         SliverPadding(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 12,
+                            horizontal: SvoiDoDesign.gutter,
                             vertical: 6,
                           ),
                           sliver: SliverToBoxAdapter(
                             child: ListTile(
                               contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 8,
+                                horizontal: 12,
                               ),
                               onTap: selecting && showCompleted
                                   ? null
@@ -773,6 +773,7 @@ class _TaskRow extends ConsumerWidget {
       overflow: TextOverflow.ellipsis,
     );
     return InkWell(
+      borderRadius: SvoiDoDesign.controlRadius,
       onLongPress: item.deleted ? null : toggle,
       onTap: selected != null
           ? toggle

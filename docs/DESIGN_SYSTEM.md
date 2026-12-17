@@ -7,6 +7,7 @@
 | Экран | Светлая тема | Тёмная тема |
 |---|---|---|
 | Мой день | [Снимок](previews/modern-day-light.png) | [Снимок](previews/modern-day-dark.png) |
+| Нажатие на «Выполненные» | [Снимок](previews/modern-pressed-light.png) | [Снимок](previews/modern-pressed-dark.png) |
 | Создание задачи | [Снимок](previews/modern-composer-light.png) | [Снимок](previews/modern-composer-dark.png) |
 | Списки | [Снимок](previews/modern-lists-light.png) | [Снимок](previews/modern-lists-dark.png) |
 | Личный список и отмена | [Снимок](previews/modern-list-light.png) | [Снимок](previews/modern-list-dark.png) |
@@ -20,6 +21,8 @@
 Flutter, 390 × 790 dp. Демонстрационные данные создаются только в тестовой базе. После первого запуска доступен автономный профиль либо вход через Яндекс ID. Вектор знака взят из [официального SDK Яндекс ID 1.92.0](https://yastatic.net/s3/passport-static/autofill/1.92.0/client/suggest.js), без загрузки скриптов в приложении.
 
 ### Общие правила
+
+- При касании строки используется полупрозрачный акцент. Радиус подсветки строк 16 dp, компактных пунктов меню 12 dp. Фокус клавиатуры сохраняет системное оформление.
 
 - Знак приложения — белая галочка на синей плитке. При изменениях синхронизировать BrandMark, svoido_launcher.xml и svoido_splash.xml.
 
