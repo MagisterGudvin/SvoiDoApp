@@ -12,6 +12,46 @@ import 'package:svoido/features/tasks/steps.dart';
 import 'package:svoido/features/tasks/task.dart';
 
 void main() {
+  test('Only visible alarm fields invalidate the Android schedule', () async {
+    final db = WorkspaceDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await db.createLocalProfile();
+    final repo = LocalTasks(db);
+    final list = await repo.createList('Work', '', null);
+    const time = '2027-01-01T10:00';
+    TaskDraft draft(String title, String note) =>
+        TaskDraft(title: title, note: note, reminder: time, listId: list);
+    final first = draft('Read', '');
+    await repo.createTask('a', first);
+    final events = <List<AlarmEntry>>[];
+    final sub = repo.watchAlarmSchedule().listen(events.add);
+    addTearDown(sub.cancel);
+    Future<void> settle() async {
+      await repo.watchAlarmSchedule().first;
+      await Future<void>.delayed(Duration.zero);
+    }
+
+    await settle();
+    final notes = draft('Read', 'Long private note');
+    await repo.editTask('a', first, notes);
+    await settle();
+    expect(events, [
+      [(id: 'a', title: 'Read', time: time)],
+    ]);
+    await repo.editTask('a', notes, draft('Call', notes.note));
+    await settle();
+    expect(events.last.single.title, 'Call');
+    await repo.setListDeleted(list, true);
+    await settle();
+    expect(events.last, isEmpty);
+    await repo.setListDeleted(list, false);
+    await settle();
+    expect(events.last.single.id, 'a');
+    await repo.setCompleted('a', true);
+    await settle();
+    expect(events.last, isEmpty);
+    expect(events, hasLength(5));
+  });
   test(
     'Autumn DST, changing the time, cancellation and repeated saves',
     () async {

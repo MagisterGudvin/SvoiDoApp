@@ -7,8 +7,46 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:sqlite3/sqlite3.dart' show sqlite3;
 import 'package:svoido/core/storage/database.dart';
 
+Future<void> checkPlans(WorkspaceDatabase db) async {
+  Future<String> plan(String sql) async =>
+      (await db.customSelect('EXPLAIN QUERY PLAN $sql').get())
+          .map((r) => r.read<String>('detail'))
+          .join(' ');
+  for (final (filter, index) in [
+    ('1', 'tasks_by_page'),
+    ("my_day='2026-12-13'", 'tasks_by_day_page'),
+    ('due_day IS NOT NULL', 'tasks_by_plan_page'),
+    ('important', 'important_tasks_by_page'),
+    ("list_id='id'", 'tasks_by_overview'),
+  ]) {
+    final details = await plan("""
+      SELECT t.* FROM tasks t WHERE deleted=0 AND $filter AND NOT paused_copy
+      AND (list_id IS NULL OR EXISTS (SELECT id FROM task_lists WHERE id=t.list_id AND NOT deleted))
+      ORDER BY completed, created_at DESC, position, id LIMIT 81""");
+    expect(details, contains(index), reason: filter);
+    expect(details, isNot(contains('TEMP B-TREE')));
+  }
+  expect(
+    await plan(
+      "SELECT * FROM tasks WHERE reminder IS NOT NULL AND NOT deleted AND NOT completed",
+    ),
+    contains('tasks_with_reminder'),
+  );
+  expect(
+    await plan(
+      "SELECT * FROM sync_operations WHERE entity_type='task' AND entity_id='t'",
+    ),
+    contains('operations_by_entity'),
+  );
+}
+
 void main() {
-  for (final version in [8, 9]) {
+  test('Fresh workspace uses the same indexes as upgraded databases', () async {
+    final db = WorkspaceDatabase(NativeDatabase.memory());
+    addTearDown(db.close);
+    await checkPlans(db);
+  });
+  for (final version in [8, 9, 10]) {
     test(
       'v$version upgrades in place and the first page no longer needs a temporary sort',
       () async {
@@ -30,7 +68,10 @@ void main() {
           }
           old.execute('''PRAGMA user_version=$version;
         INSERT INTO local_identity(slot,profile_id,device_id) VALUES(1,'p','d');
-        INSERT INTO tasks(id,title,created_at) VALUES('t','Before',1);''');
+        INSERT INTO tasks(id,title,created_at,my_day,due_day,important)
+          VALUES('t','Before',1,'2026-12-13','2026-12-13',1);
+        INSERT INTO sync_operations(device_id,seq,clock,entity_type,entity_id,fields)
+          VALUES('remote',1,1,'task','t','{"title":"Before"}');''');
         } finally {
           old.close();
         }
@@ -42,19 +83,11 @@ void main() {
               await db.customSelect('PRAGMA foreign_key_check').get(),
               isEmpty,
             );
-            final plan = (await db.customSelect(
-              '''EXPLAIN QUERY PLAN SELECT t.* FROM tasks t LEFT JOIN task_lists l ON l.id=t.list_id
-          WHERE t.deleted=0 AND NOT t.paused_copy AND (t.list_id IS NULL OR l.deleted=0)
-          ORDER BY t.completed, t.created_at DESC,t.position,t.id LIMIT 80''',
-            ).get()).map((r) => r.read<String>('detail')).join(' ');
-            final indexes = await db
-                .customSelect(
-                  "SELECT name FROM sqlite_master WHERE type='index' AND name IN ('tasks_with_reminder','tasks_by_overview')",
-                )
-                .get();
-            expect(indexes, hasLength(2));
-            expect(plan, contains('tasks_by_page'));
-            expect(plan, isNot(contains('TEMP B-TREE')));
+            expect(
+              (await db.select(db.syncOperations).getSingle()).entityId,
+              't',
+            );
+            await checkPlans(db);
           } finally {
             await db.close();
           }

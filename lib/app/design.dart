@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart'
+    show TargetPlatform, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/features/profile/profile.dart';
 import 'package:svoido/features/tasks/task.dart';
@@ -81,7 +83,30 @@ class SvoiDoDesign {
     return target;
   }
 
+  // Seed colour generation is expensive. Bound the cache even while the
+  // user previews arbitrary RGB values, retaining both app palettes.
+  static final _themes =
+      <(Brightness, bool, int, int?, TargetPlatform), ThemeData>{};
+
   static ThemeData theme(
+    Brightness brightness, {
+    bool amoled = false,
+    int accent = 1,
+    int? rgb,
+  }) {
+    final key = (brightness, amoled, accent, rgb, defaultTargetPlatform);
+    final cached = _themes[key];
+    if (cached != null) return cached;
+    if (_themes.length >= 4) _themes.remove(_themes.keys.first);
+    return _themes[key] = _buildTheme(
+      brightness,
+      amoled: amoled,
+      accent: accent,
+      rgb: rgb,
+    );
+  }
+
+  static ThemeData _buildTheme(
     Brightness brightness, {
     bool amoled = false,
     int accent = 1,

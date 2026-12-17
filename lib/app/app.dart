@@ -222,6 +222,7 @@ class SvoiDoApp extends ConsumerWidget {
     final style = appearance.asData?.value ?? const AppearanceStyle();
     final language = profile?.language ?? AppLanguage.system;
     final router = ref.watch(_routerProvider(profile != null));
+    final mode = SvoiDoDesign.mode(profile?.theme);
     return MaterialApp.router(
       themeAnimationDuration: MediaQuery.disableAnimationsOf(context)
           ? Duration.zero
@@ -243,18 +244,22 @@ class SvoiDoApp extends ConsumerWidget {
       ],
       supportedLocales: Strings.supportedLocales,
       locale: language == AppLanguage.system ? null : Locale(language.name),
-      theme: SvoiDoDesign.theme(
-        Brightness.light,
-        accent: style.forLight(true).accent,
-        rgb: style.forLight(true).rgb,
-      ),
-      darkTheme: SvoiDoDesign.theme(
-        Brightness.dark,
-        accent: style.accent,
-        rgb: style.rgb,
-        amoled: profile?.theme == DisplayTheme.amoled,
-      ),
-      themeMode: SvoiDoDesign.mode(profile?.theme),
+      theme: mode == ThemeMode.dark
+          ? null
+          : SvoiDoDesign.theme(
+              Brightness.light,
+              accent: style.forLight(true).accent,
+              rgb: style.forLight(true).rgb,
+            ),
+      darkTheme: mode == ThemeMode.light
+          ? null
+          : SvoiDoDesign.theme(
+              Brightness.dark,
+              accent: style.accent,
+              rgb: style.rgb,
+              amoled: profile?.theme == DisplayTheme.amoled,
+            ),
+      themeMode: mode,
       routerConfig: router,
     );
   }

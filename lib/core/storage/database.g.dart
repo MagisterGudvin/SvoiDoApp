@@ -4567,17 +4567,21 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'tasks_by_list',
     'CREATE INDEX tasks_by_list ON tasks (list_id, deleted, completed, position)',
   );
-  late final Index tasksByDue = Index(
-    'tasks_by_due',
-    'CREATE INDEX tasks_by_due ON tasks (deleted, due_day)',
+  late final Index tasksByPlanPage = Index(
+    'tasks_by_plan_page',
+    'CREATE INDEX tasks_by_plan_page ON tasks (deleted, completed, created_at DESC, position, id) WHERE due_day IS NOT NULL',
   );
   late final Index tasksByPage = Index(
     'tasks_by_page',
     'CREATE INDEX tasks_by_page ON tasks (deleted, completed, created_at DESC, position, id)',
   );
-  late final Index tasksByDay = Index(
-    'tasks_by_day',
-    'CREATE INDEX tasks_by_day ON tasks (deleted, my_day)',
+  late final Index tasksByDayPage = Index(
+    'tasks_by_day_page',
+    'CREATE INDEX tasks_by_day_page ON tasks (deleted, my_day, completed, created_at DESC, position, id) WHERE my_day IS NOT NULL',
+  );
+  late final Index importantTasksByPage = Index(
+    'important_tasks_by_page',
+    'CREATE INDEX important_tasks_by_page ON tasks (deleted, completed, created_at DESC, position, id) WHERE important',
   );
   late final Index tasksByOverview = Index(
     'tasks_by_overview',
@@ -4588,6 +4592,10 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     'CREATE INDEX tasks_with_reminder ON tasks (reminder) WHERE reminder IS NOT NULL',
   );
   late final SyncOperations syncOperations = SyncOperations(this);
+  late final Index operationsByEntity = Index(
+    'operations_by_entity',
+    'CREATE INDEX operations_by_entity ON sync_operations (entity_type, entity_id)',
+  );
   late final TaskSteps taskSteps = TaskSteps(this);
   late final Index stepsByTask = Index(
     'steps_by_task',
@@ -4607,12 +4615,14 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     appearanceSettings,
     tasks,
     tasksByList,
-    tasksByDue,
+    tasksByPlanPage,
     tasksByPage,
-    tasksByDay,
+    tasksByDayPage,
+    importantTasksByPage,
     tasksByOverview,
     tasksWithReminder,
     syncOperations,
+    operationsByEntity,
     taskSteps,
     stepsByTask,
     quickDrafts,

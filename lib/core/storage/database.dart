@@ -5,12 +5,18 @@ import 'package:uuid/uuid.dart';
 
 part 'database.g.dart';
 
+typedef TaskChange = ({
+  String id,
+  TasksCompanion values,
+  Map<String, Object?> fields,
+});
+
 @DriftDatabase(include: {'schema.drift'})
 class WorkspaceDatabase extends _$WorkspaceDatabase {
   WorkspaceDatabase(super.executor);
 
   @override
-  int get schemaVersion => 10;
+  int get schemaVersion => 11;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -44,6 +50,16 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
       if (from < 10) {
         await migrator.createIndex(tasksByOverview);
         await migrator.createIndex(tasksWithReminder);
+      }
+      if (from < 11) {
+        await transaction(() async {
+          await customStatement('DROP INDEX IF EXISTS tasks_by_day');
+          await customStatement('DROP INDEX IF EXISTS tasks_by_due');
+          await migrator.createIndex(tasksByDayPage);
+          await migrator.createIndex(tasksByPlanPage);
+          await migrator.createIndex(importantTasksByPage);
+          await migrator.createIndex(operationsByEntity);
+        });
       }
     },
     beforeOpen: (_) => customStatement('PRAGMA foreign_keys = ON'),
@@ -89,6 +105,69 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
     });
   });
 
+  Future<LocalIdentityData> _reserve(int count) async =>
+      (await update(localIdentity).writeReturning(
+        LocalIdentityCompanion.custom(
+          nextSeq: localIdentity.nextSeq + Variable(count),
+          logicalClock: localIdentity.logicalClock + Variable(count),
+        ),
+      )).single;
+
+  // Callers validate visibility and existence inside the same transaction.
+  // One reservation and one prepared batch per chunk, still one op per task.
+  Future<void> recordTaskChanges(List<TaskChange> changes) =>
+      transaction(() async {
+        if (changes.isEmpty) return;
+        for (var start = 0; start < changes.length; start += 256) {
+          final chunk = changes.skip(start).take(256).toList(growable: false);
+          final restoring = [
+            for (final c in chunk)
+              if (c.fields['deleted'] == false) c.id,
+          ];
+          final observed = <String, List<List<Object>>>{};
+          if (restoring.isNotEmpty) {
+            final history =
+                await (select(syncOperations)..where(
+                      (op) =>
+                          op.entityType.equals('task') &
+                          op.entityId.isIn(restoring),
+                    ))
+                    .get();
+            for (final op in history) {
+              if (jsonDecode(op.fields)['deleted'] == true) {
+                (observed[op.entityId] ??= []).add([op.deviceId, op.seq]);
+              }
+            }
+          }
+          final identity = await _reserve(chunk.length);
+          await batch((batch) {
+            for (final (i, change) in chunk.indexed) {
+              batch.update(
+                tasks,
+                change.values,
+                where: (t) => t.id.equals(change.id),
+              );
+              final fields = change.fields;
+              batch.insert(
+                syncOperations,
+                SyncOperationsCompanion.insert(
+                  deviceId: identity.deviceId,
+                  seq: identity.nextSeq - chunk.length + i,
+                  clock: identity.logicalClock - chunk.length + i + 1,
+                  entityType: 'task',
+                  entityId: change.id,
+                  fields: jsonEncode(
+                    fields['deleted'] == false
+                        ? {...fields, 'observed': observed[change.id] ?? []}
+                        : fields,
+                  ),
+                ),
+              );
+            }
+          });
+        }
+      });
+
   /// Commits the entity change, device counter and immutable operation together.
   Future<void> recordChange({
     required String entityType,
@@ -97,12 +176,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
     required Future<void> Function() write,
   }) => transaction(() async {
     // Reserve both counters in the same transaction as the entity and journal.
-    final identity = (await update(localIdentity).writeReturning(
-      LocalIdentityCompanion.custom(
-        nextSeq: localIdentity.nextSeq + const Constant(1),
-        logicalClock: localIdentity.logicalClock + const Constant(1),
-      ),
-    )).single;
+    final identity = await _reserve(1);
     // A restore clears only deletes this replica has actually observed.
     if (fields['deleted'] == false) {
       final history =

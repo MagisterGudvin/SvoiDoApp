@@ -58,6 +58,73 @@ void main() {
     limit: 80,
   );
   test(
+    'Swipe and undo reject hidden rows without advancing the journal',
+    () async {
+      final list = await repo.createList('Work', '', null);
+      await repo.createTask('target', TaskDraft(title: 'Book', listId: list));
+      await repo.createTask('other', const TaskDraft(title: 'Other'));
+      await repo.setListDeleted(list, true);
+      final before = await db.select(db.localIdentity).getSingle();
+      await expectLater(repo.trashTasks({'target'}), throwsStateError);
+      expect(await db.select(db.localIdentity).getSingle(), before);
+      await repo.setListDeleted(list, false);
+      final undo = await repo.trashTasks({'target'});
+      await expectLater(repo.trashTasks({'target'}), throwsStateError);
+      await repo.setListDeleted(list, true);
+      await expectLater(undo(), throwsStateError);
+      await repo.setListDeleted(list, false);
+      await undo();
+      expect(
+        (await db.select(db.tasks).get()).every((t) => !t.deleted),
+        isTrue,
+      );
+    },
+  );
+
+  test('SQLite search agrees with Unicode substring matching', () async {
+    final drafts = [
+      const TaskDraft(title: 'ЁЖ', note: 'СрОчНо 12'),
+      const TaskDraft(title: 'День', note: 'ДО\u0000ЗВОНОК'),
+      const TaskDraft(title: 'a*b', note: 'ТЕСТ % [1] ?_'),
+      TaskDraft(title: 'Я' * 90, note: 'Trip 👋'),
+    ];
+    for (final (i, draft) in drafts.indexed) {
+      await repo.createTask('t$i', draft);
+    }
+    for (final phrase in [
+      'ё',
+      'ёж сроч',
+      '12',
+      'ЗВОНОК',
+      'срочно 1',
+      'день до',
+      '%',
+      '[1]',
+      '?_',
+      '*',
+      '👋',
+      'trip',
+      'я' * 70,
+      'еж',
+    ]) {
+      final results = await repo
+          .watchTasks(query(TaskScope.search, phrase: phrase))
+          .first;
+      expect(
+        results.map((r) => r.id),
+        unorderedEquals([
+          for (final (i, draft) in drafts.indexed)
+            if ('${draft.title} ${draft.note}'.toLowerCase().contains(
+              phrase.toLowerCase(),
+            ))
+              't$i',
+        ]),
+        reason: phrase,
+      );
+    }
+  });
+
+  test(
     'Stale editor cannot overwrite the same field changed elsewhere',
     () async {
       const before = TaskDraft(title: 'A');

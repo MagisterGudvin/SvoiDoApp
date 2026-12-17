@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:flutter/services.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
@@ -107,6 +109,67 @@ void main() {
       );
     },
   );
+  test('Batch journal stays contiguous and rolls back across chunks', () async {
+    await db.customStatement(
+      """WITH RECURSIVE seq(i) AS (VALUES(1) UNION ALL SELECT i+1 FROM seq WHERE i<300)
+      INSERT INTO tasks(id,title,created_at) SELECT 't'||i,'Test',i FROM seq""",
+    );
+    final selected = {for (var i = 1; i <= 300; i++) 't$i'};
+    final initial = await db.select(db.localIdentity).getSingle();
+    await expectLater(
+      repo.applyTasks({...selected, 'missing'}, TaskAction.important),
+      throwsStateError,
+    );
+    expect(await db.select(db.syncOperations).get(), isEmpty);
+    expect(await db.select(db.localIdentity).getSingle(), initial);
+    expect(
+      (await db.select(db.tasks).get()).any((row) => row.important),
+      isFalse,
+    );
+
+    final undo = await repo.trashTasks(selected);
+    await undo();
+    final ops = await db
+        .customSelect('SELECT * FROM sync_operations ORDER BY seq')
+        .get();
+    expect(ops.length, 600);
+    for (final (i, op) in ops.indexed) {
+      expect(op.read<int>('seq'), i + 1);
+      expect(op.read<int>('clock'), i + 1);
+      expect(op.read<String>('entity_id'), 't${i % 300 + 1}');
+      final fields = jsonDecode(op.read<String>('fields'));
+      expect(fields['deleted'], i < 300);
+      if (i >= 300) {
+        expect(fields['observed'], [
+          [initial.deviceId, i - 299],
+        ]);
+      }
+    }
+    expect((await db.select(db.tasks).get()).any((t) => t.deleted), isFalse);
+    final finalState = await db.select(db.localIdentity).getSingle();
+    expect(finalState.nextSeq, 601);
+    expect(finalState.logicalClock, 600);
+  });
+
+  test(
+    'Batch completion keeps recurring successors and skips no-ops',
+    () async {
+      await repo.createTask(
+        'daily',
+        const TaskDraft(title: 'Daily', recurrence: 'daily', dueDay: day),
+      );
+      await repo.createTask('once', const TaskDraft(title: 'Once'));
+      const selected = {'daily', 'once'};
+      await repo.applyTasks(selected, TaskAction.complete);
+      final after = await db.select(db.syncOperations).get();
+      await repo.applyTasks(selected, TaskAction.complete);
+      expect(await db.select(db.syncOperations).get(), after);
+      expect(await db.select(db.tasks).get(), hasLength(3));
+      await repo.applyTasks(selected, TaskAction.reopen);
+      expect(await ids(TaskSort.newest), unorderedEquals(selected));
+    },
+  );
+
   testWidgets(
     'Calendar handles midnight, a backwards zone shift and long absence',
     (tester) async {

@@ -22,9 +22,9 @@ class ReminderHost extends ConsumerStatefulWidget {
 }
 
 class _ReminderHostState extends ConsumerState<ReminderHost> {
-  StreamSubscription<List<TaskItem>>? stream;
+  StreamSubscription<List<AlarmEntry>>? stream;
   AppLifecycleListener? lifecycle;
-  List<TaskItem>? latest;
+  List<AlarmEntry>? latest;
   Locale? alarmLocale;
   bool widgetInstalled = false;
 
@@ -62,7 +62,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
     lifecycle = AppLifecycleListener(onResume: refresh);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
-      stream = ref.read(tasksProvider).watchReminders().listen((tasks) {
+      stream = ref.read(tasksProvider).watchAlarmSchedule().listen((tasks) {
         latest = tasks;
         sync();
       }, onError: (_) => error());

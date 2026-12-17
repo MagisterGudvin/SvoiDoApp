@@ -28,12 +28,47 @@ class LocalTasks implements TaskRepository {
     created: DateTime.fromMillisecondsSinceEpoch(row.createdAt),
   );
 
+  Expression<bool> _hasAlarm(Tasks t) =>
+      t.reminder.isNotNull() & t.completed.not() & t.deleted.not();
+
   @override
-  Stream<List<TaskItem>> watchReminders() => _inVisibleLists(
-    db.select(db.tasks)..where(
-      (t) => t.reminder.isNotNull() & t.completed.not() & t.deleted.not(),
-    ),
-  ).watch().distinct(listEquals).map((rows) => rows.map(_item).toList());
+  Stream<List<TaskItem>> watchReminders() =>
+      _inVisibleLists(db.select(db.tasks)..where(_hasAlarm))
+          .watch()
+          .distinct(listEquals)
+          .map((rows) => rows.map(_item).toList());
+
+  @override
+  Stream<List<AlarmEntry>> watchAlarmSchedule() {
+    // Android only needs these three fields. Note edits and star toggles
+    // should neither copy notes out of SQLite nor resend the schedule.
+    final t = db.tasks;
+    return (db.selectOnly(t)
+          ..addColumns([t.id, t.title, t.reminder])
+          ..where(_hasAlarm(t) & _visible(t)))
+        .map(
+          (row) => (
+            id: row.read(t.id)!,
+            title: row.read(t.title)!,
+            time: row.read(t.reminder)!,
+          ),
+        )
+        .watch()
+        .distinct(listEquals);
+  }
+
+  // Only literal characters are admitted. Punctuation, wildcards, other
+  // alphabets and long queries retain the original substring semantics.
+  static final _simplePhrase = RegExp(r'^[а-яё0-9 ]{1,64}$');
+  static String? _searchPattern(String phrase) {
+    if (!_simplePhrase.hasMatch(phrase)) return null;
+    final glob = StringBuffer('*');
+    for (final c in phrase.split('')) {
+      final upper = c.toUpperCase();
+      glob.write(c == upper ? c : '[$c$upper]');
+    }
+    return (glob..write('*')).toString();
+  }
 
   @override
   Stream<List<TaskItem>> watchTasks(
@@ -48,7 +83,7 @@ class LocalTasks implements TaskRepository {
       case TaskScope.list:
         select.where((t) => t.listId.equals(query.listId!));
       case TaskScope.important:
-        select.where((t) => t.important.equals(true));
+        select.where((t) => t.important);
       case TaskScope.planned:
         select.where((t) => t.dueDay.isNotNull());
       case TaskScope.day:
@@ -58,11 +93,28 @@ class LocalTasks implements TaskRepository {
       case TaskScope.search:
         final phrase = query.phrase.trim().toLowerCase();
         if (phrase.isEmpty) return Stream.value(const []);
-        Expression<bool> matches(Expression<String> text) =>
-            FunctionCallExpression<int>('instr', [
-              FunctionCallExpression<String>('svoido_fold', [text]),
-              Variable<String>(phrase),
-            ]).isBiggerThanValue(0);
+        // Simple Russian phrases have one-to-one case pairs. Compile them
+        // once for SQLite instead of calling back into Dart for every row.
+        final pattern = _searchPattern(phrase);
+        Expression<bool> matches(Expression<String> text) {
+          final unicode = FunctionCallExpression<int>('instr', [
+            FunctionCallExpression<String>('svoido_fold', [text]),
+            Variable<String>(phrase),
+          ]).isBiggerThanValue(0);
+          if (pattern == null) return unicode;
+          // GLOB stops at a NUL in imported notes. Keep the Unicode path there.
+          final hasNull = FunctionCallExpression<int>('instr', [
+            text,
+            const CustomExpression<String>('char(0)'),
+          ]).isBiggerThanValue(0);
+          return CaseWhenExpression<bool>(
+            cases: [CaseWhen(hasNull, then: unicode)],
+            orElse: FunctionCallExpression<int>('glob', [
+              Variable(pattern),
+              text,
+            ]).equals(1),
+          );
+        }
         final steps = db.taskSteps;
         final parents = db.selectOnly(steps)
           ..addColumns([steps.taskId])
@@ -116,17 +168,16 @@ class LocalTasks implements TaskRepository {
         .map((rows) => rows.map(_item).toList(growable: false));
   }
 
-  Selectable<Task> _inVisibleLists(SimpleSelectStatement<Tasks, Task> select) {
-    select.where((t) => t.pausedCopy.not());
+  Selectable<Task> _inVisibleLists(SimpleSelectStatement<Tasks, Task> select) =>
+      select..where(_visible);
+
+  Expression<bool> _visible(Tasks t) {
+    // A correlated existence check lets Drift decode one table directly.
     final lists = db.taskLists;
-    final query = select.join([
-      leftOuterJoin(
-        lists,
-        lists.id.equalsExp(db.tasks.listId),
-        useColumns: false,
-      ),
-    ])..where(db.tasks.listId.isNull() | lists.deleted.equals(false));
-    return query.map((row) => row.readTable(db.tasks));
+    final visibleList = db.selectOnly(lists)
+      ..addColumns([lists.id])
+      ..where(lists.id.equalsExp(t.listId) & lists.deleted.not());
+    return t.pausedCopy.not() & (t.listId.isNull() | existsQuery(visibleList));
   }
 
   @override
@@ -382,15 +433,18 @@ class LocalTasks implements TaskRepository {
   Future<void> _writeTask(
     String id,
     Map<String, Object?> patch,
-    TasksCompanion values,
-  ) => db.recordChange(
+    TasksCompanion values, {
+    bool? expectedDeleted,
+  }) => db.recordChange(
     entityType: 'task',
     entityId: id,
     fields: patch,
     write: () async {
-      final count = await (db.update(
-        db.tasks,
-      )..where((t) => t.id.equals(id))).write(values);
+      final update = db.update(db.tasks)..where((t) => t.id.equals(id));
+      if (expectedDeleted != null) {
+        update.where((t) => t.deleted.equals(expectedDeleted) & _visible(t));
+      }
+      final count = await update.write(values);
       if (count != 1) throw StateError('task_missing');
     },
   );
@@ -438,12 +492,22 @@ class LocalTasks implements TaskRepository {
   @override
   Future<UndoDelete> trashTasks(Set<String> ids) {
     final snapshot = Set<String>.unmodifiable(ids);
-    return db.reversibleDelete(
-      'task',
-      snapshot,
-      (deleted) =>
-          applyTasks(snapshot, deleted ? TaskAction.trash : TaskAction.restore),
-    );
+    return db.reversibleDelete('task', snapshot, (deleted) {
+      if (snapshot.length == 1) {
+        // Validate the swipe in the UPDATE itself. A missing or hidden task
+        // rolls back the counter and journal in the same transaction.
+        return _writeTask(
+          snapshot.single,
+          {'deleted': deleted},
+          TasksCompanion(deleted: Value(deleted)),
+          expectedDeleted: !deleted,
+        );
+      }
+      return applyTasks(
+        snapshot,
+        deleted ? TaskAction.trash : TaskAction.restore,
+      );
+    });
   }
 
   @override
@@ -461,35 +525,89 @@ class LocalTasks implements TaskRepository {
     TaskAction action, {
     String? today,
   }) => db.transaction(() async {
-    for (final id in ids) {
-      final task = await _inVisibleLists(
-        db.select(db.tasks)..where((t) => t.id.equals(id)),
-      ).getSingleOrNull();
-      if (task == null || task.deleted != (action == TaskAction.restore)) {
-        throw StateError('task_unavailable');
+    final ordered = ids.toList(growable: false);
+    for (var offset = 0; offset < ordered.length; offset += 256) {
+      final chunk = ordered.skip(offset).take(256).toList(growable: false);
+      final t = db.tasks, l = db.taskLists;
+      final result =
+          await (db.selectOnly(t)
+                ..join([
+                  leftOuterJoin(l, l.id.equalsExp(t.listId), useColumns: false),
+                ])
+                ..addColumns([
+                  t.id,
+                  t.completed,
+                  t.important,
+                  t.myDay,
+                  t.recurrence,
+                ])
+                ..where(
+                  t.id.isIn(chunk) &
+                      t.pausedCopy.not() &
+                      t.deleted.equals(action == TaskAction.restore) &
+                      (t.listId.isNull() | l.deleted.equals(false)),
+                ))
+              .get();
+      if (result.length != chunk.length) throw StateError('task_unavailable');
+      final rows = {for (final row in result) row.read(t.id)!: row};
+      // A recurring task may create or suspend another selected row. Process
+      // such chunks in selection order, re-reading each task as before.
+      if ((action == TaskAction.complete || action == TaskAction.reopen) &&
+          result.any((row) => row.read(t.recurrence) != null)) {
+        for (final id in chunk) {
+          await setCompleted(id, action == TaskAction.complete);
+        }
+        continue;
       }
-      switch (action) {
-        case TaskAction.complete:
-        case TaskAction.reopen:
-          final value = action == TaskAction.complete;
-          if (task.completed != value) await setCompleted(id, value);
-        case TaskAction.important:
-        case TaskAction.unmark:
-          final value = action == TaskAction.important;
-          if (task.important != value) await setImportant(id, value);
-        case TaskAction.today:
-          if (today == null) throw ArgumentError.notNull('today');
-          if (task.myDay != today) {
-            await _writeTask(id, {
-              'myDay': _checkedDate(today),
-            }, TasksCompanion(myDay: Value(today)));
-          }
-        case TaskAction.trash:
-        case TaskAction.restore:
-          await setDeleted(id, action == TaskAction.trash);
+      final changes = <TaskChange>[];
+      for (final id in chunk) {
+        final row = rows[id]!;
+        void change(Map<String, Object?> fields, TasksCompanion values) {
+          changes.add((id: id, fields: fields, values: values));
+        }
+
+        switch (action) {
+          case TaskAction.complete:
+          case TaskAction.reopen:
+            final value = action == TaskAction.complete;
+            if (row.read(t.completed) != value) {
+              change({
+                'completed': value,
+              }, TasksCompanion(completed: Value(value)));
+            }
+          case TaskAction.important:
+          case TaskAction.unmark:
+            final value = action == TaskAction.important;
+            if (row.read(t.important) != value) {
+              change({
+                'important': value,
+              }, TasksCompanion(important: Value(value)));
+            }
+          case TaskAction.today:
+            if (today == null) throw ArgumentError.notNull('today');
+            if (row.read(t.myDay) != today) {
+              change({
+                'myDay': _checkedDate(today),
+              }, TasksCompanion(myDay: Value(today)));
+            }
+          case TaskAction.trash:
+          case TaskAction.restore:
+            final value = action == TaskAction.trash;
+            change({'deleted': value}, TasksCompanion(deleted: Value(value)));
+        }
       }
+      await _writeChanges(changes);
     }
   });
+
+  Future<void> _writeChanges(List<TaskChange> changes) async {
+    if (changes.isEmpty) return;
+    if (changes.length == 1) {
+      final c = changes.single;
+      return _writeTask(c.id, c.fields, c.values);
+    }
+    await db.recordTaskChanges(changes);
+  }
 
   @override
   Future<void> moveTask(
@@ -501,32 +619,42 @@ class LocalTasks implements TaskRepository {
         ..where((t) => t.id.equals(id) & t.deleted.not() & t.completed.not()),
     ).getSingle();
     final list = task.listId;
+    final t = db.tasks;
     final items =
-        await (db.select(db.tasks)
+        await (db.selectOnly(t)
+              ..addColumns([t.id, t.position])
               ..where(
-                (t) =>
-                    t.deleted.not() &
+                t.deleted.equals(false) &
                     t.pausedCopy.not() &
-                    t.completed.not() &
+                    t.completed.equals(false) &
                     (list == null ? t.listId.isNull() : t.listId.equals(list)),
               )
               ..orderBy([
-                (t) => OrderingTerm.asc(t.position),
-                (t) => OrderingTerm.desc(t.createdAt),
-                (t) => OrderingTerm.asc(t.id),
+                OrderingTerm.asc(t.position),
+                OrderingTerm.desc(t.createdAt),
+                OrderingTerm.asc(t.id),
               ]))
             .get();
-    final index = items.indexWhere((t) => t.id == id);
+    final index = items.indexWhere((row) => row.read(t.id) == id);
     final target = index + (up ? -1 : 1);
     if (target < 0 || target >= items.length) return;
-    items.insert(target, items.removeAt(index));
-    for (final (i, row) in items.indexed) {
-      if (row.position != i) {
-        await _writeTask(row.id, {
-          'position': i,
-        }, TasksCompanion(position: Value(i)));
+    final changes = <TaskChange>[];
+    for (var i = 0; i < items.length; i++) {
+      final row =
+          items[i == target
+              ? index
+              : i == index
+              ? target
+              : i];
+      if (row.read(t.position) != i) {
+        changes.add((
+          id: row.read(t.id)!,
+          fields: {'position': i},
+          values: TasksCompanion(position: Value(i)),
+        ));
       }
     }
+    await _writeChanges(changes);
   });
 
   @override

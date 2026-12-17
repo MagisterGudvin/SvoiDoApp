@@ -36,7 +36,7 @@ Future<void> runBackgroundSync(WorkspaceDatabase db) async {
       // A download may have committed even if a later upload failed.
       final language = (await db.select(db.localIdentity).getSingle()).language;
       final s = await workspaceStrings(language);
-      final tasks = await LocalTasks(db).watchReminders().first;
+      final tasks = await LocalTasks(db).watchAlarmSchedule().first;
       await channel.invokeMethod<void>('alarms', alarmRows(s, tasks));
     }
   } on PlatformException catch (e) {

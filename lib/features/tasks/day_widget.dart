@@ -28,12 +28,12 @@ Map<String, Object> dayPanel(String day, Strings s, List<TaskItem> tasks) => {
   ],
 };
 
-List<Map<String, String>> alarmRows(Strings s, List<TaskItem> tasks) => [
+List<Map<String, String>> alarmRows(Strings s, List<AlarmEntry> tasks) => [
   for (final t in tasks)
     {
       'id': t.id,
-      'title': t.draft.title,
-      'time': t.draft.reminder!,
+      'title': t.title,
+      'time': t.time,
       'label': s.reminder,
       'finish': s.finish,
       'snooze': s.snooze,
@@ -78,7 +78,7 @@ Future<void> runDayWidget(WorkspaceDatabase db) async {
     if (profile != null && id.isNotEmpty) {
       await dayChannel.invokeMethod<void>(
         'alarms',
-        alarmRows(s, await tasks.watchReminders().first),
+        alarmRows(s, await tasks.watchAlarmSchedule().first),
       );
     }
     outcome = 'ok';
