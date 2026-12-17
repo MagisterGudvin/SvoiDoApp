@@ -97,6 +97,90 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @checkAppUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Check for updates'**
+  String get checkAppUpdate;
+
+  /// No description provided for @updatePolicy.
+  ///
+  /// In en, this message translates to:
+  /// **'Checks GitHub when the app opens. Downloads automatically on unmetered networks.'**
+  String get updatePolicy;
+
+  /// No description provided for @appCurrent.
+  ///
+  /// In en, this message translates to:
+  /// **'No updates available'**
+  String get appCurrent;
+
+  /// No description provided for @updateAvailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Update available'**
+  String get updateAvailable;
+
+  /// No description provided for @updateReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Update ready'**
+  String get updateReady;
+
+  /// No description provided for @updateLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Later'**
+  String get updateLater;
+
+  /// No description provided for @updateSize.
+  ///
+  /// In en, this message translates to:
+  /// **'{mb} MB'**
+  String updateSize(int mb);
+
+  /// No description provided for @downloadUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Download'**
+  String get downloadUpdate;
+
+  /// No description provided for @downloadingUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Downloading SvoiDo update…'**
+  String get downloadingUpdate;
+
+  /// No description provided for @installUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Install'**
+  String get installUpdate;
+
+  /// No description provided for @installNotice.
+  ///
+  /// In en, this message translates to:
+  /// **'Save any pending edits. Android will ask you to confirm installation.'**
+  String get installNotice;
+
+  /// No description provided for @allowInstaller.
+  ///
+  /// In en, this message translates to:
+  /// **'Allow installs from SvoiDo in Android settings, then tap Install again.'**
+  String get allowInstaller;
+
+  /// No description provided for @updateRejected.
+  ///
+  /// In en, this message translates to:
+  /// **'APK verification failed. Installation cancelled.'**
+  String get updateRejected;
+
+  /// No description provided for @updateFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not update the app. Check your connection and storage and try again.'**
+  String get updateFailed;
+
   /// No description provided for @greet.
   ///
   /// In en, this message translates to:

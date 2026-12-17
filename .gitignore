@@ -57,3 +57,4 @@ app.*.map.json
 *.db-wal
 *.db-shm
 **/key.properties
+*.p12

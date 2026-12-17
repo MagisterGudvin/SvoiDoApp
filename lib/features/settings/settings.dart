@@ -1,3 +1,4 @@
+import 'package:svoido/features/updates/updates.dart';
 import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/synchronization/recovery.dart';
@@ -117,6 +118,7 @@ class SettingsScreen extends ConsumerWidget {
                   ),
                 ),
               ),
+              const UpdateTile(),
               ListTile(
                 leading: const Icon(Icons.lock_outline),
                 title: Text(s.about),

@@ -10,6 +10,55 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get checkAppUpdate => 'Check for updates';
+
+  @override
+  String get updatePolicy =>
+      'Checks GitHub when the app opens. Downloads automatically on unmetered networks.';
+
+  @override
+  String get appCurrent => 'No updates available';
+
+  @override
+  String get updateAvailable => 'Update available';
+
+  @override
+  String get updateReady => 'Update ready';
+
+  @override
+  String get updateLater => 'Later';
+
+  @override
+  String updateSize(int mb) {
+    return '$mb MB';
+  }
+
+  @override
+  String get downloadUpdate => 'Download';
+
+  @override
+  String get downloadingUpdate => 'Downloading SvoiDo update…';
+
+  @override
+  String get installUpdate => 'Install';
+
+  @override
+  String get installNotice =>
+      'Save any pending edits. Android will ask you to confirm installation.';
+
+  @override
+  String get allowInstaller =>
+      'Allow installs from SvoiDo in Android settings, then tap Install again.';
+
+  @override
+  String get updateRejected =>
+      'APK verification failed. Installation cancelled.';
+
+  @override
+  String get updateFailed =>
+      'Could not update the app. Check your connection and storage and try again.';
+
+  @override
   String greet(String name) {
     return 'Hello, $name!';
   }

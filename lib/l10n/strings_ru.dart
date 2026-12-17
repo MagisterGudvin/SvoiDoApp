@@ -10,6 +10,54 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get checkAppUpdate => 'Проверить обновления';
+
+  @override
+  String get updatePolicy =>
+      'Проверка в GitHub при открытии приложения. Автозагрузка в сети без лимита трафика.';
+
+  @override
+  String get appCurrent => 'Новых версий нет';
+
+  @override
+  String get updateAvailable => 'Доступно обновление';
+
+  @override
+  String get updateReady => 'Обновление готово';
+
+  @override
+  String get updateLater => 'Позже';
+
+  @override
+  String updateSize(int mb) {
+    return '$mb МБ';
+  }
+
+  @override
+  String get downloadUpdate => 'Скачать';
+
+  @override
+  String get downloadingUpdate => 'Скачиваем обновление SvoiDo…';
+
+  @override
+  String get installUpdate => 'Установить';
+
+  @override
+  String get installNotice =>
+      'Сохраните открытые изменения. Android запросит подтверждение установки.';
+
+  @override
+  String get allowInstaller =>
+      'Разрешите установку из SvoiDo в настройках Android, затем нажмите «Установить» ещё раз.';
+
+  @override
+  String get updateRejected => 'Проверка APK не пройдена. Установка отменена.';
+
+  @override
+  String get updateFailed =>
+      'Не удалось обновить приложение. Проверьте сеть и свободное место, затем повторите попытку.';
+
+  @override
   String greet(String name) {
     return 'Привет, $name!';
   }

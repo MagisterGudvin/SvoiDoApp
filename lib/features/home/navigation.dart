@@ -1,3 +1,4 @@
+import 'package:svoido/features/updates/updates.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
 
@@ -9,6 +10,24 @@ class WorkspaceTabs extends StatefulWidget {
 }
 
 class _WorkspaceTabsState extends State<WorkspaceTabs> {
+  late final AppLifecycleListener lifecycle;
+  @override
+  void initState() {
+    super.initState();
+    lifecycle = AppLifecycleListener(onResume: _check);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _check());
+  }
+
+  void _check() {
+    if (mounted) checkUpdates(context);
+  }
+
+  @override
+  void dispose() {
+    lifecycle.dispose();
+    super.dispose();
+  }
+
   int current = 0;
   final visited = {0};
 

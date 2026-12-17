@@ -1,4 +1,25 @@
 {
+  "checkAppUpdate": "Check for updates",
+  "updatePolicy": "Checks GitHub when the app opens. Downloads automatically on unmetered networks.",
+  "appCurrent": "No updates available",
+  "updateAvailable": "Update available",
+  "updateReady": "Update ready",
+  "updateLater": "Later",
+  "updateSize": "{mb} MB",
+  "downloadUpdate": "Download",
+  "downloadingUpdate": "Downloading SvoiDo update…",
+  "installUpdate": "Install",
+  "installNotice": "Save any pending edits. Android will ask you to confirm installation.",
+  "allowInstaller": "Allow installs from SvoiDo in Android settings, then tap Install again.",
+  "updateRejected": "APK verification failed. Installation cancelled.",
+  "updateFailed": "Could not update the app. Check your connection and storage and try again.",
+  "@updateSize": {
+    "placeholders": {
+      "mb": {
+        "type": "int"
+      }
+    }
+  },
   "greet": "Hello, {name}!",
   "navLists": "Lists",
   "navPlan": "Plan",
