@@ -43,12 +43,16 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
               });
             },
             child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 8),
+              padding: const EdgeInsets.symmetric(vertical: 6),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Icon(selected ? active : icon, color: ink, size: 24),
-                  const SizedBox(height: 4),
+                  Icon(
+                    selected ? active : icon,
+                    color: selected ? colors.primary : ink,
+                    size: 24,
+                  ),
+                  const SizedBox(height: 2),
                   Text(
                     label,
                     textAlign: TextAlign.center,
@@ -112,20 +116,7 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
                     key: const ValueKey('workspace-dock'),
                     decoration: ShapeDecoration(
                       color: colors.surfaceContainer,
-                      shape: StadiumBorder(
-                        side: BorderSide(color: colors.outlineVariant),
-                      ),
-                      shadows: [
-                        BoxShadow(
-                          color: colors.shadow.withValues(
-                            alpha: colors.brightness == Brightness.dark
-                                ? .26
-                                : .10,
-                          ),
-                          offset: const Offset(0, 4),
-                          blurRadius: 12,
-                        ),
-                      ],
+                      shape: const StadiumBorder(),
                     ),
                     child: Padding(
                       padding: const EdgeInsets.all(4),
@@ -146,7 +137,9 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
                                 heightFactor: 1,
                                 child: DecoratedBox(
                                   decoration: ShapeDecoration(
-                                    color: colors.primaryContainer,
+                                    color: colors.primary.withValues(
+                                      alpha: .10,
+                                    ),
                                     shape: const StadiumBorder(),
                                   ),
                                 ),

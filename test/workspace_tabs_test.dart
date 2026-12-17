@@ -44,6 +44,9 @@ void main() {
         await t.pumpAndSettle();
         final add = find.byTooltip('Добавить задачу');
         final dock = find.byKey(const ValueKey('workspace-dock'));
+        final surface =
+            t.widget<DecoratedBox>(dock).decoration as ShapeDecoration;
+        expect(surface.shadows, anyOf(isNull, isEmpty));
         final frame = t.getRect(dock);
         expect(frame.left, 16);
         expect(frame.right, 344);
