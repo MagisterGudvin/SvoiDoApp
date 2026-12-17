@@ -22,7 +22,15 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
   ref,
   ready,
 ) {
-  final router = GoRouter(
+  final workspace = GlobalKey<WorkspaceTabsState>();
+  late final GoRouter router;
+  void selectTab(int index) {
+    FocusManager.instance.primaryFocus?.unfocus();
+    workspace.currentState?.select(index);
+    router.go('/');
+  }
+
+  router = GoRouter(
     initialLocation: ready ? '/' : '/welcome',
     redirect: (_, state) {
       if (!ready &&
@@ -39,8 +47,9 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
     routes: [
       GoRoute(
         path: '/',
-        builder: (_, _) => const WorkspaceTabs(
-          pages: [
+        builder: (_, _) => WorkspaceTabs(
+          key: workspace,
+          pages: const [
             _StyledTasks(TaskScope.day, dashboard: true),
             HomeScreen(),
             _StyledTasks(TaskScope.planned),
@@ -63,7 +72,14 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
         path: '/cloud',
         builder: (_, state) => CloudInfoScreen(signIn: state.extra == true),
       ),
-      GoRoute(path: '/settings', builder: (_, _) => const SettingsScreen()),
+      GoRoute(
+        path: '/settings',
+        builder: (_, _) => WorkspaceFrame(
+          current: 3,
+          onSelect: selectTab,
+          child: const SettingsScreen(),
+        ),
+      ),
       GoRoute(
         path: '/view/:scope',
         builder: (_, state) {
@@ -74,6 +90,7 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
           }
           return _StyledTasks(
             scope,
+            onSelect: selectTab,
             compose:
                 (scope == TaskScope.day || scope == TaskScope.inbox) &&
                 state.uri.queryParameters['add'] == '1',
@@ -90,8 +107,11 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
       ),
       GoRoute(
         path: '/list/:id',
-        builder: (_, state) =>
-            _StyledTasks(TaskScope.list, listId: state.pathParameters['id']!),
+        builder: (_, state) => _StyledTasks(
+          TaskScope.list,
+          onSelect: selectTab,
+          listId: state.pathParameters['id']!,
+        ),
         routes: [
           GoRoute(
             path: 'appearance',
@@ -114,10 +134,12 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
 class _StyledTasks extends ConsumerWidget {
   const _StyledTasks(
     this.scope, {
+    this.onSelect,
     this.listId,
     this.compose = false,
     this.dashboard = false,
   });
+  final ValueChanged<int>? onSelect;
   final bool compose, dashboard;
   final TaskScope scope;
   final String? listId;
@@ -150,6 +172,14 @@ class _StyledTasks extends ConsumerWidget {
     );
     final amoled =
         ref.watch(profileProvider).asData?.value?.theme == DisplayTheme.amoled;
+    final tasks = TaskListScreen(
+      cardOpacity: style.opacity,
+      compose: compose,
+      dashboard: dashboard,
+      scope: scope,
+      listId: listId,
+      key: ValueKey(id),
+    );
     return Theme(
       data: global.accent == style.accent && global.rgb == style.rgb
           ? app
@@ -159,14 +189,18 @@ class _StyledTasks extends ConsumerWidget {
               rgb: style.rgb,
               amoled: amoled,
             ),
-      child: TaskListScreen(
-        cardOpacity: style.opacity,
-        compose: compose,
-        dashboard: dashboard,
-        scope: scope,
-        listId: listId,
-        key: ValueKey(id),
-      ),
+      child: onSelect == null
+          ? tasks
+          : WorkspaceFrame(
+              current: switch (scope) {
+                TaskScope.day => 0,
+                TaskScope.planned => 2,
+                _ => 1,
+              },
+              onSelect: onSelect!,
+              inlineInput: scope == TaskScope.search,
+              child: tasks,
+            ),
     );
   }
 }

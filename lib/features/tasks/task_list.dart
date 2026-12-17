@@ -156,12 +156,11 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     final dashboard = widget.dashboard && !selecting && !suggesting;
     final landscape = SvoiDoDesign.shortLandscape(context);
     final quickAdd =
-        dashboard || (scope == TaskScope.planned && !selecting && !suggesting);
-    final canCreate = !{
-      TaskScope.done,
-      TaskScope.trash,
-      TaskScope.search,
-    }.contains(scope);
+        !selecting &&
+        !suggesting &&
+        scope != TaskScope.done &&
+        scope != TaskScope.trash &&
+        scope != TaskScope.search;
     final deletedLists = scope == TaskScope.trash
         ? ref.watch(deletedListsProvider)
         : null;
@@ -375,14 +374,6 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                       ),
                     ),
                   ),
-                )
-              : null,
-          floatingActionButton:
-              !quickAdd && canCreate && !selecting && !suggesting
-              ? FloatingActionButton(
-                  tooltip: s.addTask,
-                  onPressed: openComposer,
-                  child: const Icon(Icons.add_rounded, size: 31),
                 )
               : null,
           body: SafeArea(

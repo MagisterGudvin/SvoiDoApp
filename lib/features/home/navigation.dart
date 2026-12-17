@@ -7,10 +7,10 @@ class WorkspaceTabs extends StatefulWidget {
   const WorkspaceTabs({required this.pages, super.key});
   final List<Widget> pages;
   @override
-  State<WorkspaceTabs> createState() => _WorkspaceTabsState();
+  State<WorkspaceTabs> createState() => WorkspaceTabsState();
 }
 
-class _WorkspaceTabsState extends State<WorkspaceTabs> {
+class WorkspaceTabsState extends State<WorkspaceTabs> {
   late final AppLifecycleListener lifecycle;
   @override
   void initState() {
@@ -42,6 +42,54 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
   int current = 0;
   final visited = {0};
 
+  void select(int index) {
+    if (current == index) return;
+    FocusManager.instance.primaryFocus?.unfocus();
+    setState(() {
+      current = index;
+      visited.add(index);
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) => WorkspaceFrame(
+    current: current,
+    onSelect: select,
+    child: IndexedStack(
+      index: current,
+      children: [
+        for (var i = 0; i < widget.pages.length; i++)
+          if (!visited.contains(i))
+            const SizedBox.shrink()
+          else
+            HeroMode(
+              enabled: i == current,
+              child: TickerMode(
+                enabled: i == current,
+                child: ExcludeFocus(
+                  excluding: i != current,
+                  child: widget.pages[i],
+                ),
+              ),
+            ),
+      ],
+    ),
+  );
+}
+
+class WorkspaceFrame extends StatelessWidget {
+  const WorkspaceFrame({
+    required this.current,
+    required this.onSelect,
+    required this.child,
+    this.inlineInput = false,
+    super.key,
+  });
+  final int current;
+  final ValueChanged<int> onSelect;
+  final Widget child;
+  final bool inlineInput;
+
   @override
   Widget build(BuildContext context) {
     final s = context.words, colors = Theme.of(context).colorScheme;
@@ -70,14 +118,7 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
           child: InkWell(
             key: ValueKey('tab-$i'),
             customBorder: const StadiumBorder(),
-            onTap: () {
-              if (current == i) return;
-              FocusManager.instance.primaryFocus?.unfocus();
-              setState(() {
-                current = i;
-                visited.add(i);
-              });
-            },
+            onTap: () => onSelect(i),
             child: compact
                 ? Tooltip(
                     message: label,
@@ -116,109 +157,88 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
       );
     }
 
-    return _StableWorkspace(
-      child: Material(
-        color: colors.surface,
-        child: Column(
-          children: [
-            Expanded(
-              child: Builder(
-                builder: (inner) => MediaQuery.removePadding(
-                  context: inner,
-                  removeBottom: true,
-                  child: IndexedStack(
-                    index: current,
-                    children: [
-                      for (var i = 0; i < tabs.length; i++)
-                        if (!visited.contains(i))
-                          const SizedBox.shrink()
-                        else
-                          HeroMode(
-                            enabled: i == current,
-                            child: TickerMode(
-                              enabled: i == current,
-                              child: ExcludeFocus(
-                                excluding: i != current,
-                                child: widget.pages[i],
-                              ),
-                            ),
-                          ),
-                    ],
-                  ),
-                ),
+    final frame = Material(
+      color: colors.surface,
+      child: Column(
+        children: [
+          Expanded(
+            child: Builder(
+              builder: (inner) => MediaQuery.removePadding(
+                context: inner,
+                removeBottom: true,
+                child: child,
               ),
             ),
+          ),
 
-            SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: DecoratedBox(
-                    key: const ValueKey('workspace-dock'),
-                    decoration: ShapeDecoration(
-                      color: colors.surfaceContainer,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: AnimatedAlign(
-                              alignment: AlignmentDirectional(
-                                -1 + 2 * current / (tabs.length - 1),
-                                0,
-                              ),
-                              duration: MediaQuery.disableAnimationsOf(context)
-                                  ? Duration.zero
-                                  : SvoiDoDesign.motion,
-                              curve: SvoiDoDesign.easing,
-                              child: FractionallySizedBox(
-                                widthFactor: 1 / tabs.length,
-                                heightFactor: 1,
-                                child: DecoratedBox(
-                                  decoration: ShapeDecoration(
-                                    color: colors.primary.withValues(
-                                      alpha: .10,
-                                    ),
-                                    shape: const StadiumBorder(),
-                                  ),
+          SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 440),
+                child: DecoratedBox(
+                  key: const ValueKey('workspace-dock'),
+                  decoration: ShapeDecoration(
+                    color: colors.surfaceContainer,
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(4),
+                    child: Stack(
+                      children: [
+                        Positioned.fill(
+                          child: AnimatedAlign(
+                            alignment: AlignmentDirectional(
+                              -1 + 2 * current / (tabs.length - 1),
+                              0,
+                            ),
+                            duration: MediaQuery.disableAnimationsOf(context)
+                                ? Duration.zero
+                                : SvoiDoDesign.motion,
+                            curve: SvoiDoDesign.easing,
+                            child: FractionallySizedBox(
+                              widthFactor: 1 / tabs.length,
+                              heightFactor: 1,
+                              child: DecoratedBox(
+                                decoration: ShapeDecoration(
+                                  color: colors.primary.withValues(alpha: .10),
+                                  shape: const StadiumBorder(),
                                 ),
                               ),
                             ),
                           ),
-                          Material(
-                            type: MaterialType.transparency,
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                final tabWidth =
-                                    constraints.maxWidth / tabs.length;
-                                final compact =
-                                    MediaQuery.textScalerOf(context).scale(12) *
-                                        5.5 >
-                                    tabWidth;
-                                return Row(
-                                  children: [
-                                    for (var i = 0; i < tabs.length; i++)
-                                      destination(i, compact),
-                                  ],
-                                );
-                              },
-                            ),
+                        ),
+                        Material(
+                          type: MaterialType.transparency,
+                          child: LayoutBuilder(
+                            builder: (context, constraints) {
+                              final tabWidth =
+                                  constraints.maxWidth / tabs.length;
+                              final compact =
+                                  MediaQuery.textScalerOf(context).scale(12) *
+                                      5.5 >
+                                  tabWidth;
+                              return Row(
+                                children: [
+                                  for (var i = 0; i < tabs.length; i++)
+                                    destination(i, compact),
+                                ],
+                              );
+                            },
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
                 ),
               ),
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
+    return inlineInput ? frame : _StableWorkspace(child: frame);
   }
 }
 

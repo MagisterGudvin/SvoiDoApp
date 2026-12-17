@@ -9,6 +9,45 @@ import 'package:svoido/l10n/strings.dart';
 
 void main() {
   const channel = MethodChannel('app.svoido.android/updates');
+  testWidgets('Repeated checks share one notice with its original deadline', (
+    t,
+  ) async {
+    t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    final messenger = t.binding.defaultBinaryMessenger;
+    var calls = 0;
+    messenger.setMockMethodCallHandler(channel, (call) async {
+      calls++;
+      return null;
+    });
+    addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+    await t.pumpWidget(
+      const MaterialApp(
+        localizationsDelegates: Strings.localizationsDelegates,
+        supportedLocales: Strings.supportedLocales,
+        home: Scaffold(body: UpdateTile()),
+      ),
+    );
+    final check = find.text('Check for updates');
+    final message = find.text('No updates available');
+    await t.tap(check);
+    await t.pumpAndSettle();
+    expect(message, findsOneWidget);
+    for (var i = 0; i < 10; i++) {
+      await t.tap(check);
+      await t.pump(const Duration(milliseconds: 100));
+    }
+    expect(calls, 1);
+    await t.pump(const Duration(milliseconds: 600));
+    await t.pumpAndSettle();
+    expect(message, findsNothing);
+    await t.tap(check);
+    await t.pumpAndSettle();
+    expect(calls, 2);
+    expect(message, findsOneWidget);
+    await t.pump(const Duration(seconds: 2));
+    await t.pumpAndSettle();
+    expect(message, findsNothing);
+  });
   for (final scenario in ['resume', 'route pop', 'manual check']) {
     final manual = scenario == 'manual check';
     final background = scenario == 'resume';

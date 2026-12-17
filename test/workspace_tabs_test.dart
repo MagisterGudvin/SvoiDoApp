@@ -1,3 +1,5 @@
+import 'package:go_router/go_router.dart';
+import 'package:svoido/features/tasks/composer.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +16,100 @@ import 'package:svoido/features/tasks/local_tasks.dart';
 import 'package:svoido/features/tasks/task.dart';
 
 void main() {
+  testWidgets('Task routes share the dock, add bar and retained tabs', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(400, 850);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    final db = WorkspaceDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(setup: configureSqlite),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    await db.createLocalProfile();
+    final repo = LocalTasks(db);
+    final id = await repo.createList('Home', '', null);
+    for (var i = 0; i < 16; i++) {
+      await repo.createList('List $i', '', null);
+    }
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const SvoiDoApp(),
+      ),
+    );
+    await t.pumpAndSettle();
+    final dock = find.byKey(const ValueKey('workspace-dock'));
+    final add = find.byTooltip('Add a task');
+    final frame = t.getRect(dock), button = t.getRect(add);
+    final router = GoRouter.of(t.element(dock));
+    Future<void> tab(int index) async {
+      await t.tap(find.byKey(ValueKey('tab-$index')));
+      await t.pumpAndSettle();
+    }
+
+    await tab(1);
+    await t.drag(find.byType(CustomScrollView), const Offset(0, -450));
+    await t.pumpAndSettle();
+    double offset() =>
+        t.state<ScrollableState>(find.byType(Scrollable).first).position.pixels;
+    final before = offset();
+    expect(before, greaterThan(0));
+    for (final scope in TaskScope.values) {
+      router.push(
+        scope == TaskScope.list ? '/list/$id' : '/view/${scope.name}',
+      );
+      await t.pumpAndSettle();
+      expect(t.getRect(dock), frame);
+      expect(find.byType(FloatingActionButton), findsNothing);
+      if ({TaskScope.search, TaskScope.done, TaskScope.trash}.contains(scope)) {
+        expect(add, findsNothing);
+      } else {
+        expect(t.getRect(add), button);
+        await t.tap(add);
+        await t.pumpAndSettle();
+        final form = t.widget<QuickTaskComposer>(
+          find.byType(QuickTaskComposer),
+        );
+        expect(form.scope, scope);
+        expect(form.listId, scope == TaskScope.list ? id : null);
+        Rect tool(String label) => t.getRect(
+          find
+              .ancestor(
+                of: find
+                    .descendant(
+                      of: find.byType(QuickTaskComposer),
+                      matching: find.text(label),
+                    )
+                    .first,
+                matching: find.byType(InkWell),
+              )
+              .first,
+        );
+        if (scope == TaskScope.list) {
+          final left = tool('Important'), right = tool('My Day');
+          expect(right.left - left.right, greaterThanOrEqualTo(8));
+          expect(left.top - tool('List').bottom, greaterThanOrEqualTo(8));
+        }
+        await t.tap(find.byTooltip('Close'));
+        await t.pumpAndSettle();
+      }
+      await tab(1);
+      expect(router.canPop(), isFalse);
+      expect(offset(), before);
+    }
+    router.push('/view/all');
+    await t.pumpAndSettle();
+    await tab(3);
+    expect(find.text('Settings'), findsWidgets);
+    expect(find.byIcon(Icons.palette_outlined), findsOneWidget);
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pumpAndSettle();
+    await db.close();
+  });
+
   testWidgets(
     'Composer overlays stable day and plan controls during IME transitions',
     (t) async {

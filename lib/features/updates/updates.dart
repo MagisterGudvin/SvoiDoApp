@@ -4,6 +4,22 @@ import 'package:svoido/app/design.dart';
 
 const _channel = MethodChannel('app.svoido.android/updates');
 final _busy = ValueNotifier<bool>(false);
+final _currentNotice = Expando<bool>();
+
+// Keep the first deadline even on repeated taps. Never clear unrelated
+// messages such as a pending undo action.
+void _showCurrent(BuildContext context) {
+  final messenger = ScaffoldMessenger.of(context);
+  if (_currentNotice[messenger] == true) return;
+  final notice = messenger.showSnackBar(
+    SnackBar(
+      duration: const Duration(milliseconds: 1500),
+      content: Text(context.words.appCurrent),
+    ),
+  );
+  _currentNotice[messenger] = true;
+  notice.closed.whenComplete(() => _currentNotice[messenger] = null);
+}
 
 // Android retains the corresponding offer and revalidates the APK before
 // installation. Keep only the prompt that could not be shown in this session.
@@ -38,6 +54,11 @@ Future<void> checkUpdates(BuildContext context, {bool manual = false}) async {
       ModalRoute.of(context)?.isCurrent == true &&
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
   if (_busy.value || !visible()) return;
+  if (manual &&
+      !hasDeferredUpdate &&
+      _currentNotice[ScaffoldMessenger.of(context)] == true) {
+    return;
+  }
   _busy.value = true;
   final s = context.words;
 
@@ -79,7 +100,7 @@ Future<void> checkUpdates(BuildContext context, {bool manual = false}) async {
         await _channel.invokeMapMethod<String, dynamic>('check', manual);
     _deferred = null;
     if (release == null) {
-      if (manual) message(s.appCurrent);
+      if (manual && context.mounted && visible()) _showCurrent(context);
       return;
     }
     final version = 'SvoiDo ${release['version']} (${release['code']})';

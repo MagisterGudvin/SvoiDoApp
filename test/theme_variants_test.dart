@@ -88,7 +88,9 @@ void main() {
       expect(await db.select(db.appearanceSettings).get(), isEmpty);
       await tap(find.text('Save'));
       Color primary() =>
-          Theme.of(tester.element(find.text('Settings'))).colorScheme.primary;
+          Theme.of(tester.element(find.widgetWithText(AppBar, 'Settings')))
+              .colorScheme
+              .primary;
       expect(primary(), SvoiDoDesign.accents[1]);
       tester.platformDispatcher.platformBrightnessTestValue = Brightness.light;
       await tester.pumpAndSettle();

@@ -342,6 +342,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                 if (failed)
                   Semantics(liveRegion: true, child: Text(s.saveError)),
                 Row(
+                  spacing: SvoiDoDesign.compactGap,
                   children: [
                     if (widget.shared == null)
                       SizedBox.square(
@@ -381,7 +382,6 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                         onSubmitted: (_) => submit(),
                       ),
                     ),
-                    const SizedBox(width: 8),
                     IconButton.filled(
                       tooltip: s.saveTask,
                       onPressed: busy || title.text.trim().isEmpty
@@ -404,13 +404,14 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                   ),
                 const SizedBox(height: 8),
                 Divider(height: 1, color: theme.colorScheme.outlineVariant),
+                const SizedBox(height: SvoiDoDesign.compactGap),
                 LayoutBuilder(
                   builder: (context, constraints) {
                     final labelSize = theme.textTheme.labelSmall!.fontSize!;
                     final minWidth =
                         MediaQuery.textScalerOf(context).scale(labelSize) * 7;
                     final available = constraints.maxWidth;
-                    const gap = 4.0;
+                    const gap = SvoiDoDesign.compactGap;
                     final columns = [8, 4, 2, 1].firstWhere(
                       (count) =>
                           available >= minWidth * count + gap * (count - 1),
