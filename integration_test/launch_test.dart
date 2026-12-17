@@ -43,6 +43,10 @@ void main() {
       expect(find.text('Local profile'), findsOneWidget);
       await tester.pumpAndSettle();
       await measureKeyboard(tester);
+      // Only the probe above uses the device IME. Mixing tester.enterText
+      // with a live input connection can replace the injected text.
+      tester.testTextInput.register();
+      addTearDown(tester.testTextInput.unregister);
       final account = await accountChannel.invokeMapMethod<String, String>(
         'status',
       );

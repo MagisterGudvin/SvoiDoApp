@@ -231,7 +231,6 @@ class SvoiDoApp extends ConsumerWidget {
       builder: (context, child) => profile == null
           ? child!
           : ReadingLayout.apply(
-              context,
               percent: style.percent,
               spacing: style.spacing,
               child: ReminderHost(router: router, child: child!),

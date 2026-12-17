@@ -134,10 +134,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
   }
 
   void openComposer() {
-    showComposer(
-      context,
-      QuickTaskComposer(scope: widget.scope, listId: widget.listId),
-    );
+    showComposer(context, scope: widget.scope, listId: widget.listId);
   }
 
   @override

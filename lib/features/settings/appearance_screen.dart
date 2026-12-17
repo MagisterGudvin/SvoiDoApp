@@ -253,7 +253,6 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
         Theme(
           data: previewTheme,
           child: ReadingLayout.apply(
-            context,
             percent: id == null ? percent : global.percent,
             spacing: id == null ? spacing : global.spacing,
             child: _AppearancePreview(

@@ -51,8 +51,5 @@ Future<void> openTaskEntry(GoRouter router, Map<String, String> entry) async {
         .showSnackBar(SnackBar(content: Text(context.words.shareInvalid)));
     return;
   }
-  await showComposer(
-    context,
-    QuickTaskComposer(scope: TaskScope.inbox, shared: draft),
-  );
+  await showComposer(context, scope: TaskScope.inbox, shared: draft);
 }

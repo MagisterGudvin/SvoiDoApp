@@ -60,15 +60,17 @@ void main() {
         expect(button, dayButton);
         await t.tap(add);
         await t.pumpAndSettle();
+        final field = find.byType(TextField).first;
+        final editor = t.widget<TextField>(field);
         for (final height in [80.0, 180.0, 280.0]) {
           t.view.padding = const FakeViewPadding();
           t.view.viewInsets = FakeViewPadding(bottom: height);
           await t.pump();
+          expect(t.widget<TextField>(field), same(editor));
           expect(t.getRect(dock), frame);
           expect(t.getRect(tab), bar);
           expect(t.getRect(add), button);
         }
-        final field = find.byType(TextField).first;
         final rect = t.getRect(field);
         expect(rect.bottom, lessThan(500));
         await t.enterText(field, 'Задача');
@@ -222,7 +224,13 @@ void main() {
       final save = find.widgetWithText(FilledButton, 'Сохранить');
       expect(t.widget<FilledButton>(save).onPressed, isNull);
       await t.enterText(field, 'Договор');
-      t.view.viewInsets = const FakeViewPadding(bottom: 270);
+      await t.pumpAndSettle();
+      final beforeKeyboard = t.widget<TextField>(field);
+      for (final height in [90.0, 180.0, 270.0]) {
+        t.view.viewInsets = FakeViewPadding(bottom: height);
+        await t.pump();
+        expect(t.widget<TextField>(field), same(beforeKeyboard));
+      }
       await t.pumpAndSettle();
       expect(
         t.getBottomRight(find.byTooltip('Сохранить')).dy,

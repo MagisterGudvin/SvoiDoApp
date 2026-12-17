@@ -68,6 +68,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
 
   Future<void> save() async {
     if (busy || title.text.trim().isEmpty) return;
+    FocusScope.of(context).focusedChild?.unfocus();
     setState(() => busy = true);
     final draft = TaskDraft(
       title: title.text,
@@ -242,19 +243,16 @@ class _EditorState extends ConsumerState<_TaskEditor> {
             ? null
             : SafeArea(
                 top: false,
-                child: Padding(
-                  padding: EdgeInsets.fromLTRB(
-                    16,
-                    8,
-                    16,
-                    12 + MediaQuery.viewInsetsOf(context).bottom,
-                  ),
-                  child: Tooltip(
-                    message: s.save,
-                    child: FilledButton.icon(
-                      onPressed: onSave,
-                      icon: const Icon(Icons.check_rounded),
-                      label: Text(s.save),
+                child: KeyboardInset(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    child: Tooltip(
+                      message: s.save,
+                      child: FilledButton.icon(
+                        onPressed: onSave,
+                        icon: const Icon(Icons.check_rounded),
+                        label: Text(s.save),
+                      ),
                     ),
                   ),
                 ),

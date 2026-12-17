@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:drift/native.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +14,75 @@ import 'package:svoido/features/tasks/local_tasks.dart';
 import 'package:svoido/features/tasks/task.dart';
 import 'package:svoido/features/tasks/task_entry.dart';
 
+class _SlowTasks extends LocalTasks {
+  _SlowTasks(super.db);
+  final firstRead = Completer<TaskDraft?>();
+  final writesAllowed = Completer<void>();
+  int reads = 0;
+
+  @override
+  Future<TaskDraft?> readDraft(String scope) =>
+      ++reads == 1 ? firstRead.future : super.readDraft(scope);
+
+  @override
+  Future<void> saveDraft(String scope, TaskDraft? draft) async {
+    await writesAllowed.future;
+    await super.saveDraft(scope, draft);
+  }
+}
+
 void main() {
+  testWidgets(
+    'Draft retry gates typing, closing hides IME before the write completes',
+    (t) async {
+      final db = WorkspaceDatabase(
+        DatabaseConnection(
+          NativeDatabase.memory(),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      await db.createLocalProfile();
+      final tasks = _SlowTasks(db);
+      await LocalTasks(db)
+          .saveDraft('day:', const TaskDraft(title: 'Original'));
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [
+            databaseProvider.overrideWithValue(db),
+            tasksProvider.overrideWithValue(tasks),
+          ],
+          child: const SvoiDoApp(),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Add a task'));
+      expect(tasks.reads, 1);
+      await t.pump();
+      expect(find.byType(TextField), findsNothing);
+      expect(t.testTextInput.isVisible, isFalse);
+      tasks.firstRead.completeError(StateError('Read failed'));
+      await t.pumpAndSettle();
+      await t.tap(find.text('Retry'));
+      await t.pumpAndSettle();
+      expect(tasks.reads, 2);
+      expect(find.text('Original'), findsOneWidget);
+      expect(t.testTextInput.isVisible, isTrue);
+      await t.enterText(find.byType(TextField).first, 'Edited');
+      await t.pumpAndSettle();
+      await t.tap(find.byTooltip('Save draft'));
+      await t.idle();
+      expect(t.testTextInput.isVisible, isFalse);
+      expect(find.byType(QuickTaskComposer), findsOneWidget);
+      tasks.writesAllowed.complete();
+      await t.pumpAndSettle();
+      expect(find.byType(QuickTaskComposer), findsNothing);
+      expect((await tasks.readDraft('day:'))?.title, 'Edited');
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pumpAndSettle();
+      await db.close();
+    },
+  );
+
   test(
     'Shared text and URLs retain their content without breaking Unicode',
     () {

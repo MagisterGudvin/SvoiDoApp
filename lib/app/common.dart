@@ -6,6 +6,18 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
 
+/// Only this padding needs a new widget at each keyboard animation tick.
+class KeyboardInset extends StatelessWidget {
+  const KeyboardInset({required this.child, super.key});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: EdgeInsets.only(bottom: MediaQuery.viewInsetsOf(context).bottom),
+    child: child,
+  );
+}
+
 class LoadView<T> extends StatelessWidget {
   const LoadView({
     required this.value,

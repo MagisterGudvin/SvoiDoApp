@@ -47,25 +47,60 @@ Future<String?> pickList(BuildContext context, List<PersonalList> lists) =>
       for (final l in lists) (value: l.id, label: l.name),
     ]);
 
-Future<void> showComposer(BuildContext context, QuickTaskComposer composer) =>
-    showModalBottomSheet<void>(
-      context: context,
-      sheetAnimationStyle: SvoiDoDesign.sheetMotion(context),
-      isScrollControlled: true,
-      useSafeArea: true,
-      isDismissible: false,
-      enableDrag: false,
-      showDragHandle: false,
-      builder: (_) => composer,
-    );
+String _draftKey(TaskScope scope, String? listId) =>
+    '${scope.name}:${listId ?? ''}';
+
+// Start one read per tap. A fast read can finish before the sheet's first
+// frame. A slow read still gates editing so it cannot overwrite new input.
+class _DraftRequest {
+  _DraftRequest(TaskRepository repo, String key) {
+    ready = AsyncValue.guard(() => repo.readDraft(key)).then((v) => value = v);
+  }
+
+  AsyncValue<TaskDraft?>? value;
+  late final Future<AsyncValue<TaskDraft?>> ready;
+}
+
+Future<void> showComposer(
+  BuildContext context, {
+  required TaskScope scope,
+  String? listId,
+  TaskDraft? shared,
+}) {
+  final composer = QuickTaskComposer._(
+    shared == null
+        ? _DraftRequest(
+            ProviderScope.containerOf(
+              context,
+              listen: false,
+            ).read(tasksProvider),
+            _draftKey(scope, listId),
+          )
+        : null,
+    scope: scope,
+    listId: listId,
+    shared: shared,
+  );
+  return showModalBottomSheet<void>(
+    context: context,
+    sheetAnimationStyle: SvoiDoDesign.sheetMotion(context),
+    isScrollControlled: true,
+    useSafeArea: true,
+    isDismissible: false,
+    enableDrag: false,
+    showDragHandle: false,
+    builder: (_) => composer,
+  );
+}
 
 class QuickTaskComposer extends ConsumerStatefulWidget {
-  const QuickTaskComposer({
+  const QuickTaskComposer._(
+    this._initial, {
     required this.scope,
     this.listId,
     this.shared,
-    super.key,
   });
+  final _DraftRequest? _initial;
   final TaskDraft? shared;
   final TaskScope scope;
   final String? listId;
@@ -82,10 +117,10 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
       day = widget.scope == TaskScope.day;
   String? due, reminder, recurrence;
   String id = const Uuid().v4();
-  bool busy = false, allowPop = false, noteOpen = false, changes = false;
+  bool busy = false, noteOpen = false, changes = false;
   bool get dirty =>
       title.text.trim().isNotEmpty || note.text.isNotEmpty || changes;
-  String get scopeKey => '${widget.scope.name}:${widget.listId ?? ''}';
+  String get scopeKey => _draftKey(widget.scope, widget.listId);
   late final repo = ref.read(tasksProvider);
   bool loading = true, failed = false;
   Future<void> pending = Future.value();
@@ -101,13 +136,13 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
       noteOpen = shared.note.isNotEmpty;
       loading = false;
     } else {
-      restore();
+      restore(widget._initial!);
     }
   }
 
-  Future<void> restore() async {
+  Future<void> restore(_DraftRequest request) async {
     try {
-      final draft = await repo.readDraft(scopeKey);
+      final draft = (request.value ?? await request.ready).requireValue;
       if (!mounted) return;
       if (draft != null) {
         title.text = draft.title;
@@ -167,9 +202,10 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
   }
 
   Future<void> close({bool discard = false}) async {
-    if (busy || allowPop) return;
+    if (busy) return;
     if (discard && !await confirmDiscard(context)) return;
     if (!mounted) return;
+    FocusScope.of(context).focusedChild?.unfocus();
     setState(() => busy = true);
     await pending;
     if (!mounted) return;
@@ -184,10 +220,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
       }
     }
     if (!mounted) return;
-    setState(() => allowPop = true);
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) Navigator.pop(context);
-    });
+    Navigator.pop(context);
   }
 
   Future<void> submit() async {
@@ -251,7 +284,14 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
         child: Padding(
           padding: const EdgeInsets.all(24),
           child: failed
-              ? TextButton(onPressed: restore, child: Text(s.retry))
+              ? TextButton(
+                  onPressed: () {
+                    if (!failed) return;
+                    setState(() => failed = false);
+                    restore(_DraftRequest(repo, scopeKey));
+                  },
+                  child: Text(s.retry),
+                )
               : const LinearProgressIndicator(),
         ),
       );
@@ -270,14 +310,11 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     }
 
     return PopScope(
-      canPop: allowPop || (!dirty && !busy && !failed),
+      canPop: !dirty && !busy && !failed,
       onPopInvokedWithResult: (p, _) {
         if (!p) close();
       },
-      child: Padding(
-        padding: EdgeInsets.only(
-          bottom: MediaQuery.viewInsetsOf(context).bottom,
-        ),
+      child: KeyboardInset(
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
