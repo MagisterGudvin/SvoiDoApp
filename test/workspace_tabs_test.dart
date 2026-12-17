@@ -42,8 +42,16 @@ void main() {
         await t.tap(tab);
         await t.pumpAndSettle();
         final add = find.byTooltip('Добавить задачу');
+        final dock = find.byKey(const ValueKey('workspace-dock'));
+        final frame = t.getRect(dock);
+        expect(frame.left, 16);
+        expect(frame.right, 344);
+        expect(frame.bottom, 780 - 24 - 12);
         final bar = t.getRect(tab);
+        expect(bar.height, greaterThanOrEqualTo(48));
+        expect(bar.width, greaterThanOrEqualTo(48));
         final button = t.getRect(add);
+        expect(button.bottom, lessThan(frame.top));
         dayButton ??= button;
         expect(button, dayButton);
         await t.tap(add);
@@ -52,6 +60,7 @@ void main() {
           t.view.padding = const FakeViewPadding();
           t.view.viewInsets = FakeViewPadding(bottom: height);
           await t.pump();
+          expect(t.getRect(dock), frame);
           expect(t.getRect(tab), bar);
           expect(t.getRect(add), button);
         }
