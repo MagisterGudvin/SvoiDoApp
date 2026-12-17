@@ -16,11 +16,12 @@ void main() {
     testWidgets('App updates · $scenario', (t) async {
       t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
       final calls = <String>[];
+      final arguments = <String, dynamic>{};
       final messenger = t.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(channel, (call) async {
         calls.add(call.method);
+        arguments[call.method] = call.arguments;
         if (call.method == 'check') {
-          expect(call.arguments, scenario == 'manual');
           return {
             'version': '0.13.8',
             'code': 28,
@@ -28,9 +29,6 @@ void main() {
             'ready': scenario == 'permission',
             'unmetered': scenario != 'metered',
           };
-        }
-        if (call.method == 'download') {
-          expect(call.arguments, scenario == 'manual');
         }
         if (call.method == 'download' && scenario == 'rejected') {
           throw PlatformException(code: 'signature');
@@ -55,6 +53,7 @@ void main() {
         checkUpdates(t.element(find.byType(UpdateTile)));
       }
       await t.pumpAndSettle();
+      expect(arguments["check"], scenario == "manual");
       if (scenario == 'metered' || scenario == 'manual') {
         expect(calls, ['check']);
         await t.tap(find.text(scenario == 'manual' ? 'Download' : 'Later'));
@@ -64,9 +63,18 @@ void main() {
           return;
         }
       }
+      if (scenario != "permission") {
+        expect(arguments["download"], scenario == "manual");
+      }
       if (scenario == 'rejected') {
         expect(calls, ['check', 'download']);
         expect(find.text('Install'), findsNothing);
+        await t.pump(const Duration(seconds: 5));
+        await t.pumpAndSettle();
+        expect(
+          find.text("APK verification failed. Installation cancelled."),
+          findsOneWidget,
+        );
         return;
       }
       expect(find.text('Install'), findsOneWidget);
