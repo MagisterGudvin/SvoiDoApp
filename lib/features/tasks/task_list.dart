@@ -157,6 +157,8 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     );
 
     final dashboard = widget.dashboard && !selecting && !suggesting;
+    final quickAdd =
+        dashboard || (scope == TaskScope.planned && !selecting && !suggesting);
     final canCreate = !{
       TaskScope.done,
       TaskScope.trash,
@@ -202,6 +204,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
       child: DayBackdrop(
         listId: appearanceId,
         child: Scaffold(
+          resizeToAvoidBottomInset: scope == TaskScope.search,
           backgroundColor: Colors.transparent,
           appBar: AppBar(
             toolbarHeight: dashboard
@@ -339,8 +342,9 @@ class _ViewState extends ConsumerState<TaskListScreen> {
               ],
             ],
           ),
-          bottomNavigationBar: dashboard
+          bottomNavigationBar: quickAdd
               ? SafeArea(
+                  maintainBottomViewPadding: true,
                   top: false,
                   child: Padding(
                     padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
@@ -361,7 +365,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                 )
               : null,
           floatingActionButton:
-              !dashboard && canCreate && !selecting && !suggesting
+              !quickAdd && canCreate && !selecting && !suggesting
               ? FloatingActionButton(
                   tooltip: s.addTask,
                   onPressed: openComposer,

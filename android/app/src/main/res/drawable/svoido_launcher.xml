@@ -5,10 +5,10 @@
     <path android:pathData="M23,0h50a23,23 0,0 1,23 23v50a23,23 0,0 1,-23 23H23a23,23 0,0 1,-23 -23V23a23,23 0,0 1,23 -23z">
         <aapt:attr name="android:fillColor">
             <gradient android:type="linear" android:startX="0" android:startY="0"
-                android:endX="96" android:endY="96" android:startColor="#2862FF" android:endColor="#4468FF" />
+                android:endX="96" android:endY="96" android:startColor="#1463F3" android:endColor="#0D60F9" />
         </aapt:attr>
     </path>
-    <path android:pathData="M18,68 L24,74 L35,62 H58 C70,62 70,46 58,46 H41 C29,46 29,29 41,29 H68 L77,20"
+    <path android:pathData="M27,46 L45,64 L70,32"
         android:fillColor="@android:color/transparent" android:strokeColor="#FFFFFF"
-        android:strokeWidth="9" android:strokeLineCap="round" android:strokeLineJoin="round" />
+        android:strokeWidth="15" android:strokeLineCap="round" android:strokeLineJoin="round" />
 </vector>

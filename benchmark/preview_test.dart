@@ -156,6 +156,9 @@ void main() {
       await t.pumpAndSettle();
       await tap(find.byIcon(Icons.expand_more).first);
       await capture('day');
+      await tap(find.byTooltip('Добавить задачу'));
+      await capture('composer');
+      await tap(find.byTooltip('Закрыть'));
       await tap(find.text('Завершить сборку SvoiDo'));
       await capture('edit');
       await tap(find.byType(BackButton));

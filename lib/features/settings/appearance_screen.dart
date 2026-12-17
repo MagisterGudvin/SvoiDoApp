@@ -437,7 +437,7 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
           ListTile(
             contentPadding: EdgeInsets.zero,
             leading: ClipRRect(
-              borderRadius: BorderRadius.circular(9),
+              borderRadius: SvoiDoDesign.smallRadius,
               child: SizedBox(
                 width: 52,
                 height: 46,
@@ -537,7 +537,7 @@ class _PreviewState extends State<_AppearancePreview> {
         colors = theme.colorScheme;
     final labels = [s.previewOne, s.previewTwo, s.previewThree, s.taskTitle];
     return ClipRRect(
-      borderRadius: BorderRadius.circular(18),
+      borderRadius: SvoiDoDesign.controlRadius,
       child: Wallpaper(
         style: widget.style,
         compact: true,
@@ -580,8 +580,8 @@ class _PreviewState extends State<_AppearancePreview> {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 2),
                   child: Material(
-                    borderRadius: BorderRadius.circular(9),
-                    color: colors.surface.withValues(
+                    borderRadius: SvoiDoDesign.smallRadius,
+                    color: colors.surfaceContainer.withValues(
                       alpha: widget.style.opacity / 100,
                     ),
                     child: Padding(

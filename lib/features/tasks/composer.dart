@@ -141,8 +141,8 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     myDay: day ? calendarDay(DateTime.now()) : null,
   );
 
-  void change(VoidCallback update) {
-    setState(update);
+  void change([VoidCallback? update]) {
+    if (update != null) setState(update);
     if (widget.shared != null) return;
     final version = ++revision;
     final draft = dirty ? snapshot() : null;
@@ -256,6 +256,15 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
         lists.where((l) => l.id == listId).firstOrNull?.name ??
         (listId == null ? s.inbox : s.notFound);
     final theme = Theme.of(context);
+    // The text fields paint their own edits. Refresh the tools only when a
+    // command changes state, while still persisting every draft revision.
+    (bool, bool) controls() => (dirty, title.text.trim().isNotEmpty);
+    final shown = controls();
+    void textChanged(String _) {
+      if (controls() != shown) setState(() {});
+      change();
+    }
+
     return PopScope(
       canPop: allowPop || (!dirty && !busy && !failed),
       onPopInvokedWithResult: (p, _) {
@@ -268,14 +277,14 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
         child: SafeArea(
           top: false,
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(12, 9, 12, 4),
+            padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Container(
                   width: 36,
                   height: 3,
-                  margin: const EdgeInsets.only(bottom: 10),
+                  margin: const EdgeInsets.only(bottom: 12),
                   decoration: BoxDecoration(
                     color: theme.colorScheme.outlineVariant,
                     borderRadius: BorderRadius.circular(2),
@@ -293,11 +302,22 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                   Semantics(liveRegion: true, child: Text(s.saveError)),
                 Row(
                   children: [
-                    if (widget.shared == null && dirty)
-                      IconButton(
-                        tooltip: s.discard,
-                        icon: const Icon(Icons.delete_outline),
-                        onPressed: busy ? null : () => close(discard: true),
+                    if (widget.shared == null)
+                      SizedBox.square(
+                        dimension: SvoiDoDesign.tapSize,
+                        child: dirty
+                            ? IconButton(
+                                tooltip: s.discard,
+                                icon: const Icon(Icons.delete_outline),
+                                onPressed: busy
+                                    ? null
+                                    : () => close(discard: true),
+                              )
+                            : Icon(
+                                Icons.add_rounded,
+                                color: theme.colorScheme.primary,
+                                size: 26,
+                              ),
                       ),
                     Expanded(
                       child: TextField(
@@ -311,16 +331,16 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                           counterText: '',
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(
-                            horizontal: 14,
+                            horizontal: 12,
                             vertical: 12,
                           ),
                         ),
                         textInputAction: TextInputAction.done,
-                        onChanged: (_) => change(() {}),
+                        onChanged: textChanged,
                         onSubmitted: (_) => submit(),
                       ),
                     ),
-                    const SizedBox(width: 6),
+                    const SizedBox(width: 8),
                     IconButton.filled(
                       tooltip: s.saveTask,
                       onPressed: busy || title.text.trim().isEmpty
@@ -338,7 +358,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                       enabled: !busy,
                       maxLines: 2,
                       decoration: InputDecoration(labelText: s.note),
-                      onChanged: (_) => change(() {}),
+                      onChanged: textChanged,
                     ),
                   ),
                 const SizedBox(height: 8),
@@ -474,6 +494,9 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                             _ComposerTool(
                               width: width,
                               icon: Icons.keyboard_arrow_down_rounded,
+                              reserveLabel: widget.shared == null
+                                  ? s.keepDraft
+                                  : null,
                               label: widget.shared != null
                                   ? s.cancel
                                   : dirty
@@ -503,21 +526,33 @@ class _ComposerTool extends StatelessWidget {
     required this.label,
     required this.action,
     this.tooltip,
+    this.reserveLabel,
     this.selected = false,
   });
   final double width;
   final IconData icon;
   final String label;
   final VoidCallback? action;
-  final String? tooltip;
+  final String? tooltip, reserveLabel;
   final bool selected;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final color = selected
-        ? theme.colorScheme.primary
+        ? theme.colorScheme.onPrimaryContainer
         : theme.colorScheme.onSurfaceVariant;
+    Widget caption(String label) => Text(
+      label,
+      maxLines: 2,
+      textAlign: TextAlign.center,
+      overflow: TextOverflow.ellipsis,
+      style: theme.textTheme.labelSmall?.copyWith(
+        color: color,
+        fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+        decoration: TextDecoration.none,
+      ),
+    );
     return SizedBox(
       width: width,
       child: Tooltip(
@@ -525,26 +560,40 @@ class _ComposerTool extends StatelessWidget {
         child: Semantics(
           button: true,
           selected: selected,
-          child: InkWell(
-            onTap: action,
-            borderRadius: SvoiDoDesign.controlRadius,
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 9),
-              child: Column(
-                children: [
-                  Icon(icon, size: 22, color: color),
-                  const SizedBox(height: 4),
-                  Text(
-                    label,
-                    maxLines: 2,
-                    textAlign: TextAlign.center,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.labelSmall?.copyWith(
-                      color: color,
-                      decoration: selected ? TextDecoration.underline : null,
-                    ),
-                  ),
-                ],
+          child: Material(
+            animationDuration: MediaQuery.disableAnimationsOf(context)
+                ? Duration.zero
+                : SvoiDoDesign.microDuration,
+            color: selected
+                ? theme.colorScheme.primaryContainer
+                : Colors.transparent,
+            borderRadius: SvoiDoDesign.tileRadius,
+            child: InkWell(
+              onTap: action,
+              borderRadius: SvoiDoDesign.tileRadius,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+                child: Column(
+                  children: [
+                    Icon(icon, size: 22, color: color),
+                    const SizedBox(height: 4),
+                    if (reserveLabel == null || label == reserveLabel)
+                      caption(label)
+                    else
+                      Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          ExcludeSemantics(
+                            child: Opacity(
+                              opacity: 0,
+                              child: caption(reserveLabel!),
+                            ),
+                          ),
+                          caption(label),
+                        ],
+                      ),
+                  ],
+                ),
               ),
             ),
           ),

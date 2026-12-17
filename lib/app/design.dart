@@ -140,6 +140,13 @@ class SvoiDoDesign {
             scheme.surfaceContainer,
           );
     return ThemeData(
+      fontFamily: 'Roboto',
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          minimumSize: const Size(64, tapSize),
+          shape: const RoundedRectangleBorder(borderRadius: controlRadius),
+        ),
+      ),
       datePickerTheme: DatePickerThemeData(
         backgroundColor: scheme.surfaceContainer,
         shape: floating,
@@ -268,26 +275,20 @@ class _MarkPainter extends CustomPainter {
         ..shader = const LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xff2862ff), Color(0xff4468ff)],
+          colors: [Color(0xff1463f3), Color(0xff0d60f9)],
         ).createShader(tile),
     );
     final stroke = Paint()
       ..color = Colors.white
       ..style = PaintingStyle.stroke
-      ..strokeWidth = 9
+      ..strokeWidth = 15
       ..strokeCap = StrokeCap.round
       ..strokeJoin = StrokeJoin.round;
     canvas.drawPath(
       Path()
-        ..moveTo(18, 68)
-        ..lineTo(24, 74)
-        ..lineTo(35, 62)
-        ..lineTo(58, 62)
-        ..cubicTo(70, 62, 70, 46, 58, 46)
-        ..lineTo(41, 46)
-        ..cubicTo(29, 46, 29, 29, 41, 29)
-        ..lineTo(68, 29)
-        ..lineTo(77, 20),
+        ..moveTo(27, 46)
+        ..lineTo(45, 64)
+        ..lineTo(70, 32),
       stroke,
     );
     canvas.restore();

@@ -14,6 +14,72 @@ import 'package:svoido/features/tasks/task.dart';
 
 void main() {
   testWidgets(
+    'Composer overlays stable day and plan controls during IME transitions',
+    (t) async {
+      t.view.physicalSize = const Size(360, 780);
+      t.view.devicePixelRatio = 1;
+      t.view.viewPadding = const FakeViewPadding(bottom: 24);
+      t.view.padding = const FakeViewPadding(bottom: 24);
+      addTearDown(t.view.reset);
+      final db = WorkspaceDatabase(
+        DatabaseConnection(
+          NativeDatabase.memory(setup: configureSqlite),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      await db.createLocalProfile();
+      await LocalProfiles(db).setLanguage(AppLanguage.ru);
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const SvoiDoApp(),
+        ),
+      );
+      await t.pumpAndSettle();
+      Rect? dayButton;
+      for (final i in [0, 2]) {
+        final tab = find.byKey(ValueKey('tab-$i'));
+        await t.tap(tab);
+        await t.pumpAndSettle();
+        final add = find.byTooltip('Добавить задачу');
+        final bar = t.getRect(tab);
+        final button = t.getRect(add);
+        dayButton ??= button;
+        expect(button, dayButton);
+        await t.tap(add);
+        await t.pumpAndSettle();
+        for (final height in [80.0, 180.0, 280.0]) {
+          t.view.padding = const FakeViewPadding();
+          t.view.viewInsets = FakeViewPadding(bottom: height);
+          await t.pump();
+          expect(t.getRect(tab), bar);
+          expect(t.getRect(add), button);
+        }
+        final field = find.byType(TextField).first;
+        final rect = t.getRect(field);
+        expect(rect.bottom, lessThan(500));
+        await t.enterText(field, 'Задача');
+        await t.pumpAndSettle();
+        expect(t.getRect(field), rect);
+        expect(t.getRect(add), button);
+        await t.enterText(field, '');
+        await t.pumpAndSettle();
+        await t.tap(find.byTooltip('Закрыть'));
+        await t.pump(const Duration(milliseconds: 80));
+        expect(t.getRect(tab), bar);
+        t.view.resetViewInsets();
+        t.view.padding = const FakeViewPadding(bottom: 24);
+        await t.pumpAndSettle();
+        expect(t.getRect(add), button);
+        expect(t.getRect(tab), bar);
+      }
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump();
+      await db.close();
+    },
+  );
+
+  testWidgets(
     'Tabs preserve scroll position and day state at 320 dp and large text',
     (t) async {
       t.view.physicalSize = const Size(320, 720);

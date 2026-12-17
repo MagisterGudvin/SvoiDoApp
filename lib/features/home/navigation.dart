@@ -83,36 +83,39 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
       );
     }
 
-    return Material(
-      color: colors.surface,
-      child: Column(
-        children: [
-          Expanded(
-            child: MediaQuery.removePadding(
-              context: context,
-              removeBottom: true,
-              child: IndexedStack(
-                index: current,
-                children: [
-                  for (var i = 0; i < tabs.length; i++)
-                    if (!visited.contains(i))
-                      const SizedBox.shrink()
-                    else
-                      HeroMode(
-                        enabled: i == current,
-                        child: TickerMode(
-                          enabled: i == current,
-                          child: ExcludeFocus(
-                            excluding: i != current,
-                            child: widget.pages[i],
+    return _StableWorkspace(
+      child: Material(
+        color: colors.surface,
+        child: Column(
+          children: [
+            Expanded(
+              child: Builder(
+                builder: (inner) => MediaQuery.removePadding(
+                  context: inner,
+                  removeBottom: true,
+                  child: IndexedStack(
+                    index: current,
+                    children: [
+                      for (var i = 0; i < tabs.length; i++)
+                        if (!visited.contains(i))
+                          const SizedBox.shrink()
+                        else
+                          HeroMode(
+                            enabled: i == current,
+                            child: TickerMode(
+                              enabled: i == current,
+                              child: ExcludeFocus(
+                                excluding: i != current,
+                                child: widget.pages[i],
+                              ),
+                            ),
                           ),
-                        ),
-                      ),
-                ],
+                    ],
+                  ),
+                ),
               ),
             ),
-          ),
-          if (MediaQuery.viewInsetsOf(context).bottom == 0)
+
             Material(
               color: colors.surfaceContainer,
               shape: const RoundedRectangleBorder(
@@ -129,8 +132,28 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
                 ),
               ),
             ),
-        ],
+          ],
+        ),
       ),
+    );
+  }
+}
+
+// Input in these tabs lives on modal routes. Only the overlay should follow
+// the keyboard. Keep the gesture inset even while Android reports zero padding.
+class _StableWorkspace extends StatelessWidget {
+  const _StableWorkspace({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    final media = MediaQuery.of(context);
+    return MediaQuery(
+      data: media.copyWith(
+        padding: media.padding.copyWith(bottom: media.viewPadding.bottom),
+        viewInsets: media.viewInsets.copyWith(bottom: 0),
+      ),
+      child: child,
     );
   }
 }
