@@ -348,7 +348,7 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
                   height: landscape ? kToolbarHeight : SvoiDoDesign.toolbar,
                   child: Row(
                     children: [
-                      const Expanded(child: AccountHeader()),
+                      const Spacer(),
                       if (landscape)
                         IconButton.filled(
                           tooltip: s.newList,

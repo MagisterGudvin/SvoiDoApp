@@ -196,6 +196,17 @@ class _ViewState extends ConsumerState<TaskListScreen> {
         ? lists[widget.listId]?.name ?? s.list
         : scopeName(s, scope);
     final theme = Theme.of(context);
+    final symbol = scope == TaskScope.list
+        ? lists[widget.listId]?.symbol ?? ''
+        : '';
+    final heading = SvoiDoDesign.heading(
+      context,
+      suggesting
+          ? s.suggestions
+          : shortPlanTitle
+          ? s.navPlan
+          : name,
+    );
     // Only a transient mode can intercept Back on an inactive tab.
     final intercept =
         (selecting || suggesting) && TickerMode.valuesOf(context).enabled;
@@ -223,12 +234,8 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                 : null,
             title: selecting
                 ? Text('${s.selectedLabel} · ${selected.length}')
-                : dashboard ||
-                      (scope == TaskScope.planned && !Navigator.canPop(context))
+                : dashboard
                 ? const AccountHeader()
-                : scope == TaskScope.list &&
-                      (lists[widget.listId]?.symbol.isNotEmpty ?? false)
-                ? ListSymbol(lists[widget.listId]!.symbol)
                 : null,
             actions: [
               if (selecting)
@@ -371,14 +378,16 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                   ),
                   sliver: SliverList.list(
                     children: [
-                      SvoiDoDesign.heading(
-                        context,
-                        suggesting
-                            ? s.suggestions
-                            : shortPlanTitle
-                            ? s.navPlan
-                            : name,
-                      ),
+                      if (symbol.isEmpty)
+                        heading
+                      else
+                        Row(
+                          children: [
+                            Flexible(child: heading),
+                            const SizedBox(width: SvoiDoDesign.compactGap),
+                            ExcludeSemantics(child: ListSymbol(symbol)),
+                          ],
+                        ),
                       if (scope == TaskScope.day && !suggesting)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),

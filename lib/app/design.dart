@@ -33,7 +33,6 @@ class SvoiDoDesign {
   static PreferredSizeWidget pageBar(
     BuildContext context,
     String label, {
-    Widget? account,
     List<Widget>? actions,
   }) {
     if (shortLandscape(context)) {
@@ -52,11 +51,7 @@ class SvoiDoDesign {
         children: [
           SizedBox(
             height: toolbar + top,
-            child: AppBar(
-              toolbarHeight: toolbar,
-              title: account,
-              actions: actions,
-            ),
+            child: AppBar(toolbarHeight: toolbar, actions: actions),
           ),
           SafeArea(
             top: false,

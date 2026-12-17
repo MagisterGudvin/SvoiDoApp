@@ -30,7 +30,7 @@ void main() {
     );
     await db.createLocalProfile();
     final repo = LocalTasks(db);
-    final id = await repo.createList('Home', '', null);
+    final id = await repo.createList('Home', '🏡', null);
     for (var i = 0; i < 16; i++) {
       await repo.createList('List $i', '', null);
     }
@@ -50,7 +50,11 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    void checkLayout() {
+    void checkLayout({bool day = false}) {
+      expect(
+        find.byTooltip('Profile menu'),
+        day ? findsOneWidget : findsNothing,
+      );
       final title = find.byWidgetPredicate(
         (w) => w is Text && w.style == SvoiDoDesign.screenTitle,
       );
@@ -58,7 +62,7 @@ void main() {
       expect(t.getRect(dock), frame);
     }
 
-    checkLayout();
+    checkLayout(day: true);
     await tab(2);
     checkLayout();
     await tab(1);
@@ -76,6 +80,12 @@ void main() {
       await t.pumpAndSettle();
       expect(t.getRect(dock), frame);
       checkLayout();
+      if (scope == TaskScope.list) {
+        final title = t.getRect(find.text('Home'));
+        final symbol = t.getRect(find.text('🏡'));
+        expect(symbol.left - title.right, 8);
+        expect(symbol.center.dy, closeTo(title.center.dy, 1));
+      }
       expect(find.byType(FloatingActionButton), findsNothing);
       if ({TaskScope.search, TaskScope.done, TaskScope.trash}.contains(scope)) {
         expect(add, findsNothing);

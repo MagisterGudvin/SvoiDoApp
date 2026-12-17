@@ -1,6 +1,5 @@
 import 'package:svoido/features/updates/updates.dart';
 import 'package:svoido/features/profile/yandex_identity.dart';
-import 'package:svoido/features/home/home.dart';
 import 'package:svoido/features/synchronization/recovery.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -47,11 +46,7 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
     return Scaffold(
-      appBar: SvoiDoDesign.pageBar(
-        context,
-        s.settings,
-        account: Navigator.canPop(context) ? null : const AccountHeader(),
-      ),
+      appBar: SvoiDoDesign.pageBar(context, s.settings),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
