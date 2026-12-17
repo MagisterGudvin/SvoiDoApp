@@ -4,6 +4,8 @@ import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/main.dart' as app;
 
+import 'keyboard_probe.dart';
+
 // The instrumentation APK has its own Dart root library.
 @pragma('vm:entry-point')
 Future<void> backgroundSync() => app.backgroundSync();
@@ -39,6 +41,8 @@ void main() {
       }
       await waitFor(find.byKey(const ValueKey('tab-0')));
       expect(find.text('Local profile'), findsOneWidget);
+      await tester.pumpAndSettle();
+      await measureKeyboard(tester);
       final account = await accountChannel.invokeMapMethod<String, String>(
         'status',
       );
