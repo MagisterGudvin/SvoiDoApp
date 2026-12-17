@@ -59,7 +59,7 @@ class AccountHeader extends ConsumerWidget {
             Expanded(
               child: Text(
                 display.isEmpty ? name : s.greet(name),
-                maxLines: 2,
+                maxLines: SvoiDoDesign.shortLandscape(context) ? 1 : 2,
                 overflow: TextOverflow.ellipsis,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w600,
@@ -205,18 +205,19 @@ class HomeScreen extends ConsumerWidget {
                     ),
                   ),
                 ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                  child: FilledButton.tonalIcon(
-                    style: FilledButton.styleFrom(
-                      backgroundColor: theme.colorScheme.primaryContainer,
-                      foregroundColor: theme.colorScheme.onPrimaryContainer,
+                if (!SvoiDoDesign.shortLandscape(context))
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    child: FilledButton.tonalIcon(
+                      style: FilledButton.styleFrom(
+                        backgroundColor: theme.colorScheme.primaryContainer,
+                        foregroundColor: theme.colorScheme.onPrimaryContainer,
+                      ),
+                      onPressed: () => _showEditor(context, group: false),
+                      icon: const Icon(Icons.add_rounded, size: 26),
+                      label: Text(s.newList),
                     ),
-                    onPressed: () => _showEditor(context, group: false),
-                    icon: const Icon(Icons.add_rounded, size: 26),
-                    label: Text(s.newList),
                   ),
-                ),
               ],
             ),
           ),
@@ -333,12 +334,13 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
         (members[item.groupId] ??= []).add(item);
       }
     }
+    final landscape = SvoiDoDesign.shortLandscape(context);
     final loose = members[null] ?? const <PersonalList>[];
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 16),
+            padding: EdgeInsets.symmetric(vertical: landscape ? 4 : 16),
             child: Row(
               children: [
                 Expanded(
@@ -355,13 +357,21 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
                           alignment: AlignmentDirectional.centerStart,
                           child: Text(
                             s.yourLists,
-                            style: SvoiDoDesign.screenTitle,
+                            style: landscape
+                                ? SvoiDoDesign.sectionTitle
+                                : SvoiDoDesign.screenTitle,
                           ),
                         ),
                       ),
                     ),
                   ),
                 ),
+                if (landscape)
+                  IconButton.filled(
+                    tooltip: s.newList,
+                    icon: const Icon(Icons.add_rounded),
+                    onPressed: () => _showEditor(context, group: false),
+                  ),
                 if (manageLists)
                   IconButton(
                     tooltip: s.finishManagingLists,

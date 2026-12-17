@@ -178,6 +178,18 @@ class _EditorState extends ConsumerState<_TaskEditor> {
       clipBehavior: Clip.antiAlias,
       child: child,
     );
+    // Controllers update the text locally. Only navigation and command
+    // availability need a rebuild when text changes.
+    (bool, bool) controls() => (dirty, title.text.trim().isNotEmpty);
+    final shown = controls();
+    void textChanged(String _) {
+      if (controls() != shown) setState(() {});
+    }
+
+    final landscape = SvoiDoDesign.shortLandscape(context);
+    final VoidCallback? onSave = busy || !shown.$2
+        ? null
+        : () => dirty ? save() : leave();
     return PopScope(
       canPop: allowPop || (!dirty && !busy),
       onPopInvokedWithResult: (p, _) async {
@@ -186,16 +198,27 @@ class _EditorState extends ConsumerState<_TaskEditor> {
       },
       child: Scaffold(
         appBar: AppBar(
-          toolbarHeight: (MediaQuery.textScalerOf(context).scale(18) * 2.5 + 12)
-              .clamp(60, 120),
+          toolbarHeight: landscape
+              ? kToolbarHeight
+              : (MediaQuery.textScalerOf(context).scale(18) * 2.5 + 12).clamp(
+                  60,
+                  120,
+                ),
           title: Text(
             s.editTask,
-            maxLines: 2,
+            maxLines: landscape ? 1 : 2,
             overflow: TextOverflow.ellipsis,
             style: SvoiDoDesign.sectionTitle.copyWith(fontSize: 18),
           ),
           centerTitle: true,
           actions: [
+            if (landscape)
+              IconButton.filled(
+                style: IconButton.styleFrom(foregroundColor: colors.onPrimary),
+                tooltip: s.save,
+                icon: const Icon(Icons.check_rounded),
+                onPressed: onSave,
+              ),
             PopupMenuButton<String>(
               popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
               enabled: !busy,
@@ -215,27 +238,27 @@ class _EditorState extends ConsumerState<_TaskEditor> {
             ),
           ],
         ),
-        bottomNavigationBar: SafeArea(
-          top: false,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(
-              16,
-              8,
-              16,
-              12 + MediaQuery.viewInsetsOf(context).bottom,
-            ),
-            child: Tooltip(
-              message: s.save,
-              child: FilledButton.icon(
-                onPressed: busy || title.text.trim().isEmpty
-                    ? null
-                    : () => dirty ? save() : leave(),
-                icon: const Icon(Icons.check_rounded),
-                label: Text(s.save),
+        bottomNavigationBar: landscape
+            ? null
+            : SafeArea(
+                top: false,
+                child: Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    8,
+                    16,
+                    12 + MediaQuery.viewInsetsOf(context).bottom,
+                  ),
+                  child: Tooltip(
+                    message: s.save,
+                    child: FilledButton.icon(
+                      onPressed: onSave,
+                      icon: const Icon(Icons.check_rounded),
+                      label: Text(s.save),
+                    ),
+                  ),
+                ),
               ),
-            ),
-          ),
-        ),
         body: SafeArea(
           top: false,
           child: ListView(
@@ -290,7 +313,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                               vertical: 10,
                             ),
                           ),
-                          onChanged: (_) => setState(() {}),
+                          onChanged: textChanged,
                         ),
                       ),
                       IconButton(
@@ -456,7 +479,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                         ),
                         minLines: 3,
                         maxLines: null,
-                        onChanged: (_) => setState(() {}),
+                        onChanged: textChanged,
                       ),
                     ],
                   ),
@@ -518,7 +541,9 @@ class _DetailLine extends StatelessWidget {
         ),
         minTileHeight: 48,
         minLeadingWidth: 24,
-        horizontalTitleGap: 12,
+        horizontalTitleGap: MediaQuery.textScalerOf(context).scale(14) > 20
+            ? 4
+            : 12,
         contentPadding: const EdgeInsets.only(left: 12, right: 4),
         trailing: trailing ?? const Icon(Icons.chevron_right, size: 20),
         onTap: action,

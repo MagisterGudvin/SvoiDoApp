@@ -1,11 +1,94 @@
+import 'dart:async';
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:svoido/features/home/navigation.dart';
 import 'package:svoido/features/updates/updates.dart';
 import 'package:svoido/l10n/strings.dart';
 
 void main() {
   const channel = MethodChannel('app.svoido.android/updates');
+  for (final scenario in ['resume', 'route pop', 'manual check']) {
+    final manual = scenario == 'manual check';
+    final background = scenario == 'resume';
+    testWidgets('Deferred update after $scenario', (t) async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final calls = <String>[];
+      final download = Completer<bool>();
+      final check = Completer<void>();
+      final messenger = t.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        calls.add(call.method);
+        if (call.method == 'check') {
+          if (manual) await check.future;
+          return {
+            'version': '0.13.8',
+            'code': 28,
+            'size': 65000000,
+            'unmetered': true,
+          };
+        }
+        return download.future;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await t.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: Strings.localizationsDelegates,
+          supportedLocales: Strings.supportedLocales,
+          home: WorkspaceTabs(
+            pages: [
+              Scaffold(body: UpdateTile()),
+              SizedBox(),
+              SizedBox(),
+              SizedBox(),
+            ],
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final context = t.element(find.byType(WorkspaceTabs));
+      checkUpdates(context, manual: manual);
+      await t.pump();
+      expect(calls, manual ? ['check'] : ['check', 'download']);
+      if (background) {
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      } else {
+        showDialog<void>(
+          context: context,
+          builder: (_) => const AlertDialog(title: Text('Editing')),
+        );
+        await t.pumpAndSettle();
+      }
+      check.complete();
+      download.complete(true);
+      await t.pump();
+      expect(hasDeferredUpdate, isTrue);
+      expect(find.text('Install'), findsNothing);
+      if (background) {
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+        t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      } else {
+        await t.binding.handlePopRoute();
+      }
+      await t.pumpAndSettle();
+      if (manual) {
+        expect(calls, ['check']);
+        await t.tap(find.text('Download'));
+        await t.pumpAndSettle();
+      }
+      expect(find.text('Install'), findsOneWidget);
+      await t.tap(find.text('Later'));
+      await t.pumpAndSettle();
+      expect(hasDeferredUpdate, isFalse);
+      expect(find.text('Install'), findsNothing);
+      expect(calls, ['check', 'download']);
+    });
+  }
+
   for (final scenario in [
     'metered',
     'automatic',

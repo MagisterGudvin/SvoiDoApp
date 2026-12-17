@@ -8,6 +8,11 @@ extension SvoiDoStrings on BuildContext {
 }
 
 class SvoiDoDesign {
+  static bool shortLandscape(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return size.height <= 420 && size.width >= 480;
+  }
+
   static const tapSize = 48.0;
   static const gutter = 16.0;
   static const tileRadius = BorderRadius.all(Radius.circular(12));

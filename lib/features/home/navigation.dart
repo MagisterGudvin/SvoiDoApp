@@ -19,8 +19,18 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
     WidgetsBinding.instance.addPostFrameCallback((_) => _check());
   }
 
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (ModalRoute.isCurrentOf(context) == true && hasDeferredUpdate) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (hasDeferredUpdate) _check();
+      });
+    }
+  }
+
   void _check() {
-    if (kReleaseMode && mounted) checkUpdates(context);
+    if (mounted && (kReleaseMode || hasDeferredUpdate)) checkUpdates(context);
   }
 
   @override
@@ -41,14 +51,20 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
       (s.navPlan, Icons.calendar_today_outlined, Icons.calendar_month_rounded),
       (s.settings, Icons.settings_outlined, Icons.settings_rounded),
     ];
-    Widget destination(int i) {
+    Widget destination(int i, bool compact) {
       final (label, icon, active) = tabs[i];
       final selected = current == i;
       final ink = selected
           ? colors.onPrimaryContainer
           : colors.onSurfaceVariant;
+      final glyph = Icon(
+        selected ? active : icon,
+        color: selected ? colors.primary : ink,
+        size: 24,
+      );
       return Expanded(
         child: Semantics(
+          label: compact ? label : null,
           selected: selected,
           button: true,
           child: InkWell(
@@ -62,32 +78,39 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
                 visited.add(i);
               });
             },
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 6),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Icon(
-                    selected ? active : icon,
-                    color: selected ? colors.primary : ink,
-                    size: 24,
-                  ),
-                  const SizedBox(height: 2),
-                  Text(
-                    label,
-                    textAlign: TextAlign.center,
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 12,
-                      height: 1.2,
-                      fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
-                      color: ink,
+            child: compact
+                ? Tooltip(
+                    message: label,
+                    excludeFromSemantics: true,
+                    child: SizedBox(
+                      height: SvoiDoDesign.tapSize,
+                      child: Center(child: glyph),
+                    ),
+                  )
+                : Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 6),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        glyph,
+                        const SizedBox(height: 2),
+                        Text(
+                          label,
+                          textAlign: TextAlign.center,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                          style: TextStyle(
+                            fontSize: 12,
+                            height: 1.2,
+                            fontWeight: selected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                            color: ink,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
-            ),
           ),
         ),
       );
@@ -168,11 +191,21 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
                           ),
                           Material(
                             type: MaterialType.transparency,
-                            child: Row(
-                              children: [
-                                for (var i = 0; i < tabs.length; i++)
-                                  destination(i),
-                              ],
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final tabWidth =
+                                    constraints.maxWidth / tabs.length;
+                                final compact =
+                                    MediaQuery.textScalerOf(context).scale(12) *
+                                        5.5 >
+                                    tabWidth;
+                                return Row(
+                                  children: [
+                                    for (var i = 0; i < tabs.length; i++)
+                                      destination(i, compact),
+                                  ],
+                                );
+                              },
                             ),
                           ),
                         ],

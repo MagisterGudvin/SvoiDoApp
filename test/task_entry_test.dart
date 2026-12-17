@@ -33,6 +33,48 @@ void main() {
       expect(sharedDraft('a\u0000b', null), isNull);
     },
   );
+  testWidgets('Failed plan submission keeps the date chosen at save time', (
+    t,
+  ) async {
+    final db = WorkspaceDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    await db.createLocalProfile();
+    final tasks = LocalTasks(db);
+    final list = await tasks.createList('Old list', '', null);
+    await tasks.saveDraft('planned:', TaskDraft(title: 'Call', listId: list));
+    await tasks.setListDeleted(list, true);
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const SvoiDoApp(),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('tab-2')));
+    await t.pumpAndSettle();
+    await t.tap(find.byTooltip('Add a task'));
+    await t.pumpAndSettle();
+    final today = calendarDay(DateTime.now());
+    await t.tap(find.byTooltip('Save task'));
+    await t.pumpAndSettle();
+    await t.tap(find.text('Today').last);
+    await t.pumpAndSettle();
+    expect(await db.select(db.tasks).get(), isEmpty);
+    await t.tap(find.byTooltip('Save draft'));
+    await t.pumpAndSettle();
+    expect(find.byType(QuickTaskComposer), findsNothing);
+    final saved = await tasks.readDraft('planned:');
+    expect(saved?.dueDay, today);
+    expect(saved?.title, 'Call');
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pumpAndSettle();
+    await db.close();
+  });
+
   testWidgets('Cancel and save shared content leave the inbox draft intact', (
     t,
   ) async {

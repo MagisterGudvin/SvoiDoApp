@@ -137,6 +137,20 @@ void main() {
       }
 
       expect(find.textContaining('Александр'), findsOneWidget);
+      expect(
+        find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Настройки'),
+        findsOneWidget,
+      );
+      expect(find.bySemanticsLabel('Настройки'), findsOneWidget);
+      expect(
+        t.getSize(find.byKey(const ValueKey('tab-3'))).height,
+        greaterThanOrEqualTo(48),
+      );
+      await t.tap(find.byTooltip('Добавить задачу'));
+      await t.pumpAndSettle();
+      expect(t.getSize(find.text('Напоминание')).width, greaterThan(100));
+      await t.tap(find.byTooltip('Закрыть'));
+      await t.pumpAndSettle();
       void checkRoundedHeader(IconData arrow) {
         final ink = t.widget<InkWell>(
           find
@@ -191,15 +205,45 @@ void main() {
       await t.tap(find.text('Сохранить договор'));
       await t.pumpAndSettle();
       expect(find.text('Редактировать задачу'), findsOneWidget);
-      await t.enterText(find.byType(TextField).first, 'Договор');
+      final field = find.byType(TextField).first;
+      await t.enterText(field, 'Дог');
+      await t.pumpAndSettle();
+      final beforeTyping = t.widget<TextField>(field);
+      await t.enterText(field, 'Договор');
+      await t.pump();
+      expect(t.widget<TextField>(field), same(beforeTyping));
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      expect(find.byType(AlertDialog), findsOneWidget);
+      await t.binding.handlePopRoute();
+      await t.pumpAndSettle();
+      await t.enterText(field, '  ');
+      await t.pumpAndSettle();
+      final save = find.widgetWithText(FilledButton, 'Сохранить');
+      expect(t.widget<FilledButton>(save).onPressed, isNull);
+      await t.enterText(field, 'Договор');
       t.view.viewInsets = const FakeViewPadding(bottom: 270);
       await t.pumpAndSettle();
       expect(
         t.getBottomRight(find.byTooltip('Сохранить')).dy,
         lessThanOrEqualTo(450),
       );
+      t.view.physicalSize = const Size(640, 320);
+      t.view.viewInsets = const FakeViewPadding(bottom: 160);
+      await t.pumpAndSettle();
+      expect(t.getBottomRight(find.byTooltip('Сохранить')).dy, lessThan(160));
+      expect(
+        t.getSize(find.byType(ListView).first).height,
+        greaterThanOrEqualTo(96),
+      );
       await t.tap(find.byTooltip('Сохранить'));
       t.view.resetViewInsets();
+      await t.pumpAndSettle();
+      final saved = await (db.select(
+        db.tasks,
+      )..where((task) => task.id.equals('first'))).getSingle();
+      expect(saved.title, 'Договор');
+      t.view.physicalSize = const Size(320, 720);
       await t.pumpAndSettle();
       expect(find.text('Договор'), findsOneWidget);
       await t.pumpWidget(const SizedBox.shrink());

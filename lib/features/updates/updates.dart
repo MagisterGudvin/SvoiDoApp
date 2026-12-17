@@ -5,6 +5,11 @@ import 'package:svoido/app/design.dart';
 const _channel = MethodChannel('app.svoido.android/updates');
 final _busy = ValueNotifier<bool>(false);
 
+// Android retains the corresponding offer and revalidates the APK before
+// installation. Keep only the prompt that could not be shown in this session.
+Map<String, dynamic>? _deferred;
+bool get hasDeferredUpdate => _deferred != null;
+
 class UpdateTile extends StatelessWidget {
   const UpdateTile({super.key});
   @override
@@ -20,23 +25,22 @@ class UpdateTile extends StatelessWidget {
               child: CircularProgressIndicator(strokeWidth: 2),
             )
           : null,
-      onTap: busy ? null : () => checkUpdates(context, manual: true),
+      onTap: busy
+          ? null
+          : () => checkUpdates(Scaffold.of(context).context, manual: true),
     ),
   );
 }
 
 Future<void> checkUpdates(BuildContext context, {bool manual = false}) async {
-  if (_busy.value ||
-      !context.mounted ||
-      ModalRoute.of(context)?.isCurrent != true) {
-    return;
-  }
-  _busy.value = true;
-  final s = context.words;
   bool visible() =>
       context.mounted &&
       ModalRoute.of(context)?.isCurrent == true &&
       WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
+  if (_busy.value || !visible()) return;
+  _busy.value = true;
+  final s = context.words;
+
   void message(String value) {
     if (visible()) {
       ScaffoldMessenger.of(context)
@@ -69,10 +73,12 @@ Future<void> checkUpdates(BuildContext context, {bool manual = false}) async {
 
   var requested = manual;
   try {
-    final release = await _channel.invokeMapMethod<String, dynamic>(
-      'check',
-      manual,
-    );
+    // A deferred download prompt still requires consent on unmetered Wi-Fi.
+    final deferred = _deferred;
+    final release =
+        deferred ??
+        await _channel.invokeMapMethod<String, dynamic>('check', manual);
+    _deferred = null;
     if (release == null) {
       if (manual) message(s.appCurrent);
       return;
@@ -80,7 +86,11 @@ Future<void> checkUpdates(BuildContext context, {bool manual = false}) async {
     final version = 'SvoiDo ${release['version']} (${release['code']})';
     final size = ((release['size'] as int) / 1000000).ceil();
     if (release['ready'] != true) {
-      if (manual || release['unmetered'] != true) {
+      if (manual || deferred != null || release['unmetered'] != true) {
+        if (!visible()) {
+          _deferred = release;
+          return;
+        }
         if (!await confirm(
           s.updateAvailable,
           '$version · ${s.updateSize(size)}',
@@ -92,6 +102,10 @@ Future<void> checkUpdates(BuildContext context, {bool manual = false}) async {
       }
       message(s.downloadingUpdate);
       await _channel.invokeMethod<void>('download', requested);
+    }
+    if (!visible()) {
+      _deferred = {...release, 'ready': true};
+      return;
     }
     requested = true;
     if (!await confirm(

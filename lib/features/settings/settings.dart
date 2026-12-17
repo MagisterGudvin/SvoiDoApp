@@ -30,13 +30,20 @@ class SettingsScreen extends ConsumerWidget {
       AppLanguage.ru: s.russian,
       AppLanguage.en: s.english,
     };
+    final largeText = MediaQuery.textScalerOf(context).scale(14) > 20;
     Widget section(List<Widget> children) => Padding(
       padding: const EdgeInsets.only(bottom: 16),
       child: Material(
         color: Theme.of(context).colorScheme.surfaceContainer,
         borderRadius: SvoiDoDesign.controlRadius,
         clipBehavior: Clip.antiAlias,
-        child: Column(children: children),
+        child: ListTileTheme.merge(
+          contentPadding: largeText
+              ? const EdgeInsets.symmetric(horizontal: 12)
+              : null,
+          horizontalTitleGap: largeText ? 8 : null,
+          child: Column(children: children),
+        ),
       ),
     );
     return Scaffold(

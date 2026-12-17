@@ -157,6 +157,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
     );
 
     final dashboard = widget.dashboard && !selecting && !suggesting;
+    final landscape = SvoiDoDesign.shortLandscape(context);
     final quickAdd =
         dashboard || (scope == TaskScope.planned && !selecting && !suggesting);
     final canCreate = !{
@@ -189,6 +190,12 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                     false))
         ? ref.watch(_listsByIdProvider)
         : const <String, PersonalList>{};
+    final shortPlanTitle =
+        scope == TaskScope.planned &&
+        MediaQuery.textScalerOf(context)
+                    .scale(SvoiDoDesign.screenTitle.fontSize!) *
+                8 >
+            MediaQuery.sizeOf(context).width - 40;
     final name = scope == TaskScope.list
         ? lists[widget.listId]?.name ?? s.list
         : scopeName(s, scope);
@@ -207,7 +214,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
           resizeToAvoidBottomInset: scope == TaskScope.search,
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            toolbarHeight: dashboard
+            toolbarHeight: dashboard && !landscape
                 ? (MediaQuery.textScalerOf(context).scale(16) * 2.6 + 16).clamp(
                     64,
                     128,
@@ -288,6 +295,15 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                   icon: const Icon(Icons.checklist),
                 )
               else ...[
+                if (quickAdd && landscape)
+                  IconButton.filled(
+                    style: IconButton.styleFrom(
+                      foregroundColor: theme.colorScheme.onPrimary,
+                    ),
+                    tooltip: s.addTask,
+                    icon: const Icon(Icons.add_rounded),
+                    onPressed: openComposer,
+                  ),
                 if (scope == TaskScope.day)
                   IconButton(
                     tooltip: s.suggestions,
@@ -342,7 +358,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
               ],
             ],
           ),
-          bottomNavigationBar: quickAdd
+          bottomNavigationBar: quickAdd && !landscape
               ? SafeArea(
                   maintainBottomViewPadding: true,
                   top: false,
@@ -381,7 +397,11 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                     20,
                     12,
                     20,
-                    scope == TaskScope.list ? 0 : 24,
+                    scope == TaskScope.list
+                        ? 0
+                        : landscape
+                        ? 8
+                        : 24,
                   ),
                   sliver: SliverList.list(
                     children: [
@@ -389,8 +409,14 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                         Semantics(
                           header: true,
                           child: Text(
-                            suggesting ? s.suggestions : name,
-                            style: SvoiDoDesign.screenTitle,
+                            suggesting
+                                ? s.suggestions
+                                : shortPlanTitle
+                                ? s.navPlan
+                                : name,
+                            style: landscape
+                                ? SvoiDoDesign.sectionTitle
+                                : SvoiDoDesign.screenTitle,
                           ),
                         ),
                       if (scope == TaskScope.day && !suggesting)
