@@ -1,5 +1,9 @@
 # Передача разработки
 
+## Выпущена [0.14.0 (27)](https://github.com/MagisterGudvin/SvoiDoApp/releases/tag/v0.14.0)
+
+Тег указывает на 8dea666. [Android CI](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/50126236472) и [два запуска подписанного APK](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/50129824082) прошли. Публичный файл совпал с проверенным APK. Отпечаток закреплён в scripts/android-cert.sha256. Для следующего выпуска сохраните SVOIDO_SIGNING_SEED и увеличьте versionCode.
+
 ## Подготовка 0.14.0+27
 
 База 8a4e1ea. Проверка карточек — benchmark/cards_test.dart. Инструкции по постоянной подписи и закреплению сертификата находятся в UPDATES.md. Для управления секретами GitHub интеграция вернула HTTP 403 Resource not accessible by integration. Секрет создаёт владелец. Подпись беты 26 одноразовая, установка поверх неё невозможна.
