@@ -84,7 +84,7 @@ class AppUpdates(private val activity: Activity) : MethodChannel.MethodCallHandl
             try {
                 val value = when (call.method) {
                     "check" -> checkRelease(call.arguments == true)
-                    "download" -> { prepare(requireNotNull(offer)); true }
+                    "download" -> { prepare(requireNotNull(offer), call.arguments == true); true }
                     "install" -> {
                         val release = requireNotNull(offer)
                         val file = fileFor(release)
@@ -122,7 +122,7 @@ class AppUpdates(private val activity: Activity) : MethodChannel.MethodCallHandl
         offer = release
         if (release == null) return null
         val ready = verified(fileFor(release), release)
-        val unmetered = activity.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == false
+        val unmetered = isUnmetered()
         return mapOf("version" to release.version, "code" to release.code,
             "size" to release.size, "ready" to ready, "unmetered" to unmetered)
     }
@@ -146,13 +146,16 @@ class AppUpdates(private val activity: Activity) : MethodChannel.MethodCallHandl
         return true
     }
 
-    private fun prepare(release: ReleaseApk) {
+    private fun isUnmetered() =
+        activity.getSystemService(ConnectivityManager::class.java)?.isActiveNetworkMetered == false
+
+    private fun prepare(release: ReleaseApk, explicit: Boolean) {
         val target = fileFor(release)
         if (verified(target, release)) return
         folder.mkdirs()
         val partial = File.createTempFile("download", ".apk", folder)
         try {
-            partial.outputStream().buffered().use { fetch(release.url, it, release.size) }
+            partial.outputStream().buffered().use { fetch(release.url, it, release.size, !explicit) }
             if (!verified(partial, release)) throw SecurityException()
             check(partial.renameTo(target))
         } finally {
@@ -160,9 +163,10 @@ class AppUpdates(private val activity: Activity) : MethodChannel.MethodCallHandl
         }
     }
 
-    private fun fetch(url: String, out: OutputStream, limit: Long) {
+    private fun fetch(url: String, out: OutputStream, limit: Long, unmeteredOnly: Boolean = false) {
         var next = URL(url)
         repeat(3) {
+            if (unmeteredOnly && !isUnmetered()) throw IOException()
             val connection = next.openConnection() as HttpsURLConnection
             try {
                 connection.instanceFollowRedirects = false
@@ -180,11 +184,16 @@ class AppUpdates(private val activity: Activity) : MethodChannel.MethodCallHandl
                         connection.inputStream.use { input ->
                             val buffer = ByteArray(65536)
                             var total = 0L
+                            var networkCheck = 1_048_576L
                             while (true) {
                                 val count = input.read(buffer)
                                 if (count < 0) break
                                 total += count
                                 if (total > limit) throw IOException()
+                                if (unmeteredOnly && total >= networkCheck) {
+                                    if (!isUnmetered()) throw IOException()
+                                    networkCheck = total + 1_048_576L
+                                }
                                 out.write(buffer, 0, count)
                             }
                         }

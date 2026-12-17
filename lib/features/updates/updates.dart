@@ -91,7 +91,7 @@ Future<void> checkUpdates(BuildContext context, {bool manual = false}) async {
         requested = true;
       }
       message(s.downloadingUpdate);
-      await _channel.invokeMethod<void>('download');
+      await _channel.invokeMethod<void>('download', requested);
     }
     requested = true;
     if (!await confirm(

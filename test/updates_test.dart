@@ -29,6 +29,9 @@ void main() {
             'unmetered': scenario != 'metered',
           };
         }
+        if (call.method == 'download') {
+          expect(call.arguments, scenario == 'manual');
+        }
         if (call.method == 'download' && scenario == 'rejected') {
           throw PlatformException(code: 'signature');
         }

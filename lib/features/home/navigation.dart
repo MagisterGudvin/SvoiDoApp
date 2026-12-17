@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:svoido/features/updates/updates.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
@@ -19,7 +20,7 @@ class _WorkspaceTabsState extends State<WorkspaceTabs> {
   }
 
   void _check() {
-    if (mounted) checkUpdates(context);
+    if (kReleaseMode && mounted) checkUpdates(context);
   }
 
   @override
