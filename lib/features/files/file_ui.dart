@@ -18,8 +18,7 @@ Future<bool> _confirm(
   final s = context.words;
   return await showDialog<bool>(
         context: context,
-        builder: (c) => AlertDialog(
-          scrollable: true,
+        builder: (c) => SvoiDoDesign.dialog(
           title: Text(title),
           content: Text(body),
           actions: [
@@ -266,50 +265,60 @@ class _TransferState extends ConsumerState<TransferScreen> {
     return Scaffold(
       appBar: AppBar(title: Text(s.dataTransfer)),
       body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            if (busy) const LinearProgressIndicator(),
-            if (report != null)
-              Card(
-                child: Padding(
-                  padding: const EdgeInsets.all(16),
-                  child: Semantics(liveRegion: true, child: Text(report!)),
-                ),
-              ),
-            for (final (format, icon, title, body) in [
-              ('json', Icons.inventory_2_outlined, s.fileBackup, s.backupHelp),
-              ('csv', Icons.table_chart_outlined, s.fileCsv, s.csvHelp),
-              (
-                'import',
-                Icons.file_download_outlined,
-                s.fileImport,
-                s.importHelp,
-              ),
-              (
-                'microsoft',
-                Icons.playlist_add_check_rounded,
-                s.msTitle,
-                s.msHelp,
-              ),
-            ])
-              Card(
-                child: ListTile(
-                  contentPadding: const EdgeInsets.symmetric(
-                    horizontal: 14,
-                    vertical: 10,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(SvoiDoDesign.gutter),
+          child: Column(
+            spacing: SvoiDoDesign.compactGap,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (busy) const LinearProgressIndicator(),
+              if (report != null)
+                Card(
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Semantics(liveRegion: true, child: Text(report!)),
                   ),
-                  leading: Icon(icon, color: theme.colorScheme.primary),
-                  title: Text(title),
-                  subtitle: Text(body),
-                  onTap: busy ? null : () => run(format),
                 ),
+              for (final (format, icon, title, body) in [
+                (
+                  'json',
+                  Icons.inventory_2_outlined,
+                  s.fileBackup,
+                  s.backupHelp,
+                ),
+                ('csv', Icons.table_chart_outlined, s.fileCsv, s.csvHelp),
+                (
+                  'import',
+                  Icons.file_download_outlined,
+                  s.fileImport,
+                  s.importHelp,
+                ),
+                (
+                  'microsoft',
+                  Icons.playlist_add_check_rounded,
+                  s.msTitle,
+                  s.msHelp,
+                ),
+              ])
+                Card(
+                  clipBehavior: Clip.antiAlias,
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 8,
+                    ),
+                    leading: Icon(icon, color: theme.colorScheme.primary),
+                    title: Text(title),
+                    subtitle: Text(body),
+                    onTap: busy ? null : () => run(format),
+                  ),
+                ),
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Text(s.filePrivacy, style: theme.textTheme.bodySmall),
               ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Text(s.filePrivacy, style: theme.textTheme.bodySmall),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

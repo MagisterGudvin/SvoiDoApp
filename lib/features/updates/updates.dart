@@ -52,8 +52,7 @@ Future<void> checkUpdates(BuildContext context, {bool manual = false}) async {
     if (!visible()) return false;
     return await showDialog<bool>(
           context: context,
-          builder: (dialog) => AlertDialog(
-            scrollable: true,
+          builder: (dialog) => SvoiDoDesign.dialog(
             title: Text(title),
             content: Text(body),
             actions: [
@@ -120,8 +119,7 @@ Future<void> checkUpdates(BuildContext context, {bool manual = false}) async {
       if (!context.mounted) return;
       final retry = await showDialog<bool>(
         context: context,
-        builder: (dialog) => AlertDialog(
-          scrollable: true,
+        builder: (dialog) => SvoiDoDesign.dialog(
           title: Text(s.updateReady),
           content: Text(s.allowInstaller),
           actions: [

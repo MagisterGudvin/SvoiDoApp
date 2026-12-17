@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="launch_navy">#171C26</color>
+    <color name="day_card">#252C38</color>
+    <color name="day_text">#F5F7FC</color>
+    <color name="day_hint">#A7B1C2</color>
+    <color name="day_accent">#6698FF</color>
+    <color name="day_star">#FFC848</color>
 </resources>

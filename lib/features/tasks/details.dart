@@ -99,8 +99,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
         id = widget.item.id;
     final confirm = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
-        scrollable: true,
+      builder: (c) => SvoiDoDesign.dialog(
         title: Text(s.remove),
         content: Text(title.text),
         actions: [
@@ -245,7 +244,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                 top: false,
                 child: KeyboardInset(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    padding: SvoiDoDesign.footerPadding,
                     child: Tooltip(
                       message: s.save,
                       child: FilledButton.icon(

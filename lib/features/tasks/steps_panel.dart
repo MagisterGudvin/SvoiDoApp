@@ -96,8 +96,8 @@ class _StepDialogState extends State<_StepDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
-    scrollable: true,
+  Widget build(BuildContext context) => SvoiDoDesign.dialog(
+    hasInput: true,
     title: Text(
       widget.initial == null ? context.words.addStep : context.words.editStep,
     ),

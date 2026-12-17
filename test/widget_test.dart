@@ -182,7 +182,8 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Choose a profile'), findsOneWidget);
     await tester.ensureVisible(find.text('About cloud sync'));
-    await tester.tap(find.text('About cloud sync'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('About cloud sync').hitTestable());
     await tester.pumpAndSettle();
     expect(find.textContaining('disabled in this build'), findsOneWidget);
     expect(find.text('Connect Yandex ID'), findsNothing);

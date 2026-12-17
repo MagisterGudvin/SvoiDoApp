@@ -662,6 +662,24 @@ abstract class Strings {
   /// **'Merge tasks?'**
   String get syncTitle;
 
+  /// No description provided for @mergeAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get mergeAction;
+
+  /// No description provided for @syncNowShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync now'**
+  String get syncNowShort;
+
+  /// No description provided for @autoSyncShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Auto sync'**
+  String get autoSyncShort;
+
   /// No description provided for @syncNow.
   ///
   /// In en, this message translates to:

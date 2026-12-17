@@ -207,7 +207,7 @@ class HomeScreen extends ConsumerWidget {
                 ),
                 if (!SvoiDoDesign.shortLandscape(context))
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    padding: SvoiDoDesign.footerPadding,
                     child: FilledButton.tonalIcon(
                       style: FilledButton.styleFrom(
                         backgroundColor: theme.colorScheme.primaryContainer,
@@ -636,7 +636,7 @@ class _CreateState extends ConsumerState<_CreateDialog> {
     final s = context.words;
     final confirmed = await showDialog<bool>(
       context: context,
-      builder: (c) => AlertDialog(
+      builder: (c) => SvoiDoDesign.dialog(
         title: Text(item.name),
         content: Text(s.moveListToTrash),
         actions: [
@@ -709,7 +709,8 @@ class _CreateState extends ConsumerState<_CreateDialog> {
   Widget build(BuildContext context) {
     final s = context.words,
         groups = ref.watch(groupsProvider).asData?.value ?? [];
-    return AlertDialog(
+    return SvoiDoDesign.dialog(
+      hasInput: true,
       title: Text(
         widget.editing
             ? s.edit
@@ -717,70 +718,69 @@ class _CreateState extends ConsumerState<_CreateDialog> {
             ? s.newGroup
             : s.newList,
       ),
-      content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            TextField(
-              controller: text,
-              autofocus: widget.template == null,
-              maxLength: 160,
-              decoration: InputDecoration(labelText: s.name),
-              onChanged: (_) => setState(() {}),
-              onSubmitted: widget.template == null ? (_) => submit() : null,
-            ),
-            if (widget.template != null) ...[
-              TextFormField(
-                initialValue: taskText,
-                enabled: !busy,
-                minLines: 3,
-                maxLines: 7,
-                keyboardType: TextInputType.multiline,
-                decoration: InputDecoration(
-                  labelText: s.templateTasks,
-                  errorText: tooLong ? s.longTask : null,
-                ),
-                onChanged: (value) => setState(() => taskText = value),
+      content: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          TextField(
+            controller: text,
+            autofocus: widget.template == null,
+            maxLength: 160,
+            decoration: InputDecoration(labelText: s.name),
+            onChanged: (_) => setState(() {}),
+            onSubmitted: widget.template == null ? (_) => submit() : null,
+          ),
+          if (widget.template != null) ...[
+            const SizedBox(height: SvoiDoDesign.compactGap),
+            TextFormField(
+              initialValue: taskText,
+              enabled: !busy,
+              minLines: 3,
+              maxLines: 7,
+              keyboardType: TextInputType.multiline,
+              decoration: InputDecoration(
+                labelText: s.templateTasks,
+                errorText: tooLong ? s.longTask : null,
               ),
-              const SizedBox(height: 12),
-            ],
-            if (!widget.group) ...[
+              onChanged: (value) => setState(() => taskText = value),
+            ),
+            const SizedBox(height: 12),
+          ],
+          if (!widget.group) ...[
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              leading: ListSymbol(symbol),
+              title: Text(s.listIcon),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: busy
+                  ? null
+                  : () async {
+                      final value = await chooseSymbol(context, symbol);
+                      if (mounted && value != null) {
+                        setState(() => symbol = value);
+                      }
+                    },
+            ),
+            if (groups.isNotEmpty)
               ListTile(
                 contentPadding: EdgeInsets.zero,
-                leading: ListSymbol(symbol),
-                title: Text(s.listIcon),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: busy
-                    ? null
-                    : () async {
-                        final value = await chooseSymbol(context, symbol);
-                        if (mounted && value != null) {
-                          setState(() => symbol = value);
-                        }
-                      },
-              ),
-              if (groups.isNotEmpty)
-                ListTile(
-                  contentPadding: EdgeInsets.zero,
-                  title: Text(s.group),
-                  subtitle: Text(
-                    groups.where((g) => g.id == groupId).firstOrNull?.name ??
-                        s.ungrouped,
-                  ),
-                  onTap: () async {
-                    final result = await choose(context, s.group, [
-                      (value: '', label: s.ungrouped),
-                      for (final g in groups) (value: g.id, label: g.name),
-                    ]);
-                    if (result != null && mounted) {
-                      setState(() => groupId = result.isEmpty ? null : result);
-                    }
-                  },
+                title: Text(s.group),
+                subtitle: Text(
+                  groups.where((g) => g.id == groupId).firstOrNull?.name ??
+                      s.ungrouped,
                 ),
-            ],
+                onTap: () async {
+                  final result = await choose(context, s.group, [
+                    (value: '', label: s.ungrouped),
+                    for (final g in groups) (value: g.id, label: g.name),
+                  ]);
+                  if (result != null && mounted) {
+                    setState(() => groupId = result.isEmpty ? null : result);
+                  }
+                },
+              ),
           ],
-        ),
+        ],
       ),
       actions: [
         if (widget.item case final item?)

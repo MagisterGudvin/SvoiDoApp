@@ -267,10 +267,26 @@ void main() {
       await tap(find.text('Use app appearance'));
       await tap(find.text('Background'));
       await tap(find.text('Images'));
+      Rect buttonBounds(String name) => tester.getRect(
+        find.ancestor(
+          of: find.text(name),
+          matching: find.byWidgetPredicate((w) => w is ButtonStyleButton),
+        ),
+      );
+      final gallery = buttonBounds('Choose a photo');
+      final files = buttonBounds('From files');
+      expect(files.left, gallery.left);
+      expect(files.right, gallery.right);
+      expect(files.top - gallery.bottom, 12);
       await tap(find.text('Choose a photo'));
       expect(find.text('Remove background'), findsNothing);
       await tap(find.text('From files'));
       expect(find.text('Remove background'), findsOneWidget);
+      expect(
+        buttonBounds('Remove background').top -
+            buttonBounds('From files').bottom,
+        12,
+      );
       expect(photos.data, isEmpty);
       expect(find.text('Save appearance').hitTestable(), findsOneWidget);
       await tap(find.text('Save appearance'));

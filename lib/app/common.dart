@@ -81,7 +81,7 @@ Future<T?> choose<T>(
 Future<bool> confirmDiscard(BuildContext context) async =>
     await showDialog<bool>(
       context: context,
-      builder: (context) => AlertDialog(
+      builder: (context) => SvoiDoDesign.dialog(
         title: Text(context.words.discardDraft),
         actions: [
           TextButton(

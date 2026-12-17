@@ -84,7 +84,7 @@ Future<String?> validateReminder(BuildContext context, DateTime when) async {
       if (context.mounted) {
         await showDialog<void>(
           context: context,
-          builder: (c) => AlertDialog(
+          builder: (c) => SvoiDoDesign.dialog(
             title: Text(s.reminder),
             content: Text(s.enableAlerts),
             actions: [
@@ -154,11 +154,13 @@ Future<String?> pickRepeat(BuildContext context, String? current) async {
         final valid = rule == 'days'
             ? chosen.isNotEmpty
             : count != null && count! >= 1 && count! <= 365;
-        return AlertDialog(
+        return SvoiDoDesign.dialog(
+          hasInput: rule == 'interval',
           title: Text(rule == 'days' ? s.chosenDays : s.everyDays),
           content: rule == 'days'
               ? Wrap(
-                  spacing: 6,
+                  spacing: SvoiDoDesign.compactGap,
+                  runSpacing: SvoiDoDesign.compactGap,
                   children: [
                     for (var i = 1; i <= 7; i++)
                       FilterChip(

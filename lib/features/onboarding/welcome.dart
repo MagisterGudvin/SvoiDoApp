@@ -34,7 +34,7 @@ class WelcomeScreen extends StatelessWidget {
                         children: [
                           const Spacer(flex: 2),
                           const Center(child: BrandMark(size: 108)),
-                          const SizedBox(height: 17),
+                          const SizedBox(height: 16),
                           Text(
                             s.appTitle,
                             textAlign: TextAlign.center,
@@ -141,7 +141,7 @@ class _ProfileChoiceState extends ConsumerState<ProfileChoiceScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 5),
+                const SizedBox(height: 4),
                 Text(
                   s.chooseStorage,
                   textAlign: TextAlign.center,
@@ -167,6 +167,7 @@ class _ProfileChoiceState extends ConsumerState<ProfileChoiceScreen> {
                   description: s.cloudBody,
                   benefits: const [],
                   button: Column(
+                    spacing: SvoiDoDesign.compactGap,
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       FilledButton.icon(
@@ -209,12 +210,6 @@ class _ProfileCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context), colors = theme.colorScheme;
     return Card(
-      shape: const RoundedRectangleBorder(
-        borderRadius: SvoiDoDesign.controlRadius,
-      ),
-      elevation: 0,
-      color: colors.surfaceContainer,
-      margin: EdgeInsets.zero,
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Column(
@@ -224,7 +219,7 @@ class _ProfileCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Icon(icon, size: 35, color: colors.primary),
-                const SizedBox(width: 14),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -261,7 +256,7 @@ class _ProfileCard extends StatelessWidget {
                   ],
                 ),
               ),
-            const SizedBox(height: 15),
+            const SizedBox(height: 16),
             button,
           ],
         ),

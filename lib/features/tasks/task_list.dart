@@ -360,7 +360,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                   maintainBottomViewPadding: true,
                   top: false,
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+                    padding: SvoiDoDesign.footerPadding,
                     child: Tooltip(
                       message: s.addTask,
                       child: FilledButton.tonalIcon(

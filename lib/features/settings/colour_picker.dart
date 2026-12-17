@@ -54,9 +54,9 @@ class _ColourState extends State<_ColourPicker> {
         ),
       ],
     );
-    return AlertDialog(
+    return SvoiDoDesign.dialog(
+      hasInput: true,
       title: Text(s.customAccent),
-      scrollable: true,
       content: SizedBox(
         width: 330,
         child: Column(

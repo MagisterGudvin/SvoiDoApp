@@ -17,6 +17,60 @@ class SvoiDoDesign {
 
   static const tapSize = 48.0;
   static const gutter = 16.0;
+  static const actionGap = 12.0;
+  static const compactGap = 8.0;
+  static const footerPadding = EdgeInsets.fromLTRB(gutter, 8, gutter, 12);
+
+  // Material's OverflowBar otherwise drops the gap when actions stack.
+  static Widget dialog({
+    required Text title,
+    Widget? content,
+    required List<Widget> actions,
+    bool hasInput = false,
+  }) => Builder(
+    builder: (context) {
+      final height = MediaQuery.sizeOf(context).height;
+      final inset = hasInput ? MediaQuery.viewInsetsOf(context).bottom : 0.0;
+      final compact = inset > 0 && height - inset < 260;
+      // Keep the field mounted when the IME opens. In a short window the
+      // actions scroll with the form instead of covering its input.
+      return AlertDialog(
+        scrollable: true,
+        constraints: hasInput && shortLandscape(context)
+            ? const BoxConstraints(minWidth: 440, maxWidth: 480)
+            : null,
+        semanticLabel: compact ? title.data : null,
+        title: Offstage(offstage: compact, child: title),
+        titlePadding: compact ? EdgeInsets.zero : null,
+        insetPadding: compact
+            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 8)
+            : null,
+        contentPadding: compact
+            ? const EdgeInsets.symmetric(horizontal: 16, vertical: 12)
+            : null,
+        content: content == null
+            ? null
+            : Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: compactGap,
+                children: [
+                  content,
+                  if (compact)
+                    OverflowBar(
+                      alignment: MainAxisAlignment.end,
+                      spacing: compactGap,
+                      overflowSpacing: compactGap,
+                      children: actions,
+                    ),
+                ],
+              ),
+        actionsOverflowButtonSpacing: compactGap,
+        actions: compact ? null : actions,
+      );
+    },
+  );
+
   static const tileRadius = BorderRadius.all(Radius.circular(12));
   static const smallRadius = BorderRadius.all(Radius.circular(8));
   static const screenTitle = TextStyle(
@@ -171,11 +225,18 @@ class SvoiDoDesign {
           );
     return ThemeData(
       fontFamily: 'Roboto',
+      cardTheme: CardThemeData(
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: panel,
+        color: scheme.surfaceContainer,
+      ),
       listTileTheme: const ListTileThemeData(shape: panel),
       highlightColor: primary.withValues(alpha: .05),
       splashColor: primary.withValues(alpha: dark ? .10 : .07),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           minimumSize: const Size(64, tapSize),
           shape: const RoundedRectangleBorder(borderRadius: controlRadius),
         ),
@@ -216,6 +277,7 @@ class SvoiDoDesign {
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           minimumSize: const Size(64, tapSize),
           shape: const RoundedRectangleBorder(borderRadius: controlRadius),
         ),
@@ -230,6 +292,8 @@ class SvoiDoDesign {
         centerTitle: false,
       ),
       dialogTheme: DialogThemeData(
+        titleTextStyle: sectionTitle.copyWith(color: scheme.onSurface),
+        actionsPadding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
         backgroundColor: scheme.surfaceContainer,
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(panelCorner),
@@ -244,6 +308,7 @@ class SvoiDoDesign {
             fontSize: 16,
             fontWeight: FontWeight.w600,
           ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           minimumSize: const Size(64, tapSize),
           shape: const RoundedRectangleBorder(borderRadius: controlRadius),
         ),

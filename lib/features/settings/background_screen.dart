@@ -229,7 +229,7 @@ class _BackgroundState extends State<_BackgroundScreen> {
       appBar: AppBar(title: Text(s.background)),
       bottomNavigationBar: SafeArea(
         top: false,
-        minimum: const EdgeInsets.fromLTRB(16, 6, 16, 10),
+        minimum: SvoiDoDesign.footerPadding,
         child: FilledButton(
           onPressed: busy
               ? null
@@ -249,12 +249,13 @@ class _BackgroundState extends State<_BackgroundScreen> {
                 bounds.maxHeight >= 570 &&
                 MediaQuery.textScalerOf(context).scale(16) <= 21;
             final controls = ListView(
-              padding: const EdgeInsets.fromLTRB(16, 6, 16, 24),
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
                 if (!pinned) preview,
                 const SizedBox(height: 12),
                 Wrap(
-                  spacing: 6,
+                  spacing: SvoiDoDesign.compactGap,
+                  runSpacing: SvoiDoDesign.compactGap,
                   alignment: WrapAlignment.center,
                   children: [
                     for (final (i, label) in tabs.indexed)
@@ -317,27 +318,34 @@ class _BackgroundState extends State<_BackgroundScreen> {
                     ),
                 ],
                 if (tab == 2) ...[
-                  if (busy) const LinearProgressIndicator(),
-                  FilledButton.tonalIcon(
-                    icon: const Icon(Icons.photo_library_outlined),
-                    label: Text(s.galleryLabel),
-                    onPressed: busy ? null : () => pick('gallery'),
-                  ),
-                  OutlinedButton.icon(
-                    icon: const Icon(Icons.folder_outlined),
-                    label: Text(s.filesLabel),
-                    onPressed: busy ? null : () => pick('files'),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: SvoiDoDesign.actionGap,
+                    children: [
+                      if (busy) const LinearProgressIndicator(),
+                      FilledButton.tonalIcon(
+                        icon: const Icon(Icons.photo_library_outlined),
+                        label: Text(s.galleryLabel),
+                        onPressed: busy ? null : () => pick('gallery'),
+                      ),
+                      OutlinedButton.icon(
+                        icon: const Icon(Icons.folder_outlined),
+                        label: Text(s.filesLabel),
+                        onPressed: busy ? null : () => pick('files'),
+                      ),
+                      if (wall.kind == WallKind.photo)
+                        TextButton.icon(
+                          icon: const Icon(Icons.delete_outline),
+                          label: Text(s.removePhoto),
+                          onPressed: () => setState(() {
+                            bytes = null;
+                            wall = defaultWall;
+                            pattern = 0;
+                          }),
+                        ),
+                    ],
                   ),
                   if (wall.kind == WallKind.photo) ...[
-                    TextButton.icon(
-                      icon: const Icon(Icons.delete_outline),
-                      label: Text(s.removePhoto),
-                      onPressed: () => setState(() {
-                        bytes = null;
-                        wall = defaultWall;
-                        pattern = 0;
-                      }),
-                    ),
                     slider(
                       s.zoomLabel,
                       wall.zoom,

@@ -239,7 +239,7 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
     };
     final theme = Theme.of(context);
     Widget heading(String label) => Padding(
-      padding: const EdgeInsets.only(top: 22, bottom: 10),
+      padding: const EdgeInsets.only(top: 20, bottom: 8),
       child: Text(
         label,
         style: theme.textTheme.titleSmall?.copyWith(
@@ -283,8 +283,8 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
           Text(s.textHelp, style: theme.textTheme.bodySmall),
           heading(s.rowDensity),
           Wrap(
-            spacing: 6,
-            runSpacing: 4,
+            spacing: SvoiDoDesign.compactGap,
+            runSpacing: SvoiDoDesign.compactGap,
             children: [
               for (final (i, label) in [
                 s.tightRows,
@@ -301,8 +301,8 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
           ),
           heading(s.theme),
           Wrap(
-            spacing: 6,
-            runSpacing: 4,
+            spacing: SvoiDoDesign.compactGap,
+            runSpacing: SvoiDoDesign.compactGap,
             children: [
               for (final m in modes.entries)
                 ChoiceChip(
@@ -324,7 +324,8 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
           ),
           if (separate)
             Wrap(
-              spacing: 8,
+              spacing: SvoiDoDesign.compactGap,
+              runSpacing: SvoiDoDesign.compactGap,
               children: [
                 for (final lightChoice in [true, false])
                   ChoiceChip(
@@ -477,10 +478,7 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
                   onChanged: (v) => setState(() => draft.opacity = v.round()),
                 ),
               ),
-              SizedBox(
-                width: 48,
-                child: Text('${draft.opacity}%', textAlign: TextAlign.end),
-              ),
+              Text('${draft.opacity}%', textAlign: TextAlign.end),
             ],
           ),
         ],
@@ -493,12 +491,12 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
       children: [
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(18, 8, 18, 8),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: controls,
           ),
         ),
         Padding(
-          padding: const EdgeInsets.fromLTRB(18, 6, 18, 10),
+          padding: SvoiDoDesign.footerPadding,
           child: FilledButton(
             onPressed: busy ? null : save,
             child: Text(s.save),
@@ -577,9 +575,9 @@ class _PreviewState extends State<_AppearancePreview> {
               const SizedBox(height: 8),
               for (int i = 0; i < count; i++)
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 2),
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: Material(
-                    borderRadius: SvoiDoDesign.smallRadius,
+                    borderRadius: SvoiDoDesign.controlRadius,
                     color: colors.surfaceContainer.withValues(
                       alpha: widget.style.opacity / 100,
                     ),

@@ -410,12 +410,16 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                     final minWidth =
                         MediaQuery.textScalerOf(context).scale(labelSize) * 7;
                     final available = constraints.maxWidth;
+                    const gap = 4.0;
                     final columns = [8, 4, 2, 1].firstWhere(
-                      (count) => available >= minWidth * count,
+                      (count) =>
+                          available >= minWidth * count + gap * (count - 1),
                       orElse: () => 1,
                     );
-                    final width = available / columns;
+                    final width = (available - gap * (columns - 1)) / columns;
                     return Wrap(
+                      spacing: gap,
+                      runSpacing: gap,
                       children: [
                         _ComposerTool(
                           width: width,

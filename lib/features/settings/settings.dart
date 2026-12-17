@@ -155,7 +155,8 @@ class _NameState extends State<_NameDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => AlertDialog(
+  Widget build(BuildContext context) => SvoiDoDesign.dialog(
+    hasInput: true,
     title: Text(context.words.displayName),
     content: TextField(
       controller: text,
@@ -198,8 +199,7 @@ class _RecoveryState extends ConsumerState<_RecoveryDialog> {
             !done && !failed && data != null && !data.empty && !data.restored;
         return PopScope(
           canPop: !busy,
-          child: AlertDialog(
-            scrollable: true,
+          child: SvoiDoDesign.dialog(
             title: Text(s.recoveryTitle),
             content: loading || busy
                 ? const LinearProgressIndicator()

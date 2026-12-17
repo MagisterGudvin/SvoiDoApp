@@ -396,7 +396,8 @@ class _PickerState extends State<_Picker> {
                     ),
                   const SizedBox(height: 12),
                   Wrap(
-                    spacing: 8,
+                    spacing: SvoiDoDesign.compactGap,
+                    runSpacing: SvoiDoDesign.compactGap,
                     children: [
                       for (final value in [false, true])
                         ChoiceChip(
@@ -445,7 +446,7 @@ class _PickerState extends State<_Picker> {
                       children: [
                         for (var i = -1; i < groups.length; i++)
                           Padding(
-                            padding: const EdgeInsetsDirectional.only(end: 6),
+                            padding: const EdgeInsetsDirectional.only(end: 8),
                             child: ChoiceChip(
                               label: Text(i < 0 ? s.iconAll : groups[i]),
                               selected: group == i,
@@ -462,13 +463,13 @@ class _PickerState extends State<_Picker> {
             if (items.isEmpty && !own)
               SliverToBoxAdapter(child: Center(child: Text(s.noResults))),
             SliverPadding(
-              padding: const EdgeInsets.fromLTRB(14, 0, 14, 20),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 20),
               sliver: SliverGrid.builder(
                 gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
                   maxCrossAxisExtent: 82,
                   mainAxisExtent: 68,
-                  crossAxisSpacing: 6,
-                  mainAxisSpacing: 6,
+                  crossAxisSpacing: 8,
+                  mainAxisSpacing: 8,
                 ),
                 itemCount: items.length,
                 itemBuilder: (context, index) {

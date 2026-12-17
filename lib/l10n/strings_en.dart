@@ -350,6 +350,15 @@ class StringsEn extends Strings {
   String get syncTitle => 'Merge tasks?';
 
   @override
+  String get mergeAction => 'Sync now';
+
+  @override
+  String get syncNowShort => 'Sync now';
+
+  @override
+  String get autoSyncShort => 'Auto sync';
+
+  @override
   String get syncNow => 'Sync now';
 
   @override

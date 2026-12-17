@@ -266,7 +266,7 @@ class StringsRu extends Strings {
   String get autoFirst => 'Сначала подтвердите первый ручной обмен.';
 
   @override
-  String get wifiOnly => 'Только по Wi-Fi';
+  String get wifiOnly => 'Только по Wi‑Fi';
 
   @override
   String get wifiHelp => 'Для ручного и фонового обмена задачами';
@@ -354,6 +354,15 @@ class StringsRu extends Strings {
 
   @override
   String get syncTitle => 'Объединить задачи?';
+
+  @override
+  String get mergeAction => 'Объединить';
+
+  @override
+  String get syncNowShort => 'Начать обмен';
+
+  @override
+  String get autoSyncShort => 'Фоновый обмен';
 
   @override
   String get syncNow => 'Синхронизировать';

@@ -87,8 +87,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
         setState(() => busy = false);
         final yes = await showDialog<bool>(
           context: context,
-          builder: (c) => AlertDialog(
-            scrollable: true,
+          builder: (c) => SvoiDoDesign.dialog(
             title: Text(s.syncTitle),
             content: Text(
               '${name ?? ""}\n\n${s.syncConfirm(info.lists, info.tasks)}',
@@ -100,7 +99,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
               ),
               FilledButton(
                 onPressed: () => Navigator.pop(c, true),
-                child: Text(s.syncNow),
+                child: Text(s.mergeAction, textAlign: TextAlign.center),
               ),
             ],
           ),
@@ -221,6 +220,12 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
   Widget build(BuildContext context) {
     final s = context.words;
     final theme = Theme.of(context);
+    final colors = theme.colorScheme;
+    final width = MediaQuery.sizeOf(context).width;
+    final labelSize = MediaQuery.textScalerOf(context).scale(16);
+    // Allow for page gutters, the leading icon or trailing switch, and padding.
+    final shortAction = width - 92 < labelSize * 10;
+    final shortSwitch = width - 132 < labelSize * 10;
     final connected = state == 'connected';
     final reason = switch (error) {
       'diskMissing' => switch (failedOperation) {
@@ -264,15 +269,17 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
         appBar: AppBar(title: Text(s.cloudTitle)),
         body: SafeArea(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(SvoiDoDesign.gutter),
             child: Column(
+              spacing: SvoiDoDesign.actionGap,
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Card(
                   child: Padding(
-                    padding: const EdgeInsets.all(18),
+                    padding: const EdgeInsets.all(SvoiDoDesign.gutter),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
+                      spacing: SvoiDoDesign.actionGap,
                       children: [
                         Row(
                           children: [
@@ -281,7 +288,32 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                               connected ? avatar : null,
                               fallback: const YandexMark(),
                             ),
-                            const Spacer(),
+                            const SizedBox(width: SvoiDoDesign.actionGap),
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                spacing: 4,
+                                children: [
+                                  Text(
+                                    connected && name != null
+                                        ? name!
+                                        : s.cloudTitle,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: theme.textTheme.titleMedium
+                                        ?.copyWith(fontWeight: FontWeight.w700),
+                                  ),
+                                  if (connected)
+                                    Text(
+                                      s.accountConnected,
+                                      style: theme.textTheme.bodyMedium
+                                          ?.copyWith(
+                                            color: colors.onSurfaceVariant,
+                                          ),
+                                    ),
+                                ],
+                              ),
+                            ),
                             if (connected)
                               IconButton(
                                 tooltip: s.refreshProfile,
@@ -294,19 +326,6 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                               ),
                           ],
                         ),
-                        const SizedBox(height: 12),
-                        Text(
-                          connected ? s.accountConnected : s.cloudTitle,
-                          style: theme.textTheme.titleLarge,
-                        ),
-                        if (connected && name != null)
-                          Text(
-                            name!,
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                            style: theme.textTheme.titleMedium,
-                          ),
-                        const SizedBox(height: 10),
                         if (state != null)
                           Text(switch (state) {
                             'disabled' => s.cloudMessage,
@@ -315,40 +334,27 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                             _ => s.accountIntro,
                           }),
                         if (pendingCount != null)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: Text(
-                              s.syncPending(pendingCount!),
-                              style: theme.textTheme.labelLarge,
-                            ),
+                          Text(
+                            s.syncPending(pendingCount!),
+                            style: theme.textTheme.labelLarge,
                           ),
                         if (report case final result?)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 8),
-                            child: Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                s.syncResult(result.received, result.sent),
-                              ),
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              s.syncResult(result.received, result.sent),
                             ),
                           ),
-                        if (busy)
-                          const Padding(
-                            padding: EdgeInsets.only(top: 16),
-                            child: LinearProgressIndicator(),
-                          ),
+                        if (busy) const LinearProgressIndicator(),
                         if (error != null || verified)
-                          Padding(
-                            padding: const EdgeInsets.only(top: 14),
-                            child: Semantics(
-                              liveRegion: true,
-                              child: Text(
-                                verified && error == null ? s.diskOk : message,
-                                style: TextStyle(
-                                  color: verified || error == 'cancelled'
-                                      ? theme.colorScheme.primary
-                                      : theme.colorScheme.error,
-                                ),
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              verified && error == null ? s.diskOk : message,
+                              style: TextStyle(
+                                color: verified || error == 'cancelled'
+                                    ? colors.onPrimaryContainer
+                                    : colors.error,
                               ),
                             ),
                           ),
@@ -356,7 +362,6 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                     ),
                   ),
                 ),
-                const SizedBox(height: 14),
                 if (connected &&
                     account != null &&
                     ref.watch(profileProvider).asData?.value != null)
@@ -365,67 +370,100 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                         ? null
                         : synchronize,
                     icon: const Icon(Icons.sync),
-                    label: Text(s.syncNow),
+                    label: Text(
+                      shortAction ? s.syncNowShort : s.syncNow,
+                      textAlign: TextAlign.center,
+                    ),
                   ),
                 if (connected)
                   OutlinedButton.icon(
                     onPressed: busy ? null : () => request('checkDisk'),
                     icon: const Icon(Icons.folder_outlined),
-                    label: Text(s.diskCheck),
+                    label: Text(s.diskCheck, textAlign: TextAlign.center),
                   )
                 else if (state == 'local' || state == 'expired')
                   FilledButton.icon(
                     onPressed: busy ? null : () => request('connect'),
                     icon: const YandexMark(),
-                    label: Text(s.connectYandex),
+                    label: Text(s.connectYandex, textAlign: TextAlign.center),
                   )
                 else if (state == null && error != null)
                   OutlinedButton(
                     onPressed: busy ? null : () => request('status'),
-                    child: Text(s.accountRetry),
+                    child: Text(s.accountRetry, textAlign: TextAlign.center),
                   ),
-                if (connected && account != null && pendingCount != null) ...[
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(s.wifiOnly),
-                    subtitle: Text(s.wifiHelp),
-                    value: wifi,
-                    onChanged: busy ? null : (v) => configure(automatic, v),
-                  ),
-                  SwitchListTile.adaptive(
-                    contentPadding: EdgeInsets.zero,
-                    title: Text(s.automaticSync),
-                    subtitle: Text(
-                      linked ? s.autoHelp : s.autoFirst,
-                      style: TextStyle(
-                        color: theme.colorScheme.onSurfaceVariant,
-                      ),
+                if (connected && account != null && pendingCount != null)
+                  Card(
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        SwitchListTile.adaptive(
+                          contentPadding: const EdgeInsetsDirectional.only(
+                            start: 16,
+                            end: 8,
+                          ),
+                          title: Text(s.wifiOnly),
+                          subtitle: Text(s.wifiHelp),
+                          value: wifi,
+                          onChanged: busy
+                              ? null
+                              : (v) => configure(automatic, v),
+                        ),
+                        Divider(
+                          height: 1,
+                          indent: 16,
+                          endIndent: 16,
+                          color: colors.outlineVariant,
+                        ),
+                        SwitchListTile.adaptive(
+                          contentPadding: const EdgeInsetsDirectional.only(
+                            start: 16,
+                            end: 8,
+                          ),
+                          title: Text(
+                            shortSwitch ? s.autoSyncShort : s.automaticSync,
+                            style: !linked
+                                ? TextStyle(color: colors.onSurfaceVariant)
+                                : null,
+                          ),
+                          subtitle: Text(
+                            linked ? s.autoHelp : s.autoFirst,
+                            style: TextStyle(
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                          ),
+                          value: automatic,
+                          onChanged: busy || !linked
+                              ? null
+                              : (v) => configure(v, wifi),
+                        ),
+                        if (automatic && latest.isNotEmpty)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                            child: Text(switch (latest) {
+                              'ok' => s.autoOk,
+                              'wifi' => s.wifiWait,
+                              'rate' => s.syncRate,
+                              'full' => s.syncFull,
+                              _ => s.autoFail,
+                            }, style: theme.textTheme.bodySmall),
+                          ),
+                      ],
                     ),
-                    value: automatic,
-                    onChanged: busy || !linked
-                        ? null
-                        : (v) => configure(v, wifi),
                   ),
-                  if (automatic && latest.isNotEmpty)
-                    Text(switch (latest) {
-                      'ok' => s.autoOk,
-                      'wifi' => s.wifiWait,
-                      'rate' => s.syncRate,
-                      'full' => s.syncFull,
-                      _ => s.autoFail,
-                    }, style: theme.textTheme.bodySmall),
-                ],
                 if (connected || state == 'expired')
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: Text(s.exitHelp, style: theme.textTheme.bodySmall),
+                  Text(
+                    s.exitHelp,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colors.onSurfaceVariant,
+                    ),
                   ),
                 if (connected || state == 'expired' || error == 'storage')
                   TextButton(
                     onPressed: busy ? null : () => request('disconnect'),
-                    child: Text(s.accountExit),
+                    child: Text(s.accountExit, textAlign: TextAlign.center),
                   ),
-                const SizedBox(height: 14),
                 if (ref.watch(profileProvider).asData?.value == null)
                   OutlinedButton(
                     onPressed: busy && state != null
@@ -437,12 +475,12 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                             );
                             if (ok && context.mounted) context.go('/');
                           },
-                    child: Text(s.useDevice),
+                    child: Text(s.useDevice, textAlign: TextAlign.center),
                   )
                 else
                   OutlinedButton(
                     onPressed: busy ? null : () => context.pop(),
-                    child: Text(s.back),
+                    child: Text(s.back, textAlign: TextAlign.center),
                   ),
               ],
             ),

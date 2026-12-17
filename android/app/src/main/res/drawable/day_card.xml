@@ -1,1 +1,7 @@
-<shape xmlns:android="http://schemas.android.com/apk/res/android"><solid android:color="#702F2E47"/><corners android:radius="10dp"/></shape>
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:insetTop="2dp" android:insetBottom="2dp">
+    <shape>
+        <solid android:color="@color/day_card" />
+        <corners android:radius="12dp" />
+    </shape>
+</inset>

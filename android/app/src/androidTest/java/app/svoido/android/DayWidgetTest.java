@@ -32,6 +32,23 @@ public class DayWidgetTest {
             View view = DayWidget.render(context, panel).apply(context, new FrameLayout(context));
             ViewGroup rows = view.findViewById(R.id.day_rows);
             assertEquals(3, rows.getChildCount());
+            float density = context.getResources().getDisplayMetrics().density;
+            int width = Math.round(250 * density);
+            int height = Math.round(210 * density);
+            view.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                    View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.EXACTLY));
+            view.layout(0, 0, width, height);
+            int target = Math.round(48 * density);
+            assertTrue(rows.getHeight() >= target * 3);
+            for (int i = 0; i < rows.getChildCount(); ++i) {
+                View row = rows.getChildAt(i);
+                assertTrue(row.getBottom() <= rows.getHeight());
+                for (int id : new int[] {R.id.day_finish, R.id.day_task, R.id.day_star}) {
+                    View action = row.findViewById(id);
+                    assertTrue(action.getWidth() >= target);
+                    assertTrue(action.getHeight() >= target);
+                }
+            }
             assertTrue(view.findViewById(R.id.day_add).hasOnClickListeners());
             assertTrue(view.findViewById(R.id.day_finish).hasOnClickListeners());
             assertTrue(view.findViewById(R.id.day_task).hasOnClickListeners());
