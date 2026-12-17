@@ -93,6 +93,8 @@ abstract interface class TaskRepository {
   Stream<List<TaskItem>> watchTasks(
     TaskQuery query, {
     TaskSort sort = TaskSort.newest,
+    // Cards only. Editing and exports must always read complete tasks.
+    bool includeNotes = true,
   });
   Future<void> applyTasks(Set<String> ids, TaskAction action, {String? today});
   Future<void> moveTask(String id, {required bool up});

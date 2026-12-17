@@ -34,7 +34,9 @@ final groupsProvider = StreamProvider(
 );
 final tasksInViewProvider = StreamProvider.autoDispose
     .family<List<TaskItem>, ({TaskQuery query, TaskSort sort})>(
-      (ref, q) => ref.watch(tasksProvider).watchTasks(q.query, sort: q.sort),
+      (ref, q) => ref
+          .watch(tasksProvider)
+          .watchTasks(q.query, sort: q.sort, includeNotes: false),
     );
 final taskProvider = StreamProvider.autoDispose.family<TaskItem?, String>(
   (ref, id) => ref.watch(tasksProvider).watchTask(id),

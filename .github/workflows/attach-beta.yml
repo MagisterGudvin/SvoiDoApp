@@ -1,4 +1,4 @@
-name: Build Android beta for draft
+name: Sign Android release for draft
 on:
   workflow_dispatch:
     inputs:
@@ -10,7 +10,7 @@ permissions:
 jobs:
   attach:
     if: github.ref == 'refs/heads/main' && github.repository == 'MagisterGudvin/SvoiDoApp'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 40
     env:
       YANDEX_CLIENT_ID: ${{ vars.YANDEX_CLIENT_ID }}
@@ -28,6 +28,26 @@ jobs:
           flutter-version: "3.50.1"
           channel: stable
           cache: true
+      - name: Check signing configuration and draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_SEED: ${{ secrets.SVOIDO_SIGNING_SEED != '' }}
+          HAS_STORE: ${{ secrets.SVOIDO_SIGNING_STORE != '' }}
+          HAS_PASSWORD: ${{ secrets.SVOIDO_SIGNING_PASSWORD != '' }}
+        run: |
+          set -euo pipefail
+          [[ "$DRAFT_ID" =~ ^[0-9]+$ ]]
+          if [[ "$HAS_SEED" == true ]]; then
+            [[ "$HAS_STORE" == false && "$HAS_PASSWORD" == false ]]
+            /usr/bin/python3.12 -m pip install --target "$RUNNER_TEMP/identity" --only-binary=:all: \
+              --platform manylinux_2_34_x86_64 --platform manylinux2014_x86_64 \
+              --require-hashes -r scripts/signing-requirements.txt
+          elif [[ "$HAS_STORE" != true || "$HAS_PASSWORD" != true ]]; then
+            echo "::error::Missing SVOIDO_SIGNING_SEED or existing PKCS12 credentials"
+            exit 1
+          fi
+          gh api "repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID" |
+            jq -e --arg sha "$GITHUB_SHA" '.draft and .target_commitish == $sha and (.assets | length == 0)'
       - name: Build optimized APK
         run: |
           set -euo pipefail
@@ -40,29 +60,42 @@ jobs:
           test -s build/app/outputs/mapping/release/mapping.txt
       - name: Sign only with the persistent SvoiDo certificate
         env:
+          SVOIDO_SIGNING_SEED: ${{ secrets.SVOIDO_SIGNING_SEED }}
           SIGNING_STORE: ${{ secrets.SVOIDO_SIGNING_STORE }}
           SIGNING_PASSWORD: ${{ secrets.SVOIDO_SIGNING_PASSWORD }}
           CERT_SHA256: ${{ vars.SVOIDO_SIGNING_SHA256 }}
         run: |
           set -euo pipefail
           umask 077
-          : "${SIGNING_STORE:?Missing SVOIDO_SIGNING_STORE}" "${SIGNING_PASSWORD:?Missing SVOIDO_SIGNING_PASSWORD}"
-          [[ "$CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
-          apk="$RUNNER_TEMP/beta.apk"
-          key="$RUNNER_TEMP/signing.p12"
-          trap 'rm -f "$key"' EXIT
-          printf '%s' "$SIGNING_STORE" | base64 --decode > "$key"
-          unset SIGNING_STORE
-          "$tools/apksigner" sign --ks "$key" --ks-key-alias svoido --ks-pass env:SIGNING_PASSWORD \
-            --out "$apk" build/app/outputs/flutter-apk/app-release.apk
-          unset SIGNING_PASSWORD
+          apk="$RUNNER_TEMP/release.apk"
+          src=build/app/outputs/flutter-apk/app-release.apk
+          dir=$(mktemp -d "$RUNNER_TEMP/sign.XXXXXXXX")
+          trap 'rm -rf "$dir"' EXIT
+          if [[ -f scripts/android-cert.sha256 ]]; then
+            pin=$(cat scripts/android-cert.sha256)
+            [[ "$pin" =~ ^[0-9a-f]{64}$ && "${CERT_SHA256:-$pin}" == "$pin" ]]
+            CERT_SHA256=$pin
+          fi
+          if [[ -n "$SVOIDO_SIGNING_SEED" ]]; then
+            export BOOTSTRAP_VERSION=$(awk '/^version:/ {print $2}' pubspec.yaml)
+            CERT_SHA256=$(PYTHONPATH="$RUNNER_TEMP/identity" /usr/bin/python3.12 -P scripts/android_identity.py "$dir")
+            unset SVOIDO_SIGNING_SEED
+            "$tools/apksigner" sign --key "$dir/key.pk8" --cert "$dir/cert.pem" --out "$apk" "$src"
+          else
+            [[ "$CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]
+            printf '%s' "$SIGNING_STORE" | base64 --decode > "$dir/signing.p12"
+            unset SIGNING_STORE
+            "$tools/apksigner" sign --ks "$dir/signing.p12" --ks-key-alias svoido --ks-pass env:SIGNING_PASSWORD \
+              --out "$apk" "$src"
+            unset SIGNING_PASSWORD
+          fi
           actual=$("$tools/apksigner" verify --print-certs "$apk" | awk '/certificate SHA-256 digest:/ {print $NF}')
-          [[ "$actual" == "$CERT_SHA256" ]]
+          [[ "$actual" =~ ^[0-9a-f]{64}$ && "$actual" == "$CERT_SHA256" ]]
       - name: Verify signed package
         run: |
           set -euo pipefail
-          apk="$RUNNER_TEMP/beta.apk"
+          apk="$RUNNER_TEMP/release.apk"
           tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
           scripts/verify_apk.sh "$apk"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
@@ -82,7 +115,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -skin 720x1280
           disable-animations: true
           script: |
-            scripts/smoke_release.sh "${{ runner.temp }}/beta.apk"
+            scripts/smoke_release.sh "${{ runner.temp }}/release.apk"
       - name: Attach only to a matching empty draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -91,13 +124,19 @@ jobs:
           [[ "$DRAFT_ID" =~ ^[0-9]+$ ]]
           version=$(awk '/^version:/ {print $2}' pubspec.yaml)
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+\+[0-9]+$ ]]
-          tag="v${version%+*}-beta.${version#*+}"
-          name="SvoiDo-${version%+*}-${version#*+}-beta.apk"
           path="repos/$GITHUB_REPOSITORY/releases/$DRAFT_ID"
-          gh api "$path" | jq -e --arg tag "$tag" --arg sha "$GITHUB_SHA" '
-            .draft and .prerelease and .tag_name == $tag and
-            .target_commitish == $sha and (.assets | length == 0)'
-          apk="$RUNNER_TEMP/beta.apk"
+          draft=$(gh api "$path")
+          tag="v${version%+*}"
+          name="SvoiDo-${version%+*}-${version#*+}"
+          if jq -e '.prerelease' <<< "$draft" >/dev/null; then
+            tag="$tag-beta.${version#*+}"
+            name="$name-beta"
+          fi
+          name="$name.apk"
+          jq -e --arg tag "$tag" --arg sha "$GITHUB_SHA" '
+            .draft and .tag_name == $tag and
+            .target_commitish == $sha and (.assets | length == 0)' <<< "$draft"
+          apk="$RUNNER_TEMP/release.apk"
           digest="sha256:$(sha256sum "$apk" | cut -d' ' -f1)"
           gh api --method POST -H 'Content-Type: application/vnd.android.package-archive' \
             "https://uploads.github.com/$path/assets?name=$name" --input "$apk" |

@@ -71,7 +71,7 @@ Future<void> runDayWidget(WorkspaceDatabase db) async {
     final panel = dayPanel(
       today,
       s,
-      await tasks.watchTasks(dayQuery(today)).first,
+      await tasks.watchTasks(dayQuery(today), includeNotes: false).first,
     );
     if (profile == null) panel['empty'] = s.widgetSetup;
     await dayChannel.invokeMethod<void>('dayPanel', panel);

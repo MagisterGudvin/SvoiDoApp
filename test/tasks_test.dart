@@ -57,6 +57,33 @@ void main() {
     phrase: phrase,
     limit: 80,
   );
+  test('Card streams omit notes but search and editing retain them', () async {
+    final original = TaskDraft(title: 'Book', note: 'Я' * 20000);
+    await repo.createTask('id', original);
+    Stream<List<TaskItem>> cards() =>
+        repo.watchTasks(query(TaskScope.all), includeNotes: false);
+    final events = <List<TaskItem>>[];
+    final sub = cards().listen(events.add);
+    addTearDown(sub.cancel);
+    expect((await cards().first).single.draft.note, isEmpty);
+    const changed = TaskDraft(title: 'Book', note: 'Срочно');
+    await repo.editTask('id', original, changed);
+    final matches = query(TaskScope.search, phrase: 'срочно');
+    expect(
+      (await repo.watchTasks(matches, includeNotes: false).first).single.id,
+      'id',
+    );
+    expect(
+      (await repo.watchTasks(matches).first).single.draft.note,
+      changed.note,
+    );
+    expect((await repo.watchTask('id').first)!.draft.note, changed.note);
+    await repo.setImportant('id', true);
+    await repo.watchTask('id').first;
+    await Future<void>.delayed(Duration.zero);
+    expect(events.map((e) => e.single.draft.important), [false, true]);
+  });
+
   test(
     'Swipe and undo reject hidden rows without advancing the journal',
     () async {

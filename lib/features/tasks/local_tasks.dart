@@ -74,6 +74,7 @@ class LocalTasks implements TaskRepository {
   Stream<List<TaskItem>> watchTasks(
     TaskQuery query, {
     TaskSort sort = TaskSort.newest,
+    bool includeNotes = true,
   }) {
     final select = db.select(db.tasks);
     select.where((t) => t.deleted.equals(query.scope == TaskScope.trash));
@@ -162,10 +163,29 @@ class LocalTasks implements TaskRepository {
       (t) => OrderingTerm.asc(t.id),
     ]);
     select.limit(query.limit);
-    return _inVisibleLists(select)
+    select.where(_visible);
+    final rows = includeNotes ? select : _cards(select);
+    return rows
         .watch()
         .distinct(listEquals)
         .map((rows) => rows.map(_item).toList(growable: false));
+  }
+
+  // Keep search (including note matching), sorting and paging in one
+  // Drift query. SQLite projects the card fields before the results cross
+  // the isolate boundary. The editor always loads a complete task.
+  Selectable<Task> _cards(SimpleSelectStatement<Tasks, Task> select) {
+    final sql = GenerationContext.fromDb(db);
+    select.writeInto(sql);
+    return db
+        .customSelect(
+          """SELECT id, list_id, title, '' AS note, important, completed, deleted,
+                reminder, recurrence, due_day, my_day, paused_copy, created_at, position
+         FROM (${sql.sql})""",
+          variables: sql.introducedVariables,
+          readsFrom: sql.watchedTables.toSet(),
+        )
+        .map((row) => db.tasks.map(row.data));
   }
 
   Selectable<Task> _inVisibleLists(SimpleSelectStatement<Tasks, Task> select) =>
