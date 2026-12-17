@@ -350,8 +350,9 @@ class _PickerState extends State<_Picker> {
         )
         .toList();
     return Scaffold(
-      appBar: AppBar(
-        title: Text(s.chooseIcon),
+      appBar: SvoiDoDesign.pageBar(
+        context,
+        s.chooseIcon,
         actions: [
           IconButton(
             tooltip: s.iconDefault,

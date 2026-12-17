@@ -1,3 +1,4 @@
+import 'package:svoido/features/home/navigation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -169,7 +170,8 @@ class _AttachmentsState extends ConsumerState<AttachmentsPanel> {
 }
 
 class TransferScreen extends ConsumerStatefulWidget {
-  const TransferScreen({super.key});
+  const TransferScreen({this.onSelect, super.key});
+  final ValueChanged<int>? onSelect;
   @override
   ConsumerState<TransferScreen> createState() => _TransferState();
 }
@@ -262,8 +264,8 @@ class _TransferState extends ConsumerState<TransferScreen> {
   @override
   Widget build(BuildContext context) {
     final s = context.words, theme = Theme.of(context);
-    return Scaffold(
-      appBar: AppBar(title: Text(s.dataTransfer)),
+    final screen = Scaffold(
+      appBar: SvoiDoDesign.pageBar(context, s.dataTransfer),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(SvoiDoDesign.gutter),
@@ -322,6 +324,15 @@ class _TransferState extends ConsumerState<TransferScreen> {
         ),
       ),
     );
+    final select = widget.onSelect;
+    if (select == null) return screen;
+    return WorkspaceFrame(
+      current: 3,
+      onSelect: (i) {
+        if (!busy) select(i);
+      },
+      child: screen,
+    );
   }
 }
 
@@ -340,7 +351,7 @@ class _SelectListsState extends State<_SelectLists> {
   Widget build(BuildContext context) {
     final s = context.words, source = widget.source;
     return Scaffold(
-      appBar: AppBar(title: Text(s.msChoose)),
+      appBar: SvoiDoDesign.pageBar(context, s.msChoose),
       body: SafeArea(
         child: ListView.builder(
           itemCount: source.length + 2,

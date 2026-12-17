@@ -88,7 +88,7 @@ void main() {
       expect(await db.select(db.appearanceSettings).get(), isEmpty);
       await tap(find.text('Save'));
       Color primary() =>
-          Theme.of(tester.element(find.widgetWithText(AppBar, 'Settings')))
+          Theme.of(tester.element(find.text('Settings').first))
               .colorScheme
               .primary;
       expect(primary(), SvoiDoDesign.accents[1]);

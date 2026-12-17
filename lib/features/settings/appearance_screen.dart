@@ -33,7 +33,10 @@ class AppearanceScreen extends ConsumerWidget {
         : null;
     final profile = ref.watch(profileProvider).asData?.value;
     return Scaffold(
-      appBar: AppBar(title: Text(id == null ? s.appearance : s.listAppearance)),
+      appBar: SvoiDoDesign.pageBar(
+        context,
+        id == null ? s.appearance : s.listAppearance,
+      ),
       body: SafeArea(
         top: false,
         child: LoadView(

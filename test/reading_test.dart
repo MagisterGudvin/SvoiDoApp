@@ -47,6 +47,8 @@ void main() {
     await tester.pumpAndSettle();
     await tap(tester, find.text('Icon'));
     await tap(tester, find.byTooltip('Mint'));
+    await tester.drag(find.byType(CustomScrollView), const Offset(0, 400));
+    await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'boo');
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.home_outlined), findsNothing);

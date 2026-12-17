@@ -121,7 +121,7 @@ class _ProfileChoiceState extends ConsumerState<ProfileChoiceScreen> {
   Widget build(BuildContext context) {
     final s = context.words, theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(),
+      appBar: SvoiDoDesign.pageBar(context, s.chooseProfile),
       body: SafeArea(
         top: false,
         child: Align(
@@ -131,20 +131,8 @@ class _ProfileChoiceState extends ConsumerState<ProfileChoiceScreen> {
             child: ListView(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(
-                    s.chooseProfile,
-                    textAlign: TextAlign.center,
-                    style: theme.textTheme.headlineSmall?.copyWith(
-                      fontWeight: FontWeight.w700,
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 4),
                 Text(
                   s.chooseStorage,
-                  textAlign: TextAlign.center,
                   style: theme.textTheme.bodyMedium?.copyWith(
                     color: theme.colorScheme.onSurfaceVariant,
                   ),

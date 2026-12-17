@@ -1,3 +1,4 @@
+import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/home/navigation.dart';
 import 'package:svoido/features/profile/yandex_screen.dart';
 import 'package:svoido/app/reading.dart';
@@ -70,7 +71,14 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
       GoRoute(path: '/appearance', builder: (_, _) => const AppearanceScreen()),
       GoRoute(
         path: '/cloud',
-        builder: (_, state) => CloudInfoScreen(signIn: state.extra == true),
+        builder: (_, state) => CloudInfoScreen(
+          signIn: state.extra == true,
+          onSelect: ready ? selectTab : null,
+        ),
+      ),
+      GoRoute(
+        path: '/transfer',
+        builder: (_, _) => TransferScreen(onSelect: selectTab),
       ),
       GoRoute(
         path: '/settings',

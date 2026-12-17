@@ -276,6 +276,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Настройки').last);
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.text('Оформление'),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.pumpAndSettle();
       await tester.tap(find.text('Оформление'));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(

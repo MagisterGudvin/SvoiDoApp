@@ -50,7 +50,19 @@ void main() {
       await t.pumpAndSettle();
     }
 
+    void checkLayout() {
+      final title = find.byWidgetPredicate(
+        (w) => w is Text && w.style == SvoiDoDesign.screenTitle,
+      );
+      expect(t.getTopLeft(title), const Offset(16, 76));
+      expect(t.getRect(dock), frame);
+    }
+
+    checkLayout();
+    await tab(2);
+    checkLayout();
     await tab(1);
+    checkLayout();
     await t.drag(find.byType(CustomScrollView), const Offset(0, -450));
     await t.pumpAndSettle();
     double offset() =>
@@ -63,6 +75,7 @@ void main() {
       );
       await t.pumpAndSettle();
       expect(t.getRect(dock), frame);
+      checkLayout();
       expect(find.byType(FloatingActionButton), findsNothing);
       if ({TaskScope.search, TaskScope.done, TaskScope.trash}.contains(scope)) {
         expect(add, findsNothing);
@@ -103,6 +116,14 @@ void main() {
     router.push('/view/all');
     await t.pumpAndSettle();
     await tab(3);
+    checkLayout();
+    for (final route in ['/cloud', '/transfer']) {
+      router.push(route);
+      await t.pumpAndSettle();
+      checkLayout();
+      await tab(3);
+      expect(router.canPop(), isFalse);
+    }
     expect(find.text('Settings'), findsWidgets);
     expect(find.byIcon(Icons.palette_outlined), findsOneWidget);
     await t.pumpWidget(const SizedBox.shrink());

@@ -340,77 +340,92 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: EdgeInsets.symmetric(vertical: landscape ? 4 : 16),
-            child: Row(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Expanded(
-                  child: Semantics(
-                    header: true,
-                    expanded: showLists,
-                    button: true,
-                    child: InkWell(
-                      borderRadius: SvoiDoDesign.controlRadius,
-                      onTap: () => setState(() => showLists = !showLists),
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(minHeight: 48),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          child: Text(
-                            s.yourLists,
-                            style: landscape
-                                ? SvoiDoDesign.sectionTitle
-                                : SvoiDoDesign.screenTitle,
-                          ),
+                SizedBox(
+                  height: landscape ? kToolbarHeight : SvoiDoDesign.toolbar,
+                  child: Row(
+                    children: [
+                      const Expanded(child: AccountHeader()),
+                      if (landscape)
+                        IconButton.filled(
+                          tooltip: s.newList,
+                          icon: const Icon(Icons.add_rounded),
+                          onPressed: () => _showEditor(context, group: false),
                         ),
+                      if (manageLists)
+                        IconButton(
+                          tooltip: s.finishManagingLists,
+                          onPressed: () => setState(() => manageLists = false),
+                          icon: const Icon(Icons.check_rounded),
+                        )
+                      else
+                        IconButton(
+                          tooltip: s.search,
+                          onPressed: () => context.push('/view/search'),
+                          icon: const Icon(Icons.search_rounded),
+                        ),
+                      PopupMenuButton<String>(
+                        tooltip: s.more,
+                        popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
+                        onSelected: (value) {
+                          if (value == 'templates') _chooseTemplate(context);
+                          if (value == 'group') {
+                            _showEditor(context, group: true);
+                          }
+                          if (value == 'manage') {
+                            setState(() {
+                              manageLists = !manageLists;
+                              showLists = true;
+                            });
+                          }
+                        },
+                        itemBuilder: (_) => [
+                          if (hasLists)
+                            RoundedMenuItem(
+                              value: 'manage',
+                              child: Text(
+                                manageLists
+                                    ? s.finishManagingLists
+                                    : s.manageLists,
+                              ),
+                            ),
+                          RoundedMenuItem(
+                            value: 'templates',
+                            child: Text(s.listTemplates),
+                          ),
+                          RoundedMenuItem(
+                            value: 'group',
+                            child: Text(s.newGroup),
+                          ),
+                        ],
                       ),
-                    ),
+                    ],
                   ),
                 ),
-                if (landscape)
-                  IconButton.filled(
-                    tooltip: s.newList,
-                    icon: const Icon(Icons.add_rounded),
-                    onPressed: () => _showEditor(context, group: false),
-                  ),
-                if (manageLists)
-                  IconButton(
-                    tooltip: s.finishManagingLists,
-                    onPressed: () => setState(() => manageLists = false),
-                    icon: const Icon(Icons.check_rounded),
-                  )
-                else
-                  IconButton(
-                    tooltip: s.search,
-                    onPressed: () => context.push('/view/search'),
-                    icon: const Icon(Icons.search_rounded),
-                  ),
-                PopupMenuButton<String>(
-                  tooltip: s.more,
-                  popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
-                  onSelected: (value) {
-                    if (value == 'templates') _chooseTemplate(context);
-                    if (value == 'group') _showEditor(context, group: true);
-                    if (value == 'manage') {
-                      setState(() {
-                        manageLists = !manageLists;
-                        showLists = true;
-                      });
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    if (hasLists)
-                      RoundedMenuItem(
-                        value: 'manage',
+                const SizedBox(height: SvoiDoDesign.titleInset),
+                Semantics(
+                  header: true,
+                  expanded: showLists,
+                  button: true,
+                  child: InkWell(
+                    borderRadius: SvoiDoDesign.controlRadius,
+                    onTap: () => setState(() => showLists = !showLists),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(minHeight: 48),
+                      child: Align(
+                        alignment: AlignmentDirectional.topStart,
                         child: Text(
-                          manageLists ? s.finishManagingLists : s.manageLists,
+                          s.yourLists,
+                          style: landscape
+                              ? SvoiDoDesign.sectionTitle
+                              : SvoiDoDesign.screenTitle,
                         ),
                       ),
-                    RoundedMenuItem(
-                      value: 'templates',
-                      child: Text(s.listTemplates),
                     ),
-                    RoundedMenuItem(value: 'group', child: Text(s.newGroup)),
-                  ],
+                  ),
                 ),
               ],
             ),

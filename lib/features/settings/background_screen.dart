@@ -226,7 +226,7 @@ class _BackgroundState extends State<_BackgroundScreen> {
       bytes: bytes,
     );
     return Scaffold(
-      appBar: AppBar(title: Text(s.background)),
+      appBar: SvoiDoDesign.pageBar(context, s.background),
       bottomNavigationBar: SafeArea(
         top: false,
         minimum: SvoiDoDesign.footerPadding,

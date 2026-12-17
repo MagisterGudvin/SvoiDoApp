@@ -197,20 +197,9 @@ class _EditorState extends ConsumerState<_TaskEditor> {
         if (await confirmDiscard(context) && mounted) leave();
       },
       child: Scaffold(
-        appBar: AppBar(
-          toolbarHeight: landscape
-              ? kToolbarHeight
-              : (MediaQuery.textScalerOf(context).scale(18) * 2.5 + 12).clamp(
-                  60,
-                  120,
-                ),
-          title: Text(
-            s.editTask,
-            maxLines: landscape ? 1 : 2,
-            overflow: TextOverflow.ellipsis,
-            style: SvoiDoDesign.sectionTitle.copyWith(fontSize: 18),
-          ),
-          centerTitle: true,
+        appBar: SvoiDoDesign.pageBar(
+          context,
+          s.editTask,
           actions: [
             if (landscape)
               IconButton.filled(

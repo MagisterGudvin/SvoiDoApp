@@ -15,6 +15,62 @@ class SvoiDoDesign {
     return size.height <= 420 && size.width >= 480;
   }
 
+  static const toolbar = 64.0;
+  static const titleInset = 12.0;
+
+  static Widget heading(BuildContext context, String label) => Semantics(
+    header: true,
+    child: Text(
+      label,
+      maxLines: 2,
+      overflow: TextOverflow.ellipsis,
+      style: shortLandscape(context) ? sectionTitle : screenTitle,
+    ),
+  );
+
+  // A shrink-wrapped header lets long names use a second line without
+  // measuring the text twice. Use a single toolbar in short windows.
+  static PreferredSizeWidget pageBar(
+    BuildContext context,
+    String label, {
+    Widget? account,
+    List<Widget>? actions,
+  }) {
+    if (shortLandscape(context)) {
+      return AppBar(
+        title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: actions,
+      );
+    }
+    final top = MediaQuery.paddingOf(context).top;
+    final maxTitle = MediaQuery.textScalerOf(context).scale(30) * 3;
+    return PreferredSize(
+      preferredSize: Size.fromHeight(toolbar + titleInset + maxTitle),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          SizedBox(
+            height: toolbar + top,
+            child: AppBar(
+              toolbarHeight: toolbar,
+              title: account,
+              actions: actions,
+            ),
+          ),
+          SafeArea(
+            top: false,
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(gutter, titleInset, gutter, 0),
+              child: heading(context, label),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   static const tapSize = 48.0;
   static const gutter = 16.0;
   static const actionGap = 12.0;

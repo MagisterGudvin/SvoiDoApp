@@ -1,6 +1,6 @@
 import 'package:svoido/features/updates/updates.dart';
 import 'package:svoido/features/profile/yandex_identity.dart';
-import 'package:svoido/features/files/file_ui.dart';
+import 'package:svoido/features/home/home.dart';
 import 'package:svoido/features/synchronization/recovery.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -47,7 +47,11 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
     return Scaffold(
-      appBar: AppBar(title: Text(s.settings, style: SvoiDoDesign.sectionTitle)),
+      appBar: SvoiDoDesign.pageBar(
+        context,
+        s.settings,
+        account: Navigator.canPop(context) ? null : const AccountHeader(),
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),
@@ -118,12 +122,7 @@ class SettingsScreen extends ConsumerWidget {
               ListTile(
                 leading: const Icon(Icons.import_export_rounded),
                 title: Text(s.dataTransfer),
-                onTap: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => const TransferScreen(),
-                  ),
-                ),
+                onTap: () => context.push('/transfer'),
               ),
               const UpdateTile(),
               ListTile(

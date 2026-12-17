@@ -210,12 +210,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
           resizeToAvoidBottomInset: scope == TaskScope.search,
           backgroundColor: Colors.transparent,
           appBar: AppBar(
-            toolbarHeight: dashboard && !landscape
-                ? (MediaQuery.textScalerOf(context).scale(16) * 2.6 + 16).clamp(
-                    64,
-                    128,
-                  )
-                : null,
+            toolbarHeight: landscape ? kToolbarHeight : SvoiDoDesign.toolbar,
             backgroundColor: Colors.transparent,
             surfaceTintColor: Colors.transparent,
             scrolledUnderElevation: 0,
@@ -226,27 +221,14 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                     icon: const Icon(Icons.close),
                   )
                 : null,
-            title: dashboard
-                ? const AccountHeader()
-                : selecting
+            title: selecting
                 ? Text('${s.selectedLabel} · ${selected.length}')
-                : scope == TaskScope.list
-                ? Row(
-                    children: [
-                      if (lists[widget.listId]?.symbol case final symbol?
-                          when symbol.isNotEmpty) ...[
-                        ListSymbol(symbol),
-                        const SizedBox(width: 8),
-                      ],
-                      Expanded(
-                        child: Text(
-                          name,
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  )
+                : dashboard ||
+                      (scope == TaskScope.planned && !Navigator.canPop(context))
+                ? const AccountHeader()
+                : scope == TaskScope.list &&
+                      (lists[widget.listId]?.symbol.isNotEmpty ?? false)
+                ? ListSymbol(lists[widget.listId]!.symbol)
                 : null,
             actions: [
               if (selecting)
@@ -382,31 +364,21 @@ class _ViewState extends ConsumerState<TaskListScreen> {
               slivers: [
                 SliverPadding(
                   padding: EdgeInsets.fromLTRB(
-                    20,
-                    12,
-                    20,
-                    scope == TaskScope.list
-                        ? 0
-                        : landscape
-                        ? 8
-                        : 24,
+                    SvoiDoDesign.gutter,
+                    SvoiDoDesign.titleInset,
+                    SvoiDoDesign.gutter,
+                    landscape ? 8 : 16,
                   ),
                   sliver: SliverList.list(
                     children: [
-                      if (scope != TaskScope.list)
-                        Semantics(
-                          header: true,
-                          child: Text(
-                            suggesting
-                                ? s.suggestions
-                                : shortPlanTitle
-                                ? s.navPlan
-                                : name,
-                            style: landscape
-                                ? SvoiDoDesign.sectionTitle
-                                : SvoiDoDesign.screenTitle,
-                          ),
-                        ),
+                      SvoiDoDesign.heading(
+                        context,
+                        suggesting
+                            ? s.suggestions
+                            : shortPlanTitle
+                            ? s.navPlan
+                            : name,
+                      ),
                       if (scope == TaskScope.day && !suggesting)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),

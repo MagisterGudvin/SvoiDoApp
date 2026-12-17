@@ -49,6 +49,8 @@ void main() {
       await openAppearance();
       await tester.tap(find.text('Use app appearance'));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byTooltip('Mint'));
+      await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Mint'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Background'));

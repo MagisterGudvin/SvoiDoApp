@@ -1,3 +1,4 @@
+import 'package:svoido/features/home/navigation.dart';
 import 'package:svoido/features/synchronization/disk_sync.dart';
 
 import 'dart:async';
@@ -14,7 +15,8 @@ import 'package:svoido/features/profile/yandex_identity.dart';
 export 'yandex_identity.dart' show accountChannel;
 
 class CloudInfoScreen extends ConsumerStatefulWidget {
-  const CloudInfoScreen({this.signIn = false, super.key});
+  const CloudInfoScreen({this.signIn = false, this.onSelect, super.key});
+  final ValueChanged<int>? onSelect;
   final bool signIn;
   @override
   ConsumerState<CloudInfoScreen> createState() => _CloudState();
@@ -263,10 +265,10 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       reason,
       if (diskStatus != null) '(HTTP $diskStatus)',
     ].join(' ');
-    return PopScope(
+    final screen = PopScope(
       canPop: !busy || state == null,
       child: Scaffold(
-        appBar: AppBar(title: Text(s.cloudTitle)),
+        appBar: SvoiDoDesign.pageBar(context, s.cloudTitle),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(SvoiDoDesign.gutter),
@@ -487,6 +489,15 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
           ),
         ),
       ),
+    );
+    final select = widget.onSelect;
+    if (select == null) return screen;
+    return WorkspaceFrame(
+      current: 3,
+      onSelect: (i) {
+        if (!busy) select(i);
+      },
+      child: screen,
     );
   }
 }
