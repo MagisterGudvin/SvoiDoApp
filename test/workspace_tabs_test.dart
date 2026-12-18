@@ -1,3 +1,4 @@
+import 'package:svoido/app/common.dart';
 import 'package:go_router/go_router.dart';
 import 'package:svoido/features/tasks/composer.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
@@ -16,6 +17,43 @@ import 'package:svoido/features/tasks/local_tasks.dart';
 import 'package:svoido/features/tasks/task.dart';
 
 void main() {
+  testWidgets('Russian creation labels stay centered at large text sizes', (
+    t,
+  ) async {
+    t.view.physicalSize = const Size(320, 640);
+    t.view.devicePixelRatio = 1;
+    addTearDown(t.view.reset);
+    for (final scale in [1.0, 1.8]) {
+      await t.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: MediaQuery(
+              data: MediaQueryData(textScaler: TextScaler.linear(scale)),
+              child: Padding(
+                padding: SvoiDoDesign.footerPadding,
+                child: Column(
+                  children: [
+                    for (final label in ['Добавить задачу', 'Создать список'])
+                      CreateButton(label: label, onPressed: () {}),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      );
+      for (final label in ['Добавить задачу', 'Создать список']) {
+        final text = find.text(label);
+        final button = find.ancestor(
+          of: text,
+          matching: find.byType(CreateButton),
+        );
+        expect(t.getCenter(text).dx, closeTo(160, 0.5));
+        expect(t.getCenter(text).dy, closeTo(t.getCenter(button).dy, 0.5));
+      }
+    }
+  });
+
   testWidgets('Task routes share the dock, add bar and retained tabs', (
     t,
   ) async {
@@ -58,6 +96,11 @@ void main() {
       final title = find.byWidgetPredicate(
         (w) => w is Text && w.style == SvoiDoDesign.screenTitle,
       );
+      final create = find.byType(CreateButton);
+      if (create.evaluate().isNotEmpty) {
+        final label = find.descendant(of: create, matching: find.byType(Text));
+        expect(t.getCenter(label).dx, closeTo(t.getCenter(create).dx, 0.5));
+      }
       expect(t.getTopLeft(title), const Offset(16, 76));
       expect(t.getRect(dock), frame);
     }

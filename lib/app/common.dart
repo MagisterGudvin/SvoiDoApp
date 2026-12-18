@@ -6,6 +6,37 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
 
+class CreateButton extends StatelessWidget {
+  const CreateButton({required this.label, required this.onPressed, super.key});
+
+  final String label;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
+    const iconSize = 26.0;
+    const gap = SvoiDoDesign.compactGap;
+    return FilledButton.tonal(
+      style: FilledButton.styleFrom(
+        backgroundColor: colors.primaryContainer,
+        foregroundColor: colors.onPrimaryContainer,
+      ),
+      onPressed: onPressed,
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          const Icon(Icons.add_rounded, size: iconSize),
+          const SizedBox(width: gap),
+          Flexible(child: Text(label, textAlign: TextAlign.center)),
+          // Balance the leading icon so the text stays on the button axis.
+          const SizedBox(width: iconSize + gap),
+        ],
+      ),
+    );
+  }
+}
+
 /// Only this padding needs a new widget at each keyboard animation tick.
 class KeyboardInset extends StatelessWidget {
   const KeyboardInset({required this.child, super.key});

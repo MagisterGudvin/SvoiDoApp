@@ -351,15 +351,9 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                     padding: SvoiDoDesign.footerPadding,
                     child: Tooltip(
                       message: s.addTask,
-                      child: FilledButton.tonalIcon(
-                        style: FilledButton.styleFrom(
-                          alignment: AlignmentDirectional.centerStart,
-                          backgroundColor: theme.colorScheme.primaryContainer,
-                          foregroundColor: theme.colorScheme.onPrimaryContainer,
-                        ),
+                      child: CreateButton(
+                        label: s.addTask,
                         onPressed: openComposer,
-                        icon: const Icon(Icons.add_rounded, size: 26),
-                        label: Text('${s.addTask}…'),
                       ),
                     ),
                   ),

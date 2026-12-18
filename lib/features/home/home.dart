@@ -208,14 +208,9 @@ class HomeScreen extends ConsumerWidget {
                 if (!SvoiDoDesign.shortLandscape(context))
                   Padding(
                     padding: SvoiDoDesign.footerPadding,
-                    child: FilledButton.tonalIcon(
-                      style: FilledButton.styleFrom(
-                        backgroundColor: theme.colorScheme.primaryContainer,
-                        foregroundColor: theme.colorScheme.onPrimaryContainer,
-                      ),
+                    child: CreateButton(
+                      label: s.newList,
                       onPressed: () => _showEditor(context, group: false),
-                      icon: const Icon(Icons.add_rounded, size: 26),
-                      label: Text(s.newList),
                     ),
                   ),
               ],
