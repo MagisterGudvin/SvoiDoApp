@@ -1,3 +1,4 @@
+import 'package:svoido/features/home/list_symbols.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -43,7 +44,24 @@ void main() {
 
     await tap(find.byKey(const ValueKey('tab-1')));
     await tap(find.text('Шаблоны списков'));
+    expect(
+      tester
+          .widgetList<ListSymbol>(find.byType(ListSymbol))
+          .map((s) => s.symbol),
+      [
+        'home',
+        'school',
+        'sport',
+        'rocket',
+        'books',
+        'bill',
+      ].map((name) => listIcon(name)),
+    );
     await tap(find.textContaining('Дом и семья'));
+    expect(
+      tester.widget<ListSymbol>(find.byType(ListSymbol)).symbol,
+      listIcon('home'),
+    );
     await tap(find.text('Отмена'));
     expect(await db.select(db.taskLists).get(), isEmpty);
     await tap(find.byTooltip('Ещё'));

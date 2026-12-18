@@ -46,7 +46,12 @@ class SettingsScreen extends ConsumerWidget {
       ),
     );
     return Scaffold(
-      appBar: SvoiDoDesign.pageBar(context, s.settings),
+      backgroundColor: Colors.transparent,
+      appBar: SvoiDoDesign.pageBar(
+        context,
+        s.settings,
+        backgroundColor: Colors.transparent,
+      ),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(16),

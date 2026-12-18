@@ -1,3 +1,4 @@
+import 'package:svoido/app/backdrop.dart';
 import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/home/navigation.dart';
 import 'package:svoido/features/profile/yandex_screen.dart';
@@ -52,9 +53,9 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
           key: workspace,
           pages: const [
             _StyledTasks(TaskScope.day, dashboard: true),
-            HomeScreen(),
+            DayBackdrop(child: HomeScreen()),
             _StyledTasks(TaskScope.planned),
-            SettingsScreen(),
+            DayBackdrop(child: SettingsScreen()),
           ],
         ),
       ),
@@ -85,7 +86,7 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
         builder: (_, _) => WorkspaceFrame(
           current: 3,
           onSelect: selectTab,
-          child: const SettingsScreen(),
+          child: const DayBackdrop(child: SettingsScreen()),
         ),
       ),
       GoRoute(

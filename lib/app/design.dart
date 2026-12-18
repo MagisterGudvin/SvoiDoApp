@@ -34,9 +34,11 @@ class SvoiDoDesign {
     BuildContext context,
     String label, {
     List<Widget>? actions,
+    Color? backgroundColor,
   }) {
     if (shortLandscape(context)) {
       return AppBar(
+        backgroundColor: backgroundColor,
         title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: actions,
       );
@@ -51,7 +53,11 @@ class SvoiDoDesign {
         children: [
           SizedBox(
             height: toolbar + top,
-            child: AppBar(toolbarHeight: toolbar, actions: actions),
+            child: AppBar(
+              toolbarHeight: toolbar,
+              actions: actions,
+              backgroundColor: backgroundColor,
+            ),
           ),
           SafeArea(
             top: false,

@@ -1,3 +1,6 @@
+import 'package:svoido/features/settings/appearance_store.dart';
+import 'package:svoido/features/settings/wall_settings.dart';
+
 import 'dart:io';
 import 'dart:ui' as ui;
 
@@ -89,11 +92,9 @@ void main() {
       }
 
       if (theme == DisplayTheme.dark) {
-        await capture('welcome');
         await tap(find.text('Начать'));
-        await capture('profile');
+
         await tap(find.text('Продолжить на устройстве'));
-        await capture('empty');
       } else {
         await db.createLocalProfile();
       }
@@ -160,26 +161,27 @@ void main() {
       await t.pump();
       await t.pump(const Duration(milliseconds: 150));
       await t.pump(const Duration(milliseconds: 220));
-      await capture('pressed');
+
       await press.up();
       await t.pumpAndSettle();
       await capture('day');
       await tap(find.byTooltip('Добавить задачу'));
-      await capture('composer');
+
       await tap(find.byTooltip('Закрыть'));
       await tap(find.text('Завершить сборку SvoiDo'));
       await capture('edit');
       await tap(find.byType(BackButton));
       await tap(find.byKey(const ValueKey('tab-3')));
-      await capture('settings');
+
       await tap(find.byKey(const ValueKey('tab-2')));
       await capture('plan');
       await tap(find.byKey(const ValueKey('tab-1')));
       await capture('lists');
       await tap(find.text('Создать список'));
-      await capture('create');
+
       await tap(find.text('Отмена'));
       await tap(find.text('Работа'));
+      if (theme == DisplayTheme.dark) await capture('work');
       await t.drag(find.text('Купить билеты'), const Offset(-290, 0));
       for (var i = 0; i < 6; i++) {
         await t.pump(const Duration(milliseconds: 110));
@@ -203,6 +205,16 @@ void main() {
       );
       await tap(find.text('Отменить'));
       expect(find.text('Тренировка'), findsOneWidget);
+      await AppearanceStore(db).set(
+        null,
+        AppearanceStyle(
+          accent: 2,
+          opacity: 82,
+          wall: defaultWall.change(motif: 6),
+        ),
+      );
+      await t.pumpAndSettle();
+      if (theme == DisplayTheme.dark) await capture('custom');
       await t.pumpWidget(const SizedBox.shrink());
       await t.pump();
       await db.close();

@@ -1,3 +1,5 @@
+import 'package:svoido/app/backdrop.dart';
+import 'package:svoido/features/settings/appearance_store.dart';
 import 'package:svoido/app/common.dart';
 import 'package:go_router/go_router.dart';
 import 'package:svoido/features/tasks/composer.dart';
@@ -106,10 +108,33 @@ void main() {
     }
 
     checkLayout(day: true);
+    final more = find.byTooltip('More');
+    final menuCenter = t.getCenter(more);
     await tab(2);
     checkLayout();
+    expect(t.getCenter(more), menuCenter);
     await tab(1);
     checkLayout();
+    expect(t.getCenter(more), menuCenter);
+    final store = AppearanceStore(db);
+    await store.set(id, const AppearanceStyle(pattern: 2));
+    await store.set(null, const AppearanceStyle(pattern: 4));
+    await t.pumpAndSettle();
+    int pattern() => t.widget<Wallpaper>(find.byType(Wallpaper)).style.pattern;
+    for (final index in [1, 3, 2, 0, 1]) {
+      await tab(index);
+      expect(pattern(), 4);
+      final scaffold = find
+          .descendant(
+            of: find.byType(Wallpaper),
+            matching: find.byType(Scaffold),
+          )
+          .first;
+      expect(t.widget<Scaffold>(scaffold).backgroundColor, Colors.transparent);
+    }
+    await store.set(null, const AppearanceStyle(pattern: 1));
+    await t.pumpAndSettle();
+    expect(pattern(), 1);
     await t.drag(find.byType(CustomScrollView), const Offset(0, -450));
     await t.pumpAndSettle();
     double offset() =>
@@ -123,6 +148,7 @@ void main() {
       await t.pumpAndSettle();
       expect(t.getRect(dock), frame);
       checkLayout();
+      expect(pattern(), scope == TaskScope.list ? 2 : 1);
       if (scope == TaskScope.list) {
         final title = t.getRect(find.text('Home'));
         final symbol = t.getRect(find.text('🏡'));

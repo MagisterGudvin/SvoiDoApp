@@ -11,43 +11,14 @@
 | Экран | Светлая тема | Тёмная тема |
 |---|---|---|
 | Мой день | [Снимок](previews/modern-day-light.png) | [Снимок](previews/modern-day-dark.png) |
-| Нажатие на «Выполненные» | [Снимок](previews/modern-pressed-light.png) | [Снимок](previews/modern-pressed-dark.png) |
-| Создание задачи | [Снимок](previews/modern-composer-light.png) | [Снимок](previews/modern-composer-dark.png) |
 | Списки | [Снимок](previews/modern-lists-light.png) | [Снимок](previews/modern-lists-dark.png) |
 | Личный список и отмена | [Снимок](previews/modern-list-light.png) | [Снимок](previews/modern-list-dark.png) |
 | Редактор | [Снимок](previews/modern-edit-light.png) | [Снимок](previews/modern-edit-dark.png) |
 | Запланировано | [Снимок](previews/modern-plan-light.png) | [Снимок](previews/modern-plan-dark.png) |
-| Настройки | [Снимок](previews/modern-settings-light.png) | [Снимок](previews/modern-settings-dark.png) |
-| Создание списка | [Снимок](previews/modern-create-light.png) | [Снимок](previews/modern-create-dark.png) |
 
-[Приветствие](previews/modern-welcome-dark.png) · [Выбор профиля](previews/modern-profile-dark.png) · [Пустой день](previews/modern-empty-dark.png)
+[Список «Работа»](previews/modern-work-dark.png) · [Мятный акцент и лесной фон](previews/modern-custom-dark.png)
 
-Основные экраны Flutter сняты при 400 × 850 dp. Архивные примеры нажатия, отмены удаления и создания списка сняты при 390 × 790 dp. Демонстрационные данные создаются только в тестовой базе. После первого запуска доступен автономный профиль либо вход через Яндекс ID. Вектор знака взят из [официального SDK Яндекс ID 1.92.0](https://yastatic.net/s3/passport-static/autofill/1.92.0/client/suggest.js), без загрузки скриптов в приложении.
-
-<a id="disk"></a>
-### Яндекс Диск
-
-[Светлая тема](previews/modern-disk-light.png) · [Тёмная тема](previews/modern-disk-dark.png)
-
-Снимки Flutter при ширине 400 dp и высоте 850 dp с тестовым профилем до первого обмена. Использован запасной знак Яндекса без фотографии. Системные панели Android не отображаются.
-
-### Импорт и экспорт
-
-[Светлая тема](previews/modern-transfer-light.png) · [Тёмная тема](previews/modern-transfer-dark.png)
-
-Flutter, 320 × 720 dp, масштаб текста 160 %.
-
-### Док в списках
-
-Снимки Flutter с тестовыми данными, 400 × 850 dp. В форме создания зарезервировано 300 dp под клавиатуру. Одновременно выбраны список, важность и добавление в «Мой день».
-
-| Экран | Светлая тема | Тёмная тема |
-|---|---|---|
-| Все задачи | [Снимок](previews/dock-all-light.png) | [Снимок](previews/dock-all-dark.png) |
-| Задачи | [Снимок](previews/dock-inbox-light.png) | [Снимок](previews/dock-inbox-dark.png) |
-| Важно | [Снимок](previews/dock-important-light.png) | [Снимок](previews/dock-important-dark.png) |
-| Личный список | [Снимок](previews/dock-list-light.png) | [Снимок](previews/dock-list-dark.png) |
-| Параметры задачи | [Снимок](previews/dock-tools-light.png) | [Снимок](previews/dock-tools-dark.png) |
+Снимки сделаны в Flutter при 390 × 790 dp на демонстрационных данных. Для обновления используйте `flutter test benchmark/preview_test.dart`. Знак Яндекса взят из [официального SDK Яндекс ID 1.92.0](https://yastatic.net/s3/passport-static/autofill/1.92.0/client/suggest.js), без загрузки скриптов в приложении.
 
 ### Общие правила
 

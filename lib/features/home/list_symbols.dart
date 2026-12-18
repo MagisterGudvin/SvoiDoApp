@@ -226,7 +226,7 @@ List<_Entry> _entries(Strings s) => _catalogue[s] ??= [
 ];
 
 const _prefix = 'icon:';
-String _encode(String id, int tone) => '$_prefix$id:$tone';
+String listIcon(String id, [int tone = -1]) => '$_prefix$id:$tone';
 int _tone(String symbol) {
   if (!symbol.startsWith(_prefix)) return -1;
   final v = int.tryParse(symbol.split(':').last) ?? -1;
@@ -475,7 +475,7 @@ class _PickerState extends State<_Picker> {
                 itemCount: items.length,
                 itemBuilder: (context, index) {
                   final item = items[index];
-                  final symbol = emoji ? item.emoji : _encode(item.id, tone);
+                  final symbol = emoji ? item.emoji : listIcon(item.id, tone);
                   final selected = symbol == widget.current;
                   return Semantics(
                     button: true,

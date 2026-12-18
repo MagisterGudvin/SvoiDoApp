@@ -92,10 +92,18 @@ void _showEditor(
   );
 }
 
-class HomeScreen extends ConsumerWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends ConsumerState<HomeScreen> {
+  bool showLists = true;
+  bool manageLists = false;
+
+  @override
+  Widget build(BuildContext context) {
     final s = context.words, theme = Theme.of(context);
     final profile = ref.watch(profileProvider).asData?.value;
     if (profile == null) return const SizedBox.shrink();
@@ -145,8 +153,66 @@ class HomeScreen extends ConsumerWidget {
         Color(0xff167458),
       ),
     ];
+    final landscape = SvoiDoDesign.shortLandscape(context);
+    final hasLists =
+        (lists.asData?.value.isNotEmpty ?? false) ||
+        (groups.asData?.value.isNotEmpty ?? false);
     return Scaffold(
+      backgroundColor: Colors.transparent,
+      appBar: AppBar(
+        toolbarHeight: landscape ? kToolbarHeight : SvoiDoDesign.toolbar,
+        backgroundColor: Colors.transparent,
+        surfaceTintColor: Colors.transparent,
+        actions: [
+          if (landscape)
+            IconButton.filled(
+              tooltip: s.newList,
+              icon: const Icon(Icons.add_rounded),
+              onPressed: () => _showEditor(context, group: false),
+            ),
+          if (manageLists)
+            IconButton(
+              tooltip: s.finishManagingLists,
+              onPressed: () => setState(() => manageLists = false),
+              icon: const Icon(Icons.check_rounded),
+            )
+          else
+            IconButton(
+              tooltip: s.search,
+              onPressed: () => context.push('/view/search'),
+              icon: const Icon(Icons.search_rounded),
+            ),
+          PopupMenuButton<String>(
+            tooltip: s.more,
+            popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
+            onSelected: (value) {
+              if (value == 'templates') _chooseTemplate(context);
+              if (value == 'group') {
+                _showEditor(context, group: true);
+              }
+              if (value == 'manage') {
+                setState(() {
+                  manageLists = !manageLists;
+                  showLists = true;
+                });
+              }
+            },
+            itemBuilder: (_) => [
+              if (hasLists)
+                RoundedMenuItem(
+                  value: 'manage',
+                  child: Text(
+                    manageLists ? s.finishManagingLists : s.manageLists,
+                  ),
+                ),
+              RoundedMenuItem(value: 'templates', child: Text(s.listTemplates)),
+              RoundedMenuItem(value: 'group', child: Text(s.newGroup)),
+            ],
+          ),
+        ],
+      ),
       body: SafeArea(
+        top: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
@@ -162,11 +228,7 @@ class HomeScreen extends ConsumerWidget {
                       child: CustomScrollView(
                         scrollCacheExtent: const ScrollCacheExtent.pixels(140),
                         slivers: [
-                          _PersonalLists(
-                            counts: values,
-                            groups: groups,
-                            lists: lists,
-                          ),
+                          _personalLists(lists, groups, values, hasLists),
                           SliverList.list(
                             children: [
                               const SizedBox(height: 2),
@@ -220,31 +282,17 @@ class HomeScreen extends ConsumerWidget {
       ),
     );
   }
-}
 
-class _PersonalLists extends ConsumerStatefulWidget {
-  const _PersonalLists({
-    required this.counts,
-    required this.groups,
-    required this.lists,
-  });
-  final AsyncValue<List<PersonalList>> lists;
-  final AsyncValue<List<ListGroupItem>> groups;
-  final Map<String, int> counts;
-
-  @override
-  ConsumerState<_PersonalLists> createState() => _PersonalListsState();
-}
-
-class _PersonalListsState extends ConsumerState<_PersonalLists> {
-  bool showLists = true;
-  bool manageLists = false;
-
-  Widget personal(PersonalList item, int index, int length) => _OverviewRow(
+  Widget personal(
+    PersonalList item,
+    int index,
+    int length,
+    Map<String, int> counts,
+  ) => _OverviewRow(
     title: item.name,
     leading: ListSymbol(item.symbol),
     tone: symbolColor(context, item.symbol),
-    count: widget.counts[item.id] ?? 0,
+    count: counts[item.id] ?? 0,
     trailing: manageLists
         ? Row(
             mainAxisSize: MainAxisSize.min,
@@ -280,7 +328,11 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
     onLongPress: () => _showEditor(context, group: false, item: item),
   );
 
-  Widget _groupTile(ListGroupItem group, List<PersonalList> members) {
+  Widget _groupTile(
+    ListGroupItem group,
+    List<PersonalList> members,
+    Map<String, int> counts,
+  ) {
     final s = context.words, theme = Theme.of(context);
     return ExpansionTile(
       key: PageStorageKey(group.id),
@@ -307,7 +359,7 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
             builder: (_) => Column(
               children: [
                 for (final (index, item) in members.indexed)
-                  personal(item, index, members.length),
+                  personal(item, index, members.length, counts),
               ],
             ),
           ),
@@ -315,14 +367,15 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
     );
   }
 
-  @override
-  Widget build(BuildContext context) {
+  Widget _personalLists(
+    AsyncValue<List<PersonalList>> lists,
+    AsyncValue<List<ListGroupItem>> groups,
+    Map<String, int> counts,
+    bool hasLists,
+  ) {
     final s = context.words;
-    final lists = widget.lists, groups = widget.groups;
     final items = lists.asData?.value;
     final folders = groups.asData?.value;
-    final hasLists =
-        (items?.isNotEmpty ?? false) || (folders?.isNotEmpty ?? false);
     final members = <String?, List<PersonalList>>{};
     if (showLists && items != null) {
       for (final item in items) {
@@ -339,67 +392,6 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                SizedBox(
-                  height: landscape ? kToolbarHeight : SvoiDoDesign.toolbar,
-                  child: Row(
-                    children: [
-                      const Spacer(),
-                      if (landscape)
-                        IconButton.filled(
-                          tooltip: s.newList,
-                          icon: const Icon(Icons.add_rounded),
-                          onPressed: () => _showEditor(context, group: false),
-                        ),
-                      if (manageLists)
-                        IconButton(
-                          tooltip: s.finishManagingLists,
-                          onPressed: () => setState(() => manageLists = false),
-                          icon: const Icon(Icons.check_rounded),
-                        )
-                      else
-                        IconButton(
-                          tooltip: s.search,
-                          onPressed: () => context.push('/view/search'),
-                          icon: const Icon(Icons.search_rounded),
-                        ),
-                      PopupMenuButton<String>(
-                        tooltip: s.more,
-                        popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
-                        onSelected: (value) {
-                          if (value == 'templates') _chooseTemplate(context);
-                          if (value == 'group') {
-                            _showEditor(context, group: true);
-                          }
-                          if (value == 'manage') {
-                            setState(() {
-                              manageLists = !manageLists;
-                              showLists = true;
-                            });
-                          }
-                        },
-                        itemBuilder: (_) => [
-                          if (hasLists)
-                            RoundedMenuItem(
-                              value: 'manage',
-                              child: Text(
-                                manageLists
-                                    ? s.finishManagingLists
-                                    : s.manageLists,
-                              ),
-                            ),
-                          RoundedMenuItem(
-                            value: 'templates',
-                            child: Text(s.listTemplates),
-                          ),
-                          RoundedMenuItem(
-                            value: 'group',
-                            child: Text(s.newGroup),
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
                 const SizedBox(height: SvoiDoDesign.titleInset),
                 Semantics(
                   header: true,
@@ -452,10 +444,10 @@ class _PersonalListsState extends ConsumerState<_PersonalLists> {
               itemCount: loose.length + folders.length,
               itemBuilder: (context, index) {
                 if (index < loose.length) {
-                  return personal(loose[index], index, loose.length);
+                  return personal(loose[index], index, loose.length, counts);
                 }
                 final group = folders[index - loose.length];
-                return _groupTile(group, members[group.id] ?? const []);
+                return _groupTile(group, members[group.id] ?? const [], counts);
               },
             ),
       ],
@@ -586,17 +578,16 @@ typedef _Template = ({String name, String icon, String tasks});
 Future<void> _chooseTemplate(BuildContext context) async {
   final s = context.words;
   final templates = <_Template>[
-    (name: s.homeTemplate, icon: '🏠', tasks: s.homeTasks),
-    (name: s.parentsTemplate, icon: '🎒', tasks: s.parentsTasks),
-    (name: s.fitnessTemplate, icon: '🌿', tasks: s.fitnessTasks),
-    (name: s.projectTemplate, icon: '🚀', tasks: s.projectTasks),
-    (name: s.booksTemplate, icon: '📚', tasks: s.booksTasks),
-    (name: s.billsTemplate, icon: '🧾', tasks: s.billsTasks),
+    (name: s.homeTemplate, icon: listIcon('home'), tasks: s.homeTasks),
+    (name: s.parentsTemplate, icon: listIcon('school'), tasks: s.parentsTasks),
+    (name: s.fitnessTemplate, icon: listIcon('sport'), tasks: s.fitnessTasks),
+    (name: s.projectTemplate, icon: listIcon('rocket'), tasks: s.projectTasks),
+    (name: s.booksTemplate, icon: listIcon('books'), tasks: s.booksTasks),
+    (name: s.billsTemplate, icon: listIcon('bill'), tasks: s.billsTasks),
   ];
   final selected = await choose(context, s.listTemplates, [
-    for (final template in templates)
-      (value: template, label: '${template.icon}  ${template.name}'),
-  ]);
+    for (final template in templates) (value: template, label: template.name),
+  ], leading: (template) => ListSymbol(template.icon));
   if (selected == null || !context.mounted) return;
   final id = await showDialog<String>(
     context: context,

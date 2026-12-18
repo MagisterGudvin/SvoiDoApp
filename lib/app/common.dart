@@ -84,8 +84,9 @@ class LoadView<T> extends StatelessWidget {
 Future<T?> choose<T>(
   BuildContext context,
   String title,
-  List<({T value, String label})> options,
-) => showModalBottomSheet<T>(
+  List<({T value, String label})> options, {
+  Widget Function(T)? leading,
+}) => showModalBottomSheet<T>(
   context: context,
   useSafeArea: true,
   sheetAnimationStyle: SvoiDoDesign.sheetMotion(context),
@@ -102,6 +103,7 @@ Future<T?> choose<T>(
       ),
       for (final option in options)
         ListTile(
+          leading: leading?.call(option.value),
           title: Text(option.label),
           onTap: () => Navigator.pop(context, option.value),
         ),

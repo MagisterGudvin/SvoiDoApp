@@ -237,7 +237,8 @@ void main() {
       );
       await db.createLocalProfile();
       final photos = _TestPhotos();
-      final bytes = File('docs/previews/gradients.png').readAsBytesSync();
+      final bytes = File('docs/previews/modern-day-light.png')
+          .readAsBytesSync();
       final messenger = tester.binding.defaultBinaryMessenger;
       messenger.setMockMethodCallHandler(
         imageChannel,
