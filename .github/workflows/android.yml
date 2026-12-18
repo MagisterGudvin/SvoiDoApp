@@ -69,6 +69,19 @@ jobs:
             echo "No packaged baseline profile"
           fi
           stat -c 'Release APK bytes %s' "$apk"
+          grep -F 'android.permission.REQUEST_INSTALL_PACKAGES' <<< "$manifest"
+      - name: Verify RuStore release manifest
+        env:
+          SVOIDO_CHANNEL: rustore
+        run: |
+          set -euo pipefail
+          flutter build apk --release --no-pub
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          permissions=$("$tools/aapt" dump permissions "$apk")
+          echo "$permissions"
+          grep -F 'app.svoido.android' <<< "$permissions"
+          if grep -Fq REQUEST_INSTALL_PACKAGES <<< "$permissions"; then exit 1; fi
       - name: Build x86_64 Flutter integration test and instrumentation APKs
         run: |
           flutter build apk --debug --target-platform android-x64 --target integration_test/launch_test.dart
