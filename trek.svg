@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 680 560" fill="none" stroke="#101e39" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">
+<defs>
+<path id="pine" d="M0 0l-12 36 7-3-14 28 10-3-16 30 13-4-20 34 28-7v17h8v-17l28 7-20-34 13 4-16-30 10 3-14-28 7 3Z" stroke="none"/>
+<path id="bird" d="M0 0q10-1 15 8 4-10 15-13"/>
+<g id="grass"><path d="M0 0q-1-11-7-16M4 0q0-16 7-26M8 0l9-11"/></g>
+<clipPath id="sky"><path d="M28 382C68 256 87 84 302 72S601 153 632 318L654 460Q324 570 27 456Z"/></clipPath>
+</defs>
+<g clip-path="url(#sky)" stroke="none">
+<path fill="#d9edff" d="M0 40H680V540H0z"/>
+<circle cx="429" cy="186" r="83" fill="#ffca3a"/>
+<path fill="#fffdf6" d="M4 200h88q24-30 50-18 47-75 104 0 23-6 34 10h42q4 0 10 8Zm456 17h38q11-14 22-10 15-39 57-24 14-22 42-20l41 55Z"/>
+<path fill="#99c7ff" d="M0 303l125-85 50 46 30-20 64 55 67-62 79 78 141-106 124 87v266H0Z"/>
+<path fill="#6ea3f9" d="M0 374l99-81 32 18 57-56 44 39 51-40 53 46 59-57 51 32 79-51 55 51 41-21 59 36v200H0Z"/>
+</g>
+<path stroke="none" fill="#327bf7" d="M28 387l68-58 50 21 106-85 36 22 60-64 26 17 78-86 38 42 18-4 77 80 19-6 45 54-6 120-360 48Z"/>
+<path fill="#fffdf6" stroke="none" d="M308 266l40-43 26 17 78-86 38 42 18-4 77 80-77-58 16 32-46-41 7 31-35-57-31 75 2-36-52 62 16-28-32-11 4 28-14-22Z"/>
+<path stroke="none" fill="#1348bd" d="M452 179l-30 79 5-31-66 87 29-32-57 90 59-25-9 40 117-94-45 26 21-42-31 24 19-64-18 23Zm67 46 47 65-40-35 7 18-38-44 67 111 45-27Z"/>
+<path d="M451 155l-9-107"/>
+<path fill="#1764f6" d="M443 53c34-22 67 10 106-11l5 61c-37 22-73-8-106 10Z"/>
+<path stroke="white" stroke-width="9" d="m479 78 12 12 23-26"/>
+<path stroke="#1764f6" stroke-width="5" d="m416 61-19-7m27-9-14-18m161 30 16-9m-17 27h24"/>
+<use href="#bird" x="237" y="121"/><use href="#bird" transform="translate(287 96) scale(.68)"/><use href="#bird" transform="translate(320 143) scale(.55)"/>
+<path fill="#163c91" stroke="none" d="M39 380Q170 296 342 378Q492 359 646 297L658 451 331 488 35 446Z"/>
+<g fill="#163c91"><use href="#pine" transform="translate(619 248) scale(.7)"/><use href="#pine" transform="translate(586 287) scale(.4)"/><use href="#pine" transform="translate(556 277) scale(.6)"/><use href="#pine" transform="translate(525 305) scale(.4)"/></g>
+<path d="M360 443C398 395 522 396 511 365S394 350 430 321 492 276 461 237" stroke="#fffdf6" stroke-width="5" stroke-dasharray="8 12"/>
+<g fill="#101e39"><use href="#pine" transform="translate(65 261) scale(1.5)"/><use href="#pine" transform="translate(120 324) scale(.86)"/><use href="#pine" transform="translate(31 355) scale(.63)"/><use href="#pine" transform="translate(611 313) scale(1.16)"/><use href="#pine" transform="translate(555 366) scale(.82)"/><use href="#pine" transform="translate(654 361) scale(.7)"/>
+<path d="M14 441Q99 403 191 427Q268 397 365 442Q464 486 660 424Q589 502 377 510Q144 516 14 441Z"/></g>
+<path fill="#4386ff" d="M63 461l74-27 57-11 45-16 73 7 84 51 58 11 49 30-132 13-211-18Z"/>
+<path fill="#101e39" d="m191 444 89-14 45 24-35-28 73 31-31-3 64 45-52-18 21 23-106-41 25 19-120-23Z"/>
+<path d="m138 463 25 8m61 11 46 13m107-30 31 20m-302 6 75 18m227 23 55-6m-119 11h30"/>
+<!-- boots and trousers -->
+<path fill="#f9c140" d="m172 395-11 23 40 6 4-30m76 5 5 25 41-6q3-10-21-14l-5-14Z"/>
+<path fill="#101e39" d="m161 417 39 4-1 7-40-5Zm125 3 41-4v7l-40 5Zm-85-137 76-3 25 114-26 7-40-83-35 86-33-6Z"/>
+<path stroke="#4175ce" d="m188 381 31-76m53 17 16 59"/>
+<!-- jacket, arm and pole -->
+<path d="m350 261 16 178" stroke-width="5"/>
+<path fill="#ffca3a" d="M238 177q29 0 42 18l28 68 29-10 7 24-45 20q-10 3-18-13l-8-15 6 28-90-4 8-79Z"/>
+<path fill="#ffdec1" d="M337 256q3-14 13-12l2 8q13-3 8 13-1 7-18 8Zm-107-78-2-32 39-6 4 17 6 8-7 2-5 13-13-1v12Z"/>
+<path fill="#101e39" d="M224 171q-21-32 5-42l33 6 3 13-11 6q-9-9-9 3l4 10-17 7Z"/>
+<path fill="#1764f6" d="M211 147q1-34 28-34 22-1 29 20l21 5q-11 8-78 9Z"/>
+<path d="M236 114q14 9 14 26m15 12v2m17 97-3 16 10-8m18 4-5 7m-51-83q20 8 17 42l-2 60" />
+<path fill="#ffca3a" d="M207 201q-23-37 9-33l36 11q15 4 8 18Z"/>
+<!-- pack -->
+<path fill="#1764f6" d="M179 214q1-32 32-29l29 6q21 6 14 45l-9 58q-3 20-28 16l-40-8q-16-2-10-29Z"/>
+<path fill="#103eaa" d="m242 201-17 108q21 7 23-25l8-66q0-16-14-17Z"/>
+<rect x="167" y="185" width="94" height="32" rx="14" fill="#fffdf6" transform="rotate(9 167 185)"/>
+<path d="m183 189-5 29m60-20-4 29m-2 21-48-8-8 41 44 8Z"/>
+<path stroke="#fff" stroke-width="6" d="m192 261 6 8 15-14"/>
+<use href="#grass" x="128" y="439"/><use href="#grass" x="325" y="421"/><use href="#grass" x="393" y="455"/>
+<g stroke="#ffca3a"><use href="#grass" x="517" y="473"/><use href="#grass" x="96" y="434"/></g>
+</svg>

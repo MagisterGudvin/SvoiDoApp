@@ -3,111 +3,82 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#eaf5ff">
-<title>SvoiDo — Свои дела. Свои правила.</title>
-<meta name="description" content="Планировщик для Android. Списки, напоминания и виджет дня работают без регистрации. Синхронизация через Яндекс Диск по желанию.">
+<title>SvoiDo — личный планировщик для Android</title>
+<meta name="description" content="Записывайте задачи, планируйте день и получайте напоминания. SvoiDo для Android работает без интернета и регистрации.">
 <link rel="icon" href="logo.svg">
 <link rel="preload" href="Manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=trek">
+<script defer src="guide.js"></script>
 </head>
-<body>
-<svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
-<symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></symbol>
-<symbol id="android" viewBox="0 0 24 24"><path d="M2 18a10 10 0 0 1 20 0Z" fill="currentColor"/><path d="M7 9 4 4m13 5 3-5"/><path stroke="#fff" stroke-width="2.6" d="M7 14h.01M17 14h.01"/></symbol>
-<symbol id="check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
-<symbol id="menu" viewBox="0 0 24 24"><path d="M3 7h18M3 16h18"/></symbol>
-<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
-<symbol id="list" viewBox="0 0 24 24"><path d="M9 5h12M9 12h12M9 19h12M3 5h1M3 12h1M3 19h1"/></symbol>
-<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></symbol>
-<symbol id="cal" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M8 15h2m4 0h2"/></symbol>
-</svg>
-<div class="sky" id="top">
-<header class="wrap">
-<a class="brand" href="#top"><img width="40" height="40" src="logo.svg" alt="">SvoiDo</a>
-<nav id="links"><a href="#tour">Возможности</a><a href="#widget">Виджет</a><a href="#style">Оформление</a><a href="#sync">Синхронизация</a><a href="#help">Вопросы</a></nav>
-<a class="mini" href="SvoiDo-0.15.1-30.apk" download><svg><use href="#down"/></svg>Скачать</a>
-<button class="hamb" aria-label="Меню" aria-controls="links" aria-expanded="false"><svg><use href="#menu"/></svg></button>
+<body id="top">
+<svg aria-hidden="true" width="0" height="0" style="position:absolute">
+<defs>
+<g id="down"><path d="M12 3v12m-5-5 5 5 5-5M4 16v3q0 2 2 2h12q2 0 2-2v-3"/></g>
+<g id="sun"><circle cx="12" cy="12" r="5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></g>
+<g id="bell"><path d="M10 4a2 2 0 0 1 4 0q5 2 5 8l2 5H3l2-5q0-6 5-8Zm0 16q2 3 4 0"/></g>
+<g id="cloud"><path d="M7 19a5 5 0 0 1-1-10 7 7 0 0 1 13 1 4.6 4.6 0 0 1-1 9Zm2-6 2 2 4-4"/></g>
+<g id="arrow"><path d="M4 12h16m-7-7 7 7-7 7"/></g>
+</defs></svg>
+<header>
+<a class="brand" href="#top"><img src="logo.svg" alt="" width="39" height="39">SvoiDo</a>
+<nav id="nav"><a href="#tour">Возможности</a><a href="#sync">Синхронизация</a><a href="#help">Вопросы</a></nav>
+<a class="cta small" href="SvoiDo-0.15.1-30.apk" download><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#down"/></svg>Скачать</a>
+<button id="menu" aria-controls="nav" aria-expanded="false" aria-label="Меню"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 8h20M2 16h20"/></svg></button>
 </header>
-<main class="hero wrap">
-<div class="intro">
-<div class="platform"><svg><use href="#android"/></svg>Планировщик для Android</div>
-<h1>Свои дела.<br><em>Свои правила.<svg viewBox="0 0 380 28" preserveAspectRatio="none" aria-hidden="true"><path fill="#2174ff" stroke="none" d="M4 21Q165 -12 345 11Q380 15 375 20Q372 24 343 20Q212 5 49 22Q-6 32 4 21"/></svg></em></h1>
-<p>Соберите задачи на день и получайте напоминания вовремя. Работает без интернета и регистрации.</p>
-<a class="download" href="SvoiDo-0.15.1-30.apk" download><svg><use href="#down"/></svg>Скачать для Android</a>
-<div class="meta">Версия 0.15.1 <span>·</span> 62,9 МиБ <span>·</span> Android 7.0+</div>
-</div>
-<div class="phones">
-<div class="phone back night"><img alt="Мои списки в тёмном оформлении" src="modern-lists-dark.png"></div>
-<div class="phone front"><img alt="Задачи и напоминания на сегодня" src="modern-day-light.png" fetchpriority="high"></div>
-<svg class="spark" viewBox="0 0 80 80" aria-hidden="true"><path d="M37 6Q40 0 44 6L54 26 75 29Q81 30 76 35L61 50 65 72Q66 78 60 75L40 65 20 75Q14 78 15 71L19 50 4 35Q0 30 6 29L27 26Z" fill="#ffca46" stroke="#ffdd81" stroke-width="2"/><path d="m30 31 10-20" stroke="#fff6c4" stroke-width="4"/></svg>
-<svg class="rays" viewBox="0 0 80 88" aria-hidden="true"><path d="M12 20l30 25M53 6l9 25M4 66l25 1" stroke-width="8"/></svg>
-</div>
-</main>
-</div>
-<section id="tour" class="wrap block">
-<div class="heading"><span>Возможности</span><h2>От списка дел до плана на день</h2></div>
-<div class="tourgrid">
-<div class="choices" role="group" aria-label="Экраны приложения">
-<button aria-pressed="true" data-src="modern-day-light.png" data-alt="Мой день"><svg><use href="#sun"/></svg><span><b>Мой день</b>Выберите, что сделаете сегодня. Остальное останется в своих списках.</span></button>
-<button aria-pressed="false" data-src="modern-work-dark.png" data-alt="Список «Работа»"><svg><use href="#list"/></svg><span><b>Личные списки</b>Разделите работу и домашние дела. Отметьте важное звёздочкой.</span></button>
-<button aria-pressed="false" data-src="modern-edit-light.png" data-alt="Редактор задачи"><svg><use href="#clock"/></svg><span><b>Детали и напоминания</b>Запишите шаги, добавьте заметку и настройте повтор по нужным дням.</span></button>
-<button aria-pressed="false" data-src="modern-plan-light.png" data-alt="Запланированные задачи"><svg><use href="#cal"/></svg><span><b>План</b>Посмотрите сроки из разных списков на одном экране.</span></button>
-</div>
-<div class="stage"><div class="phone"><img src="modern-day-light.png" alt="Мой день" loading="lazy"></div></div>
-</div>
-</section>
-<div class="wrap duo">
-<section id="widget" class="card">
-<span>Виджет Android</span><h2>Дела прямо на главном экране</h2>
-<p>Поставьте галочку, чтобы завершить задачу, или нажмите плюс, чтобы добавить новую. Высоту можно менять от одной до шести строк.</p>
-<div class="pills" role="group" aria-label="Тема виджета"><button aria-pressed="true" data-src="widget-light.png" data-alt="Светлый виджет">Светлая</button><button aria-pressed="false" data-src="widget-dark.png" data-alt="Тёмный виджет">Тёмная</button></div>
-<div class="widgetstage"><img src="widget-light.png" alt="Светлый виджет" loading="lazy"></div>
-</section>
-<section id="style" class="card">
-<span>Оформление</span><h2>Сделайте SvoiDo своим</h2>
-<p>Выберите цвет кнопок и прозрачность карточек. Поставьте на фон горы, градиент или своё фото. У каждого списка может быть свой фон.</p>
-<div class="pills" role="group" aria-label="Выберите оформление"><button aria-pressed="true" data-src="modern-mountains-dark.png" data-alt="Горный пейзаж">Горы</button><button aria-pressed="false" data-src="modern-day-light.png" data-alt="Светлая тема">Светлая</button><button aria-pressed="false" data-src="modern-day-dark.png" data-alt="Тёмная тема">Тёмная</button></div>
-<div class="phone night"><img src="modern-mountains-dark.png" alt="Горный пейзаж" loading="lazy"></div>
-</section>
-</div>
-<section id="sync" class="wrap block">
-<div class="syncpic"><div class="phone"><img src="modern-disk-light.png" alt="Настройки Яндекс Диска в SvoiDo" loading="lazy"></div></div>
-<div class="sync-text"><span>Синхронизация</span><h2>Один список на разных устройствах</h2>
-<p>Составьте список покупок на планшете и отмечайте покупки на телефоне. Без сети изменения останутся на устройстве до следующего обмена.</p>
-<ol><li>На обоих устройствах откройте «Настройки → Яндекс Диск» и войдите с одним Яндекс ID.</li><li>По очереди нажмите «Синхронизировать» на каждом устройстве. Проверьте аккаунт и подтвердите объединение данных.</li><li>Для обмена в фоне включите автосинхронизацию. По умолчанию она работает только по Wi-Fi.</li></ol>
-<details><summary>Что хранится на Яндекс Диске?</summary>В папку приложения попадает журнал изменений списков, задач и шагов, включая заметки и удалённые записи. Сквозного шифрования нет. Оформление на каждом устройстве своё. Выход из аккаунта остановит обмен, но сохранит задачи и привязку к Яндекс ID.</details>
-</div>
-</section>
-<section id="help" class="wrap"><div><span>Поддержка</span><h2>Вопросы<br> и ответы</h2></div>
+<main>
+<section class="intro">
 <div>
-<details><summary>Как установить SvoiDo?</summary>Скачайте APK и откройте его на телефоне. Если Android запросит разрешение на установку из браузера, предоставьте его на время установки. Нажмите «Установить».</details>
-<details><summary>Можно пользоваться без аккаунта?</summary>Да. При первом запуске выберите «Продолжить на устройстве». Задачи сохраняются локально. Чтобы перенести их на другое устройство, используйте экспорт или подключите Яндекс Диск.</details>
-<details><summary>Как добавить виджет?</summary>Удерживайте свободное место на главном экране Android. Откройте «Виджеты» и выберите SvoiDo. Перетащите виджет на экран и растяните до нужной высоты. Его тема меняется вместе с системной.</details>
-<details><summary>Как настроить фон списка?</summary>В меню списка откройте «Оформление» и отключите «Использовать оформление приложения». Для разных фонов в светлой и тёмной темах включите «Раздельное оформление».</details>
-<details><summary>Как получать обновления?</summary>SvoiDo проверяет новые версии при открытии приложения. Вручную это можно сделать в разделе «Настройки → Проверить обновления». Загрузка в безлимитной сети начинается автоматически. Установку подтверждаете вы.</details>
-<details><summary>Кому принадлежат права на SvoiDo?</summary>Автор и правообладатель оригинальных материалов — MagisterGudvin. Приложение бесплатно для использования. <a href="license.txt">Условия лицензии</a></details>
+<div class="label"><svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M1 18a11 11 0 0 1 22 0Z"/><path d="M7 9 4 4m13 5 3-5" stroke="currentColor" stroke-width="1.7"/><circle cx="7" cy="13" r="1" fill="white"/><circle cx="17" cy="13" r="1" fill="white"/></svg>Планировщик для Android</div>
+<h1>Дела в порядке.<br><em>Голова свободна.</em></h1>
+<p>Соберите задачи на день в SvoiDo. Запишите идеи, разбейте большие дела на шаги и поставьте напоминания.</p>
+<div class="actions">
+<a class="cta" href="SvoiDo-0.15.1-30.apk" download><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#down"/></svg>Скачать для Android</a>
+<a href="#tour">Как работает <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></a>
+</div>
+<small>Бесплатно &nbsp;·&nbsp; 0.15.1 &nbsp;·&nbsp; 62,9 МиБ &nbsp;·&nbsp; Android 7.0+</small>
+</div>
+<img src="trek.svg" width="680" height="560" alt="" fetchpriority="high">
+</section>
+<div class="highlights">
+<a href="#tour"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sun"/></svg></i><div><b>Мой день</b>Выберите главное на сегодня</div></a>
+<a href="#tour" data-go="2"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bell"/></svg></i><div><b>Напоминания</b>Укажите время и повтор</div></a>
+<a href="#sync"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cloud"/></svg></i><div><b>Работает офлайн</b>Без регистрации и интернета</div></a>
+</div>
+<section id="tour">
+<div class="guide">
+<div><div class="label">Возможности</div><h2>Загляните в SvoiDo</h2>
+<div class="tabs" role="group" aria-label="Примеры экранов">
+<button aria-pressed="true" data-src="modern-day-light.png">Мой день</button>
+<button aria-pressed="false" data-src="modern-lists-dark.png">Списки</button>
+<button aria-pressed="false" data-src="modern-edit-light.png">Задача</button>
+<button aria-pressed="false" data-src="modern-plan-light.png">План</button>
+<button aria-pressed="false" data-src="widget-light.png">Виджет</button>
+<button aria-pressed="false" data-src="modern-mountains-dark.png">Оформление</button>
+</div>
+<p aria-live="polite" id="caption">Добавьте на сегодня только то, что хотите успеть. Остальные задачи останутся в своих списках.</p>
+<div class="pager"><button aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></button><span>1 / 6</span><button aria-label="Вперёд"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+</div>
+<div class="showcase"><div class="preview"><img id="screen" src="modern-day-light.png" alt="Мой день" loading="lazy"></div><button id="theme">Показать тёмную тему</button></div>
 </div>
 </section>
-<div class="last"><h2>Начните с одного дела</h2><a class="download" href="SvoiDo-0.15.1-30.apk" download><svg><use href="#down"/></svg>Скачать для Android</a></div>
-<footer class="wrap"><a class="brand" href="#top"><img src="logo.svg" width="32" height="32" alt="">SvoiDo</a><small>© 2026 MagisterGudvin. Все права защищены.</small><a href="license.txt">Лицензия</a></footer>
-<script>
-const menu = document.querySelector('.hamb');
-const nav = document.querySelector('nav');
-function setMenu(open) {
-  menu.setAttribute('aria-expanded', String(open));
-  nav.classList.toggle('open',open);
-}
-menu.onclick = () => setMenu(!nav.classList.contains('open'));
-document.addEventListener('click', e => {if (!menu.contains(e.target)) setMenu(false)});
-document.addEventListener('keydown', e => {if (e.key==='Escape' && nav.classList.contains('open')) {setMenu(false);menu.focus()}});
-for(const group of document.querySelectorAll('[role=group]')){
-  const shot=group.closest('section').querySelector('img');
-  for(const button of group.querySelectorAll('button')) button.onclick=()=>{
-    for(const other of group.querySelectorAll('button')) other.setAttribute('aria-pressed', String(other===button));
-    shot.src=button.dataset.src;
-    shot.alt=button.dataset.alt;
-    shot.closest('.phone')?.classList.toggle('night',shot.src.includes('dark'));
-  };
-}
-</script>
+<section id="sync">
+<div class="devices"><img loading="lazy" src="modern-work-dark.png" alt="Задачи в списке «Работа»"><img loading="lazy" src="modern-disk-light.png" alt="Подключение Яндекс Диска"></div>
+<div><div class="label">Синхронизация</div>
+<h2>Один список на телефоне и планшете</h2>
+<p>Задачи хранятся на устройстве. Если хотите открывать их и на другом, подключите Яндекс Диск.</p>
+<ol><li>На обоих устройствах откройте «Настройки → Яндекс Диск». Войдите с одним Яндекс ID.</li>
+<li>По очереди нажмите «Синхронизировать» на каждом устройстве и подтвердите объединение данных.</li>
+<li>Включите автосинхронизацию для обмена в фоне. По умолчанию она работает только по Wi-Fi.</li></ol>
+</div></section>
+<section id="help"><h2>Частые вопросы</h2>
+<details><summary>Как установить приложение?</summary>Скачайте APK и откройте файл на телефоне. Если Android запросит разрешение на установку из браузера, включите его для этого браузера. После установки разрешение можно отключить.</details>
+<details><summary>Нужна ли регистрация?</summary>Нет. При первом запуске выберите «Продолжить на устройстве». Без сети можно создавать и редактировать задачи, отмечать выполненные дела и получать напоминания.</details>
+<details><summary>Как поставить виджет на главный экран?</summary>Удерживайте свободное место на главном экране Android. Выберите «Виджеты», найдите SvoiDo и перетащите виджет на экран. Меняйте высоту, чтобы видеть от одной до шести строк.</details>
+<details><summary>Как поменять фон отдельного списка?</summary>В меню списка откройте «Оформление». Отключите «Использовать оформление приложения» и выберите фон или своё изображение.</details>
+<details><summary>Какие данные попадают на Яндекс Диск?</summary>В папке приложения хранится журнал изменений списков, задач и шагов, включая заметки и удалённые записи. Сквозного шифрования нет. Оформление остаётся на устройстве. Выход из аккаунта останавливает обмен и сохраняет задачи и привязку к Яндекс ID.</details>
+<details><summary>Как обновить SvoiDo?</summary>Приложение проверяет наличие новых версий при запуске. Для ручной проверки откройте «Настройки → Проверить обновления». Установку скачанного файла нужно подтвердить.</details>
+</section>
+<section class="end"><h2>Свои дела. Свои правила.</h2><a class="cta" href="SvoiDo-0.15.1-30.apk" download><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#down"/></svg>Скачать для Android</a></section>
+</main>
+<footer><a class="brand" href="#top"><img src="logo.svg" width="32" height="32" alt="">SvoiDo</a><small>© 2026 MagisterGudvin. Все права защищены.</small><a href="license.txt">Лицензия</a></footer>
 </body></html>
