@@ -1,4 +1,9 @@
 {
+  "importText": "Text and Markdown",
+  "readClipboard": "From clipboard",
+  "textLimit": "Up to 500 lines of 500 characters each, UTF-8. Select the lines to add.",
+  "badText": "Check encoding and list length. Use non-empty UTF-8 text up to 500 lines and 1 MB.",
+  "saveBatch": "Create tasks",
   "dataLists": "Lists",
   "dataSteps": "Steps",
   "dataDb": "SQLite database",

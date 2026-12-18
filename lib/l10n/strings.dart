@@ -97,6 +97,36 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @importText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and Markdown'**
+  String get importText;
+
+  /// No description provided for @readClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'From clipboard'**
+  String get readClipboard;
+
+  /// No description provided for @textLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 500 lines of 500 characters each, UTF-8. Select the lines to add.'**
+  String get textLimit;
+
+  /// No description provided for @badText.
+  ///
+  /// In en, this message translates to:
+  /// **'Check encoding and list length. Use non-empty UTF-8 text up to 500 lines and 1 MB.'**
+  String get badText;
+
+  /// No description provided for @saveBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Create tasks'**
+  String get saveBatch;
+
   /// No description provided for @dataLists.
   ///
   /// In en, this message translates to:

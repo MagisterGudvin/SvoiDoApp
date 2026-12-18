@@ -10,6 +10,23 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get importText => 'Текст и Markdown';
+
+  @override
+  String get readClipboard => 'Из буфера обмена';
+
+  @override
+  String get textLimit =>
+      'До 500 строк по 500 символов, UTF-8. Выберите строки перед добавлением.';
+
+  @override
+  String get badText =>
+      'Проверьте кодировку и длину списка. Нужен непустой текст UTF-8 до 500 строк и 1 МБ.';
+
+  @override
+  String get saveBatch => 'Создать задачи';
+
+  @override
   String get dataLists => 'Списки';
 
   @override

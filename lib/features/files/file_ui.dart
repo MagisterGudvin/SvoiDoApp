@@ -1,3 +1,10 @@
+import 'dart:convert';
+
+import 'package:svoido/app/providers.dart';
+import 'package:svoido/features/tasks/input_settings.dart';
+import 'package:svoido/features/tasks/paste.dart';
+import 'package:svoido/features/tasks/schedule_picker.dart';
+import 'package:svoido/features/tasks/task.dart';
 import 'package:svoido/features/home/navigation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -189,7 +196,62 @@ class _TransferState extends ConsumerState<TransferScreen> {
       report = null;
     });
     try {
-      if (format == 'import' || microsoft) {
+      if (format == 'text' || format == 'clipboard') {
+        String raw;
+        if (format == 'clipboard') {
+          raw = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+        } else {
+          final data = await fileChannel.invokeMapMethod<String, dynamic>(
+            'import',
+            {'mime': 'text/*'},
+          );
+          if (data == null || !mounted) return;
+          final bytes = data['bytes'] as Uint8List;
+          if (bytes.length > 1048576) throw const FormatException('text');
+          raw = utf8.decode(bytes);
+        }
+        if (!mounted) return;
+        if (raw.length > 1048576 ||
+            utf8.encode(raw).length > 1048576 ||
+            raw.contains('\u0000')) {
+          throw const FormatException('text');
+        }
+        final lists = await ref.read(listsProvider.future);
+        if (!mounted) return;
+        final smart = await ref.read(inputOption('smart').future);
+        if (!mounted) return;
+        final plan = await previewPaste(
+          context,
+          raw,
+          const TaskDraft(title: ''),
+          lists,
+          smart,
+        );
+        if (!mounted || plan == null) return;
+        final alarms =
+            plan.tasks.map((t) => t.reminder).whereType<String>().toList()
+              ..sort();
+        if (alarms.isNotEmpty) {
+          final time = await validateReminder(
+            context,
+            DateTime.parse(alarms.first),
+          );
+          if (time == null || !mounted) return;
+        }
+        applying = true;
+        final undo = await ref
+            .read(tasksProvider)
+            .createBatch(plan.tasks, plan.steps);
+        if (!mounted) return;
+        showTaskUndo(
+          ScaffoldMessenger.of(context),
+          s.importComplete(plan.tasks.length),
+          s.undo,
+          s.undoFailed,
+          undo,
+          icon: Icons.playlist_add_check,
+        );
+      } else if (format == 'import' || microsoft) {
         final data = await fileChannel.invokeMapMethod<String, dynamic>(
           'import',
         );
@@ -253,6 +315,7 @@ class _TransferState extends ConsumerState<TransferScreen> {
         ChangedWorkspace() => s.importAgain,
         PlatformException() => s.fileError,
         _ when applying => s.importFailed,
+        _ when format == 'text' || format == 'clipboard' => s.badText,
         _ when microsoft => s.msInvalid,
         _ => format == 'import' ? s.importInvalid : s.fileError,
       };
@@ -305,6 +368,13 @@ class _TransferState extends ConsumerState<TransferScreen> {
                   Icons.playlist_add_check_rounded,
                   s.msTitle,
                   s.msHelp,
+                ),
+                ('text', Icons.description_outlined, s.importText, s.textLimit),
+                (
+                  'clipboard',
+                  Icons.content_paste,
+                  s.readClipboard,
+                  s.textLimit,
                 ),
               ])
                 Card(

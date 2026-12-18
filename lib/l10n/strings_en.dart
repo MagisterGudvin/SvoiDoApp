@@ -10,6 +10,23 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get importText => 'Text and Markdown';
+
+  @override
+  String get readClipboard => 'From clipboard';
+
+  @override
+  String get textLimit =>
+      'Up to 500 lines of 500 characters each, UTF-8. Select the lines to add.';
+
+  @override
+  String get badText =>
+      'Check encoding and list length. Use non-empty UTF-8 text up to 500 lines and 1 MB.';
+
+  @override
+  String get saveBatch => 'Create tasks';
+
+  @override
   String get dataLists => 'Lists';
 
   @override

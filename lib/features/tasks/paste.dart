@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/features/tasks/task.dart';
@@ -21,7 +22,14 @@ Future<PastePlan?> previewPaste(
 ) async {
   final s = context.words;
   final lines = pasteLines(raw);
-  if (lines.isEmpty) return null;
+  if (lines.isEmpty ||
+      lines.length > 500 ||
+      raw.contains('\u0000') ||
+      raw.length > 1048576) {
+    ScaffoldMessenger.of(context)
+        .showSnackBar(SnackBar(content: Text(s.badText)));
+    return null;
+  }
   final selected = List.filled(lines.length, true);
   final parsed = List.filled(lines.length, false);
   final now = DateTime.now();
@@ -92,13 +100,16 @@ Future<PastePlan?> previewPaste(
           ));
         }
 
-        return AlertDialog(
-          title: Text(s.pasteList),
-          content: SizedBox(
-            width: 420,
-            height: 340,
-            child: Column(
+        return Dialog.fullscreen(
+          child: SafeArea(
+            child: ListView(
+              padding: const EdgeInsets.all(16),
               children: [
+                Text(
+                  s.pasteList,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                Text(s.textLimit),
                 DropdownButton<String>(
                   isExpanded: true,
                   value: target ?? '',
@@ -112,60 +123,60 @@ Future<PastePlan?> previewPaste(
                   ],
                   onChanged: (v) => refresh(() => target = v == '' ? null : v),
                 ),
-                Expanded(
-                  child: ListView.builder(
-                    itemCount: lines.length,
-                    itemBuilder: (context, i) {
-                      final hints = smart
-                          ? smartHints(lines[i], now, lists)
-                          : <InputHint>[];
-                      return Column(
+                ...List.generate(lines.length, (i) {
+                  final hints = smart
+                      ? smartHints(lines[i], now, lists)
+                      : <InputHint>[];
+                  return Column(
+                    children: [
+                      Row(
                         children: [
-                          Row(
-                            children: [
-                              Checkbox(
-                                value: selected[i],
-                                onChanged: (v) =>
-                                    refresh(() => selected[i] = v!),
-                              ),
-                              Expanded(
-                                child: TextFormField(
-                                  initialValue: lines[i],
-                                  onChanged: (v) => refresh(() {
-                                    lines[i] = v;
-                                    parsed[i] = false;
-                                  }),
-                                  decoration: InputDecoration(
-                                    helperText: duplicate.contains(i)
-                                        ? s.repeatedLine
-                                        : null,
-                                  ),
-                                ),
-                              ),
-                            ],
+                          Checkbox(
+                            value: selected[i],
+                            onChanged: (v) => refresh(() => selected[i] = v!),
                           ),
-                          if (hints.isNotEmpty)
-                            FilterChip(
-                              selected: parsed[i],
-                              label: Text(
-                                hints
-                                    .map(
-                                      (h) => h.type == HintType.list
-                                          ? lines[i].substring(h.start, h.end)
-                                          : h.type == HintType.important
-                                          ? s.important
-                                          : h.value,
-                                    )
-                                    .join(' · '),
+                          Expanded(
+                            child: TextFormField(
+                              initialValue: lines[i],
+                              onChanged: (v) => refresh(() {
+                                lines[i] = v;
+                                parsed[i] = false;
+                              }),
+                              decoration: InputDecoration(
+                                helperText: duplicate.contains(i)
+                                    ? s.repeatedLine
+                                    : null,
                               ),
-                              onSelected: (v) => refresh(() => parsed[i] = v),
                             ),
+                          ),
                         ],
-                      );
-                    },
-                  ),
-                ),
-                if (indexes.length > 500) Text('${indexes.length} / 500'),
+                      ),
+                      if (hints.isNotEmpty)
+                        FilterChip(
+                          selected: parsed[i],
+                          label: Text(
+                            hints
+                                .map(
+                                  (h) => h.type == HintType.list
+                                      ? lines[i].substring(h.start, h.end)
+                                      : h.type == HintType.important
+                                      ? s.important
+                                      : h.type == HintType.repeat
+                                      ? repeatLabel(
+                                          context,
+                                          h.value.split('@').first,
+                                        )
+                                      : h.type == HintType.alarm
+                                      ? reminderLabel(context, h.value)
+                                      : h.value,
+                                )
+                                .join(' · '),
+                          ),
+                          onSelected: (v) => refresh(() => parsed[i] = v),
+                        ),
+                    ],
+                  );
+                }),
                 if (indexes.length > 1)
                   Row(
                     children: [
@@ -183,19 +194,17 @@ Future<PastePlan?> previewPaste(
                       ),
                     ],
                   ),
+                TextButton(
+                  onPressed: () => Navigator.pop(dialog),
+                  child: Text(s.cancel),
+                ),
+                FilledButton(
+                  onPressed: valid ? () => finish(0) : null,
+                  child: Text('${s.saveBatch} (${indexes.length})'),
+                ),
               ],
             ),
           ),
-          actions: [
-            TextButton(
-              onPressed: () => Navigator.pop(dialog),
-              child: Text(s.cancel),
-            ),
-            FilledButton(
-              onPressed: valid ? () => finish(0) : null,
-              child: Text('${s.separateTasks} (${indexes.length})'),
-            ),
-          ],
         );
       },
     ),
