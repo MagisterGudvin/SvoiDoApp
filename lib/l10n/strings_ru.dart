@@ -10,6 +10,24 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get reviewDay => 'Утренний план и вечерний обзор';
+
+  @override
+  String get planMorning => 'Составить план дня';
+
+  @override
+  String get moveTomorrow => 'В план на завтра';
+
+  @override
+  String get dayProgress => 'Выполнено';
+
+  @override
+  String get reviewHint => 'Сроки и напоминания не изменятся.';
+
+  @override
+  String get beforeLunch => 'До полудня';
+
+  @override
   String get quickWidget => 'Виджет «Новая задача»';
 
   @override

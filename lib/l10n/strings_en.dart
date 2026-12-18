@@ -10,6 +10,24 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get reviewDay => 'Morning and evening reviews';
+
+  @override
+  String get planMorning => 'Plan the day';
+
+  @override
+  String get moveTomorrow => 'Move to tomorrow’s plan';
+
+  @override
+  String get dayProgress => 'Completed';
+
+  @override
+  String get reviewHint => 'Due dates and reminders will stay the same.';
+
+  @override
+  String get beforeLunch => 'Before noon';
+
+  @override
   String get quickWidget => 'New task widget';
 
   @override

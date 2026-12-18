@@ -97,6 +97,42 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @reviewDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening reviews'**
+  String get reviewDay;
+
+  /// No description provided for @planMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan the day'**
+  String get planMorning;
+
+  /// No description provided for @moveTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to tomorrow’s plan'**
+  String get moveTomorrow;
+
+  /// No description provided for @dayProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get dayProgress;
+
+  /// No description provided for @reviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Due dates and reminders will stay the same.'**
+  String get reviewHint;
+
+  /// No description provided for @beforeLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Before noon'**
+  String get beforeLunch;
+
   /// No description provided for @quickWidget.
   ///
   /// In en, this message translates to:

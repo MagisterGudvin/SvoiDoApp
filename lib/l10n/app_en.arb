@@ -1,4 +1,10 @@
 {
+  "reviewDay": "Morning and evening reviews",
+  "planMorning": "Plan the day",
+  "moveTomorrow": "Move to tomorrow’s plan",
+  "dayProgress": "Completed",
+  "reviewHint": "Due dates and reminders will stay the same.",
+  "beforeLunch": "Before noon",
   "quickWidget": "New task widget",
   "quickWidgetHelp": "Add the New task widget to your Android home screen, then choose its list here.",
   "protectedBackup": "Password-protected backup",

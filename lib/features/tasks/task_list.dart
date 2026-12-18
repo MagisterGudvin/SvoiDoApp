@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/input_settings.dart';
 import 'package:svoido/features/home/list_symbols.dart';
 import 'package:svoido/app/reading.dart';
 import 'package:svoido/features/home/home.dart';
@@ -101,6 +102,141 @@ class _ViewState extends ConsumerState<TaskListScreen> {
         ),
       );
     }
+  }
+
+  Widget review(String today, List<TaskItem> items) {
+    final s = context.words;
+    final date = DateTime.parse(today);
+    final hour = ref.read(localClockProvider)().hour;
+    final evening = hour >= 18;
+    if (hour < 5 || (hour >= 12 && !evening)) return const SizedBox.shrink();
+    final key = '$today-${evening ? 'pm' : 'am'}';
+    final last = ref.watch(dismissedReview);
+    if (!last.hasValue || last.value == key) return const SizedBox.shrink();
+    final open = items.where((t) => !t.completed).toList();
+    final early = open
+        .where(
+          (t) =>
+              t.draft.reminder?.startsWith('${today}T') == true &&
+              t.draft.reminder!.compareTo('${today}T12:00') < 0,
+        )
+        .length;
+    final tomorrow = calendarDay(DateTime(date.year, date.month, date.day + 1));
+    Future<void> dismiss() async {
+      await inputChannel.invokeMethod<void>('dismiss', key);
+      if (mounted) ref.invalidate(dismissedReview);
+    }
+
+    return Card(
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Expanded(
+                  child: Text(
+                    evening
+                        ? '${s.dayProgress} · ${items.length - open.length} / ${items.length}'
+                        : '${s.dataTasks} · ${open.length}   ${s.beforeLunch} · $early',
+                  ),
+                ),
+                IconButton(
+                  tooltip: s.close,
+                  onPressed: busy ? null : dismiss,
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+            if (evening && open.isNotEmpty) Text(s.reviewHint),
+            Wrap(
+              children: [
+                if (!evening)
+                  TextButton(
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            await dismiss();
+                            if (mounted) setState(() => suggesting = true);
+                          },
+                    child: Text(s.planMorning),
+                  ),
+                if (evening && open.isNotEmpty) ...[
+                  TextButton(
+                    onPressed: busy
+                        ? null
+                        : () async {
+                            final ids = await showDialog<Set<String>>(
+                              context: context,
+                              builder: (dialog) {
+                                final chosen = open.map((t) => t.id).toSet();
+                                return StatefulBuilder(
+                                  builder: (context, change) => AlertDialog(
+                                    title: Text(s.moveTomorrow),
+                                    content: SizedBox(
+                                      width: 420,
+                                      child: ListView(
+                                        shrinkWrap: true,
+                                        children: [
+                                          Text(s.reviewHint),
+                                          for (final t in open)
+                                            CheckboxListTile(
+                                              value: chosen.contains(t.id),
+                                              title: Text(t.draft.title),
+                                              onChanged: (v) => change(() {
+                                                if (v == true) {
+                                                  chosen.add(t.id);
+                                                } else {
+                                                  chosen.remove(t.id);
+                                                }
+                                              }),
+                                            ),
+                                        ],
+                                      ),
+                                    ),
+                                    actions: [
+                                      TextButton(
+                                        onPressed: () => Navigator.pop(dialog),
+                                        child: Text(s.cancel),
+                                      ),
+                                      FilledButton(
+                                        onPressed: chosen.isEmpty
+                                            ? null
+                                            : () =>
+                                                  Navigator.pop(dialog, chosen),
+                                        child: Text(s.moveTomorrow),
+                                      ),
+                                    ],
+                                  ),
+                                );
+                              },
+                            );
+                            if (ids == null || !mounted) return;
+                            setState(() => busy = true);
+                            final ok = await saveAction(
+                              context,
+                              () => ref
+                                  .read(tasksProvider)
+                                  .applyTasks(
+                                    ids,
+                                    TaskAction.today,
+                                    today: tomorrow,
+                                  ),
+                            );
+                            if (!mounted) return;
+                            setState(() => busy = false);
+                            if (ok) await dismiss();
+                          },
+                    child: Text(s.moveTomorrow),
+                  ),
+                ],
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
   }
 
   Future<void> pickSort() async {
@@ -393,6 +529,14 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                           ],
                         ),
                       ),
+                    if (scope == TaskScope.day &&
+                        !selecting &&
+                        !suggesting &&
+                        (ref.watch(inputOption('review')).asData?.value ??
+                            false) &&
+                        rows.hasValue &&
+                        rows.value!.length <= visibleLimit)
+                      review(today, rows.value!),
                     if (scope == TaskScope.search)
                       Padding(
                         padding: const EdgeInsets.only(top: 12),

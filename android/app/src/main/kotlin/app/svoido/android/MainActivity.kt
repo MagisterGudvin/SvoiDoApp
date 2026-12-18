@@ -55,8 +55,13 @@ class MainActivity : FlutterActivity() {
                             result.success(null)
                         }
                     }
-                    "read" -> result.success(input.getBoolean(call.arguments as String, true))
-                    "smart", "keepList" -> {
+                    "dismissed" -> result.success(input.getString("dismissed", ""))
+                    "dismiss" -> {
+                        input.edit().putString("dismissed", call.arguments as String).apply()
+                        result.success(null)
+                    }
+                    "read" -> result.success(input.getBoolean(call.arguments as String, call.arguments != "review"))
+                    "smart", "keepList", "review" -> {
                         input.edit().putBoolean(call.method, call.arguments == true).apply()
                         result.success(null)
                     }

@@ -130,10 +130,13 @@ class SettingsScreen extends ConsumerWidget {
               for (final item in {
                 'smart': s.smartInput,
                 'keepList': s.keepList,
+                'review': s.reviewDay,
               }.entries)
                 SwitchListTile(
                   title: Text(item.value),
-                  value: ref.watch(inputOption(item.key)).asData?.value ?? true,
+                  value:
+                      ref.watch(inputOption(item.key)).asData?.value ??
+                      (item.key != 'review'),
                   onChanged: (value) async {
                     final saved = await saveAction(context, () async {
                       await inputChannel.invokeMethod<void>(item.key, value);
