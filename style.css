@@ -46,7 +46,6 @@ summary{font-size:19px;font-weight:650;color:var(--ink);cursor:pointer}
 details[open] summary{margin-bottom:14px;color:var(--blue)}
 footer{border-top:1px solid var(--line);padding:28px 0 44px;gap:16px;flex-wrap:wrap;font-size:14px}
 footer strong{font-size:20px;letter-spacing:-1px;margin-right:auto}
-.caption{text-align:center;color:var(--muted);font-size:14px;margin:22px auto 0}
 #style{background:linear-gradient(130deg,#1a2033,#503848);color:#e2f5ee}
 #sync h2,#style h2{text-align:left;margin-bottom:24px;color:white}
 #style p{max-width:48ch}
