@@ -1,0 +1,110 @@
+name: Android distribution
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  package:
+    strategy:
+      matrix:
+        channel: [direct, rustore]
+    if: github.ref == 'refs/heads/main' && github.repository == 'MagisterGudvin/SvoiDoApp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      SVOIDO_CHANNEL: ${{ matrix.channel }}
+      YANDEX_CLIENT_ID: ${{ vars.YANDEX_CLIENT_ID }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+      - name: Install pinned signing dependencies
+        run: |
+          /usr/bin/python3.12 -m pip install --target "$RUNNER_TEMP/identity" --only-binary=:all: \
+            --platform manylinux_2_34_x86_64 --platform manylinux2014_x86_64 \
+            --require-hashes -r scripts/signing-requirements.txt
+      - name: Build optimized APK
+        run: |
+          set -euo pipefail
+          [[ -n "$YANDEX_CLIENT_ID" ]]
+          flutter pub get --enforce-lockfile
+          flutter gen-l10n
+          dart run build_runner build
+          flutter build apk --release
+          git diff --exit-code -- pubspec.lock lib
+          test -s build/app/outputs/mapping/release/mapping.txt
+      - name: Sign and compare to pinned certificate
+        env:
+          SVOIDO_SIGNING_SEED: ${{ secrets.SVOIDO_SIGNING_SEED }}
+        run: |
+          set -euo pipefail
+          umask 077
+          dir=$(mktemp -d "$RUNNER_TEMP/sign.XXXXXXXX")
+          trap 'rm -rf "$dir"' EXIT
+          export CERT_SHA256=$(cat scripts/android-cert.sha256)
+          [[ "$CERT_SHA256" =~ ^[0-9a-f]{64}$ ]]
+          PYTHONPATH="$RUNNER_TEMP/identity" /usr/bin/python3.12 -P scripts/android_identity.py "$dir"
+          unset SVOIDO_SIGNING_SEED
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          apk="$RUNNER_TEMP/release.apk"
+          "$tools/apksigner" sign --key "$dir/key.pk8" --cert "$dir/cert.pem" --out "$apk" build/app/outputs/flutter-apk/app-release.apk
+          actual=$("$tools/apksigner" verify --print-certs "$apk" | awk '/certificate SHA-256 digest:/ {print $NF}')
+          [[ "$actual" == "$CERT_SHA256" ]]
+      - name: Verify signed package
+        run: |
+          set -euo pipefail
+          apk="$RUNNER_TEMP/release.apk"
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          scripts/verify_apk.sh "$apk"
+          "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
+          if grep -q '^application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
+      - name: Enable the Android emulator on the Linux runner
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      - name: Require two successful launches of the signed release
+        uses: reactivecircus/android-emulator-runner@4c44018e59b437e86cdfc41da381398f93ed8808 # v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: default
+          ram-size: 1536M
+          emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -skin 720x1280
+          disable-animations: true
+          script: |
+            scripts/smoke_release.sh "${{ runner.temp }}/release.apk"
+      - name: Prepare verified files
+        run: |
+          set -euo pipefail
+          mkdir -p package/application package/metadata
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          apk="$RUNNER_TEMP/release.apk"
+          "$tools/aapt" dump permissions "$apk" > package/metadata/permissions.txt
+          if [[ "$SVOIDO_CHANNEL" == rustore ]]; then
+            if grep -q REQUEST_INSTALL_PACKAGES package/metadata/permissions.txt; then exit 1; fi
+            cp "$apk" package/application/SvoiDo-RuStore.apk
+            cp -r store/* package/
+            flutter test --no-pub benchmark/preview_test.dart
+            sudo apt-get update
+            sudo apt-get install -y librsvg2-bin imagemagick
+            scripts/store_media.sh package
+          else
+            grep -q REQUEST_INSTALL_PACKAGES package/metadata/permissions.txt
+            cp "$apk" package/application/SvoiDo-Direct.apk
+          fi
+          (cd package && sha256sum application/*.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: SvoiDo-${{ matrix.channel }}
+          path: package/
+          if-no-files-found: error
