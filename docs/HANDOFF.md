@@ -9,8 +9,8 @@
 Проверки координат меню и наследования фона находятся в workspace_tabs_test.dart. [Галерея](DESIGN_SYSTEM.md) обновляется через benchmark/preview_test.dart.
 Обе кнопки создания над доком используют CreateButton из lib/app/common.dart. Тест в workspace_tabs_test.dart сверяет координаты текста при масштабе 100% и 180%.
 
-[Выпуск 0.15.0 (29)](https://github.com/MagisterGudvin/SvoiDoApp/releases/tag/v0.15.0) соответствует c4fd3a2. [Проверки Android](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/50237239633) и [запуск подписанного APK](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/50237241619) прошли. Отпечаток закреплён в scripts/android-cert.sha256. При следующем выпуске сохраните [постоянную подпись](UPDATES.md) и увеличьте versionCode.
+[Выпуск 0.15.1 (30)](https://github.com/MagisterGudvin/SvoiDoApp/releases/tag/v0.15.1) соответствует 39c0589. [Проверки Android](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/50267109898) и [запуск подписанного APK](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/50267109746) прошли. Отпечаток закреплён в scripts/android-cert.sha256. При следующем выпуске сохраните [постоянную подпись](UPDATES.md) и увеличьте versionCode.
 
-[Сайт](https://magistergudvin.github.io/SvoiDoApp/) публикуется из корня ветки gh-pages. В ней находятся только статические файлы. При выпуске обновите прямые ссылки на APK, размер и версию в index.html и README.md в main.
+[Сайт](https://magistergudvin.github.io/SvoiDoApp/) публикуется из корня ветки gh-pages. В ней находятся только статические файлы. При выпуске замените старый APK в gh-pages проверенным файлом релиза. Сверьте license.txt с LICENSE. Обновите ссылки, размер и версию в index.html, ссылку в README.md в main. Проверьте совпадение опубликованного APK с файлом релиза.
 
 История удалённых отчётов доступна в [снимке документации до очистки](https://github.com/MagisterGudvin/SvoiDoApp/tree/929ede68e042d3f008d299face441c63e855edf8/docs).
