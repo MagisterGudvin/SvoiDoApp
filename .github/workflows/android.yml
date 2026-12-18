@@ -39,11 +39,17 @@ jobs:
           flutter-version: "3.50.1"
           channel: stable
           cache: true
+      - name: Check isolated journal envelopes
+        run: |
+          javac -d "$RUNNER_TEMP/envelope" android/app/src/main/java/app/svoido/android/ProtectedBackup.java experiments/journal/*.java
+          java -cp "$RUNNER_TEMP/envelope" app.svoido.experiment.JournalEnvelopeTest
       - name: Verify and preserve the installable APK before building instrumentation
         run: |
           scripts/check.sh
           cp build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/app-debug.apk"
           stat -c 'Debug APK bytes %s' "$RUNNER_TEMP/app-debug.apk"
+      - name: Android Lint
+        run: android/gradlew -p android :app:lintDebug
       - name: Verify release build without publishing
         run: |
           flutter build apk --release
