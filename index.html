@@ -7,8 +7,8 @@
 <meta name="description" content="Записывайте задачи, планируйте день и получайте напоминания. SvoiDo для Android работает без интернета и регистрации.">
 <link rel="icon" href="logo.svg">
 <link rel="preload" href="Manrope.ttf" as="font" type="font/ttf" crossorigin>
-<link rel="stylesheet" href="style.css?v=landscape">
-<script defer src="guide.js?v=landscape"></script>
+<link rel="stylesheet" href="style.css?v=tour2">
+<script defer src="guide.js?v=tour2"></script>
 </head>
 <body id="top">
 <svg aria-hidden="true" width="0" height="0" style="position:absolute">
@@ -44,22 +44,40 @@
 <a href="#tour" data-go="2"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bell"/></svg></i><div><b>Напоминания</b>Укажите время и повтор</div></a>
 <a href="#sync"><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#cloud"/></svg></i><div><b>Работает офлайн</b>Без регистрации и интернета</div></a>
 </div>
-<section id="tour">
+<section id="tour" aria-labelledby="tour-title">
 <div class="guide">
-<div><div class="label">Возможности</div><h2>Загляните в SvoiDo</h2>
-<div class="tabs" role="group" aria-label="Примеры экранов">
-<button aria-pressed="true" data-src="modern-day-light.png">Мой день</button>
-<button aria-pressed="false" data-src="modern-lists-dark.png">Списки</button>
-<button aria-pressed="false" data-src="modern-edit-light.png">Задача</button>
-<button aria-pressed="false" data-src="modern-plan-light.png">План</button>
-<button aria-pressed="false" data-src="widget-light.png">Виджет</button>
-<button aria-pressed="false" data-src="modern-mountains-dark.png?v=31">Оформление</button>
+<div class="features">
+<h2 id="tour-title">Возможности SvoiDo</h2>
+<div class="tabs" role="group" aria-label="Выберите экран">
+<button aria-pressed="true" aria-controls="preview caption"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sun"/></svg>Мой день</button>
+<button aria-pressed="false" aria-controls="preview caption"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h1m4 0h13M3 12h1m4 0h13M3 18h1m4 0h13"/></svg>Списки</button>
+<button aria-pressed="false" aria-controls="preview caption"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#bell"/></svg>Задача</button>
+<button aria-pressed="false" aria-controls="preview caption"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-12 5 2 2 4-4"/></svg>План</button>
+<button aria-pressed="false" aria-controls="preview caption"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg>Виджет</button>
+<button aria-pressed="false" aria-controls="preview caption"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19 9 8l4 7 3-5 5 9Z"/><circle cx="16" cy="5" r="2"/></svg>Оформление</button>
 </div>
-<p aria-live="polite" id="caption">Добавьте на сегодня только то, что хотите успеть. Остальные задачи останутся в своих списках.</p>
-<div class="pager"><button aria-label="Назад"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></button><span>1 / 6</span><button aria-label="Вперёд"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></button></div>
+<div id="caption" aria-live="polite" aria-atomic="true">
+<p>Выберите дела на сегодня. Остальные задачи останутся в своих списках.</p>
+<p aria-hidden="true">Разделите домашние дела и работу. У каждого списка свой цвет и значок.</p>
+<p aria-hidden="true">Разбейте задачу на шаги, добавьте заметку и настройте повтор напоминания.</p>
+<p aria-hidden="true">Сверьте сроки из разных списков и решите, что сделать в ближайшие дни.</p>
+<p aria-hidden="true">Добавляйте задачи и отмечайте готовые прямо на главном экране Android.</p>
+<p aria-hidden="true">Выберите один из 11 пейзажей, градиент или своё фото для каждого списка.</p>
+</div></div>
+<div class="showcase">
+<button class="prev" aria-label="Предыдущий экран"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></button>
+<div id="preview">
+<div class="slide"><img loading="lazy" draggable="false" src="modern-day-light.png" alt="Мой день"><img loading="lazy" draggable="false" src="modern-day-dark.png" alt="Мой день" aria-hidden="true"></div>
+<div class="slide" aria-hidden="true"><img loading="lazy" draggable="false" src="modern-lists-dark.png" alt="Списки"></div>
+<div class="slide" aria-hidden="true"><img loading="lazy" draggable="false" src="modern-edit-light.png" alt="Задача"></div>
+<div class="slide" aria-hidden="true"><img loading="lazy" draggable="false" src="modern-plan-light.png" alt="План"></div>
+<div class="slide widget" aria-hidden="true"><img loading="lazy" draggable="false" src="widget-light.png" alt="Виджет"><img loading="lazy" draggable="false" src="widget-dark.png" alt="Виджет" aria-hidden="true"></div>
+<div class="slide" aria-hidden="true"><img loading="lazy" draggable="false" src="modern-mountains-dark.png?v=31" alt="Оформление"></div>
 </div>
-<div class="showcase"><div class="preview"><img id="screen" src="modern-day-light.png" alt="Мой день" loading="lazy"></div><button id="theme">Показать тёмную тему</button></div>
-</div>
+<button class="next" aria-label="Следующий экран"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#arrow"/></svg></button>
+<div class="dots" aria-hidden="true"><span class="active"></span><span></span><span></span><span></span><span></span><span></span></div>
+<button id="theme">Показать тёмную тему</button>
+</div></div>
 </section>
 <section id="sync">
 <div class="devices"><img loading="lazy" src="modern-work-dark.png" alt="Задачи в списке «Работа»"><img loading="lazy" src="modern-disk-light.png" alt="Подключение Яндекс Диска"></div>

@@ -14,37 +14,65 @@ document.addEventListener('keydown', event => {
     menu.focus()
   }
 })
-const buttons = [...document.querySelectorAll('.tabs button')]
-const caption = document.querySelector('#caption')
-const descriptions = [
-  caption.textContent,
-  'Заведите отдельные списки для дома, работы и увлечений. Выберите для каждого значок и цвет.',
-  'Запишите шаги, добавьте заметку и назначьте время напоминания. Для регулярных дел настройте повтор.',
-  'Проверьте сроки из разных списков в одном месте. Сразу видно, что предстоит сделать сегодня и в ближайшие дни.',
-  'Отмечайте выполненные задачи и добавляйте новые прямо с главного экрана Android.',
-  'Выберите один из 11 пейзажей, от гор до морского заката. Для каждого списка можно настроить свой фон, градиент или фото.'
-]
-const screenImage = document.querySelector('#screen')
+
+const tour = document.querySelector('#tour')
+const tabs = [...tour.querySelectorAll('.tabs button')]
+const captions = tour.querySelectorAll('#caption p')
+const slides = tour.querySelectorAll('.slide')
+const dots = tour.querySelectorAll('.dots span')
+const theme = tour.querySelector('#theme')
+const preview = tour.querySelector('#preview')
 let current = 0
-const theme = document.querySelector("#theme")
-const darkScreens = {0: "modern-day-dark.png", 4: "widget-dark.png"}
 let dark = false
+
+function show(index) {
+  current = (index + tabs.length) % tabs.length
+  tabs.forEach((tab, i) => {
+    const selected = i === current
+    tab.setAttribute('aria-pressed', selected)
+    slides[i].setAttribute('aria-hidden', !selected)
+    captions[i].setAttribute('aria-hidden', !selected)
+    dots[i].classList.toggle('active', selected)
+  })
+  const images = slides[current].children
+  theme.disabled = images.length === 1
+  theme.textContent = dark ? 'Показать светлую тему' : 'Показать тёмную тему'
+  if (images.length === 2) {
+    images[0].setAttribute('aria-hidden', dark)
+    images[1].setAttribute('aria-hidden', !dark)
+  }
+}
+tabs.forEach((tab, i) => tab.onclick = () => show(i))
 theme.onclick = () => {
   dark = !dark
   show(current)
 }
-function show(index) {
-  current = (index + buttons.length) % buttons.length
-  const active = buttons[current]
-  buttons.forEach(button => button.setAttribute('aria-pressed', button === active))
-  theme.disabled = !darkScreens[current]
-  theme.textContent = dark ? "Показать светлую тему" : "Показать тёмную тему"
-  screenImage.src = dark && darkScreens[current] || active.dataset.src
-  screenImage.alt = active.textContent
-  screenImage.classList.toggle('widget', active.dataset.src.startsWith('widget'))
-  caption.textContent = descriptions[current]
-  document.querySelector('.pager span').textContent = (current + 1) + ' / ' + buttons.length
+tour.querySelector('.prev').onclick = () => show(current - 1)
+tour.querySelector('.next').onclick = () => show(current + 1)
+tour.onkeydown = event => {
+  if (event.altKey || event.ctrlKey || event.metaKey) return
+  if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return
+  event.preventDefault()
+  show(current + (event.key === 'ArrowRight' ? 1 : -1))
+  if (tabs.includes(event.target) || event.target === theme) tabs[current].focus({preventScroll:true})
 }
-buttons.forEach((button, index) => button.onclick = () => show(index))
-document.querySelectorAll('.pager button').forEach((button, i) => button.onclick = () => show(current + (i ? 1 : -1)))
-document.querySelectorAll('a[href="#tour"]').forEach(link => link.onclick = () => show(Number(link.dataset.go || 0)))
+document.querySelectorAll('a[href="#tour"]').forEach(link => {
+  link.onclick = () => show(Number(link.dataset.go || 0))
+})
+
+// Leave vertical scrolling and pinch zoom to the browser.
+let start
+preview.onpointerdown = event => {
+  start = null
+  if (!event.isPrimary || event.button !== 0) return
+  preview.setPointerCapture(event.pointerId)
+  start = event
+}
+preview.onpointercancel = () => { start = null }
+preview.onpointerup = event => {
+  if (start?.pointerId !== event.pointerId) return
+  const dx = event.clientX - start.clientX
+  const dy = event.clientY - start.clientY
+  start = null
+  if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.4) show(current + (dx < 0 ? 1 : -1))
+}
