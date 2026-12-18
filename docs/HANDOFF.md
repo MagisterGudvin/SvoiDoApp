@@ -7,7 +7,7 @@
 Проверки координат меню и наследования фона находятся в workspace_tabs_test.dart. [Галерея](DESIGN_SYSTEM.md) обновляется через benchmark/preview_test.dart.
 Обе кнопки создания над доком используют CreateButton из lib/app/common.dart. Тест в workspace_tabs_test.dart сверяет координаты текста при масштабе 100% и 180%.
 
-[Выпуск 0.14.1 (28)](https://github.com/MagisterGudvin/SvoiDoApp/releases/tag/v0.14.1) соответствует b502c82. [Проверки Android](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/50229780988) и [запуск подписанного APK](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/50229780972) прошли. Отпечаток закреплён в scripts/android-cert.sha256. При следующем выпуске сохраните [постоянную подпись](UPDATES.md) и увеличьте versionCode.
+[Выпуск 0.15.0 (29)](https://github.com/MagisterGudvin/SvoiDoApp/releases/tag/v0.15.0) соответствует c4fd3a2. [Проверки Android](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/50237239633) и [запуск подписанного APK](https://github.com/MagisterGudvin/SvoiDoApp/actions/runs/50237241619) прошли. Отпечаток закреплён в scripts/android-cert.sha256. При следующем выпуске сохраните [постоянную подпись](UPDATES.md) и увеличьте versionCode.
 
 [Сайт](https://magistergudvin.github.io/SvoiDoApp/) публикуется из корня ветки gh-pages. В ней находятся только статические файлы. При выпуске обновите прямые ссылки на APK, размер и версию в index.html и README.md в main.
 
