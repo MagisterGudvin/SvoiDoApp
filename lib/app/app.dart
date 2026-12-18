@@ -37,6 +37,7 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
       if (!ready &&
           ![
             '/welcome',
+            '/privacy',
             '/welcome/profile',
             '/cloud',
           ].contains(state.uri.path)) {
@@ -69,6 +70,7 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
         ],
       ),
       GoRoute(path: '/appearance', builder: (_, _) => const AppearanceScreen()),
+      GoRoute(path: '/privacy', builder: (_, _) => const PrivacyScreen()),
       GoRoute(
         path: '/cloud',
         builder: (_, state) => CloudInfoScreen(

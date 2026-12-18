@@ -19,6 +19,46 @@ import 'package:svoido/features/tasks/local_tasks.dart';
 import 'package:svoido/features/tasks/task.dart';
 
 void main() {
+  testWidgets(
+    'Privacy policy opens offline in settings and returns to the dock',
+    (t) async {
+      t.view.physicalSize = const Size(320, 640);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final db = WorkspaceDatabase(
+        DatabaseConnection(
+          NativeDatabase.memory(setup: configureSqlite),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      await db.createLocalProfile();
+      await LocalProfiles(db).setLanguage(AppLanguage.ru);
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const SvoiDoApp(),
+        ),
+      );
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('tab-3')));
+      await t.pumpAndSettle();
+      final tile = find.text('Политика конфиденциальности');
+      await t.drag(find.byType(ListView).last, const Offset(0, -900));
+      await t.pumpAndSettle();
+      await t.ensureVisible(tile);
+      await t.pumpAndSettle();
+      await t.tap(tile);
+      await t.pumpAndSettle();
+      expect(find.textContaining('@MagisterGudvin'), findsOneWidget);
+      await t.tap(find.byType(BackButton));
+      await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('workspace-dock')), findsOneWidget);
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump();
+      await db.close();
+    },
+  );
+
   testWidgets('Russian creation labels stay centered at large text sizes', (
     t,
   ) async {

@@ -611,10 +611,10 @@ class StringsRu extends Strings {
   String get glyphGames => 'Игры';
 
   @override
-  String get constellations => 'Созвездия';
+  String get constellations => 'Северное сияние';
 
   @override
-  String get checksLabel => 'Список дел';
+  String get checksLabel => 'Кипарисовая роща';
 
   @override
   String get customAccent => 'Свой цвет';
@@ -632,7 +632,7 @@ class StringsRu extends Strings {
   String get brightnessLabel => 'Яркость';
 
   @override
-  String get patternsLabel => 'Узоры';
+  String get patternsLabel => 'Пейзажи';
 
   @override
   String get gradientsLabel => 'Градиенты';
@@ -690,13 +690,13 @@ class StringsRu extends Strings {
   String get forestLabel => 'Хвойный лес';
 
   @override
-  String get cubesLabel => 'Кубики';
+  String get cubesLabel => 'Дюны';
 
   @override
-  String get wavesLabel => 'Волны';
+  String get wavesLabel => 'Маяк';
 
   @override
-  String get dotsLabel => 'Точки';
+  String get dotsLabel => 'Цветущая долина';
 
   @override
   String get previewOne => 'Составить план на день';
@@ -1105,8 +1105,52 @@ class StringsRu extends Strings {
   String get about => 'О SvoiDo';
 
   @override
-  String get privacyText =>
-      'Задачи и настройки профиля хранятся на этом устройстве.';
+  String get privacyPolicy => 'Политика конфиденциальности';
+
+  @override
+  String get privacyDate => 'Редакция от 18 декабря 2026 г.';
+
+  @override
+  String get privacyHeading0 => 'На устройстве';
+
+  @override
+  String get privacyBody0 =>
+      'Задачи, шаги, заметки, напоминания, настройки, выбранные фоны и вложения хранятся на устройстве. Приложение можно использовать без регистрации. Android может показывать названия задач в уведомлениях и виджете. Ограничить их видимость можно в настройках Android или убрав виджет.';
+
+  @override
+  String get privacyHeading1 => 'Вход через Яндекс ID';
+
+  @override
+  String get privacyBody1 =>
+      'При входе Яндекс обрабатывает запрос авторизации. SvoiDo получает идентификатор аккаунта, имя, данные аватара и токен доступа. Сведения о сессии зашифрованы с помощью ключа из Android Keystore. Копия аватара нужна для показа без сети. При выходе с устройства локальная сессия и кэш профиля удаляются. Доступ приложения можно отозвать в Яндекс ID.';
+
+  @override
+  String get privacyHeading2 => 'Синхронизация';
+
+  @override
+  String get privacyBody2 =>
+      'Если вы включите обмен, SvoiDo передаст в папку приложения на вашем Яндекс Диске журнал изменений списков, задач и шагов. Он включает заметки, сроки, напоминания, сведения об удалении, идентификатор устройства в приложении и номера операций. При автосинхронизации обмен возможен в фоне. Сквозного шифрования нет. Для сервисов Яндекса действует политика Яндекса.';
+
+  @override
+  String get privacyHeading3 => 'Хранение и удаление';
+
+  @override
+  String get privacyBody3 =>
+      'Удаление задачи не стирает её историю из журнала. Выход останавливает обмен, но сохраняет задачи и привязку данных к аккаунту. Для полного удаления остановите обмен на всех устройствах, очистите данные SvoiDo в Android и отдельно удалите папку приложения и её содержимое из корзины Яндекс Диска. Удалите также созданные вами копии и экспорты. Файлы экспорта не зашифрованы.';
+
+  @override
+  String get privacyHeading4 => 'Сайт и обновления';
+
+  @override
+  String get privacyBody4 =>
+      'При открытии сайта, проверке версий и скачивании APK инфраструктура GitHub получает IP-адрес, время запроса, адрес файла и технические заголовки браузера или приложения. Это нужно для доставки файлов и защиты сервиса. Проверка возможна автоматически при запуске, загрузка — в безлимитной сети. Содержимое задач для этого не передаётся. Сроки хранения сетевых журналов определяет поставщик.';
+
+  @override
+  String get privacyHeading5 => 'Автор и обращения';
+
+  @override
+  String get privacyBody5 =>
+      'Автор SvoiDo — MagisterGudvin. В приложении и на сайте нет рекламных трекеров и сторонней аналитики поведения. По вопросам конфиденциальности используйте профиль автора на GitHub @MagisterGudvin. Не публикуйте личные данные, токены, резервные копии и содержимое задач в открытых обращениях.';
 
   @override
   String get chooseIcon => 'Выберите значок';
@@ -1199,19 +1243,19 @@ class StringsRu extends Strings {
   String get orchid => 'Орхидея';
 
   @override
-  String get leaves => 'Листья';
+  String get leaves => 'Летний луг';
 
   @override
-  String get stars => 'Звёзды';
+  String get stars => 'Лунное озеро';
 
   @override
-  String get contours => 'Контуры';
+  String get contours => 'Морской закат';
 
   @override
-  String get mountains => 'Горы';
+  String get mountains => 'Снежные вершины';
 
   @override
-  String get orbits => 'Орбиты';
+  String get orbits => 'Сатурн';
 
   @override
   String get plain => 'Однотонный';

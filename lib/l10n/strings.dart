@@ -1151,13 +1151,13 @@ abstract class Strings {
   /// No description provided for @constellations.
   ///
   /// In en, this message translates to:
-  /// **'Constellations'**
+  /// **'Northern lights'**
   String get constellations;
 
   /// No description provided for @checksLabel.
   ///
   /// In en, this message translates to:
-  /// **'Checklist'**
+  /// **'Cypress grove'**
   String get checksLabel;
 
   /// No description provided for @customAccent.
@@ -1193,7 +1193,7 @@ abstract class Strings {
   /// No description provided for @patternsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Patterns'**
+  /// **'Landscapes'**
   String get patternsLabel;
 
   /// No description provided for @gradientsLabel.
@@ -1307,19 +1307,19 @@ abstract class Strings {
   /// No description provided for @cubesLabel.
   ///
   /// In en, this message translates to:
-  /// **'Cubes'**
+  /// **'Dunes'**
   String get cubesLabel;
 
   /// No description provided for @wavesLabel.
   ///
   /// In en, this message translates to:
-  /// **'Waves'**
+  /// **'Lighthouse'**
   String get wavesLabel;
 
   /// No description provided for @dotsLabel.
   ///
   /// In en, this message translates to:
-  /// **'Dots'**
+  /// **'Valley in bloom'**
   String get dotsLabel;
 
   /// No description provided for @previewOne.
@@ -2114,11 +2114,89 @@ abstract class Strings {
   /// **'About SvoiDo'**
   String get about;
 
-  /// No description provided for @privacyText.
+  /// No description provided for @privacyPolicy.
   ///
   /// In en, this message translates to:
-  /// **'Tasks and profile settings are stored on this device.'**
-  String get privacyText;
+  /// **'Privacy policy'**
+  String get privacyPolicy;
+
+  /// No description provided for @privacyDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Updated December 18, 2026'**
+  String get privacyDate;
+
+  /// No description provided for @privacyHeading0.
+  ///
+  /// In en, this message translates to:
+  /// **'On your device'**
+  String get privacyHeading0;
+
+  /// No description provided for @privacyBody0.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks, steps, notes, reminders, settings, chosen backgrounds and attachments are stored on your device. No account is required. Android can show task titles in notifications and the widget. Limit visibility in Android settings or remove the widget.'**
+  String get privacyBody0;
+
+  /// No description provided for @privacyHeading1.
+  ///
+  /// In en, this message translates to:
+  /// **'Yandex ID'**
+  String get privacyHeading1;
+
+  /// No description provided for @privacyBody1.
+  ///
+  /// In en, this message translates to:
+  /// **'When you sign in, Yandex processes the authorization request. SvoiDo receives your account ID, name, avatar information and access token. Session details are encrypted with a key in Android Keystore. A cached avatar is available offline. Signing out removes the local session and profile cache. You can revoke access in Yandex ID.'**
+  String get privacyBody1;
+
+  /// No description provided for @privacyHeading2.
+  ///
+  /// In en, this message translates to:
+  /// **'Sync'**
+  String get privacyHeading2;
+
+  /// No description provided for @privacyBody2.
+  ///
+  /// In en, this message translates to:
+  /// **'If you enable sync, SvoiDo sends a history of changes to lists, tasks and steps to its folder on your Yandex Disk. This includes notes, due dates, reminders, deletion records, an app-specific device ID and operation numbers. Automatic sync may run in the background. Sync is not end-to-end encrypted. Yandex services are covered by the Yandex privacy policy.'**
+  String get privacyBody2;
+
+  /// No description provided for @privacyHeading3.
+  ///
+  /// In en, this message translates to:
+  /// **'Retention and deletion'**
+  String get privacyHeading3;
+
+  /// No description provided for @privacyBody3.
+  ///
+  /// In en, this message translates to:
+  /// **'Deleting a task does not erase its history. Signing out stops sync but keeps tasks and their account association. To remove all data, stop sync on all devices, clear SvoiDo storage in Android, then separately delete the app folder and empty its entries from Yandex Disk trash. Delete your backups and exports as well. Exported files are not encrypted.'**
+  String get privacyBody3;
+
+  /// No description provided for @privacyHeading4.
+  ///
+  /// In en, this message translates to:
+  /// **'Website and updates'**
+  String get privacyHeading4;
+
+  /// No description provided for @privacyBody4.
+  ///
+  /// In en, this message translates to:
+  /// **'When you visit the site, check for updates or download an APK, GitHub infrastructure receives your IP address, request time, resource path and technical browser or app headers to deliver files and protect the service. Checks can run automatically at startup and downloads can run on unmetered networks. Task contents are not sent for these purposes. The provider sets its network log retention periods.'**
+  String get privacyBody4;
+
+  /// No description provided for @privacyHeading5.
+  ///
+  /// In en, this message translates to:
+  /// **'Author and privacy questions'**
+  String get privacyHeading5;
+
+  /// No description provided for @privacyBody5.
+  ///
+  /// In en, this message translates to:
+  /// **'SvoiDo is by MagisterGudvin. The app and site use no advertising trackers or third-party behavioral analytics. For privacy questions, use the author’s GitHub profile @MagisterGudvin. Never include personal data, tokens, backups or task contents in public requests.'**
+  String get privacyBody5;
 
   /// No description provided for @chooseIcon.
   ///
@@ -2303,31 +2381,31 @@ abstract class Strings {
   /// No description provided for @leaves.
   ///
   /// In en, this message translates to:
-  /// **'Leaves'**
+  /// **'Summer meadow'**
   String get leaves;
 
   /// No description provided for @stars.
   ///
   /// In en, this message translates to:
-  /// **'Stars'**
+  /// **'Moonlit lake'**
   String get stars;
 
   /// No description provided for @contours.
   ///
   /// In en, this message translates to:
-  /// **'Contours'**
+  /// **'Sunset at sea'**
   String get contours;
 
   /// No description provided for @mountains.
   ///
   /// In en, this message translates to:
-  /// **'Mountains'**
+  /// **'Snowy peaks'**
   String get mountains;
 
   /// No description provided for @orbits.
   ///
   /// In en, this message translates to:
-  /// **'Orbits'**
+  /// **'Saturn'**
   String get orbits;
 
   /// No description provided for @plain.

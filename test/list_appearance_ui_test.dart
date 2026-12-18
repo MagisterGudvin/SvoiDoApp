@@ -56,8 +56,8 @@ void main() {
       await tester.ensureVisible(find.text('Background'));
       await tester.tap(find.text('Background'));
       await tester.pumpAndSettle();
-      await tester.ensureVisible(find.byTooltip('Stars'));
-      await tester.tap(find.byTooltip('Stars'));
+      await tester.ensureVisible(find.byTooltip('Moonlit lake'));
+      await tester.tap(find.byTooltip('Moonlit lake'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save appearance'));
       await tester.pumpAndSettle();

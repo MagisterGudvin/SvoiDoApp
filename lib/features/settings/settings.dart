@@ -127,8 +127,9 @@ class SettingsScreen extends ConsumerWidget {
               const UpdateTile(),
               ListTile(
                 leading: const Icon(Icons.lock_outline),
-                title: Text(s.about),
-                subtitle: Text(s.privacyText),
+                title: Text(s.privacyPolicy),
+                trailing: const Icon(Icons.chevron_right),
+                onTap: () => context.push("/privacy"),
               ),
             ]),
           ],
@@ -239,6 +240,60 @@ class _RecoveryState extends ConsumerState<_RecoveryDialog> {
           ),
         );
       },
+    );
+  }
+}
+
+class PrivacyScreen extends StatelessWidget {
+  const PrivacyScreen({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = context.words;
+    final text = Theme.of(context).textTheme;
+    final sections = [
+      (s.privacyHeading0, s.privacyBody0),
+      (s.privacyHeading1, s.privacyBody1),
+      (s.privacyHeading2, s.privacyBody2),
+      (s.privacyHeading3, s.privacyBody3),
+      (s.privacyHeading4, s.privacyBody4),
+      (s.privacyHeading5, s.privacyBody5),
+    ];
+    return Scaffold(
+      appBar: AppBar(title: Text(s.about)),
+      body: SafeArea(
+        top: false,
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+          child: Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 640),
+              child: SelectionArea(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Semantics(
+                      header: true,
+                      child: Text(s.privacyPolicy, style: text.headlineSmall),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(s.privacyDate, style: text.bodyMedium),
+                    for (final (heading, body) in sections) ...[
+                      const SizedBox(height: 24),
+                      Semantics(
+                        header: true,
+                        child: Text(heading, style: text.titleLarge),
+                      ),
+                      const SizedBox(height: 8),
+                      Text(body, style: text.bodyLarge?.copyWith(height: 1.5)),
+                    ],
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
     );
   }
 }

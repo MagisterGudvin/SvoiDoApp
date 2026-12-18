@@ -172,6 +172,11 @@ class _ProfileChoiceState extends ConsumerState<ProfileChoiceScreen> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 8),
+                TextButton(
+                  onPressed: busy ? null : () => context.push('/privacy'),
+                  child: Text(s.privacyPolicy, textAlign: TextAlign.center),
+                ),
               ],
             ),
           ),

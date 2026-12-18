@@ -601,10 +601,10 @@ class StringsEn extends Strings {
   String get glyphGames => 'Games';
 
   @override
-  String get constellations => 'Constellations';
+  String get constellations => 'Northern lights';
 
   @override
-  String get checksLabel => 'Checklist';
+  String get checksLabel => 'Cypress grove';
 
   @override
   String get customAccent => 'Custom colour';
@@ -622,7 +622,7 @@ class StringsEn extends Strings {
   String get brightnessLabel => 'Brightness';
 
   @override
-  String get patternsLabel => 'Patterns';
+  String get patternsLabel => 'Landscapes';
 
   @override
   String get gradientsLabel => 'Gradients';
@@ -680,13 +680,13 @@ class StringsEn extends Strings {
   String get forestLabel => 'Pine forest';
 
   @override
-  String get cubesLabel => 'Cubes';
+  String get cubesLabel => 'Dunes';
 
   @override
-  String get wavesLabel => 'Waves';
+  String get wavesLabel => 'Lighthouse';
 
   @override
-  String get dotsLabel => 'Dots';
+  String get dotsLabel => 'Valley in bloom';
 
   @override
   String get previewOne => 'Plan the day';
@@ -1093,8 +1093,52 @@ class StringsEn extends Strings {
   String get about => 'About SvoiDo';
 
   @override
-  String get privacyText =>
-      'Tasks and profile settings are stored on this device.';
+  String get privacyPolicy => 'Privacy policy';
+
+  @override
+  String get privacyDate => 'Updated December 18, 2026';
+
+  @override
+  String get privacyHeading0 => 'On your device';
+
+  @override
+  String get privacyBody0 =>
+      'Tasks, steps, notes, reminders, settings, chosen backgrounds and attachments are stored on your device. No account is required. Android can show task titles in notifications and the widget. Limit visibility in Android settings or remove the widget.';
+
+  @override
+  String get privacyHeading1 => 'Yandex ID';
+
+  @override
+  String get privacyBody1 =>
+      'When you sign in, Yandex processes the authorization request. SvoiDo receives your account ID, name, avatar information and access token. Session details are encrypted with a key in Android Keystore. A cached avatar is available offline. Signing out removes the local session and profile cache. You can revoke access in Yandex ID.';
+
+  @override
+  String get privacyHeading2 => 'Sync';
+
+  @override
+  String get privacyBody2 =>
+      'If you enable sync, SvoiDo sends a history of changes to lists, tasks and steps to its folder on your Yandex Disk. This includes notes, due dates, reminders, deletion records, an app-specific device ID and operation numbers. Automatic sync may run in the background. Sync is not end-to-end encrypted. Yandex services are covered by the Yandex privacy policy.';
+
+  @override
+  String get privacyHeading3 => 'Retention and deletion';
+
+  @override
+  String get privacyBody3 =>
+      'Deleting a task does not erase its history. Signing out stops sync but keeps tasks and their account association. To remove all data, stop sync on all devices, clear SvoiDo storage in Android, then separately delete the app folder and empty its entries from Yandex Disk trash. Delete your backups and exports as well. Exported files are not encrypted.';
+
+  @override
+  String get privacyHeading4 => 'Website and updates';
+
+  @override
+  String get privacyBody4 =>
+      'When you visit the site, check for updates or download an APK, GitHub infrastructure receives your IP address, request time, resource path and technical browser or app headers to deliver files and protect the service. Checks can run automatically at startup and downloads can run on unmetered networks. Task contents are not sent for these purposes. The provider sets its network log retention periods.';
+
+  @override
+  String get privacyHeading5 => 'Author and privacy questions';
+
+  @override
+  String get privacyBody5 =>
+      'SvoiDo is by MagisterGudvin. The app and site use no advertising trackers or third-party behavioral analytics. For privacy questions, use the author’s GitHub profile @MagisterGudvin. Never include personal data, tokens, backups or task contents in public requests.';
 
   @override
   String get chooseIcon => 'Choose an icon';
@@ -1187,19 +1231,19 @@ class StringsEn extends Strings {
   String get orchid => 'Orchid';
 
   @override
-  String get leaves => 'Leaves';
+  String get leaves => 'Summer meadow';
 
   @override
-  String get stars => 'Stars';
+  String get stars => 'Moonlit lake';
 
   @override
-  String get contours => 'Contours';
+  String get contours => 'Sunset at sea';
 
   @override
-  String get mountains => 'Mountains';
+  String get mountains => 'Snowy peaks';
 
   @override
-  String get orbits => 'Orbits';
+  String get orbits => 'Saturn';
 
   @override
   String get plain => 'Solid colour';
