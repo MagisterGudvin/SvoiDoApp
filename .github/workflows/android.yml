@@ -105,12 +105,18 @@ jobs:
       - name: Install API 35 emulator image with retries
         run: |
           set -euo pipefail
-          for delay in 0 10 30; do
-            sleep "$delay"
-            if sdkmanager --install 'system-images;android-35;default;x86_64' &&
-               test -s "$ANDROID_HOME/system-images/android-35/default/x86_64/system.img"; then
+          manager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          if ! test -x "$manager"; then
+            manager=$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -1)
+          fi
+          test -x "$manager"
+          for target in default default google_apis; do
+            if "$manager" --install "system-images;android-35;$target;x86_64" &&
+               test -s "$ANDROID_HOME/system-images/android-35/$target/x86_64/system.img"; then
+              echo "EMULATOR_TARGET=$target" >> "$GITHUB_ENV"
               exit 0
             fi
+            sleep 10
           done
           exit 1
       - name: Enable the Android emulator on the Linux runner
@@ -123,7 +129,7 @@ jobs:
         with:
           api-level: 35
           arch: x86_64
-          target: default
+          target: ${{ env.EMULATOR_TARGET }}
           ram-size: 1536M
           emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -skin 720x1280
           disable-animations: true
