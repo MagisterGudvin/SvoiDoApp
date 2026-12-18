@@ -6,7 +6,7 @@
 
 Планировщик задач для Android, который работает без интернета и регистрации.
 
-**[Скачать APK · 0.14.0](https://github.com/MagisterGudvin/SvoiDoApp/releases/download/v0.14.0/SvoiDo-0.14.0-27.apk)** · [Сайт приложения](https://magistergudvin.github.io/SvoiDoApp/) · [Все версии](https://github.com/MagisterGudvin/SvoiDoApp/releases)
+**[Скачать APK · 0.14.1](https://github.com/MagisterGudvin/SvoiDoApp/releases/download/v0.14.1/SvoiDo-0.14.1-28.apk)** · [Сайт приложения](https://magistergudvin.github.io/SvoiDoApp/) · [Все версии](https://github.com/MagisterGudvin/SvoiDoApp/releases)
 
 Android 7.0 и новее · 62,9 МиБ · Русский и английский
 
