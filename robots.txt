@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /SvoiDoApp/
+Sitemap: https://magistergudvin.github.io/SvoiDoApp/sitemap.xml
