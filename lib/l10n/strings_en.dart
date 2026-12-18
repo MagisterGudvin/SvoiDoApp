@@ -10,6 +10,278 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get taskDuration => 'Time estimate';
+
+  @override
+  String get localEstimate => 'Only on this device. Leave blank to clear.';
+
+  @override
+  String durationSum(Object h, Object m) {
+    return 'About $h h $m min';
+  }
+
+  @override
+  String timeCoverage(Object count, Object total) {
+    return 'Estimated — $count of $total';
+  }
+
+  @override
+  String get noEstimate => 'No estimates yet';
+
+  @override
+  String get completedHere => 'Completed on this device';
+
+  @override
+  String get historyScope =>
+      'Since 0.17. Counts the last local completion of each completed task outside the trash.';
+
+  @override
+  String get thisWeekStats => 'This week';
+
+  @override
+  String get thisMonthStats => 'This month';
+
+  @override
+  String get weekTrend => 'Last 7 days';
+
+  @override
+  String get syncDate => 'Last successful sync';
+
+  @override
+  String get clearOldViews => 'Clear viewer copies older than 24 hours';
+
+  @override
+  String get viewsCleared => 'Old viewer copies cleared';
+
+  @override
+  String get viewsFailed => 'Could not clear all viewer copies';
+
+  @override
+  String get backupDate => 'Last backup saved from this device';
+
+  @override
+  String get taskStats => 'Statistics';
+
+  @override
+  String get openByList => 'Open tasks by list';
+
+  @override
+  String get lateCount => 'Overdue';
+
+  @override
+  String get diskPaired => 'Workspace linked to Disk';
+
+  @override
+  String get diskLocal => 'Local workspace';
+
+  @override
+  String get partTimes => 'Suggested times';
+
+  @override
+  String get partMorning => 'Morning';
+
+  @override
+  String get partAfternoon => 'Afternoon';
+
+  @override
+  String get partEvening => 'Evening';
+
+  @override
+  String get partNight => 'Night';
+
+  @override
+  String get sessionSaved => 'Tasks created';
+
+  @override
+  String get csvExternal => 'CSV from another app';
+
+  @override
+  String get csvHint =>
+      'Up to 5,000 UTF-8 rows with headers. Use commas, semicolons or tabs. Lists in the file are imported into separate lists.';
+
+  @override
+  String get csvIgnore => 'Skip';
+
+  @override
+  String get csvInvalid =>
+      'Check the CSV columns. Use YYYY-MM-DD or DD.MM.YYYY dates, HH:MM times and yes or no flags.';
+
+  @override
+  String get oneTask => 'One task';
+
+  @override
+  String get focusStart => 'Start';
+
+  @override
+  String get focusPause => 'Pause';
+
+  @override
+  String get focusContinue => 'Resume';
+
+  @override
+  String get focusStop => 'Stop timer';
+
+  @override
+  String get focusNext => 'Next task';
+
+  @override
+  String get focusLater => 'Plan for tomorrow';
+
+  @override
+  String get stopwatch => 'Stopwatch';
+
+  @override
+  String get focusBreak => 'Break';
+
+  @override
+  String get focusMinutes => 'Minutes (1–1440)';
+
+  @override
+  String get focusOther => 'Another session is active';
+
+  @override
+  String get focusEnd => 'Time is up';
+
+  @override
+  String get reviewDay => 'Morning and evening reviews';
+
+  @override
+  String get planMorning => 'Plan the day';
+
+  @override
+  String get moveTomorrow => 'Move to tomorrow’s plan';
+
+  @override
+  String get dayProgress => 'Completed';
+
+  @override
+  String get reviewHint => 'Due dates and reminders will stay the same.';
+
+  @override
+  String get beforeLunch => 'Before noon';
+
+  @override
+  String get quickWidget => 'New task widget';
+
+  @override
+  String get quickWidgetHelp =>
+      'Add the New task widget to your Android home screen, then choose its list here.';
+
+  @override
+  String get protectedBackup => 'Password-protected backup';
+
+  @override
+  String get backupPassword => 'Password';
+
+  @override
+  String get confirmBackupPassword => 'Repeat password';
+
+  @override
+  String get backupWarning =>
+      'Use 12 to 512 characters. If you lose your password, you cannot recover the backup. Requires Android 8 or later.';
+
+  @override
+  String get unlockBackup => 'Open backup';
+
+  @override
+  String get badPassword =>
+      'Cannot open backup. Check your password, file version and integrity.';
+
+  @override
+  String get backupUnsupported =>
+      'Protected backups require Android 8 or later.';
+
+  @override
+  String get backupSafety =>
+      'We recommend backing up your current data before import.';
+
+  @override
+  String get importText => 'Text and Markdown';
+
+  @override
+  String get readClipboard => 'From clipboard';
+
+  @override
+  String get textLimit =>
+      'Up to 500 lines of 500 characters each, UTF-8. Select the lines to add.';
+
+  @override
+  String get badText =>
+      'Check encoding and list length. Use non-empty UTF-8 text up to 500 lines and 1 MB.';
+
+  @override
+  String get saveBatch => 'Create tasks';
+
+  @override
+  String get dataLists => 'Lists';
+
+  @override
+  String get dataSteps => 'Steps';
+
+  @override
+  String get dataDb => 'SQLite database';
+
+  @override
+  String get dataPhotos => 'Background photos';
+
+  @override
+  String get dataCache => 'Temporary files';
+
+  @override
+  String get reasonLate => 'Overdue';
+
+  @override
+  String get reasonDue => 'Due today';
+
+  @override
+  String get reasonYesterday => 'On yesterday’s plan';
+
+  @override
+  String get reasonRepeat => 'Repeating';
+
+  @override
+  String get reasonOpen => 'No deadline';
+
+  @override
+  String get myDataTitle => 'My data';
+
+  @override
+  String get dataTasks => 'Active tasks';
+
+  @override
+  String get dataDone => 'Completed';
+
+  @override
+  String get dataFiles => 'Attachments';
+
+  @override
+  String get dataNotes => 'Notes';
+
+  @override
+  String get dataDeleted => 'Trash';
+
+  @override
+  String get smartInput => 'Smart suggestions';
+
+  @override
+  String get keepList => 'Keep list for consecutive tasks';
+
+  @override
+  String get pasteList => 'Paste a list';
+
+  @override
+  String get separateTasks => 'Separate tasks';
+
+  @override
+  String get singleNote => 'One task with a note';
+
+  @override
+  String get withSteps => 'Task with steps';
+
+  @override
+  String get repeatedLine => 'Repeated line';
+
+  @override
   String get checkAppUpdate => 'Check for updates';
 
   @override
@@ -216,7 +488,7 @@ class StringsEn extends Strings {
 
   @override
   String get filePrivacy =>
-      'These files are not encrypted. Save them in a secure place. Maximum file size is 16 MB.';
+      'Standard JSON and CSV files are not encrypted. Save them in a secure place. Maximum file size is 16 MB.';
 
   @override
   String get importPreview => 'Review import';
@@ -1124,14 +1396,14 @@ class StringsEn extends Strings {
 
   @override
   String get privacyBody3 =>
-      'Deleting a task does not erase its history. Signing out stops sync but keeps tasks and their account association. To remove all data, stop sync on all devices, clear SvoiDo storage in Android, then separately delete the app folder and empty its entries from Yandex Disk trash. Delete your backups and exports as well. Exported files are not encrypted.';
+      'Deleting a task does not erase its history. Signing out stops sync but keeps tasks and their account association. To remove all data, stop sync on all devices, clear SvoiDo storage in Android, then separately delete the app folder and empty its entries from Yandex Disk trash. Delete your backups and exports as well. Standard JSON and CSV files are not encrypted. Password-protected backups are encrypted on the device. The password is not saved. Imported entries are stored with your other tasks.';
 
   @override
   String get privacyHeading4 => 'Website and updates';
 
   @override
   String get privacyBody4 =>
-      'When you visit the site, check for updates or download an APK, GitHub infrastructure receives your IP address, request time, resource path and technical browser or app headers to deliver files and protect the service. Checks can run automatically at startup and downloads can run on unmetered networks. Task contents are not sent for these purposes. The provider sets its network log retention periods.';
+      'When you visit the site, check for updates or download an APK, GitHub infrastructure receives your IP address, request time, resource path and technical browser or app headers to deliver files and protect the service. In the website version, checks can run automatically at startup and downloads can run on unmetered networks. Task contents are not sent for these purposes. The provider sets its network log retention periods. RuStore manages updates for its version. A manual check opens the app page in RuStore. Date recognition processes task text locally.';
 
   @override
   String get privacyHeading5 => 'Author and privacy questions';

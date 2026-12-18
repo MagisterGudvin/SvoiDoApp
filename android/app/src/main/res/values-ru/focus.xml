@@ -1,0 +1,8 @@
+<resources>
+    <string name="focus_name">Одно дело</string>
+    <string name="focus_done">Время вышло</string>
+    <string name="focus_paused">На паузе</string>
+    <string name="focus_pause">Пауза</string>
+    <string name="focus_resume">Продолжить</string>
+    <string name="focus_stop">Завершить</string>
+</resources>

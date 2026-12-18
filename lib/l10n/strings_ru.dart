@@ -10,6 +10,279 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get taskDuration => 'Оценка времени';
+
+  @override
+  String get localEstimate =>
+      'Только на этом устройстве. Пустое поле снимает оценку.';
+
+  @override
+  String durationSum(Object h, Object m) {
+    return 'Примерно $h ч $m мин';
+  }
+
+  @override
+  String timeCoverage(Object count, Object total) {
+    return 'С оценкой — $count из $total';
+  }
+
+  @override
+  String get noEstimate => 'Время не указано';
+
+  @override
+  String get completedHere => 'Выполнено на этом устройстве';
+
+  @override
+  String get historyScope =>
+      'С версии 0.17. Учитывается последняя местная отметка для каждой выполненной задачи вне корзины.';
+
+  @override
+  String get thisWeekStats => 'За текущую неделю';
+
+  @override
+  String get thisMonthStats => 'За текущий месяц';
+
+  @override
+  String get weekTrend => 'Последние 7 дней';
+
+  @override
+  String get syncDate => 'Последняя успешная синхронизация';
+
+  @override
+  String get clearOldViews => 'Очистить копии для просмотра старше суток';
+
+  @override
+  String get viewsCleared => 'Старые временные копии удалены';
+
+  @override
+  String get viewsFailed => 'Не удалось очистить все временные копии';
+
+  @override
+  String get backupDate => 'Последняя копия, сохранённая на этом устройстве';
+
+  @override
+  String get taskStats => 'Статистика';
+
+  @override
+  String get openByList => 'Активные задачи по спискам';
+
+  @override
+  String get lateCount => 'Просроченные';
+
+  @override
+  String get diskPaired => 'Рабочая область связана с Диском';
+
+  @override
+  String get diskLocal => 'Рабочая область на устройстве';
+
+  @override
+  String get partTimes => 'Время для подсказок';
+
+  @override
+  String get partMorning => 'Утро';
+
+  @override
+  String get partAfternoon => 'День';
+
+  @override
+  String get partEvening => 'Вечер';
+
+  @override
+  String get partNight => 'Ночь';
+
+  @override
+  String get sessionSaved => 'Задачи созданы';
+
+  @override
+  String get csvExternal => 'CSV из другого приложения';
+
+  @override
+  String get csvHint =>
+      'До 5000 строк с заголовками в UTF-8. Разделитель — запятая, точка с запятой или табуляция. Для списков из файла будут созданы отдельные списки.';
+
+  @override
+  String get csvIgnore => 'Пропустить';
+
+  @override
+  String get csvInvalid =>
+      'Проверьте столбцы CSV. Используйте дату ГГГГ-ММ-ДД или ДД.ММ.ГГГГ, время ЧЧ:ММ и значения «да» или «нет».';
+
+  @override
+  String get oneTask => 'Одно дело';
+
+  @override
+  String get focusStart => 'Начать';
+
+  @override
+  String get focusPause => 'Пауза';
+
+  @override
+  String get focusContinue => 'Продолжить';
+
+  @override
+  String get focusStop => 'Завершить таймер';
+
+  @override
+  String get focusNext => 'Следующее дело';
+
+  @override
+  String get focusLater => 'Отложить до завтра';
+
+  @override
+  String get stopwatch => 'Секундомер';
+
+  @override
+  String get focusBreak => 'Перерыв';
+
+  @override
+  String get focusMinutes => 'Минуты (1–1440)';
+
+  @override
+  String get focusOther => 'Уже идёт другое дело';
+
+  @override
+  String get focusEnd => 'Время вышло';
+
+  @override
+  String get reviewDay => 'Утренний план и вечерний обзор';
+
+  @override
+  String get planMorning => 'Составить план дня';
+
+  @override
+  String get moveTomorrow => 'В план на завтра';
+
+  @override
+  String get dayProgress => 'Выполнено';
+
+  @override
+  String get reviewHint => 'Сроки и напоминания не изменятся.';
+
+  @override
+  String get beforeLunch => 'До полудня';
+
+  @override
+  String get quickWidget => 'Виджет «Новая задача»';
+
+  @override
+  String get quickWidgetHelp =>
+      'Добавьте виджет «Новая задача» на главный экран Android, затем выберите для него список здесь.';
+
+  @override
+  String get protectedBackup => 'Копия с паролем';
+
+  @override
+  String get backupPassword => 'Пароль';
+
+  @override
+  String get confirmBackupPassword => 'Повторите пароль';
+
+  @override
+  String get backupWarning =>
+      'От 12 до 512 символов. Если потеряете пароль, восстановить копию не получится. Требуется Android 8 или новее.';
+
+  @override
+  String get unlockBackup => 'Открыть копию';
+
+  @override
+  String get badPassword =>
+      'Не удалось открыть копию. Проверьте пароль, версию файла и его целостность.';
+
+  @override
+  String get backupUnsupported =>
+      'Для защищённых копий требуется Android 8 или новее.';
+
+  @override
+  String get backupSafety =>
+      'Перед импортом рекомендуем сохранить текущую резервную копию.';
+
+  @override
+  String get importText => 'Текст и Markdown';
+
+  @override
+  String get readClipboard => 'Из буфера обмена';
+
+  @override
+  String get textLimit =>
+      'До 500 строк по 500 символов, UTF-8. Выберите строки перед добавлением.';
+
+  @override
+  String get badText =>
+      'Проверьте кодировку и длину списка. Нужен непустой текст UTF-8 до 500 строк и 1 МБ.';
+
+  @override
+  String get saveBatch => 'Создать задачи';
+
+  @override
+  String get dataLists => 'Списки';
+
+  @override
+  String get dataSteps => 'Шаги';
+
+  @override
+  String get dataDb => 'База SQLite';
+
+  @override
+  String get dataPhotos => 'Фотографии фонов';
+
+  @override
+  String get dataCache => 'Временные файлы';
+
+  @override
+  String get reasonLate => 'Срок прошёл';
+
+  @override
+  String get reasonDue => 'Срок сегодня';
+
+  @override
+  String get reasonYesterday => 'Вчера в плане';
+
+  @override
+  String get reasonRepeat => 'Повторяется';
+
+  @override
+  String get reasonOpen => 'Без срока';
+
+  @override
+  String get myDataTitle => 'Мои данные';
+
+  @override
+  String get dataTasks => 'Активные задачи';
+
+  @override
+  String get dataDone => 'Выполнено';
+
+  @override
+  String get dataFiles => 'Вложения';
+
+  @override
+  String get dataNotes => 'Заметки';
+
+  @override
+  String get dataDeleted => 'Корзина';
+
+  @override
+  String get smartInput => 'Подсказки при вводе';
+
+  @override
+  String get keepList => 'Сохранять список при быстром добавлении';
+
+  @override
+  String get pasteList => 'Вставить список';
+
+  @override
+  String get separateTasks => 'Отдельные задачи';
+
+  @override
+  String get singleNote => 'Одна задача с заметкой';
+
+  @override
+  String get withSteps => 'Задача с шагами';
+
+  @override
+  String get repeatedLine => 'Повтор строки';
+
+  @override
   String get checkAppUpdate => 'Проверить обновления';
 
   @override
@@ -217,7 +490,7 @@ class StringsRu extends Strings {
 
   @override
   String get filePrivacy =>
-      'Файлы не зашифрованы. Сохраняйте их в надёжном месте. Размер копии до 16 МБ.';
+      'Обычные JSON и CSV не зашифрованы. Сохраняйте их в надёжном месте. Размер копии до 16 МБ.';
 
   @override
   String get importPreview => 'Что будет добавлено';
@@ -1136,14 +1409,14 @@ class StringsRu extends Strings {
 
   @override
   String get privacyBody3 =>
-      'Удаление задачи не стирает её историю из журнала. Выход останавливает обмен, но сохраняет задачи и привязку данных к аккаунту. Для полного удаления остановите обмен на всех устройствах, очистите данные SvoiDo в Android и отдельно удалите папку приложения и её содержимое из корзины Яндекс Диска. Удалите также созданные вами копии и экспорты. Файлы экспорта не зашифрованы.';
+      'Удаление задачи не стирает её историю из журнала. Выход останавливает обмен, но сохраняет задачи и привязку данных к аккаунту. Для полного удаления остановите обмен на всех устройствах, очистите данные SvoiDo в Android и отдельно удалите папку приложения и её содержимое из корзины Яндекс Диска. Удалите также созданные вами копии и экспорты. Обычные файлы JSON и CSV не зашифрованы. Для копии с паролем приложение шифрует файл на устройстве. Пароль не сохраняется. Импортированные записи хранятся вместе с остальными задачами.';
 
   @override
   String get privacyHeading4 => 'Сайт и обновления';
 
   @override
   String get privacyBody4 =>
-      'При открытии сайта, проверке версий и скачивании APK инфраструктура GitHub получает IP-адрес, время запроса, адрес файла и технические заголовки браузера или приложения. Это нужно для доставки файлов и защиты сервиса. Проверка возможна автоматически при запуске, загрузка — в безлимитной сети. Содержимое задач для этого не передаётся. Сроки хранения сетевых журналов определяет поставщик.';
+      'При открытии сайта, проверке версий и скачивании APK инфраструктура GitHub получает IP-адрес, время запроса, адрес файла и технические заголовки браузера или приложения. Это нужно для доставки файлов и защиты сервиса. В версии с сайта проверка возможна автоматически при запуске, загрузка — в безлимитной сети. Содержимое задач для этого не передаётся. Сроки хранения сетевых журналов определяет поставщик. В версии из RuStore обновлениями управляет магазин. При ручной проверке открывается карточка приложения в RuStore. Текст задач для распознавания дат не передаётся по сети.';
 
   @override
   String get privacyHeading5 => 'Автор и обращения';

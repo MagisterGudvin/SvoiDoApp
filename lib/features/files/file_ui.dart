@@ -1,3 +1,14 @@
+import 'package:svoido/features/files/csv_mapping.dart';
+import 'package:flutter/foundation.dart' show compute;
+import 'package:svoido/features/files/password.dart';
+
+import 'dart:convert';
+
+import 'package:svoido/app/providers.dart';
+import 'package:svoido/features/tasks/input_settings.dart';
+import 'package:svoido/features/tasks/paste.dart';
+import 'package:svoido/features/tasks/schedule_picker.dart';
+import 'package:svoido/features/tasks/task.dart';
 import 'package:svoido/features/home/navigation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -189,14 +200,97 @@ class _TransferState extends ConsumerState<TransferScreen> {
       report = null;
     });
     try {
-      if (format == 'import' || microsoft) {
+      if (format == 'text' || format == 'clipboard') {
+        String raw;
+        if (format == 'clipboard') {
+          raw = (await Clipboard.getData(Clipboard.kTextPlain))?.text ?? '';
+        } else {
+          final data = await fileChannel.invokeMapMethod<String, dynamic>(
+            'import',
+            {'mime': 'text/*'},
+          );
+          if (data == null || !mounted) return;
+          final bytes = data['bytes'] as Uint8List;
+          if (bytes.length > 1048576) throw const FormatException('text');
+          raw = utf8.decode(bytes);
+        }
+        if (!mounted) return;
+        if (raw.length > 1048576 ||
+            utf8.encode(raw).length > 1048576 ||
+            raw.contains('\u0000')) {
+          throw const FormatException('text');
+        }
+        final lists = await ref.read(tasksProvider).readLists();
+        if (!mounted) return;
+        final smart = await ref.read(inputOption('smart').future);
+        if (!mounted) return;
+        final times = await ref.read(suggestedTimes.future);
+        if (!mounted) return;
+        final plan = await previewPaste(
+          context,
+          raw,
+          const TaskDraft(title: ''),
+          lists,
+          smart,
+          times: times,
+        );
+        if (!mounted || plan == null) return;
+        final alarms =
+            plan.tasks.map((t) => t.reminder).whereType<String>().toList()
+              ..sort();
+        if (alarms.isNotEmpty) {
+          final time = await validateReminder(
+            context,
+            DateTime.parse(alarms.first),
+          );
+          if (time == null || !mounted) return;
+        }
+        applying = true;
+        final undo = await ref
+            .read(tasksProvider)
+            .createBatch(plan.tasks, plan.steps);
+        if (!mounted) return;
+        showTaskUndo(
+          ScaffoldMessenger.of(context),
+          s.importComplete(plan.tasks.length),
+          s.undo,
+          s.undoFailed,
+          undo,
+          icon: Icons.playlist_add_check,
+        );
+      } else if (format == 'import' || microsoft || format == 'external') {
         final data = await fileChannel.invokeMapMethod<String, dynamic>(
           'import',
         );
         if (!mounted || data == null) return;
-        final bytes = data['bytes'] as Uint8List;
+        var bytes = data['bytes'] as Uint8List;
+        if (format == "import" &&
+            bytes.length >= 4 &&
+            bytes[0] == 83 &&
+            bytes[1] == 86 &&
+            bytes[2] == 66 &&
+            bytes[3] == 75) {
+          final password = await showDialog<String>(
+            context: context,
+            builder: (_) => const BackupPassword(create: false),
+          );
+          if (password == null || !mounted) return;
+          bytes = (await fileChannel.invokeMethod<Uint8List>('decrypt', {
+            'password': password,
+            'bytes': bytes,
+          }))!;
+          if (!mounted) return;
+        }
         final ImportPlan plan;
-        if (microsoft) {
+        if (format == 'external') {
+          final table = await compute(CsvTable.decode, bytes);
+          if (!mounted) return;
+          final mapping = await Navigator.of(context).push<CsvSelection>(
+            MaterialPageRoute(builder: (_) => CsvMapping(table)),
+          );
+          if (!mounted || mapping == null) return;
+          plan = await table.preview(repo, mapping.columns, mapping.rows);
+        } else if (microsoft) {
           final source = MicrosoftTodo.decode(bytes);
           if (source.length == 0) {
             report = s.noLists;
@@ -227,7 +321,7 @@ class _TransferState extends ConsumerState<TransferScreen> {
         final accepted = await _confirm(
           context,
           s.importPreview,
-          '$summary\n\n${microsoft ? s.msNotice : s.importNotice}',
+          '$summary\n\n${microsoft ? s.msNotice : s.importNotice}\n\n${s.backupSafety}',
           s.importNow,
         );
         if (!accepted || !mounted) return;
@@ -237,12 +331,33 @@ class _TransferState extends ConsumerState<TransferScreen> {
         report = '${s.importComplete(plan.count)}\n$summary';
       } else {
         final csv = format == 'csv';
-        final bytes = await repo.export(csv: csv);
+        final protect = format == 'svbk';
+        final password = protect
+            ? await showDialog<String>(
+                context: context,
+                builder: (_) => const BackupPassword(create: true),
+              )
+            : null;
+        if (!mounted || (protect && password == null)) return;
+        var bytes = await repo.export(csv: csv);
+        if (!mounted) return;
+        if (protect) {
+          if (bytes.length > archiveLimit - 49) throw FileLimit();
+          bytes = (await fileChannel.invokeMethod<Uint8List>('encrypt', {
+            'password': password,
+            'bytes': bytes,
+          }))!;
+        }
         if (!mounted) return;
         final date = DateTime.now().toIso8601String().substring(0, 10);
         final ok = await fileChannel.invokeMethod<bool>('save', {
           'name': 'SvoiDo-$date.$format',
-          'mime': csv ? 'text/csv' : 'application/json',
+          'backup': !csv,
+          'mime': protect
+              ? 'application/octet-stream'
+              : csv
+              ? 'text/csv'
+              : 'application/json',
           'bytes': bytes,
         });
         if (ok == true) report = s.fileSaved;
@@ -250,9 +365,13 @@ class _TransferState extends ConsumerState<TransferScreen> {
     } on Object catch (e) {
       report = switch (e) {
         FileLimit() || PlatformException(code: 'limit') => s.importLimit,
+        PlatformException(code: 'unlock') => s.badPassword,
+        PlatformException(code: 'unsupported') => s.backupUnsupported,
         ChangedWorkspace() => s.importAgain,
         PlatformException() => s.fileError,
         _ when applying => s.importFailed,
+        _ when format == 'text' || format == 'clipboard' => s.badText,
+        _ when format == 'external' => s.csvInvalid,
         _ when microsoft => s.msInvalid,
         _ => format == 'import' ? s.importInvalid : s.fileError,
       };
@@ -305,6 +424,25 @@ class _TransferState extends ConsumerState<TransferScreen> {
                   Icons.playlist_add_check_rounded,
                   s.msTitle,
                   s.msHelp,
+                ),
+                (
+                  'svbk',
+                  Icons.lock_outline,
+                  s.protectedBackup,
+                  s.backupWarning,
+                ),
+                (
+                  'external',
+                  Icons.table_rows_outlined,
+                  s.csvExternal,
+                  s.csvHint,
+                ),
+                ('text', Icons.description_outlined, s.importText, s.textLimit),
+                (
+                  'clipboard',
+                  Icons.content_paste,
+                  s.readClipboard,
+                  s.textLimit,
                 ),
               ])
                 Card(

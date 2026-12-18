@@ -1,0 +1,8 @@
+<resources>
+    <string name="focus_name">One task</string>
+    <string name="focus_done">Time is up</string>
+    <string name="focus_paused">Paused</string>
+    <string name="focus_pause">Pause</string>
+    <string name="focus_resume">Resume</string>
+    <string name="focus_stop">Stop</string>
+</resources>

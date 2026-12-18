@@ -19,6 +19,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         if (foreground.get() === this) foreground.clear()
+        if (FocusTimer.listener === focusBridge) FocusTimer.listener = null
         account.destroy()
         super.onDestroy()
     }
@@ -35,12 +36,58 @@ class MainActivity : FlutterActivity() {
         else super.onActivityResult(requestCode, resultCode, data)
     }
 
+    private var focusBridge: MethodChannel? = null
     private val reminders by lazy { Reminders(this) }
     private var request: MethodChannel.Result? = null
     private var bridge: MethodChannel? = null
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val input = getSharedPreferences("input", MODE_PRIVATE)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/input")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "times" -> result.success(input.getString("times", null)?.split(",")?.map { it.toInt() })
+                    "setTimes" -> {
+                        val minutes = call.arguments<List<Int>>().orEmpty()
+                        if (minutes.size != 4 || minutes.any { it !in 0..1439 }) result.error("time", null, null)
+                        else {
+                            input.edit().putString("times", minutes.joinToString(",")).apply()
+                            result.success(null)
+                        }
+                    }
+                    "widgets" -> result.success(QuickWidget.targets(this))
+                    "setWidget" -> {
+                        val id = call.argument<String>("id")
+                        if (id == null || id !in QuickWidget.targets(this)) result.error("missing", null, null)
+                        else {
+                            getSharedPreferences(QuickWidget.PREFS, MODE_PRIVATE).edit()
+                                .putString(id, call.argument<String>("list")).apply()
+                            result.success(null)
+                        }
+                    }
+                    "dismissed" -> result.success(input.getString("dismissed", ""))
+                    "dismiss" -> {
+                        input.edit().putString("dismissed", call.arguments as String).apply()
+                        result.success(null)
+                    }
+                    "read" -> result.success(input.getBoolean(call.arguments as String, call.arguments != "review"))
+                    "smart", "keepList", "review" -> {
+                        input.edit().putBoolean(call.method, call.arguments == true).apply()
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
+        val timer = FocusTimer(applicationContext)
+        focusBridge = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/focus")
+        FocusTimer.listener = focusBridge
+        focusBridge?.setMethodCallHandler { call, result ->
+            try {
+                result.success(timer.run(call.method, call.argument<String>("id").orEmpty(),
+                    call.argument<Int>("minutes") ?: 0))
+            } catch (_: Exception) { result.error("focus", null, null) }
+        }
         val updates = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/updates")
         updates.setMethodCallHandler(AppUpdates(this, updates))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/accessibility")
@@ -70,7 +117,16 @@ class MainActivity : FlutterActivity() {
         bridge?.setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
-                    "taskEntry" -> result.success(TaskEntry.consume(intent))
+                    "taskEntry" -> {
+                        if (intent.action == QuickWidget.ACTION) {
+                            intent.action = null
+                            val id = intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
+                            val list = QuickWidget.targets(this)[id.toString()]
+                            if (list == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0)
+                                result.success(null)
+                            else result.success(mapOf("kind" to "quick", "list" to list))
+                        } else result.success(TaskEntry.consume(intent))
+                    }
                     "dayDestination" -> {
                         val target = intent.getStringExtra(DayWidget.NAV)
                         intent.removeExtra(DayWidget.NAV)
@@ -109,7 +165,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (TaskEntry.accepts(intent) || intent.hasExtra("alarmId") || intent.hasExtra(DayWidget.NAV)) bridge?.invokeMethod("incoming", null)
+        if (intent.action == QuickWidget.ACTION || TaskEntry.accepts(intent) || intent.hasExtra("alarmId") || intent.hasExtra(DayWidget.NAV)) bridge?.invokeMethod("incoming", null)
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {

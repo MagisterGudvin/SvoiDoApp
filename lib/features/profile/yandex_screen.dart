@@ -113,7 +113,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
       try {
         report = await service.sync(id, disk, consent: info.first);
       } finally {
-        await accountChannel.invokeMethod<void>('release');
+        await accountChannel.invokeMethod<void>('release', report != null);
       }
     } on WrongAccount {
       error = 'wrongAccount';

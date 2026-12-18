@@ -130,10 +130,21 @@ class LocalTasks implements TaskRepository {
         break;
     }
     if (sort == TaskSort.suggestions) {
+      final current = DateTime.parse(query.today);
+      final tomorrow = calendarDay(
+        DateTime(current.year, current.month, current.day + 1),
+      );
+      final end = '${query.today}T23:59';
       select.where(
         (t) =>
             t.completed.not() &
-            (t.myDay.isNull() | t.myDay.equals(query.today).not()),
+            (t.myDay.isNull() | t.myDay.isSmallerThanValue(query.today)) &
+            ((t.dueDay.isNull() | t.dueDay.isSmallerOrEqualValue(tomorrow)) |
+                (t.reminder.isNotNull() &
+                    t.reminder.isSmallerOrEqualValue(end))) &
+            (t.dueDay.isNotNull() |
+                t.reminder.isNull() |
+                t.reminder.isSmallerOrEqualValue(end)),
       );
     }
     select.orderBy([
@@ -142,10 +153,15 @@ class LocalTasks implements TaskRepository {
         (t) => OrderingTerm.desc(
           t.dueDay.isNotNull() & t.dueDay.isSmallerOrEqualValue(query.today),
         ),
+        (t) => OrderingTerm.desc(
+          t.reminder.isNotNull() &
+              t.reminder.isSmallerOrEqualValue('${query.today}T23:59'),
+        ),
+        (t) => OrderingTerm.desc(t.important),
         (t) => OrderingTerm.asc(t.dueDay.isNull()),
         (t) => OrderingTerm.asc(t.dueDay),
-        (t) => OrderingTerm.desc(t.important),
         (t) => OrderingTerm.desc(t.myDay),
+        (t) => OrderingTerm.desc(t.recurrence.isNotNull()),
       ],
       if (sort == TaskSort.important) (t) => OrderingTerm.desc(t.important),
       if (sort == TaskSort.day) (t) => OrderingTerm.desc(t.myDay),
@@ -208,16 +224,24 @@ class LocalTasks implements TaskRepository {
           .map((t) => t == null ? null : _item(t));
 
   @override
+  Future<bool> hasList(String id) async =>
+      (await (db.select(
+        db.taskLists,
+      )..where((l) => l.id.equals(id) & l.deleted.not())).getSingleOrNull()) !=
+      null;
+
+  @override
   Stream<List<PersonalList>> watchLists({bool deleted = false}) =>
-      _orderedLists(deleted)
-          .watch()
-          .distinct(listEquals)
-          .map(
-            (rows) => [
-              for (final l in rows)
-                (id: l.id, name: l.name, symbol: l.symbol, groupId: l.groupId),
-            ],
-          );
+      _orderedLists(deleted).watch().distinct(listEquals).map(_personalLists);
+
+  List<PersonalList> _personalLists(List<TaskList> rows) => [
+    for (final l in rows)
+      (id: l.id, name: l.name, symbol: l.symbol, groupId: l.groupId),
+  ];
+
+  @override
+  Future<List<PersonalList>> readLists() async =>
+      _personalLists(await _orderedLists(false).get());
 
   SimpleSelectStatement<TaskLists, TaskList> _orderedLists(bool deleted) =>
       (db.select(db.taskLists)
@@ -345,6 +369,51 @@ class LocalTasks implements TaskRepository {
       });
 
   @override
+  Future<UndoDelete> createBatch(
+    List<TaskDraft> tasks,
+    List<String> steps,
+  ) async {
+    if (tasks.isEmpty ||
+        tasks.length > 500 ||
+        steps.length > 499 ||
+        (steps.isNotEmpty && tasks.length != 1)) {
+      throw const FormatException('batch');
+    }
+    final ids = <String>{};
+    final time = clock().millisecondsSinceEpoch;
+    final drafts = List<TaskDraft>.unmodifiable(tasks);
+    final children = List<String>.unmodifiable(steps);
+    await db.transaction(() async {
+      for (var i = 0; i < drafts.length; i++) {
+        final id = const Uuid().v4();
+        ids.add(id);
+        await _insertTask(id, drafts[i], batchTime: time, position: i);
+      }
+      final repo = StepsRepository(db);
+      for (final step in children) {
+        await repo.add(const Uuid().v4(), ids.single, step);
+      }
+    });
+    return () => db.transaction(() async {
+      final rows = await (db.select(
+        db.tasks,
+      )..where((t) => t.id.isIn(ids))).get();
+      final byId = {for (final row in rows) row.id: row};
+      var i = 0;
+      for (final id in ids) {
+        final row = byId[id];
+        if (row == null ||
+            row.completed ||
+            row.deleted ||
+            !mapEquals(_fields(_item(row).draft), _fields(drafts[i++]))) {
+          throw TaskConflict();
+        }
+      }
+      await applyTasks(ids, TaskAction.trash);
+    });
+  }
+
+  @override
   Future<void> createTask(String id, TaskDraft draft) =>
       db.transaction(() => _insertTask(id, draft));
 
@@ -469,6 +538,23 @@ class LocalTasks implements TaskRepository {
     },
   );
 
+  // Only deliberate local transitions, never imports or journal replay.
+  Future<void> _recordCompletions(Iterable<String> ids, bool done) async {
+    if (ids.isEmpty) return;
+    if (!done) {
+      await (db.delete(
+        db.localCompletions,
+      )..where((t) => t.taskId.isIn(ids))).go();
+      return;
+    }
+    final day = calendarDay(clock());
+    await db.batch((b) {
+      b.insertAllOnConflictUpdate(db.localCompletions, [
+        for (final id in ids) LocalCompletion(taskId: id, day: day),
+      ]);
+    });
+  }
+
   @override
   Future<void> setCompleted(String id, bool value) => db.transaction(() async {
     final row = await _inVisibleLists(
@@ -478,6 +564,7 @@ class LocalTasks implements TaskRepository {
     await _writeTask(id, {
       'completed': value,
     }, TasksCompanion(completed: Value(value)));
+    await _recordCompletions([id], value);
     if (row.recurrence == null) return;
     final childId = successorId(id);
     final child = await (db.select(
@@ -617,6 +704,12 @@ class LocalTasks implements TaskRepository {
         }
       }
       await _writeChanges(changes);
+      if (action == TaskAction.complete || action == TaskAction.reopen) {
+        await _recordCompletions(
+          changes.map((c) => c.id),
+          action == TaskAction.complete,
+        );
+      }
     }
   });
 

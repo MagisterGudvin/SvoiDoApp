@@ -99,6 +99,8 @@ abstract interface class TaskRepository {
   Future<void> applyTasks(Set<String> ids, TaskAction action, {String? today});
   Future<void> moveTask(String id, {required bool up});
   Stream<TaskItem?> watchTask(String id);
+  Future<List<PersonalList>> readLists();
+  Future<bool> hasList(String id);
   Stream<List<PersonalList>> watchLists({bool deleted = false});
   Future<void> moveList(String id, {required bool up});
   Future<TaskDraft?> readDraft(String scope);
@@ -107,6 +109,7 @@ abstract interface class TaskRepository {
   Future<void> setListDeleted(String id, bool deleted);
   Stream<List<ListGroupItem>> watchGroups();
   Stream<Map<String, int>> watchCounts(String today);
+  Future<UndoDelete> createBatch(List<TaskDraft> tasks, List<String> steps);
   Future<void> createTask(String id, TaskDraft draft);
   Future<void> editTask(String id, TaskDraft original, TaskDraft draft);
   Future<void> setCompleted(String id, bool value);

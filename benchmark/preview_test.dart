@@ -166,6 +166,12 @@ void main() {
       await t.pumpAndSettle();
       await capture('day');
       await tap(find.byTooltip('Добавить задачу'));
+      final input = find.byType(TextField).last;
+      await t.enterText(input, 'Хлеб 21.01.2030 в 18');
+      await t.pumpAndSettle();
+      await capture('create');
+      await t.enterText(input, '');
+      await t.pumpAndSettle();
 
       await tap(find.byTooltip('Закрыть'));
       await tap(find.text('Завершить сборку SvoiDo'));

@@ -1,0 +1,37 @@
+name: RuStore media
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'store/**'
+      - 'scripts/store_media.sh'
+      - 'benchmark/preview_test.dart'
+      - '.github/workflows/store-media.yml'
+permissions:
+  contents: read
+jobs:
+  media:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2
+        with:
+          flutter-version: "3.50.1"
+          channel: stable
+          cache: true
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y librsvg2-bin imagemagick
+          flutter pub get --enforce-lockfile
+          flutter test --no-pub benchmark/preview_test.dart
+          cp -r store package
+          scripts/store_media.sh package
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: SvoiDo-RuStore-media
+          path: package/
+          if-no-files-found: error

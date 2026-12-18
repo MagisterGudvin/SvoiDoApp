@@ -97,6 +97,522 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @taskDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Time estimate'**
+  String get taskDuration;
+
+  /// No description provided for @localEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this device. Leave blank to clear.'**
+  String get localEstimate;
+
+  /// No description provided for @durationSum.
+  ///
+  /// In en, this message translates to:
+  /// **'About {h} h {m} min'**
+  String durationSum(Object h, Object m);
+
+  /// No description provided for @timeCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated — {count} of {total}'**
+  String timeCoverage(Object count, Object total);
+
+  /// No description provided for @noEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'No estimates yet'**
+  String get noEstimate;
+
+  /// No description provided for @completedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed on this device'**
+  String get completedHere;
+
+  /// No description provided for @historyScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Since 0.17. Counts the last local completion of each completed task outside the trash.'**
+  String get historyScope;
+
+  /// No description provided for @thisWeekStats.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeekStats;
+
+  /// No description provided for @thisMonthStats.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get thisMonthStats;
+
+  /// No description provided for @weekTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get weekTrend;
+
+  /// No description provided for @syncDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful sync'**
+  String get syncDate;
+
+  /// No description provided for @clearOldViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear viewer copies older than 24 hours'**
+  String get clearOldViews;
+
+  /// No description provided for @viewsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Old viewer copies cleared'**
+  String get viewsCleared;
+
+  /// No description provided for @viewsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not clear all viewer copies'**
+  String get viewsFailed;
+
+  /// No description provided for @backupDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup saved from this device'**
+  String get backupDate;
+
+  /// No description provided for @taskStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get taskStats;
+
+  /// No description provided for @openByList.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tasks by list'**
+  String get openByList;
+
+  /// No description provided for @lateCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get lateCount;
+
+  /// No description provided for @diskPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace linked to Disk'**
+  String get diskPaired;
+
+  /// No description provided for @diskLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local workspace'**
+  String get diskLocal;
+
+  /// No description provided for @partTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested times'**
+  String get partTimes;
+
+  /// No description provided for @partMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get partMorning;
+
+  /// No description provided for @partAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get partAfternoon;
+
+  /// No description provided for @partEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get partEvening;
+
+  /// No description provided for @partNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get partNight;
+
+  /// No description provided for @sessionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks created'**
+  String get sessionSaved;
+
+  /// No description provided for @csvExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV from another app'**
+  String get csvExternal;
+
+  /// No description provided for @csvHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 5,000 UTF-8 rows with headers. Use commas, semicolons or tabs. Lists in the file are imported into separate lists.'**
+  String get csvHint;
+
+  /// No description provided for @csvIgnore.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get csvIgnore;
+
+  /// No description provided for @csvInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the CSV columns. Use YYYY-MM-DD or DD.MM.YYYY dates, HH:MM times and yes or no flags.'**
+  String get csvInvalid;
+
+  /// No description provided for @oneTask.
+  ///
+  /// In en, this message translates to:
+  /// **'One task'**
+  String get oneTask;
+
+  /// No description provided for @focusStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get focusStart;
+
+  /// No description provided for @focusPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get focusPause;
+
+  /// No description provided for @focusContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get focusContinue;
+
+  /// No description provided for @focusStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop timer'**
+  String get focusStop;
+
+  /// No description provided for @focusNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next task'**
+  String get focusNext;
+
+  /// No description provided for @focusLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for tomorrow'**
+  String get focusLater;
+
+  /// No description provided for @stopwatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopwatch'**
+  String get stopwatch;
+
+  /// No description provided for @focusBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get focusBreak;
+
+  /// No description provided for @focusMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes (1–1440)'**
+  String get focusMinutes;
+
+  /// No description provided for @focusOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another session is active'**
+  String get focusOther;
+
+  /// No description provided for @focusEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up'**
+  String get focusEnd;
+
+  /// No description provided for @reviewDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning and evening reviews'**
+  String get reviewDay;
+
+  /// No description provided for @planMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan the day'**
+  String get planMorning;
+
+  /// No description provided for @moveTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Move to tomorrow’s plan'**
+  String get moveTomorrow;
+
+  /// No description provided for @dayProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get dayProgress;
+
+  /// No description provided for @reviewHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Due dates and reminders will stay the same.'**
+  String get reviewHint;
+
+  /// No description provided for @beforeLunch.
+  ///
+  /// In en, this message translates to:
+  /// **'Before noon'**
+  String get beforeLunch;
+
+  /// No description provided for @quickWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'New task widget'**
+  String get quickWidget;
+
+  /// No description provided for @quickWidgetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the New task widget to your Android home screen, then choose its list here.'**
+  String get quickWidgetHelp;
+
+  /// No description provided for @protectedBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Password-protected backup'**
+  String get protectedBackup;
+
+  /// No description provided for @backupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get backupPassword;
+
+  /// No description provided for @confirmBackupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get confirmBackupPassword;
+
+  /// No description provided for @backupWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 12 to 512 characters. If you lose your password, you cannot recover the backup. Requires Android 8 or later.'**
+  String get backupWarning;
+
+  /// No description provided for @unlockBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Open backup'**
+  String get unlockBackup;
+
+  /// No description provided for @badPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot open backup. Check your password, file version and integrity.'**
+  String get badPassword;
+
+  /// No description provided for @backupUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected backups require Android 8 or later.'**
+  String get backupUnsupported;
+
+  /// No description provided for @backupSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'We recommend backing up your current data before import.'**
+  String get backupSafety;
+
+  /// No description provided for @importText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text and Markdown'**
+  String get importText;
+
+  /// No description provided for @readClipboard.
+  ///
+  /// In en, this message translates to:
+  /// **'From clipboard'**
+  String get readClipboard;
+
+  /// No description provided for @textLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 500 lines of 500 characters each, UTF-8. Select the lines to add.'**
+  String get textLimit;
+
+  /// No description provided for @badText.
+  ///
+  /// In en, this message translates to:
+  /// **'Check encoding and list length. Use non-empty UTF-8 text up to 500 lines and 1 MB.'**
+  String get badText;
+
+  /// No description provided for @saveBatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Create tasks'**
+  String get saveBatch;
+
+  /// No description provided for @dataLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get dataLists;
+
+  /// No description provided for @dataSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get dataSteps;
+
+  /// No description provided for @dataDb.
+  ///
+  /// In en, this message translates to:
+  /// **'SQLite database'**
+  String get dataDb;
+
+  /// No description provided for @dataPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Background photos'**
+  String get dataPhotos;
+
+  /// No description provided for @dataCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary files'**
+  String get dataCache;
+
+  /// No description provided for @reasonLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get reasonLate;
+
+  /// No description provided for @reasonDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get reasonDue;
+
+  /// No description provided for @reasonYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'On yesterday’s plan'**
+  String get reasonYesterday;
+
+  /// No description provided for @reasonRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating'**
+  String get reasonRepeat;
+
+  /// No description provided for @reasonOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'No deadline'**
+  String get reasonOpen;
+
+  /// No description provided for @myDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My data'**
+  String get myDataTitle;
+
+  /// No description provided for @dataTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Active tasks'**
+  String get dataTasks;
+
+  /// No description provided for @dataDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get dataDone;
+
+  /// No description provided for @dataFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get dataFiles;
+
+  /// No description provided for @dataNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get dataNotes;
+
+  /// No description provided for @dataDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get dataDeleted;
+
+  /// No description provided for @smartInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart suggestions'**
+  String get smartInput;
+
+  /// No description provided for @keepList.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep list for consecutive tasks'**
+  String get keepList;
+
+  /// No description provided for @pasteList.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a list'**
+  String get pasteList;
+
+  /// No description provided for @separateTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate tasks'**
+  String get separateTasks;
+
+  /// No description provided for @singleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One task with a note'**
+  String get singleNote;
+
+  /// No description provided for @withSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Task with steps'**
+  String get withSteps;
+
+  /// No description provided for @repeatedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated line'**
+  String get repeatedLine;
+
   /// No description provided for @checkAppUpdate.
   ///
   /// In en, this message translates to:
@@ -448,7 +964,7 @@ abstract class Strings {
   /// No description provided for @filePrivacy.
   ///
   /// In en, this message translates to:
-  /// **'These files are not encrypted. Save them in a secure place. Maximum file size is 16 MB.'**
+  /// **'Standard JSON and CSV files are not encrypted. Save them in a secure place. Maximum file size is 16 MB.'**
   String get filePrivacy;
 
   /// No description provided for @importPreview.
@@ -2171,7 +2687,7 @@ abstract class Strings {
   /// No description provided for @privacyBody3.
   ///
   /// In en, this message translates to:
-  /// **'Deleting a task does not erase its history. Signing out stops sync but keeps tasks and their account association. To remove all data, stop sync on all devices, clear SvoiDo storage in Android, then separately delete the app folder and empty its entries from Yandex Disk trash. Delete your backups and exports as well. Exported files are not encrypted.'**
+  /// **'Deleting a task does not erase its history. Signing out stops sync but keeps tasks and their account association. To remove all data, stop sync on all devices, clear SvoiDo storage in Android, then separately delete the app folder and empty its entries from Yandex Disk trash. Delete your backups and exports as well. Standard JSON and CSV files are not encrypted. Password-protected backups are encrypted on the device. The password is not saved. Imported entries are stored with your other tasks.'**
   String get privacyBody3;
 
   /// No description provided for @privacyHeading4.
@@ -2183,7 +2699,7 @@ abstract class Strings {
   /// No description provided for @privacyBody4.
   ///
   /// In en, this message translates to:
-  /// **'When you visit the site, check for updates or download an APK, GitHub infrastructure receives your IP address, request time, resource path and technical browser or app headers to deliver files and protect the service. Checks can run automatically at startup and downloads can run on unmetered networks. Task contents are not sent for these purposes. The provider sets its network log retention periods.'**
+  /// **'When you visit the site, check for updates or download an APK, GitHub infrastructure receives your IP address, request time, resource path and technical browser or app headers to deliver files and protect the service. In the website version, checks can run automatically at startup and downloads can run on unmetered networks. Task contents are not sent for these purposes. The provider sets its network log retention periods. RuStore manages updates for its version. A manual check opens the app page in RuStore. Date recognition processes task text locally.'**
   String get privacyBody4;
 
   /// No description provided for @privacyHeading5.

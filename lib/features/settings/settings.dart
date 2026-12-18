@@ -1,3 +1,7 @@
+import 'package:svoido/features/tasks/smart_input.dart';
+import 'package:svoido/features/tasks/composer.dart';
+import 'package:svoido/features/settings/data_summary.dart';
+import 'package:svoido/features/tasks/input_settings.dart';
 import 'package:svoido/features/updates/updates.dart';
 import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:svoido/features/synchronization/recovery.dart';
@@ -18,6 +22,7 @@ class SettingsScreen extends ConsumerWidget {
     final repo = ref.read(profilesProvider);
     final profile = ref.watch(profileProvider).asData?.value;
     if (profile == null) return const SizedBox.shrink();
+    ref.watch(suggestedTimes);
     final themes = {
       DisplayTheme.system: s.system,
       DisplayTheme.light: s.light,
@@ -123,6 +128,105 @@ class SettingsScreen extends ConsumerWidget {
                 leading: const Icon(Icons.import_export_rounded),
                 title: Text(s.dataTransfer),
                 onTap: () => context.push('/transfer'),
+              ),
+              for (final item in {
+                'smart': s.smartInput,
+                'keepList': s.keepList,
+                'review': s.reviewDay,
+              }.entries)
+                SwitchListTile(
+                  title: Text(item.value),
+                  value:
+                      ref.watch(inputOption(item.key)).asData?.value ??
+                      (item.key != 'review'),
+                  onChanged: (value) async {
+                    final saved = await saveAction(context, () async {
+                      await inputChannel.invokeMethod<void>(item.key, value);
+                    });
+                    if (saved && context.mounted) {
+                      ref.invalidate(inputOption(item.key));
+                    }
+                  },
+                ),
+              ListTile(
+                leading: const Icon(Icons.schedule),
+                title: Text(s.partTimes),
+                onTap: () async {
+                  final times =
+                      ref.read(suggestedTimes).asData?.value ?? defaultTimes;
+                  final labels = [
+                    s.partMorning,
+                    s.partAfternoon,
+                    s.partEvening,
+                    s.partNight,
+                  ];
+                  TimeOfDay at(int i) =>
+                      TimeOfDay(hour: times[i] ~/ 60, minute: times[i] % 60);
+                  final index = await choose(context, s.partTimes, [
+                    for (var i = 0; i < 4; i++)
+                      (
+                        value: i,
+                        label: '${labels[i]} · ${at(i).format(context)}',
+                      ),
+                  ]);
+                  if (index == null || !context.mounted) return;
+                  final time = await showTimePicker(
+                    context: context,
+                    initialTime: at(index),
+                  );
+                  if (time == null || !context.mounted) return;
+                  final changed = times.toList()
+                    ..[index] = time.hour * 60 + time.minute;
+                  final saved = await saveAction(context, () async {
+                    await inputChannel.invokeMethod<void>('setTimes', changed);
+                  });
+                  if (saved && context.mounted) ref.invalidate(suggestedTimes);
+                },
+              ),
+              ListTile(
+                leading: const Icon(Icons.storage_outlined),
+                title: Text(s.myDataTitle),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const DataSummary())),
+              ),
+              ListTile(
+                leading: const Icon(Icons.widgets_outlined),
+                title: Text(s.quickWidget),
+                onTap: () => saveAction(context, () async {
+                  final widgets =
+                      await inputChannel.invokeMapMethod<String, String>(
+                        'widgets',
+                      ) ??
+                      {};
+                  if (!context.mounted) return;
+                  if (widgets.isEmpty) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(s.quickWidgetHelp)));
+                    return;
+                  }
+                  final lists = await ref.read(tasksProvider).readLists();
+                  if (!context.mounted) return;
+                  final id = widgets.length == 1
+                      ? widgets.keys.single
+                      : await choose(context, s.quickWidget, [
+                          for (final item in widgets.entries)
+                            (
+                              value: item.key,
+                              label:
+                                  '#${item.key} · ${lists.where((l) => l.id == item.value).firstOrNull?.name ?? s.inbox}',
+                            ),
+                        ]);
+                  if (id == null || !context.mounted) return;
+                  final list = await pickList(context, lists);
+                  if (list != null) {
+                    await inputChannel.invokeMethod<void>('setWidget', {
+                      'id': id,
+                      'list': list,
+                    });
+                  }
+                }),
               ),
               const UpdateTile(),
               ListTile(

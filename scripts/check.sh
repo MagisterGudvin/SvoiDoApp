@@ -9,5 +9,11 @@ dart format --output=none --set-exit-if-changed lib test integration_test
 flutter analyze --no-pub
 flutter test --no-pub
 python3 scripts/check_dependencies.py
-flutter build apk --debug --no-pub
+build_log=$(mktemp)
+trap 'rm -f "$build_log"' EXIT
+if ! flutter build apk --debug --no-pub 2>&1 | tee "$build_log"; then
+  grep -Fq 'Received status code 429' "$build_log" || exit 1
+  sleep 65
+  flutter build apk --debug --no-pub
+fi
 scripts/verify_apk.sh

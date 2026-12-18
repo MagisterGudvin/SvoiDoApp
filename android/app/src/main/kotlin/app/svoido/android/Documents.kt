@@ -34,13 +34,55 @@ class Documents(private val activity: Activity) : MethodChannel.MethodCallHandle
     private var pending: MethodChannel.Result? = null
     private var writing: ByteArray? = null
     private var limit = 0
+    private var backup = false
+
+    private fun clearOldViews(): Boolean {
+        val root = File(activity.cacheDir, "viewer")
+        if (!root.exists()) return true
+        val entries = root.listFiles() ?: return false
+        val cutoff = System.currentTimeMillis() - 86400000L
+        var success = true
+        for (dir in entries) {
+            if (dir.isDirectory && dir.lastModified() in 1L until cutoff &&
+                dir.canonicalFile == dir.absoluteFile &&
+                runCatching { UUID.fromString(dir.name).toString() }.getOrNull() == dir.name &&
+                !dir.deleteRecursively()) success = false
+        }
+        return success
+    }
 
     override fun onMethodCall(call: MethodCall, result: MethodChannel.Result) {
         if (pending != null) return result.error("busy", null, null)
         try {
+            if (call.method == "clearOldViews" || call.method == "backupDate") {
+                executor.execute {
+                    val value = runCatching {
+                        if (call.method == "clearOldViews") clearOldViews()
+                        else activity.getSharedPreferences("exports", 0).getLong("backup", 0L)
+                    }.getOrNull()
+                    activity.runOnUiThread { result.success(value) }
+                }
+                return
+            }
             val name = call.argument<String>("name") ?: "SvoiDo"
             val mime = call.argument<String>("mime") ?: "*/*"
             val bytes = call.argument<ByteArray>("bytes")
+            if (call.method == "encrypt" || call.method == "decrypt") {
+                if (android.os.Build.VERSION.SDK_INT < 26) return result.error("unsupported", null, null)
+                val password = requireNotNull(call.argument<String>("password")).toCharArray()
+                val encrypt = call.method == "encrypt"
+                executor.execute {
+                    try {
+                        val output = ProtectedBackup.transform(requireNotNull(bytes), password, encrypt)
+                        activity.runOnUiThread { result.success(output) }
+                    } catch (_: Exception) {
+                        activity.runOnUiThread { result.error(if (encrypt) "file" else "unlock", null, null) }
+                    } finally {
+                        password.fill('\u0000')
+                    }
+                }
+                return
+            }
             if (call.method == "view") {
                 view(name, mime, requireNotNull(bytes), result)
                 return
@@ -53,6 +95,7 @@ class Documents(private val activity: Activity) : MethodChannel.MethodCallHandle
             val intent = Intent(action).addCategory(Intent.CATEGORY_OPENABLE)
             intent.type = if (call.method == "photo") "image/*" else mime
             if (action == Intent.ACTION_CREATE_DOCUMENT) {
+                backup = call.argument<Boolean>("backup") == true
                 writing = requireNotNull(bytes)
                 intent.putExtra(Intent.EXTRA_TITLE, name)
             }
@@ -68,6 +111,8 @@ class Documents(private val activity: Activity) : MethodChannel.MethodCallHandle
 
     fun finish(code: Int, data: Intent?) {
         val result = pending ?: return
+        val isBackup = backup
+        backup = false
         val bytes = writing
         val max = limit
         pending = null
@@ -81,6 +126,10 @@ class Documents(private val activity: Activity) : MethodChannel.MethodCallHandle
                 val resolver = activity.contentResolver
                 if (bytes != null) {
                     checkNotNull(resolver.openOutputStream(uri, "wt")).use { it.write(bytes) }
+                    if (isBackup) runCatching {
+                        activity.getSharedPreferences("exports", 0).edit()
+                            .putLong("backup", System.currentTimeMillis()).apply()
+                    }
                     activity.runOnUiThread { result.success(true) }
                 } else {
                     val name = resolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
@@ -99,8 +148,7 @@ class Documents(private val activity: Activity) : MethodChannel.MethodCallHandle
         executor.execute {
             try {
                 val root = File(activity.cacheDir, "viewer")
-                root.listFiles()?.filter { it.lastModified() < System.currentTimeMillis() - 86400000 }
-                    ?.forEach { it.deleteRecursively() }
+                clearOldViews()
                 val dir = File(root, UUID.randomUUID().toString())
                 check(dir.mkdirs())
                 require(name.isNotEmpty() && name != "." && name != ".." && '/' !in name && '\\' !in name)

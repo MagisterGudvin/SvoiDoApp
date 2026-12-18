@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:svoido/app/providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
@@ -25,7 +27,11 @@ TaskDraft? sharedDraft(String body, String? subject) {
   }
   return TaskDraft(
     title: line,
-    note: split < 0 ? '' : text.substring(split + 1).trim(),
+    note: RegExp(r'https?://', caseSensitive: false).hasMatch(line)
+        ? text
+        : split < 0
+        ? ''
+        : text.substring(split + 1).trim(),
   );
 }
 
@@ -38,6 +44,21 @@ Future<void> openTaskEntry(GoRouter router, Map<String, String> entry) async {
       return;
     case 'search':
       router.push('/view/search');
+      return;
+    case 'quick':
+      final list = entry['list'];
+      final repo = ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(tasksProvider);
+      final exists =
+          list != null && list.isNotEmpty && await repo.hasList(list);
+      if (!context.mounted) return;
+      if (exists) {
+        router.push('/list/${Uri.encodeComponent(list)}?add=1');
+      } else {
+        router.push('/view/inbox?add=1');
+      }
       return;
     case 'new':
       router.push('/view/inbox?add=1');

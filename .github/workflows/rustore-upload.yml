@@ -1,0 +1,51 @@
+name: Upload APK to an empty RuStore draft
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: Successful Android distribution run on the current main commit
+        required: true
+        type: string
+      draft_id:
+        description: Existing empty MANUAL versionId in RuStore
+        required: true
+        type: string
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: rustore-draft-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main' && github.repository == 'MagisterGudvin/SvoiDoApp'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Require a verified build of this exact revision
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+          YANDEX_CLIENT_ID: ${{ vars.YANDEX_CLIENT_ID }}
+        run: |
+          set -euo pipefail
+          [[ "$RUN_ID" =~ ^[0-9]+$ ]]
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$RUN_ID" |
+            jq -e --arg sha "$GITHUB_SHA" '.path == ".github/workflows/distribution.yml" and .head_branch == "main" and .head_sha == $sha and .conclusion == "success" and .event == "workflow_dispatch"'
+          gh run download "$RUN_ID" -n SvoiDo-rustore -D "$RUNNER_TEMP/verified"
+          apk="$RUNNER_TEMP/verified/application/SvoiDo-RuStore.apk"
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          scripts/verify_apk.sh "$apk"
+          actual=$("$tools/apksigner" verify --print-certs "$apk" | awk '/certificate SHA-256 digest:/ {print $NF}')
+          [[ "$actual" == "$(cat scripts/android-cert.sha256)" ]]
+          permissions=$("$tools/aapt" dump permissions "$apk")
+          if grep -Fq REQUEST_INSTALL_PACKAGES <<< "$permissions"; then exit 1; fi
+      - name: Upload to draft only
+        env:
+          DRAFT_ID: ${{ inputs.draft_id }}
+          RUSTORE_KEY_ID: ${{ secrets.RUSTORE_KEY_ID }}
+          RUSTORE_PRIVATE_KEY: ${{ secrets.RUSTORE_PRIVATE_KEY }}
+        run: python3 scripts/rustore_upload.py "$RUNNER_TEMP/verified/application/SvoiDo-RuStore.apk" "$DRAFT_ID"

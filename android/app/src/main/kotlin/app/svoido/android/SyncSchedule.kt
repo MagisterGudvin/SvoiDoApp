@@ -28,7 +28,14 @@ object SyncSchedule {
         "latest" to (prefs(context).getString("latest", "") ?: "")
     )
 
+    fun markSuccess(context: Context) {
+        prefs(context).edit().putLong("successAt", System.currentTimeMillis()).apply()
+    }
+
+    fun successAt(context: Context) = prefs(context).getLong("successAt", 0L)
+
     fun record(context: Context, account: String, outcome: String) {
+        if (outcome == "ok") markSuccess(context)
         if (enabled(context, account)) prefs(context).edit().putString("latest", outcome).apply()
     }
 
