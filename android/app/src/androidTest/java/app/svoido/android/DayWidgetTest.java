@@ -111,6 +111,7 @@ public class DayWidgetTest {
                     TextView time = root.findViewById(R.id.day_time);
                     assertEquals("16:00", time.getText().toString());
                     assertTrue(time.hasOnClickListeners());
+                    assertTrue(time.getHeight() >= Math.round(48 * density));
                     assertEquals(View.GONE, root.findViewById(R.id.day_star).getVisibility());
                     assertTrue(root.findViewById(R.id.day_task).getWidth() >= Math.round(48 * density));
                     if (n == 3) {

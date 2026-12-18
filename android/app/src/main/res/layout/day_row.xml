@@ -1,6 +1,6 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="48dp"
-    android:gravity="center_vertical" android:orientation="horizontal"
+    android:padding="0dp" android:gravity="center_vertical" android:orientation="horizontal"
     android:background="@drawable/day_card">
     <ImageView android:id="@+id/day_finish" android:layout_width="48dp"
         android:layout_height="match_parent" android:padding="12dp" android:src="@drawable/day_check"/>
@@ -8,9 +8,9 @@
         android:layout_height="match_parent" android:gravity="center_vertical" android:maxLines="1"
         android:paddingEnd="8dp" android:ellipsize="end" android:fontFamily="sans-serif-medium"
         android:textSize="15sp" android:textColor="@color/day_text"/>
-    <TextView android:id="@+id/day_time" android:layout_width="wrap_content"
+    <TextView android:id="@+id/day_time" android:layout_width="48dp"
         android:layout_height="match_parent" android:gravity="center" android:minWidth="48dp"
-        android:paddingEnd="8dp" android:maxLines="1" android:textSize="13sp"
+        android:paddingEnd="4dp" android:maxLines="1" android:textSize="12sp"
         android:textColor="@color/day_accent" android:visibility="gone"/>
     <ImageView android:id="@+id/day_star" android:layout_width="48dp"
         android:layout_height="match_parent" android:padding="13dp" android:src="@drawable/day_star"/>
