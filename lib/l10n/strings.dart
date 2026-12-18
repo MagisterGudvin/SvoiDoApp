@@ -97,6 +97,48 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @smartInput.
+  ///
+  /// In en, this message translates to:
+  /// **'Smart suggestions'**
+  String get smartInput;
+
+  /// No description provided for @keepList.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep list for consecutive tasks'**
+  String get keepList;
+
+  /// No description provided for @pasteList.
+  ///
+  /// In en, this message translates to:
+  /// **'Paste a list'**
+  String get pasteList;
+
+  /// No description provided for @separateTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Separate tasks'**
+  String get separateTasks;
+
+  /// No description provided for @singleNote.
+  ///
+  /// In en, this message translates to:
+  /// **'One task with a note'**
+  String get singleNote;
+
+  /// No description provided for @withSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Task with steps'**
+  String get withSteps;
+
+  /// No description provided for @repeatedLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeated line'**
+  String get repeatedLine;
+
   /// No description provided for @checkAppUpdate.
   ///
   /// In en, this message translates to:

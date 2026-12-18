@@ -41,6 +41,18 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
+        val input = getSharedPreferences("input", MODE_PRIVATE)
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/input")
+            .setMethodCallHandler { call, result ->
+                when (call.method) {
+                    "read" -> result.success(input.getBoolean(call.arguments as String, true))
+                    "smart", "keepList" -> {
+                        input.edit().putBoolean(call.method, call.arguments == true).apply()
+                        result.success(null)
+                    }
+                    else -> result.notImplemented()
+                }
+            }
         val updates = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/updates")
         updates.setMethodCallHandler(AppUpdates(this, updates))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/accessibility")

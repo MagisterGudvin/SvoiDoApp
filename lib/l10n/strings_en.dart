@@ -10,6 +10,27 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get smartInput => 'Smart suggestions';
+
+  @override
+  String get keepList => 'Keep list for consecutive tasks';
+
+  @override
+  String get pasteList => 'Paste a list';
+
+  @override
+  String get separateTasks => 'Separate tasks';
+
+  @override
+  String get singleNote => 'One task with a note';
+
+  @override
+  String get withSteps => 'Task with steps';
+
+  @override
+  String get repeatedLine => 'Repeated line';
+
+  @override
   String get checkAppUpdate => 'Check for updates';
 
   @override

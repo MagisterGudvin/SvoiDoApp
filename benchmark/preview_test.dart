@@ -167,7 +167,7 @@ void main() {
       await capture('day');
       await tap(find.byTooltip('Добавить задачу'));
       final input = find.byType(TextField).last;
-      await t.enterText(input, 'Купить молоко завтра в 18 #Дом');
+      await t.enterText(input, 'Хлеб 21.01.2030 в 18');
       await t.pumpAndSettle();
       await capture('create');
       await t.enterText(input, '');

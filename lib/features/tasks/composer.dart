@@ -1,3 +1,5 @@
+import 'package:svoido/features/tasks/smart_input.dart';
+import 'package:svoido/features/tasks/input_settings.dart';
 import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -223,10 +225,46 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     Navigator.pop(context);
   }
 
+  final accepted = <HintType, InputHint>{};
+
+  TaskDraft confirmedDraft() {
+    final repeat = accepted[HintType.repeat]?.value.split('@');
+    return TaskDraft(
+      title: accepted.isEmpty
+          ? title.text
+          : cleanedTitle(title.text, accepted.values),
+      note: note.text,
+      listId: accepted[HintType.list]?.value ?? listId,
+      important: important || accepted.containsKey(HintType.important),
+      dueDay:
+          accepted[HintType.due]?.value ?? repeat?.elementAtOrNull(1) ?? due,
+      reminder: accepted[HintType.alarm]?.value ?? reminder,
+      recurrence: repeat?.first ?? recurrence,
+      myDay: day ? calendarDay(DateTime.now()) : null,
+    );
+  }
+
   Future<void> submit() async {
     if (busy || title.text.trim().isEmpty) return;
     setState(() => busy = true);
-    if (widget.scope == TaskScope.planned && due == null) {
+    final confirmed = confirmedDraft();
+    if (confirmed.title.trim().isEmpty) {
+      setState(() => busy = false);
+      focus.requestFocus();
+      return;
+    }
+    if (accepted.containsKey(HintType.alarm)) {
+      final valid = await validateReminder(
+        context,
+        DateTime.parse(confirmed.reminder!),
+      );
+      if (!mounted) return;
+      if (valid == null) {
+        setState(() => busy = false);
+        return;
+      }
+    }
+    if (widget.scope == TaskScope.planned && confirmed.dueDay == null) {
       final choice = await pickDueDay(context, null);
       if (!mounted) return;
       if (choice == null || choice.isEmpty) {
@@ -239,7 +277,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
         changes = true;
       });
     }
-    final draft = snapshot();
+    final draft = confirmedDraft();
     await pending;
     if (!mounted) return;
     final ok = await saveAction(
@@ -253,13 +291,16 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
       busy = false;
       if (ok) {
         failed = false;
+        accepted.clear();
         title.clear();
         note.clear();
         id = const Uuid().v4();
         due = null;
         reminder = null;
         recurrence = null;
-        listId = widget.listId;
+        listId = (ref.read(inputOption('keepList')).asData?.value ?? true)
+            ? draft.listId
+            : widget.listId;
         important = widget.scope == TaskScope.important;
         day = widget.scope == TaskScope.day;
         noteOpen = false;
@@ -296,6 +337,8 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
         ),
       );
     }
+    ref.watch(inputOption('keepList'));
+    final smart = ref.watch(inputOption('smart')).asData?.value ?? true;
     final name =
         lists.where((l) => l.id == listId).firstOrNull?.name ??
         (listId == null ? s.inbox : s.notFound);
@@ -378,7 +421,10 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                           ),
                         ),
                         textInputAction: TextInputAction.done,
-                        onChanged: textChanged,
+                        onChanged: (value) {
+                          accepted.clear();
+                          textChanged(value);
+                        },
                         onSubmitted: (_) => submit(),
                       ),
                     ),
@@ -391,6 +437,59 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                     ),
                   ],
                 ),
+                if (smart)
+                  ValueListenableBuilder<TextEditingValue>(
+                    valueListenable: title,
+                    builder: (context, value, child) {
+                      final hints = smartHints(
+                        value.text,
+                        DateTime.now(),
+                        lists,
+                      );
+                      if (hints.isEmpty) return const SizedBox.shrink();
+                      return Wrap(
+                        spacing: 6,
+                        children: [
+                          for (final hint in hints)
+                            FilterChip(
+                              selected: accepted.containsKey(hint.type),
+                              label: Text(switch (hint.type) {
+                                HintType.important => s.important,
+                                HintType.list =>
+                                  lists
+                                      .firstWhere((l) => l.id == hint.value)
+                                      .name,
+                                HintType.due => dateLabel(context, hint.value),
+                                HintType.alarm => reminderLabel(
+                                  context,
+                                  hint.value,
+                                ),
+                                HintType.repeat => [
+                                  repeatLabel(
+                                    context,
+                                    hint.value.split('@').first,
+                                  ),
+                                  if (hint.value.contains('@'))
+                                    dateLabel(
+                                      context,
+                                      hint.value.split('@').last,
+                                    ),
+                                ].join(' · '),
+                              }),
+                              onSelected: busy
+                                  ? null
+                                  : (selected) => setState(() {
+                                      if (selected) {
+                                        accepted[hint.type] = hint;
+                                      } else {
+                                        accepted.remove(hint.type);
+                                      }
+                                    }),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
                 if (noteOpen)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
@@ -434,6 +533,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                                   final v = await pickList(context, lists);
                                   if (v != null && mounted) {
                                     change(() {
+                                      accepted.remove(HintType.list);
                                       listId = v.isEmpty ? null : v;
                                       changes = true;
                                     });
@@ -454,6 +554,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                                   final v = await pickDueDay(context, due);
                                   if (v != null && mounted) {
                                     change(() {
+                                      accepted.remove(HintType.due);
                                       due = v.isEmpty ? null : v;
                                       changes = true;
                                     });
@@ -476,6 +577,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                                   );
                                   if (v != null && mounted) {
                                     change(() {
+                                      accepted.remove(HintType.alarm);
                                       reminder = v.isEmpty ? null : v;
                                       changes = true;
                                     });
@@ -498,6 +600,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                                   );
                                   if (v != null && mounted) {
                                     change(() {
+                                      accepted.remove(HintType.repeat);
                                       recurrence = v.isEmpty ? null : v;
                                       changes = true;
                                     });
@@ -514,6 +617,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                           action: busy
                               ? null
                               : () => change(() {
+                                  accepted.remove(HintType.important);
                                   important = !important;
                                   changes = true;
                                 }),

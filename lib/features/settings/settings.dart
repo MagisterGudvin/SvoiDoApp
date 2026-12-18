@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/input_settings.dart';
 import 'package:svoido/features/updates/updates.dart';
 import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:svoido/features/synchronization/recovery.dart';
@@ -124,6 +125,21 @@ class SettingsScreen extends ConsumerWidget {
                 title: Text(s.dataTransfer),
                 onTap: () => context.push('/transfer'),
               ),
+              for (final item in {
+                'smart': s.smartInput,
+                'keepList': s.keepList,
+              }.entries)
+                SwitchListTile(
+                  title: Text(item.value),
+                  value: ref.watch(inputOption(item.key)).asData?.value ?? true,
+                  onChanged: (value) async {
+                    final saved = await saveAction(context, () async {
+                      await inputChannel.invokeMethod<void>(item.key, value);
+                    });
+                    if (saved && context.mounted)
+                      ref.invalidate(inputOption(item.key));
+                  },
+                ),
               const UpdateTile(),
               ListTile(
                 leading: const Icon(Icons.lock_outline),

@@ -1,4 +1,11 @@
 {
+  "smartInput": "Smart suggestions",
+  "keepList": "Keep list for consecutive tasks",
+  "pasteList": "Paste a list",
+  "separateTasks": "Separate tasks",
+  "singleNote": "One task with a note",
+  "withSteps": "Task with steps",
+  "repeatedLine": "Repeated line",
   "checkAppUpdate": "Check for updates",
   "updatePolicy": "Automatic downloads on unmetered networks.",
   "verifyingUpdate": "Verifying update…",

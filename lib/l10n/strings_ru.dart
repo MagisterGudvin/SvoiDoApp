@@ -10,6 +10,27 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get smartInput => 'Подсказки при вводе';
+
+  @override
+  String get keepList => 'Сохранять список при быстром добавлении';
+
+  @override
+  String get pasteList => 'Вставить список';
+
+  @override
+  String get separateTasks => 'Отдельные задачи';
+
+  @override
+  String get singleNote => 'Одна задача с заметкой';
+
+  @override
+  String get withSteps => 'Задача с шагами';
+
+  @override
+  String get repeatedLine => 'Повтор строки';
+
+  @override
   String get checkAppUpdate => 'Проверить обновления';
 
   @override
