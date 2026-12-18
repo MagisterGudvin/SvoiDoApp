@@ -11,7 +11,7 @@
 <body>
 <header>
 <a class="brand" href="./"><img src="logo.svg" width="38" height="38" alt="">SvoiDo</a>
-<nav><a href="#tour">Возможности</a><a href="#style">Оформление</a><a href="#help">Вопросы</a></nav>
+<nav><a href="#tour">Возможности</a><a href="#sync">Яндекс Диск</a><a href="#style">Оформление</a><a href="#help">Вопросы</a></nav>
 <a class="repo" href="https://github.com/MagisterGudvin/SvoiDoApp">GitHub ↗</a>
 </header>
 <main>
@@ -19,7 +19,7 @@
 <div class="intro">
 <p class="label"><span></span> Планировщик для Android</p>
 <h1>Свои дела.<br><em>Свои правила.<svg viewBox="0 0 400 20" aria-hidden="true"><path d="M4 16 Q170 -6 396 13" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg></em></h1>
-<p class="lead">Соберите задачи на сегодня, разбейте их на шаги и настройте напоминания. Всё работает без интернета и регистрации.</p>
+<p class="lead">Соберите задачи на сегодня, разбейте их на шаги и настройте напоминания. Ведите списки без интернета и регистрации или <a href="#sync">синхронизируйте их через Яндекс Диск</a>.</p>
 <a class="download" href="https://github.com/MagisterGudvin/SvoiDoApp/releases/download/v0.14.0/SvoiDo-0.14.0-27.apk"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Скачать APK</a>
 <p class="version"><a href="https://github.com/MagisterGudvin/SvoiDoApp/releases/latest">Версия 0.14.0</a> · 62,9 МиБ · Android 7.0+</p>
 </div>
@@ -44,6 +44,19 @@
 </div>
 <p class="caption">На снимках показана версия в разработке. В скачанном APK некоторые элементы выглядят иначе.</p>
 </section>
+<section id="sync" class="showcase">
+<div>
+<h2>Синхронизация через Яндекс Диск</h2>
+<p>Составьте список покупок на планшете и отмечайте покупки на телефоне. Без сети изменения сохранятся на устройстве и отправятся при следующем обмене.</p>
+<ol>
+<li>На обоих устройствах откройте «Настройки → Яндекс Диск» и войдите с одним Яндекс ID.</li>
+<li>Нажмите «Синхронизировать» сначала на одном устройстве, затем на другом. Проверьте аккаунт и подтвердите объединение списков, задач, заметок и шагов.</li>
+<li>Включите автосинхронизацию на обоих устройствах. Android планирует её примерно раз в 15 минут и может отложить запуск. По умолчанию обмен идёт только по Wi-Fi.</li>
+</ol>
+<details><summary>Что хранится на Диске?</summary>В папку приложения попадает журнал изменений, в том числе заметки и удалённые записи. Сквозного шифрования нет. Оформление остаётся на каждом устройстве своим. Выход из аккаунта останавливает обмен, но сохраняет задачи и привязку к Яндекс ID.</details>
+</div>
+<img class="device" src="modern-disk-light.png" alt="Настройки синхронизации с Яндекс Диском на примере тестового профиля" loading="lazy">
+</section>
 <section id="style" class="showcase">
 <div>
 <h2>Оформление</h2>
@@ -53,10 +66,10 @@
 <div class="themes" role="group" aria-label="Примеры оформления">
 <button aria-pressed="false" data-image="modern-day-light.png">Светлая</button>
 <button aria-pressed="false" data-image="modern-day-dark.png">Тёмная</button>
-<button aria-pressed="true" data-image="modern-custom-dark.png">Лес</button>
+<button aria-pressed="true" data-image="modern-mountains-dark.png">Горы</button>
 </div>
 </div>
-<img class="device" id="sample" src="modern-custom-dark.png" alt="Мой день с мятным акцентом и лесным фоном" loading="lazy">
+<img class="device" id="sample" src="modern-mountains-dark.png" alt="Мой день с мятным акцентом и горным пейзажем" loading="lazy">
 </section>
 <section id="help">
 <h2>Частые вопросы</h2>
@@ -67,7 +80,7 @@
 </main>
 <footer><strong>SvoiDo</strong><a href="https://github.com/MagisterGudvin/SvoiDoApp/releases">Все версии ↗</a><a href="https://github.com/MagisterGudvin/SvoiDoApp/issues">Сообщить об ошибке ↗</a></footer>
 <script>
-for (const section of document.querySelectorAll('.showcase')) {
+for (const section of document.querySelectorAll('#tour .showcase, #style')) {
   const buttons = section.querySelectorAll('button');
   const shot = section.querySelector('img');
   buttons.forEach(button => button.onclick = () => {
