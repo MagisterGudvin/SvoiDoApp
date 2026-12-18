@@ -11,7 +11,7 @@
 <body>
 <header>
 <a class="brand" href="./"><img src="logo.svg" width="38" height="38" alt="">SvoiDo</a>
-<nav><a href="#tour">Возможности</a><a href="#sync">Яндекс Диск</a><a href="#style">Оформление</a><a href="#help">Вопросы</a></nav>
+<nav><a href="#tour">Возможности</a><a href="#widget">Виджет</a><a href="#sync">Яндекс Диск</a><a href="#style">Оформление</a><a href="#help">Вопросы</a></nav>
 <a class="repo" href="https://github.com/MagisterGudvin/SvoiDoApp">GitHub ↗</a>
 </header>
 <main>
@@ -20,8 +20,8 @@
 <p class="label"><span></span> Планировщик для Android</p>
 <h1>Свои дела.<br><em>Свои правила.<svg viewBox="0 0 400 20" aria-hidden="true"><path d="M4 16 Q170 -6 396 13" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg></em></h1>
 <p class="lead">Соберите задачи на сегодня, разбейте их на шаги и настройте напоминания. Ведите списки без интернета и регистрации или <a href="#sync">синхронизируйте их через Яндекс Диск</a>.</p>
-<a class="download" href="https://github.com/MagisterGudvin/SvoiDoApp/releases/download/v0.14.1/SvoiDo-0.14.1-28.apk"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Скачать APK</a>
-<p class="version"><a href="https://github.com/MagisterGudvin/SvoiDoApp/releases/latest">Версия 0.14.1</a> · 62,9 МиБ · Android 7.0+</p>
+<a class="download" href="https://github.com/MagisterGudvin/SvoiDoApp/releases/download/v0.15.0/SvoiDo-0.15.0-29.apk"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Скачать APK</a>
+<p class="version"><a href="https://github.com/MagisterGudvin/SvoiDoApp/releases/latest">Версия 0.15.0</a> · 62,9 МиБ · Android 7.0+</p>
 </div>
 <div class="stage">
 <div class="orb"></div>
@@ -41,6 +41,21 @@
 <button aria-pressed="false" data-image="modern-plan-light.png"><b>План</b>Смотрите задачи со сроками из разных списков на одном экране.</button>
 </div>
 <img class="device" id="screen" src="modern-day-light.png" alt="Мой день" loading="lazy">
+</div>
+</section>
+<section id="widget" class="showcase">
+<div>
+<h2>«Мой день» на главном экране</h2>
+<p>Завершите задачу одним нажатием на квадрат. Нажмите на название, чтобы открыть детали, или на плюс, чтобы добавить дело на сегодня.</p>
+<p>Удерживайте свободное место на главном экране Android, откройте «Виджеты» и выберите SvoiDo. Растяните виджет по высоте, чтобы видеть до шести задач.</p>
+<p>Виджет подстраивается под тему телефона. Рядом с задачами видно время сегодняшних напоминаний.</p>
+</div>
+<div class="widget-preview">
+<img src="widget-light.png" alt="Виджет «Мой день» в светлой теме" loading="lazy">
+<div class="themes" role="group" aria-label="Примеры виджета">
+<button aria-pressed="true" data-image="widget-light.png">Светлая</button>
+<button aria-pressed="false" data-image="widget-dark.png">Тёмная</button>
+</div>
 </div>
 </section>
 <section id="sync" class="showcase">
@@ -79,13 +94,15 @@
 </main>
 <footer><strong>SvoiDo</strong><a href="https://github.com/MagisterGudvin/SvoiDoApp/releases">Все версии ↗</a><a href="https://github.com/MagisterGudvin/SvoiDoApp/issues">Сообщить об ошибке ↗</a></footer>
 <script>
-for (const section of document.querySelectorAll('#tour .showcase, #style')) {
+for (const section of document.querySelectorAll('#tour .showcase, #widget, #style')) {
   const buttons = section.querySelectorAll('button');
   const shot = section.querySelector('img');
   buttons.forEach(button => button.onclick = () => {
     buttons.forEach(other => other.setAttribute('aria-pressed', other === button));
     shot.src = button.dataset.image;
-    shot.alt = button.querySelector('b')?.textContent || 'Мой день, оформление «' + button.textContent + '»';
+    shot.alt = button.querySelector('b')?.textContent ||
+      (section.id === 'widget' ? 'Виджет «Мой день», тема ' : 'Мой день, оформление ') +
+      '«' + button.textContent + '»';
   });
 }
 </script>

@@ -92,3 +92,16 @@ button b{font-size:16px;margin:0}
 }
 
 @media(min-width:801px) and (max-width:980px){nav{font-size:14px;gap:14px}.brand{font-size:24px}.repo{padding:9px 14px}}
+
+#widget{margin-bottom:48px;scroll-margin-top:16px;background:linear-gradient(125deg,#f4f6ff,#e7eaff)}
+#widget h2{text-align:left;font-size:clamp(30px,3.4vw,46px);margin-bottom:24px;text-wrap:balance}
+.widget-preview{background:linear-gradient(140deg,#a4d6fb,#7384d3 55%,#474280);padding:11% 6% 6%;border-radius:32px}
+.widget-preview img{display:block;width:min(100%,356px);margin:auto;filter:drop-shadow(0 8px 18px #20204f30)}
+.widget-preview .themes{background:#191f3e;margin:28px auto 0;max-width:256px}
+.widget-preview .themes button[aria-pressed=true]{background:#dce7ff;color:#153b82}
+@media(max-width:800px){
+#widget{padding:28px 5%;margin-bottom:32px}
+#widget>div{width:100%;max-width:480px;margin:auto}
+.widget-preview{padding:8% 4% 4%;border-radius:20px}
+.widget-preview .themes{margin-top:18px}
+}
