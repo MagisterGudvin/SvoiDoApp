@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/smart_input.dart';
 import 'package:svoido/features/tasks/composer.dart';
 import 'package:svoido/features/settings/data_summary.dart';
 import 'package:svoido/features/tasks/input_settings.dart';
@@ -21,6 +22,7 @@ class SettingsScreen extends ConsumerWidget {
     final repo = ref.read(profilesProvider);
     final profile = ref.watch(profileProvider).asData?.value;
     if (profile == null) return const SizedBox.shrink();
+    ref.watch(suggestedTimes);
     final themes = {
       DisplayTheme.system: s.system,
       DisplayTheme.light: s.light,
@@ -146,6 +148,41 @@ class SettingsScreen extends ConsumerWidget {
                     }
                   },
                 ),
+              ListTile(
+                leading: const Icon(Icons.schedule),
+                title: Text(s.partTimes),
+                onTap: () async {
+                  final times =
+                      ref.read(suggestedTimes).asData?.value ?? defaultTimes;
+                  final labels = [
+                    s.partMorning,
+                    s.partAfternoon,
+                    s.partEvening,
+                    s.partNight,
+                  ];
+                  TimeOfDay at(int i) =>
+                      TimeOfDay(hour: times[i] ~/ 60, minute: times[i] % 60);
+                  final index = await choose(context, s.partTimes, [
+                    for (var i = 0; i < 4; i++)
+                      (
+                        value: i,
+                        label: '${labels[i]} · ${at(i).format(context)}',
+                      ),
+                  ]);
+                  if (index == null || !context.mounted) return;
+                  final time = await showTimePicker(
+                    context: context,
+                    initialTime: at(index),
+                  );
+                  if (time == null || !context.mounted) return;
+                  final changed = times.toList()
+                    ..[index] = time.hour * 60 + time.minute;
+                  final saved = await saveAction(context, () async {
+                    await inputChannel.invokeMethod<void>('setTimes', changed);
+                  });
+                  if (saved && context.mounted) ref.invalidate(suggestedTimes);
+                },
+              ),
               ListTile(
                 leading: const Icon(Icons.storage_outlined),
                 title: Text(s.myDataTitle),

@@ -97,6 +97,42 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @partTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggested times'**
+  String get partTimes;
+
+  /// No description provided for @partMorning.
+  ///
+  /// In en, this message translates to:
+  /// **'Morning'**
+  String get partMorning;
+
+  /// No description provided for @partAfternoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Afternoon'**
+  String get partAfternoon;
+
+  /// No description provided for @partEvening.
+  ///
+  /// In en, this message translates to:
+  /// **'Evening'**
+  String get partEvening;
+
+  /// No description provided for @partNight.
+  ///
+  /// In en, this message translates to:
+  /// **'Night'**
+  String get partNight;
+
+  /// No description provided for @sessionSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks created'**
+  String get sessionSaved;
+
   /// No description provided for @csvExternal.
   ///
   /// In en, this message translates to:

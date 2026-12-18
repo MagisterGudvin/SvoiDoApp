@@ -10,6 +10,24 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get partTimes => 'Время для подсказок';
+
+  @override
+  String get partMorning => 'Утро';
+
+  @override
+  String get partAfternoon => 'День';
+
+  @override
+  String get partEvening => 'Вечер';
+
+  @override
+  String get partNight => 'Ночь';
+
+  @override
+  String get sessionSaved => 'Задачи созданы';
+
+  @override
   String get csvExternal => 'CSV из другого приложения';
 
   @override

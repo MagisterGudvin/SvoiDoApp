@@ -1,4 +1,10 @@
 {
+  "partTimes": "Suggested times",
+  "partMorning": "Morning",
+  "partAfternoon": "Afternoon",
+  "partEvening": "Evening",
+  "partNight": "Night",
+  "sessionSaved": "Tasks created",
   "csvExternal": "CSV from another app",
   "csvHint": "Up to 5,000 UTF-8 rows with headers. Use commas, semicolons or tabs. Lists in the file are imported into separate lists.",
   "csvIgnore": "Skip",

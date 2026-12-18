@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/smart_input.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -17,4 +18,18 @@ final dismissedReview = FutureProvider.autoDispose((ref) async {
   } on MissingPluginException {
     return null;
   }
+});
+
+final suggestedTimes = FutureProvider<List<int>>((ref) async {
+  try {
+    final stored = await inputChannel.invokeListMethod<int>('times');
+    if (stored != null &&
+        stored.length == 4 &&
+        stored.every((n) => n >= 0 && n < 1440)) {
+      return stored;
+    }
+  } on MissingPluginException {
+    return defaultTimes;
+  }
+  return defaultTimes;
 });

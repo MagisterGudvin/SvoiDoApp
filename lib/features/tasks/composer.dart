@@ -248,6 +248,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
             : snapshot(),
         lists,
         ref.read(inputOption('smart')).asData?.value ?? true,
+        times: ref.read(suggestedTimes).asData?.value ?? defaultTimes,
       );
       if (plan == null || !mounted) return;
       final times =
@@ -268,7 +269,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
       final s = context.words;
       showTaskUndo(
         ScaffoldMessenger.of(context),
-        '${s.save} · ${plan.tasks.length}',
+        '${s.sessionSaved} · ${plan.tasks.length}',
         s.undo,
         s.undoFailed,
         undo,
@@ -280,6 +281,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     }
   }
 
+  DateTime parsedAt = DateTime.now();
   final accepted = <HintType, InputHint>{};
 
   TaskDraft confirmedDraft() {
@@ -393,6 +395,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
       );
     }
     ref.watch(inputOption('keepList'));
+    final times = ref.watch(suggestedTimes).asData?.value ?? defaultTimes;
     final smart = ref.watch(inputOption('smart')).asData?.value ?? true;
     final name =
         lists.where((l) => l.id == listId).firstOrNull?.name ??
@@ -516,6 +519,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                         textInputAction: TextInputAction.done,
                         onChanged: (value) {
                           accepted.clear();
+                          parsedAt = DateTime.now();
                           textChanged(value);
                         },
                         onSubmitted: (_) => submit(),
@@ -536,8 +540,10 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                     builder: (context, value, child) {
                       final hints = smartHints(
                         value.text,
-                        DateTime.now(),
+                        parsedAt,
                         lists,
+                        times: times,
+                        completeLists: true,
                       );
                       if (hints.isEmpty) return const SizedBox.shrink();
                       return Wrap(
@@ -545,7 +551,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                         children: [
                           for (final hint in hints)
                             FilterChip(
-                              selected: accepted.containsKey(hint.type),
+                              selected: accepted[hint.type] == hint,
                               label: Text(switch (hint.type) {
                                 HintType.important => s.important,
                                 HintType.list =>

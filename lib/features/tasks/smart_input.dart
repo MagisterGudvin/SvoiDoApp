@@ -1,5 +1,7 @@
 import 'package:svoido/features/tasks/task.dart';
 
+const defaultTimes = [540, 840, 1080, 1320];
+
 enum HintType { important, list, due, alarm, repeat }
 
 typedef InputHint = ({HintType type, String value, int start, int end});
@@ -55,14 +57,16 @@ final _day = RegExp(
   '(?:сегодня|завтра|послезавтра|на следующей неделе|в конце месяца|через (?:(?:три|[0-9]{1,2}) (?:дня|дней|недели|недель)|неделю|месяц)|во? (?:(?:следующую|следующий) )?(?:${_week.join('|')}|${_short.join('|')})|[0-9]{1,2} (?:${_months.join('|')})(?: следующего года)?|[0-9]{1,2}[.][0-9]{2}(?:[.][0-9]{4})?)',
 );
 final _clock = RegExp(
-  r'(?:через (?:час|полчаса|полтора часа|\d{1,3} минут[уы]?)|в (?:полдень|полночь|\d{1,2}(?::\d{2})?(?: утра| вечера)?)|утром|вечером|после обеда|ночью)',
+  r'(?:через (?:час|полчаса|полтора часа|\d{1,3} минут[уы]?)|в (?:полдень|полночь|\d{1,2}(?::\d{2})?(?: утра| вечера)?)|утром|вечером|после обеда|дн[её]м|ночью)',
 );
 
 List<InputHint> smartHints(
   String source,
   DateTime now,
-  List<PersonalList> lists,
-) {
+  List<PersonalList> lists, {
+  List<int> times = defaultTimes,
+  bool completeLists = false,
+}) {
   if (source.length > 1000) return [];
   final text = source.toLowerCase();
   if (text.length != source.length) return [];
@@ -85,7 +89,17 @@ List<InputHint> smartHints(
     final list = lists
         .where((l) => l.name.toLowerCase() == tag[0]!.substring(1))
         .singleOrNull;
-    if (list != null) add(HintType.list, list.id, tag);
+    if (list != null) {
+      add(HintType.list, list.id, tag);
+    } else if (completeLists && tag.end == text.length) {
+      final start = tag[0]!.substring(1);
+      for (final match
+          in lists
+              .where((l) => l.name.toLowerCase().startsWith(start))
+              .take(4)) {
+        add(HintType.list, match.id, tag);
+      }
+    }
   }
   final today = DateTime(now.year, now.month, now.day);
   DateTime plus(int days) => DateTime(now.year, now.month, now.day + days);
@@ -210,17 +224,25 @@ List<InputHint> smartHints(
       }
     } else {
       final time = phrase.split(' ').elementAtOrNull(1)?.split(':');
-      var hour = switch (phrase) {
-        'утром' => 9,
-        'в полдень' => 12,
-        'после обеда' => 14,
-        'вечером' => 18,
-        'ночью' => 22,
+      final preset = switch (phrase) {
+        'утром' => times[0],
+        'после обеда' || 'днем' || 'днём' => times[1],
+        'вечером' => times[2],
+        'ночью' => times[3],
+        'в полдень' => 720,
         'в полночь' => 0,
-        _ => int.parse(time!.first),
+        _ => null,
       };
-      if (phrase.endsWith('вечера') && hour < 12) hour += 12;
-      final minute = time?.length == 2 ? int.parse(time!.last) : 0;
+      var hour = preset != null ? preset ~/ 60 : int.parse(time!.first);
+      if (phrase.endsWith('вечера') || phrase.endsWith('утра')) {
+        if (hour < 1 || hour > 12) return result;
+        hour = hour % 12 + (phrase.endsWith('вечера') ? 12 : 0);
+      }
+      final minute = preset != null
+          ? preset % 60
+          : time?.length == 2
+          ? int.parse(time!.last)
+          : 0;
       final base = date ?? today;
       final candidate = DateTime(base.year, base.month, base.day, hour, minute);
       if (candidate.hour == hour && candidate.minute == minute) {
@@ -233,5 +255,16 @@ List<InputHint> smartHints(
       add(HintType.alarm, alarm.toIso8601String().substring(0, 16), clock);
     }
   }
-  return result;
+  // Suppress intersecting phrases such as «в пн ср» to avoid deleting
+  // a text span twice when the user confirms both interpretations.
+  return result
+      .where(
+        (h) => !result.any(
+          (other) =>
+              h.type != other.type &&
+              h.start < other.end &&
+              other.start < h.end,
+        ),
+      )
+      .toList();
 }

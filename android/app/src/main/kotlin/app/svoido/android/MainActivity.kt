@@ -47,6 +47,15 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/input")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "times" -> result.success(input.getString("times", null)?.split(",")?.map { it.toInt() })
+                    "setTimes" -> {
+                        val minutes = call.arguments<List<Int>>().orEmpty()
+                        if (minutes.size != 4 || minutes.any { it !in 0..1439 }) result.error("time", null, null)
+                        else {
+                            input.edit().putString("times", minutes.joinToString(",")).apply()
+                            result.success(null)
+                        }
+                    }
                     "widgets" -> result.success(QuickWidget.targets(this))
                     "setWidget" -> {
                         val id = call.argument<String>("id")

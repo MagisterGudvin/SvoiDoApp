@@ -10,6 +10,24 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get partTimes => 'Suggested times';
+
+  @override
+  String get partMorning => 'Morning';
+
+  @override
+  String get partAfternoon => 'Afternoon';
+
+  @override
+  String get partEvening => 'Evening';
+
+  @override
+  String get partNight => 'Night';
+
+  @override
+  String get sessionSaved => 'Tasks created';
+
+  @override
   String get csvExternal => 'CSV from another app';
 
   @override

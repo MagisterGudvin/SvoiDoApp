@@ -18,8 +18,9 @@ Future<PastePlan?> previewPaste(
   String raw,
   TaskDraft base,
   List<PersonalList> lists,
-  bool smart,
-) async {
+  bool smart, {
+  List<int> times = defaultTimes,
+}) async {
   final s = context.words;
   final lines = pasteLines(raw);
   if (lines.isEmpty ||
@@ -33,12 +34,13 @@ Future<PastePlan?> previewPaste(
   final selected = List.filled(lines.length, true);
   final parsed = List.filled(lines.length, false);
   final now = DateTime.now();
+  List<InputHint> hintsFor(String line) =>
+      smart ? smartHints(line, now, lists, times: times) : <InputHint>[];
+  final parsedLines = lines.map(hintsFor).toList();
   var target = base.listId;
   TaskDraft draft(int index) {
     final source = lines[index];
-    final hints = parsed[index]
-        ? smartHints(source, now, lists)
-        : <InputHint>[];
+    final hints = parsed[index] ? parsedLines[index] : <InputHint>[];
     final values = {for (final h in hints) h.type: h.value};
     final repeat = values[HintType.repeat]?.split('@');
     return TaskDraft(
@@ -124,9 +126,7 @@ Future<PastePlan?> previewPaste(
                   onChanged: (v) => refresh(() => target = v == '' ? null : v),
                 ),
                 ...List.generate(lines.length, (i) {
-                  final hints = smart
-                      ? smartHints(lines[i], now, lists)
-                      : <InputHint>[];
+                  final hints = parsedLines[i];
                   return Column(
                     children: [
                       Row(
@@ -140,6 +140,7 @@ Future<PastePlan?> previewPaste(
                               initialValue: lines[i],
                               onChanged: (v) => refresh(() {
                                 lines[i] = v;
+                                parsedLines[i] = hintsFor(v);
                                 parsed[i] = false;
                               }),
                               decoration: InputDecoration(

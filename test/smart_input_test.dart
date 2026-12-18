@@ -7,6 +7,35 @@ void main() {
   const lists = <PersonalList>[
     (id: '1', name: 'Дом', symbol: '', groupId: null),
   ];
+  test('Day parts use the selected minutes without changing noon', () {
+    const times = [470, 795, 1065, 1380];
+    for (final e in {
+      'утром': '07:50',
+      'днём': '13:15',
+      'вечером': '17:45',
+      'ночью': '23:00',
+      'в полдень': '12:00',
+    }.entries) {
+      final hints = smartHints(
+        'Дело завтра ${e.key}',
+        now,
+        lists,
+        times: times,
+      );
+      expect(
+        hints.singleWhere((h) => h.type == HintType.alarm).value,
+        '2028-02-01T${e.value}',
+      );
+    }
+  });
+  test('Partial list names require selection and never create a new list', () {
+    const value = 'Хлеб #до';
+    expect(smartHints(value, now, lists), isEmpty);
+    final hints = smartHints(value, now, lists, completeLists: true);
+    expect(hints.single.value, '1');
+    expect(cleanedTitle(value, hints), 'Хлеб');
+    expect(smartHints('Хлеб #чужой', now, lists, completeLists: true), isEmpty);
+  });
   test('Only confirmed tokens leave the title', () {
     const source = '! Купить молоко ЗАВТРА в 18 #дом';
     final hints = smartHints(source, now, lists);

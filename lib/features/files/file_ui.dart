@@ -224,12 +224,15 @@ class _TransferState extends ConsumerState<TransferScreen> {
         if (!mounted) return;
         final smart = await ref.read(inputOption('smart').future);
         if (!mounted) return;
+        final times = await ref.read(suggestedTimes.future);
+        if (!mounted) return;
         final plan = await previewPaste(
           context,
           raw,
           const TaskDraft(title: ''),
           lists,
           smart,
+          times: times,
         );
         if (!mounted || plan == null) return;
         final alarms =
