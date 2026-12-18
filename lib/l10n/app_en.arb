@@ -1,6 +1,7 @@
 {
   "checkAppUpdate": "Check for updates",
-  "updatePolicy": "Checks GitHub when the app opens. Downloads automatically on unmetered networks.",
+  "updatePolicy": "Automatic downloads on unmetered networks.",
+  "verifyingUpdate": "Verifying update…",
   "appCurrent": "No updates available",
   "updateAvailable": "Update available",
   "updateReady": "Update ready",

@@ -41,8 +41,8 @@ class MainActivity : FlutterActivity() {
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/updates")
-            .setMethodCallHandler(AppUpdates(this))
+        val updates = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/updates")
+        updates.setMethodCallHandler(AppUpdates(this, updates))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/accessibility")
             .setMethodCallHandler { call, result ->
                 if (call.method != "timeout") {

@@ -13,8 +13,10 @@ class StringsRu extends Strings {
   String get checkAppUpdate => 'Проверить обновления';
 
   @override
-  String get updatePolicy =>
-      'Проверка в GitHub при открытии приложения. Автозагрузка в сети без лимита трафика.';
+  String get updatePolicy => 'Автозагрузка в безлимитной сети.';
+
+  @override
+  String get verifyingUpdate => 'Проверка обновления…';
 
   @override
   String get appCurrent => 'Новых версий нет';

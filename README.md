@@ -48,3 +48,7 @@ flutter run
 [Проверки](docs/TESTING.md) · [Настройка Яндекс ID](docs/YANDEX_DISK_INTEGRATION.md) · [Подпись APK](docs/UPDATES.md) · [Исходники сайта](https://github.com/MagisterGudvin/SvoiDoApp/tree/gh-pages)
 
 </details>
+
+## Авторские права
+
+© 2026 MagisterGudvin. Все права защищены. Официальное приложение можно использовать бесплатно. Форки, модификации и распространение копий ограничены [лицензией SvoiDo](LICENSE) с учётом условий платформы.

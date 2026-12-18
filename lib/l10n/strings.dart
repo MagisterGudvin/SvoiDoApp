@@ -106,8 +106,14 @@ abstract class Strings {
   /// No description provided for @updatePolicy.
   ///
   /// In en, this message translates to:
-  /// **'Checks GitHub when the app opens. Downloads automatically on unmetered networks.'**
+  /// **'Automatic downloads on unmetered networks.'**
   String get updatePolicy;
+
+  /// No description provided for @verifyingUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Verifying update…'**
+  String get verifyingUpdate;
 
   /// No description provided for @appCurrent.
   ///

@@ -50,6 +50,81 @@ void main() {
     await t.pumpAndSettle();
     expect(message, findsNothing);
   });
+  for (final manual in [true, false]) {
+    testWidgets('Download progress and verification, manual=$manual', (
+      t,
+    ) async {
+      t.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      final download = Completer<bool>();
+      final messenger = t.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(channel, (call) async {
+        if (call.method == 'check') {
+          return {
+            'version': '0.15.1',
+            'code': 30,
+            'size': 65000000,
+            'unmetered': true,
+          };
+        }
+        if (call.method != 'download') throw StateError(call.method);
+        return download.future;
+      });
+      addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
+      await t.pumpWidget(
+        const MaterialApp(
+          localizationsDelegates: Strings.localizationsDelegates,
+          supportedLocales: Strings.supportedLocales,
+          home: Scaffold(body: UpdateTile()),
+        ),
+      );
+      await t.pumpAndSettle();
+      expect(find.textContaining('GitHub'), findsNothing);
+      if (manual) {
+        await t.tap(find.text('Check for updates'));
+        await t.pumpAndSettle();
+        await t.tap(find.text('Download'));
+      } else {
+        checkUpdates(t.element(find.byType(UpdateTile)));
+        await t.pump();
+      }
+      await t.pumpAndSettle();
+      expect(find.text('0%'), findsOneWidget);
+      Future<void> send(int value) async {
+        await messenger.handlePlatformMessage(
+          channel.name,
+          channel.codec.encodeMethodCall(MethodCall('progress', value)),
+          (_) {},
+        );
+        await t.pump();
+      }
+
+      await send(37);
+      await send(20);
+      await send(101);
+      expect(find.text('37%'), findsOneWidget);
+      expect(
+        t
+            .widget<LinearProgressIndicator>(
+              find.byType(LinearProgressIndicator),
+            )
+            .value,
+        .37,
+      );
+      if (!manual) {
+        await t.tap(find.byType(CloseButton));
+        await t.pump();
+        expect(find.text('37%'), findsOneWidget);
+      }
+      await send(100);
+      expect(find.text('Verifying update…'), findsOneWidget);
+      download.complete(true);
+      await t.pumpAndSettle();
+      expect(find.byType(LinearProgressIndicator), findsNothing);
+      expect(find.text('Install'), findsOneWidget);
+      await t.tap(find.text('Later'));
+      await t.pumpAndSettle();
+    });
+  }
   for (final scenario in ['resume', 'route pop', 'manual check']) {
     final manual = scenario == 'manual check';
     final background = scenario == 'resume';
@@ -199,12 +274,15 @@ void main() {
       if (scenario == 'rejected') {
         expect(calls, ['check', 'download']);
         expect(find.text('Install'), findsNothing);
+        // The error is no longer queued behind a download snackbar.
+        final failure = find.text(
+          "APK verification failed. Installation cancelled.",
+        );
+        expect(failure, findsOneWidget);
+        expect(find.byType(LinearProgressIndicator), findsNothing);
         await t.pump(const Duration(seconds: 5));
         await t.pumpAndSettle();
-        expect(
-          find.text("APK verification failed. Installation cancelled."),
-          findsOneWidget,
-        );
+        expect(failure, findsNothing);
         return;
       }
       expect(find.text('Install'), findsOneWidget);

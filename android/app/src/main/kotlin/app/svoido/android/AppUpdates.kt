@@ -70,7 +70,7 @@ fun validUpdate(current: PackageInfo, next: PackageInfo, release: ReleaseApk): B
         next.code() == release.code && next.versionName == release.version &&
         current.signers().isNotEmpty() && current.signers() == next.signers()
 
-class AppUpdates(private val activity: Activity) : MethodChannel.MethodCallHandler {
+class AppUpdates(private val activity: Activity, private val channel: MethodChannel) : MethodChannel.MethodCallHandler {
     companion object {
         private val worker = Executors.newSingleThreadExecutor()
     }
@@ -155,7 +155,20 @@ class AppUpdates(private val activity: Activity) : MethodChannel.MethodCallHandl
         folder.mkdirs()
         val partial = File.createTempFile("download", ".apk", folder)
         try {
-            partial.outputStream().buffered().use { fetch(release.url, it, release.size, !explicit) }
+            partial.outputStream().buffered().use { output ->
+                var previous = 0
+                fetch(release.url, output, release.size, !explicit) { bytes ->
+                    val percent = (100L * bytes / release.size).toInt()
+                    if (percent > previous) {
+                        previous = percent
+                        activity.runOnUiThread {
+                            if (!activity.isFinishing && !activity.isDestroyed) {
+                                channel.invokeMethod("progress", percent)
+                            }
+                        }
+                    }
+                }
+            }
             if (!verified(partial, release)) throw SecurityException()
             check(partial.renameTo(target))
         } finally {
@@ -163,7 +176,7 @@ class AppUpdates(private val activity: Activity) : MethodChannel.MethodCallHandl
         }
     }
 
-    private fun fetch(url: String, out: OutputStream, limit: Long, unmeteredOnly: Boolean = false) {
+    private fun fetch(url: String, out: OutputStream, limit: Long, unmeteredOnly: Boolean = false, progress: ((Long) -> Unit)? = null) {
         var next = URL(url)
         repeat(3) {
             if (unmeteredOnly && !isUnmetered()) throw IOException()
@@ -195,6 +208,7 @@ class AppUpdates(private val activity: Activity) : MethodChannel.MethodCallHandl
                                     networkCheck = total + 1_048_576L
                                 }
                                 out.write(buffer, 0, count)
+                                progress?.invoke(total)
                             }
                         }
                         return

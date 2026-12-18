@@ -13,8 +13,10 @@ class StringsEn extends Strings {
   String get checkAppUpdate => 'Check for updates';
 
   @override
-  String get updatePolicy =>
-      'Checks GitHub when the app opens. Downloads automatically on unmetered networks.';
+  String get updatePolicy => 'Automatic downloads on unmetered networks.';
+
+  @override
+  String get verifyingUpdate => 'Verifying update…';
 
   @override
   String get appCurrent => 'No updates available';
