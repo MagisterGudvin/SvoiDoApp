@@ -27,12 +27,14 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
   List<AlarmEntry>? latest;
   Locale? alarmLocale;
   bool widgetInstalled = false;
+  (String, String, List<TaskItem>)? lastPanel;
 
   Future<void> checkWidget() async {
     try {
       final installed =
           await reminderChannel.invokeMethod<bool>('dayInstalled') ?? false;
       if (mounted && installed != widgetInstalled) {
+        lastPanel = null;
         setState(() => widgetInstalled = installed);
       }
     } on PlatformException {
@@ -180,13 +182,16 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
         ));
         final rows = ref.watch(provider).asData?.value;
         if (rows != null) {
+          final snapshot = (day, context.words.localeName, rows);
+          if (lastPanel == snapshot) return widget.child;
+          lastPanel = snapshot;
           final panel = dayPanel(day, context.words, rows);
           WidgetsBinding.instance.addPostFrameCallback((_) async {
-            if (!mounted) return;
+            if (!mounted || lastPanel != snapshot) return;
             try {
               await reminderChannel.invokeMethod<void>('dayPanel', panel);
             } on PlatformException {
-              // A launcher may disappear while removing a widget.
+              if (lastPanel == snapshot) lastPanel = null;
             }
           });
         }

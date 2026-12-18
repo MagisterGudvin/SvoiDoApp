@@ -68,7 +68,7 @@ void main() {
       day = target == 'a' ? '2001-01-01' : today;
       await runDayWidget(open());
       expect(panel['rows'], [
-        {'id': 'a', 'title': 'Read', 'important': 'true'},
+        {'id': 'a', 'title': 'Read', 'important': 'true', 'time': '12:30'},
       ]);
     }
     day = today;
@@ -82,6 +82,37 @@ void main() {
     expect(rows.where((t) => t.completed).single.id, 'a');
     await verify.close();
   });
+
+  test(
+    'Widget limits active rows and keeps other dates and notes private',
+    () async {
+      final db = WorkspaceDatabase(NativeDatabase.memory());
+      addTearDown(db.close);
+      await db.createLocalProfile();
+      final repo = LocalTasks(db);
+      const day = '2030-01-20';
+      for (var i = 0; i < 9; i++) {
+        await repo.createTask(
+          'task$i',
+          TaskDraft(
+            title: 'Item $i',
+            myDay: day,
+            note: 'private',
+            reminder: '2030-01-21T15:30',
+          ),
+        );
+      }
+      await repo.setCompleted('task8', true);
+      final query = dayQuery(day);
+      final tasks = await repo.watchTasks(query, includeNotes: false).first;
+      final panel = dayPanel(day, await workspaceStrings('ru'), tasks);
+      expect(panel['language'], 'ru');
+      expect(panel['rows'], hasLength(6));
+      expect(panel.toString(), isNot(contains('15:30')));
+      expect(panel.toString(), isNot(contains('Item 8')));
+      expect(panel.toString(), isNot(contains('private')));
+    },
+  );
 
   testWidgets('Widget add destination opens a My Day composer', (tester) async {
     final db = WorkspaceDatabase(

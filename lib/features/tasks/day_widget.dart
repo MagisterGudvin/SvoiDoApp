@@ -8,11 +8,12 @@ import 'package:svoido/l10n/strings.dart';
 const dayChannel = MethodChannel('app.svoido.android/day');
 
 TaskQuery dayQuery(String today) =>
-    (scope: TaskScope.day, today: today, listId: null, phrase: '', limit: 3);
+    (scope: TaskScope.day, today: today, listId: null, phrase: '', limit: 6);
 
 Map<String, Object> dayPanel(String day, Strings s, List<TaskItem> tasks) => {
   'day': day,
   'title': s.day,
+  'language': s.localeName,
   'add': s.addTask,
   'empty': s.noTasks,
   'finish': s.finish,
@@ -24,6 +25,9 @@ Map<String, Object> dayPanel(String day, Strings s, List<TaskItem> tasks) => {
           'id': t.id,
           'title': String.fromCharCodes(t.draft.title.runes.take(160)),
           'important': t.draft.important.toString(),
+          if (t.draft.reminder case final String time
+              when time.startsWith('${day}T') && time.length == 16)
+            'time': time.substring(11),
         },
   ],
 };

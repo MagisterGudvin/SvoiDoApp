@@ -12,7 +12,13 @@ trap 'kill "$logcat_pid" 2>/dev/null || true; rm -f "$report"' EXIT
 adb shell pm grant app.svoido.android android.permission.POST_NOTIFICATIONS
 timeout 90 adb shell am instrument -w -e class app.svoido.android.ReminderTest,app.svoido.android.WallpaperTest,app.svoido.android.AccountTest,app.svoido.android.DocumentsTest,app.svoido.android.DayWidgetTest,app.svoido.android.TaskEntryTest,app.svoido.android.UpdateTest \
   app.svoido.android.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$report"
-grep -Eq '^OK \(16 tests\)' "$report"
+grep -Eq '^OK \(17 tests\)' "$report"
+if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
+  mkdir -p widget-previews
+  for theme in light dark; do
+    adb exec-out run-as app.svoido.android cat "cache/widget-$theme.png" > "widget-previews/widget-$theme.png"
+  done
+fi
 # The CI image may advertise a physical keyboard. Exercise the software IME
 # with normal motion only on this disposable Android emulator.
 if [[ "${GITHUB_ACTIONS:-}" == true && "$(adb get-serialno)" == emulator-* ]]; then

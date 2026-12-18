@@ -100,6 +100,12 @@ jobs:
           script: |
             scripts/measure_emulator.sh "${{ runner.temp }}/app-debug.apk"
             scripts/run_instrumentation.sh device-tests
+      - name: Save Android widget previews from test data
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: widget-previews
+          path: widget-previews/*.png
+          retention-days: 7
       - name: Inspect emulator resource failures
         if: failure()
         run: |

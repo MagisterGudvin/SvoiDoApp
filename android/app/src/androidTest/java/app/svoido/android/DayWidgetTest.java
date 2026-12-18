@@ -1,6 +1,14 @@
 package app.svoido.android;
 
 import android.content.Context;
+import android.content.res.Configuration;
+import android.graphics.Bitmap;
+import android.graphics.Canvas;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
@@ -58,6 +66,67 @@ public class DayWidgetTest {
             DayWidget.render(context, panel).reapply(context, view);
             assertEquals(0, rows.getChildCount());
             assertEquals(View.VISIBLE, view.findViewById(R.id.day_empty).getVisibility());
+        });
+    }
+
+    @Test
+    public void compactAndTallWidgetsUseTheAvailableRows() {
+        Context base = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Map<String, Object> panel = new HashMap<>();
+        panel.put("language", "ru");
+        panel.put("title", "Мой день");
+        panel.put("day", "2030-01-20");
+        panel.put("finish", "Выполнить");
+        panel.put("add", "Добавить задачу");
+        panel.put("empty", "Нет задач");
+        panel.put("important", "Важно");
+        List<Map<String, String>> tasks = new ArrayList<>();
+        for (String name : new String[]{"Подготовить презентацию", "Купить билеты",
+                "Тренировка", "Позвонить родителям", "Забрать заказ", "Проверить почту"}) {
+            Map<String, String> task = new HashMap<>();
+            task.put("title", name);
+            task.put("id", "test-" + tasks.size());
+            task.put("important", String.valueOf(tasks.size() == 1));
+            if (tasks.isEmpty()) task.put("time", "16:00");
+            tasks.add(task);
+        }
+        panel.put("rows", tasks);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            for (boolean dark : new boolean[]{false, true}) {
+                Configuration cfg = new Configuration(base.getResources().getConfiguration());
+                cfg.uiMode = (cfg.uiMode & ~Configuration.UI_MODE_NIGHT_MASK) |
+                        (dark ? Configuration.UI_MODE_NIGHT_YES : Configuration.UI_MODE_NIGHT_NO);
+                Context context = base.createConfigurationContext(cfg);
+                float density = context.getResources().getDisplayMetrics().density;
+                for (int n : new int[]{1, 3, 6}) {
+                    View root = DayWidget.render(context, panel, n).apply(context, new FrameLayout(context));
+                    int w = Math.round((n == 1 ? 210 : 344) * density);
+                    int h = Math.round((66 + 48 * n) * density);
+                    root.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                            View.MeasureSpec.makeMeasureSpec(h, View.MeasureSpec.EXACTLY));
+                    root.layout(0, 0, w, h);
+                    ViewGroup rows = root.findViewById(R.id.day_rows);
+                    assertEquals(n, rows.getChildCount());
+                    assertTrue(rows.getChildAt(n - 1).getBottom() <= rows.getHeight());
+                    TextView time = root.findViewById(R.id.day_time);
+                    assertEquals("16:00", time.getText().toString());
+                    assertTrue(time.hasOnClickListeners());
+                    assertEquals(View.GONE, root.findViewById(R.id.day_star).getVisibility());
+                    assertTrue(root.findViewById(R.id.day_task).getWidth() >= Math.round(48 * density));
+                    if (n == 3) {
+                        Bitmap image = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
+                        root.draw(new Canvas(image));
+                        String name = dark ? "widget-dark.png" : "widget-light.png";
+                        try (FileOutputStream out = new FileOutputStream(new File(base.getCacheDir(), name))) {
+                            assertTrue(image.compress(Bitmap.CompressFormat.PNG, 100, out));
+                        } catch (IOException error) {
+                            throw new AssertionError(error);
+                        } finally {
+                            image.recycle();
+                        }
+                    }
+                }
+            }
         });
     }
 }

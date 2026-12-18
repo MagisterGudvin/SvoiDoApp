@@ -1,12 +1,17 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="48dp"
-    android:padding="0dp" android:gravity="center_vertical"
-    android:orientation="horizontal" android:background="@drawable/day_card">
-    <TextView android:id="@+id/day_finish" android:layout_width="48dp" android:layout_height="match_parent"
-        android:gravity="center" android:text="○" android:textSize="26sp" android:textColor="@color/day_hint"/>
+    android:gravity="center_vertical" android:orientation="horizontal"
+    android:background="@drawable/day_card">
+    <ImageView android:id="@+id/day_finish" android:layout_width="48dp"
+        android:layout_height="match_parent" android:padding="12dp" android:src="@drawable/day_check"/>
     <TextView android:id="@+id/day_task" android:layout_width="0dp" android:layout_weight="1"
         android:layout_height="match_parent" android:gravity="center_vertical" android:maxLines="1"
-        android:ellipsize="end" android:textSize="15sp" android:textColor="@color/day_text"/>
-    <TextView android:id="@+id/day_star" android:layout_width="48dp" android:layout_height="match_parent"
-        android:gravity="center" android:text="★" android:textSize="19sp" android:textColor="@color/day_star"/>
+        android:paddingEnd="8dp" android:ellipsize="end" android:fontFamily="sans-serif-medium"
+        android:textSize="15sp" android:textColor="@color/day_text"/>
+    <TextView android:id="@+id/day_time" android:layout_width="wrap_content"
+        android:layout_height="match_parent" android:gravity="center" android:minWidth="48dp"
+        android:paddingEnd="8dp" android:maxLines="1" android:textSize="13sp"
+        android:textColor="@color/day_accent" android:visibility="gone"/>
+    <ImageView android:id="@+id/day_star" android:layout_width="48dp"
+        android:layout_height="match_parent" android:padding="13dp" android:src="@drawable/day_star"/>
 </LinearLayout>
