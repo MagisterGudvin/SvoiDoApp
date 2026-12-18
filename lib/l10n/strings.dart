@@ -97,6 +97,54 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @protectedBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Password-protected backup'**
+  String get protectedBackup;
+
+  /// No description provided for @backupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Password'**
+  String get backupPassword;
+
+  /// No description provided for @confirmBackupPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeat password'**
+  String get confirmBackupPassword;
+
+  /// No description provided for @backupWarning.
+  ///
+  /// In en, this message translates to:
+  /// **'Use 12 to 512 characters. If you lose your password, you cannot recover the backup. Requires Android 8 or later.'**
+  String get backupWarning;
+
+  /// No description provided for @unlockBackup.
+  ///
+  /// In en, this message translates to:
+  /// **'Open backup'**
+  String get unlockBackup;
+
+  /// No description provided for @badPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'Cannot open backup. Check your password, file version and integrity.'**
+  String get badPassword;
+
+  /// No description provided for @backupUnsupported.
+  ///
+  /// In en, this message translates to:
+  /// **'Protected backups require Android 8 or later.'**
+  String get backupUnsupported;
+
+  /// No description provided for @backupSafety.
+  ///
+  /// In en, this message translates to:
+  /// **'We recommend backing up your current data before import.'**
+  String get backupSafety;
+
   /// No description provided for @importText.
   ///
   /// In en, this message translates to:
@@ -616,7 +664,7 @@ abstract class Strings {
   /// No description provided for @filePrivacy.
   ///
   /// In en, this message translates to:
-  /// **'These files are not encrypted. Save them in a secure place. Maximum file size is 16 MB.'**
+  /// **'Standard JSON and CSV files are not encrypted. Save them in a secure place. Maximum file size is 16 MB.'**
   String get filePrivacy;
 
   /// No description provided for @importPreview.
@@ -2339,7 +2387,7 @@ abstract class Strings {
   /// No description provided for @privacyBody3.
   ///
   /// In en, this message translates to:
-  /// **'Deleting a task does not erase its history. Signing out stops sync but keeps tasks and their account association. To remove all data, stop sync on all devices, clear SvoiDo storage in Android, then separately delete the app folder and empty its entries from Yandex Disk trash. Delete your backups and exports as well. Exported files are not encrypted.'**
+  /// **'Deleting a task does not erase its history. Signing out stops sync but keeps tasks and their account association. To remove all data, stop sync on all devices, clear SvoiDo storage in Android, then separately delete the app folder and empty its entries from Yandex Disk trash. Delete your backups and exports as well. Standard JSON and CSV files are not encrypted. Password-protected backups are encrypted on the device. The password is not saved. Imported entries are stored with your other tasks.'**
   String get privacyBody3;
 
   /// No description provided for @privacyHeading4.

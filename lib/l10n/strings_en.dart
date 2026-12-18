@@ -10,6 +10,34 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get protectedBackup => 'Password-protected backup';
+
+  @override
+  String get backupPassword => 'Password';
+
+  @override
+  String get confirmBackupPassword => 'Repeat password';
+
+  @override
+  String get backupWarning =>
+      'Use 12 to 512 characters. If you lose your password, you cannot recover the backup. Requires Android 8 or later.';
+
+  @override
+  String get unlockBackup => 'Open backup';
+
+  @override
+  String get badPassword =>
+      'Cannot open backup. Check your password, file version and integrity.';
+
+  @override
+  String get backupUnsupported =>
+      'Protected backups require Android 8 or later.';
+
+  @override
+  String get backupSafety =>
+      'We recommend backing up your current data before import.';
+
+  @override
   String get importText => 'Text and Markdown';
 
   @override
@@ -302,7 +330,7 @@ class StringsEn extends Strings {
 
   @override
   String get filePrivacy =>
-      'These files are not encrypted. Save them in a secure place. Maximum file size is 16 MB.';
+      'Standard JSON and CSV files are not encrypted. Save them in a secure place. Maximum file size is 16 MB.';
 
   @override
   String get importPreview => 'Review import';
@@ -1210,7 +1238,7 @@ class StringsEn extends Strings {
 
   @override
   String get privacyBody3 =>
-      'Deleting a task does not erase its history. Signing out stops sync but keeps tasks and their account association. To remove all data, stop sync on all devices, clear SvoiDo storage in Android, then separately delete the app folder and empty its entries from Yandex Disk trash. Delete your backups and exports as well. Exported files are not encrypted.';
+      'Deleting a task does not erase its history. Signing out stops sync but keeps tasks and their account association. To remove all data, stop sync on all devices, clear SvoiDo storage in Android, then separately delete the app folder and empty its entries from Yandex Disk trash. Delete your backups and exports as well. Standard JSON and CSV files are not encrypted. Password-protected backups are encrypted on the device. The password is not saved. Imported entries are stored with your other tasks.';
 
   @override
   String get privacyHeading4 => 'Website and updates';

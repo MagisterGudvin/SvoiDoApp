@@ -13,6 +13,20 @@ import static org.junit.Assert.*;
 
 public class DocumentsTest {
     @Test
+    public void protectedCopyAuthenticatesBeforeReturningPlaintext() throws Exception {
+        byte[] source = "Список покупок".getBytes("UTF-8");
+        char[] password = "Пароль для проверки".toCharArray();
+        byte[] sealed = ProtectedBackup.transform(source, password, true);
+        assertFalse(java.util.Arrays.equals(sealed, ProtectedBackup.transform(source, password, true)));
+        assertArrayEquals(source, ProtectedBackup.transform(sealed, password, false));
+        sealed[sealed.length - 1] ^= 1;
+        try {
+            ProtectedBackup.transform(sealed, password, false);
+            fail("Tampering must fail");
+        } catch (java.security.GeneralSecurityException expected) { }
+    }
+
+    @Test
     public void limitsInputAndRestrictsViewerToPrivateCache() throws Exception {
         byte[] bytes = new byte[16385];
         bytes[16384] = 77;

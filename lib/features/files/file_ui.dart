@@ -1,3 +1,5 @@
+import 'package:svoido/features/files/password.dart';
+
 import 'dart:convert';
 
 import 'package:svoido/app/providers.dart';
@@ -256,7 +258,24 @@ class _TransferState extends ConsumerState<TransferScreen> {
           'import',
         );
         if (!mounted || data == null) return;
-        final bytes = data['bytes'] as Uint8List;
+        var bytes = data['bytes'] as Uint8List;
+        if (!microsoft &&
+            bytes.length >= 4 &&
+            bytes[0] == 83 &&
+            bytes[1] == 86 &&
+            bytes[2] == 66 &&
+            bytes[3] == 75) {
+          final password = await showDialog<String>(
+            context: context,
+            builder: (_) => const BackupPassword(create: false),
+          );
+          if (password == null || !mounted) return;
+          bytes = (await fileChannel.invokeMethod<Uint8List>('decrypt', {
+            'password': password,
+            'bytes': bytes,
+          }))!;
+          if (!mounted) return;
+        }
         final ImportPlan plan;
         if (microsoft) {
           final source = MicrosoftTodo.decode(bytes);
@@ -289,7 +308,7 @@ class _TransferState extends ConsumerState<TransferScreen> {
         final accepted = await _confirm(
           context,
           s.importPreview,
-          '$summary\n\n${microsoft ? s.msNotice : s.importNotice}',
+          '$summary\n\n${microsoft ? s.msNotice : s.importNotice}\n\n${s.backupSafety}',
           s.importNow,
         );
         if (!accepted || !mounted) return;
@@ -299,12 +318,32 @@ class _TransferState extends ConsumerState<TransferScreen> {
         report = '${s.importComplete(plan.count)}\n$summary';
       } else {
         final csv = format == 'csv';
-        final bytes = await repo.export(csv: csv);
+        final protect = format == 'svbk';
+        final password = protect
+            ? await showDialog<String>(
+                context: context,
+                builder: (_) => const BackupPassword(create: true),
+              )
+            : null;
+        if (!mounted || (protect && password == null)) return;
+        var bytes = await repo.export(csv: csv);
+        if (!mounted) return;
+        if (protect) {
+          if (bytes.length > archiveLimit - 49) throw FileLimit();
+          bytes = (await fileChannel.invokeMethod<Uint8List>('encrypt', {
+            'password': password,
+            'bytes': bytes,
+          }))!;
+        }
         if (!mounted) return;
         final date = DateTime.now().toIso8601String().substring(0, 10);
         final ok = await fileChannel.invokeMethod<bool>('save', {
           'name': 'SvoiDo-$date.$format',
-          'mime': csv ? 'text/csv' : 'application/json',
+          'mime': protect
+              ? 'application/octet-stream'
+              : csv
+              ? 'text/csv'
+              : 'application/json',
           'bytes': bytes,
         });
         if (ok == true) report = s.fileSaved;
@@ -312,6 +351,8 @@ class _TransferState extends ConsumerState<TransferScreen> {
     } on Object catch (e) {
       report = switch (e) {
         FileLimit() || PlatformException(code: 'limit') => s.importLimit,
+        PlatformException(code: 'unlock') => s.badPassword,
+        PlatformException(code: 'unsupported') => s.backupUnsupported,
         ChangedWorkspace() => s.importAgain,
         PlatformException() => s.fileError,
         _ when applying => s.importFailed,
@@ -368,6 +409,12 @@ class _TransferState extends ConsumerState<TransferScreen> {
                   Icons.playlist_add_check_rounded,
                   s.msTitle,
                   s.msHelp,
+                ),
+                (
+                  'svbk',
+                  Icons.lock_outline,
+                  s.protectedBackup,
+                  s.backupWarning,
                 ),
                 ('text', Icons.description_outlined, s.importText, s.textLimit),
                 (

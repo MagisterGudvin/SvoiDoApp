@@ -41,6 +41,22 @@ class Documents(private val activity: Activity) : MethodChannel.MethodCallHandle
             val name = call.argument<String>("name") ?: "SvoiDo"
             val mime = call.argument<String>("mime") ?: "*/*"
             val bytes = call.argument<ByteArray>("bytes")
+            if (call.method == "encrypt" || call.method == "decrypt") {
+                if (android.os.Build.VERSION.SDK_INT < 26) return result.error("unsupported", null, null)
+                val password = requireNotNull(call.argument<String>("password")).toCharArray()
+                val encrypt = call.method == "encrypt"
+                executor.execute {
+                    try {
+                        val output = ProtectedBackup.transform(requireNotNull(bytes), password, encrypt)
+                        activity.runOnUiThread { result.success(output) }
+                    } catch (_: Exception) {
+                        activity.runOnUiThread { result.error(if (encrypt) "file" else "unlock", null, null) }
+                    } finally {
+                        password.fill('\u0000')
+                    }
+                }
+                return
+            }
             if (call.method == "view") {
                 view(name, mime, requireNotNull(bytes), result)
                 return
