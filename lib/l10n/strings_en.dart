@@ -10,6 +10,20 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get csvExternal => 'CSV from another app';
+
+  @override
+  String get csvHint =>
+      'Up to 5,000 UTF-8 rows with headers. Use commas, semicolons or tabs. Lists in the file are imported into separate lists.';
+
+  @override
+  String get csvIgnore => 'Skip';
+
+  @override
+  String get csvInvalid =>
+      'Check the CSV columns. Use YYYY-MM-DD or DD.MM.YYYY dates, HH:MM times and yes or no flags.';
+
+  @override
   String get oneTask => 'One task';
 
   @override

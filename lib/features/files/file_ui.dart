@@ -1,3 +1,5 @@
+import 'package:svoido/features/files/csv_mapping.dart';
+import 'package:flutter/foundation.dart' show compute;
 import 'package:svoido/features/files/password.dart';
 
 import 'dart:convert';
@@ -253,13 +255,13 @@ class _TransferState extends ConsumerState<TransferScreen> {
           undo,
           icon: Icons.playlist_add_check,
         );
-      } else if (format == 'import' || microsoft) {
+      } else if (format == 'import' || microsoft || format == 'external') {
         final data = await fileChannel.invokeMapMethod<String, dynamic>(
           'import',
         );
         if (!mounted || data == null) return;
         var bytes = data['bytes'] as Uint8List;
-        if (!microsoft &&
+        if (format == "import" &&
             bytes.length >= 4 &&
             bytes[0] == 83 &&
             bytes[1] == 86 &&
@@ -277,7 +279,15 @@ class _TransferState extends ConsumerState<TransferScreen> {
           if (!mounted) return;
         }
         final ImportPlan plan;
-        if (microsoft) {
+        if (format == 'external') {
+          final table = await compute(CsvTable.decode, bytes);
+          if (!mounted) return;
+          final mapping = await Navigator.of(context).push<CsvSelection>(
+            MaterialPageRoute(builder: (_) => CsvMapping(table)),
+          );
+          if (!mounted || mapping == null) return;
+          plan = await table.preview(repo, mapping.columns, mapping.rows);
+        } else if (microsoft) {
           final source = MicrosoftTodo.decode(bytes);
           if (source.length == 0) {
             report = s.noLists;
@@ -357,6 +367,7 @@ class _TransferState extends ConsumerState<TransferScreen> {
         PlatformException() => s.fileError,
         _ when applying => s.importFailed,
         _ when format == 'text' || format == 'clipboard' => s.badText,
+        _ when format == 'external' => s.csvInvalid,
         _ when microsoft => s.msInvalid,
         _ => format == 'import' ? s.importInvalid : s.fileError,
       };
@@ -415,6 +426,12 @@ class _TransferState extends ConsumerState<TransferScreen> {
                   Icons.lock_outline,
                   s.protectedBackup,
                   s.backupWarning,
+                ),
+                (
+                  'external',
+                  Icons.table_rows_outlined,
+                  s.csvExternal,
+                  s.csvHint,
                 ),
                 ('text', Icons.description_outlined, s.importText, s.textLimit),
                 (

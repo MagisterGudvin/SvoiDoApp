@@ -40,7 +40,10 @@ String _csv(List<Map<String, dynamic>> rows) {
   return output.toString();
 }
 
-Iterable<List<String>> _parseCsv(String source) sync* {
+Iterable<List<String>> _parseCsv(
+  String source, [
+  String separator = ',',
+]) sync* {
   var row = <String>[];
   var cell = StringBuffer();
   bool quoted = false, closed = false;
@@ -56,12 +59,12 @@ Iterable<List<String>> _parseCsv(String source) sync* {
         quoted = false;
         closed = true;
       }
-    } else if (c == ',' || c == '\r' || c == '\n') {
+    } else if (c == separator || c == '\r' || c == '\n') {
       row.add(cell.toString());
       cell.clear();
       closed = false;
       _check(row.length <= _columns.length);
-      if (c != ',') {
+      if (c != separator) {
         if (c == '\r' && i + 1 < source.length && source[i + 1] == '\n') i++;
         yield row;
         row = <String>[];
@@ -114,4 +117,177 @@ List<Map<String, dynamic>> _fromCsv(String source) {
     rows.add(row);
   }
   return rows;
+}
+
+// External CSV never accepts internal entity ids or operation metadata.
+enum CsvField { title, note, list, due, reminder, important, completed, repeat }
+
+class CsvTable {
+  CsvTable._(this.headers, this.rows);
+  final List<String> headers;
+  final List<List<String>> rows;
+
+  factory CsvTable.decode(Uint8List bytes) {
+    if (bytes.length > archiveLimit) throw FileLimit();
+    final source = utf8.decode(bytes);
+    _check(!source.contains('\u0000'));
+    final delimiters = <String, int>{',': 0, ';': 0, '\t': 0};
+    var quoted = false;
+    for (final code in source.codeUnits) {
+      final c = String.fromCharCode(code);
+      if (c == '"') quoted = !quoted;
+      if (quoted) continue;
+      if (c == '\n' || c == '\r') break;
+      if (delimiters.containsKey(c)) delimiters[c] = delimiters[c]! + 1;
+    }
+    final separator = delimiters.keys.reduce(
+      (a, b) => delimiters[a]! >= delimiters[b]! ? a : b,
+    );
+    final iterator = _parseCsv(source, separator).iterator;
+    _check(iterator.moveNext());
+    final headers = iterator.current.map((h) => h.trim()).toList();
+    _check(
+      headers.isNotEmpty &&
+          headers.length <= _columns.length &&
+          headers.every((h) => h.isNotEmpty && h.length <= 160),
+    );
+    final rows = <List<String>>[];
+    while (iterator.moveNext()) {
+      final cells = iterator.current;
+      if (cells.every((c) => c.trim().isEmpty)) continue;
+      _check(cells.length == headers.length);
+      if (rows.length >= 5000) throw FileLimit();
+      rows.add(cells);
+    }
+    _check(rows.isNotEmpty);
+    return CsvTable._(headers, rows);
+  }
+
+  Map<CsvField, int> guess() {
+    const labels = {
+      CsvField.title: ['title', 'task', 'название', 'задача', 'дело'],
+      CsvField.note: ['note', 'notes', 'description', 'заметка', 'описание'],
+      CsvField.list: ['list', 'list name', 'список'],
+      CsvField.due: ['due', 'due day', 'due_day', 'due date', 'срок', 'дата'],
+      CsvField.reminder: ['reminder', 'напоминание'],
+      CsvField.important: ['important', 'важно', 'важность'],
+      CsvField.completed: ['completed', 'done', 'выполнено', 'статус'],
+      CsvField.repeat: ['repeat', 'recurrence', 'повтор', 'повторение'],
+    };
+    final result = <CsvField, int>{};
+    for (final field in labels.entries) {
+      final matches = headers.indexed.where(
+        (e) => field.value.contains(e.$2.toLowerCase()),
+      );
+      if (matches.length == 1) result[field.key] = matches.first.$1;
+    }
+    return result;
+  }
+
+  Future<ImportPlan> preview(
+    DataTransfer repo,
+    Map<CsvField, int> columns,
+    Set<int> selected,
+  ) async {
+    _check(
+      selected.isNotEmpty &&
+          columns.containsKey(CsvField.title) &&
+          columns.values.toSet().length == columns.length,
+    );
+    final records = <Map<String, dynamic>>[];
+    final seen = <String>{};
+    final lists = <String, String>{};
+    var skipped = 0;
+    final created = DateTime.now().millisecondsSinceEpoch;
+    for (final i in selected.toList()..sort()) {
+      String read(CsvField field) {
+        final index = columns[field];
+        return index == null ? '' : rows[i][index].trim();
+      }
+
+      bool flag(CsvField field) => switch (read(field).toLowerCase()) {
+        '' ||
+        '0' ||
+        'нет' ||
+        'false' ||
+        'no' ||
+        'open' ||
+        'активно' ||
+        'не выполнено' => false,
+        '1' ||
+        'да' ||
+        'true' ||
+        'yes' ||
+        'done' ||
+        'выполнено' ||
+        'completed' ||
+        'важно' => true,
+        _ => throw const FormatException('flag'),
+      };
+      String? date(CsvField field) {
+        final raw = read(field);
+        if (raw.isEmpty) return null;
+        final local = RegExp(r'^(\d{2})\.(\d{2})\.(\d{4})').firstMatch(raw);
+        final value = local == null
+            ? raw
+            : '${local[3]}-${local[2]}-${local[1]}${raw.substring(10)}';
+        return value.replaceFirst(' ', 'T');
+      }
+
+      final name = read(CsvField.list);
+      final listId = name.isEmpty
+          ? null
+          : lists.putIfAbsent(name, () {
+              final id = 'csv_list_${digest(utf8.encode(name))}';
+              final list = TaskList(
+                id: id,
+                name: name,
+                symbol: '',
+                position: lists.length,
+                deleted: false,
+              );
+              records.add({'kind': 'list', ...list.toJson()});
+              return id;
+            });
+      final repeat = switch (read(CsvField.repeat).toLowerCase()) {
+        '' || 'нет' => null,
+        'ежедневно' => 'daily',
+        'по будням' => 'weekdays',
+        'еженедельно' => 'weekly',
+        'ежемесячно' => 'monthly',
+        'ежегодно' => 'yearly',
+        final value => value,
+      };
+      final title = read(CsvField.title),
+          note = read(CsvField.note),
+          due = date(CsvField.due),
+          reminder = date(CsvField.reminder);
+      final important = flag(CsvField.important),
+          completed = flag(CsvField.completed);
+      final id =
+          'csv_task_${digest(utf8.encode(jsonEncode([title, note, listId, due, reminder, important, completed, repeat])))}';
+      if (!seen.add(id)) {
+        skipped++;
+        continue;
+      }
+      final task = Task(
+        id: id,
+        title: title,
+        note: note,
+        listId: listId,
+        dueDay: due,
+        reminder: reminder,
+        important: important,
+        completed: completed,
+        recurrence: repeat,
+        deleted: false,
+        pausedCopy: false,
+        createdAt: created,
+        position: i,
+      );
+      records.add({'kind': 'task', ...task.toJson()});
+    }
+    final plan = await repo._previewRows(records);
+    return ImportPlan._(plan._new, plan.skipped + skipped);
+  }
 }

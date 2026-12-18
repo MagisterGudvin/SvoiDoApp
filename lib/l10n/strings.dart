@@ -97,6 +97,30 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @csvExternal.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV from another app'**
+  String get csvExternal;
+
+  /// No description provided for @csvHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Up to 5,000 UTF-8 rows with headers. Use commas, semicolons or tabs. Lists in the file are imported into separate lists.'**
+  String get csvHint;
+
+  /// No description provided for @csvIgnore.
+  ///
+  /// In en, this message translates to:
+  /// **'Skip'**
+  String get csvIgnore;
+
+  /// No description provided for @csvInvalid.
+  ///
+  /// In en, this message translates to:
+  /// **'Check the CSV columns. Use YYYY-MM-DD or DD.MM.YYYY dates, HH:MM times and yes or no flags.'**
+  String get csvInvalid;
+
   /// No description provided for @oneTask.
   ///
   /// In en, this message translates to:

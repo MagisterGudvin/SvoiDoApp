@@ -10,6 +10,20 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get csvExternal => 'CSV из другого приложения';
+
+  @override
+  String get csvHint =>
+      'До 5000 строк с заголовками в UTF-8. Разделитель — запятая, точка с запятой или табуляция. Для списков из файла будут созданы отдельные списки.';
+
+  @override
+  String get csvIgnore => 'Пропустить';
+
+  @override
+  String get csvInvalid =>
+      'Проверьте столбцы CSV. Используйте дату ГГГГ-ММ-ДД или ДД.ММ.ГГГГ, время ЧЧ:ММ и значения «да» или «нет».';
+
+  @override
   String get oneTask => 'Одно дело';
 
   @override
