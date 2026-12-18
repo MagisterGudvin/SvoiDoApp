@@ -3,7 +3,16 @@
 set -euo pipefail
 [[ "$GITHUB_ACTIONS" == true && "$(adb get-serialno)" == emulator-* ]]
 pkg=app.svoido.android
-adb install "${1:?signed release APK}"
+if [[ "${2:-}" == --upgrade ]]; then
+  adb shell dumpsys package "$pkg" > "$RUNNER_TEMP/previous-install.txt"
+  grep -Eq 'versionCode=31 ' "$RUNNER_TEMP/previous-install.txt"
+  adb install -r "${1:?signed release APK}"
+  adb shell dumpsys package "$pkg" > "$RUNNER_TEMP/upgraded-install.txt"
+  version=$(awk '/^version:/ {print $2}' pubspec.yaml)
+  grep -F "versionCode=${version#*+} " "$RUNNER_TEMP/upgraded-install.txt"
+else
+  adb install "${1:?signed release APK}"
+fi
 adb logcat -c
 diagnose() {
   adb logcat -d -b crash

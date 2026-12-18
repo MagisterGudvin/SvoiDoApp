@@ -67,6 +67,15 @@ jobs:
           scripts/verify_apk.sh "$apk"
           "$tools/aapt" dump badging "$apk" > "$RUNNER_TEMP/badging"
           if grep -q '^application-debuggable' "$RUNNER_TEMP/badging"; then exit 1; fi
+      - name: Verify the previous public APK before the upgrade test
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 https://github.com/MagisterGudvin/SvoiDoApp/releases/download/v0.16.0/SvoiDo-0.16.0-31.apk -o previous.apk
+          echo '0d06a97fd30541890efdb8ec45240e6773a18466e00647ae6f8c66b446ebfcc1  previous.apk' | sha256sum -c -
+          tools=$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -1)
+          actual=$("$tools/apksigner" verify --print-certs previous.apk | awk '/certificate SHA-256 digest:/ {print $NF}')
+          [[ "$actual" == "$(cat "$GITHUB_WORKSPACE/scripts/android-cert.sha256")" ]]
       - name: Install API 35 emulator image with retries
         run: |
           set -euo pipefail
@@ -93,7 +102,8 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -feature -Vulkan -no-snapshot -noaudio -no-boot-anim -skin 720x1280
           disable-animations: true
           script: |
-            scripts/smoke_release.sh "${{ runner.temp }}/release.apk"
+            scripts/smoke_release.sh "${{ runner.temp }}/previous.apk"
+            scripts/smoke_release.sh "${{ runner.temp }}/release.apk" --upgrade
       - name: Prepare verified files
         run: |
           set -euo pipefail
