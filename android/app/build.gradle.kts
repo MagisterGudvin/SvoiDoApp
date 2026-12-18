@@ -7,6 +7,14 @@ val yandexClient = providers.environmentVariable("YANDEX_CLIENT_ID").orNull.orEm
 require(yandexClient.isEmpty() || yandexClient.matches(Regex("[a-z0-9]{32}"))) { "Invalid YANDEX_CLIENT_ID" }
 
 android {
+    val distribution = providers.environmentVariable("SVOIDO_CHANNEL").getOrElse("direct")
+    require(distribution in setOf("direct", "rustore"))
+    sourceSets.getByName("main") {
+        java.srcDir("src/$distribution/kotlin")
+        res.srcDir("src/$distribution/res")
+    }
+    sourceSets.getByName("release").manifest.srcFile("src/$distribution/AndroidManifest.xml")
+    sourceSets.getByName("debug").manifest.srcFile("src/$distribution/AndroidManifest.xml")
     namespace = "app.svoido.android"
     compileSdk = flutter.compileSdkVersion
     ndkVersion = flutter.ndkVersion

@@ -1131,7 +1131,7 @@ class StringsEn extends Strings {
 
   @override
   String get privacyBody4 =>
-      'When you visit the site, check for updates or download an APK, GitHub infrastructure receives your IP address, request time, resource path and technical browser or app headers to deliver files and protect the service. Checks can run automatically at startup and downloads can run on unmetered networks. Task contents are not sent for these purposes. The provider sets its network log retention periods.';
+      'When you visit the site, check for updates or download an APK, GitHub infrastructure receives your IP address, request time, resource path and technical browser or app headers to deliver files and protect the service. In the website version, checks can run automatically at startup and downloads can run on unmetered networks. Task contents are not sent for these purposes. The provider sets its network log retention periods. RuStore manages updates for its version. A manual check opens the app page in RuStore. Date recognition processes task text locally.';
 
   @override
   String get privacyHeading5 => 'Author and privacy questions';

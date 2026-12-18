@@ -213,6 +213,7 @@ Future<void> checkUpdates(BuildContext context, {bool manual = false}) async {
         deferred ??
         await _channel.invokeMapMethod<String, dynamic>('check', manual);
     _deferred = null;
+    if (release?['storeOpened'] == true) return;
     if (release == null) {
       if (manual && context.mounted && visible()) _showCurrent(context);
       return;
