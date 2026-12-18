@@ -97,6 +97,12 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @syncDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last successful sync'**
+  String get syncDate;
+
   /// No description provided for @clearOldViews.
   ///
   /// In en, this message translates to:

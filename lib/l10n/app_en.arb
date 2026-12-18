@@ -1,4 +1,5 @@
 {
+  "syncDate": "Last successful sync",
   "clearOldViews": "Clear viewer copies older than 24 hours",
   "viewsCleared": "Old viewer copies cleared",
   "viewsFailed": "Could not clear all viewer copies",

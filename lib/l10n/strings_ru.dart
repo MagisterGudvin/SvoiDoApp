@@ -10,6 +10,9 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get syncDate => 'Последняя успешная синхронизация';
+
+  @override
   String get clearOldViews => 'Очистить копии для просмотра старше суток';
 
   @override

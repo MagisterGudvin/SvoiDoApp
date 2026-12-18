@@ -10,6 +10,9 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get syncDate => 'Last successful sync';
+
+  @override
   String get clearOldViews => 'Clear viewer copies older than 24 hours';
 
   @override

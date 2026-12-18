@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:svoido/features/profile/yandex_identity.dart'
+    show accountChannel;
+
 import 'package:flutter/services.dart'
     show PlatformException, MissingPluginException;
 import 'package:svoido/features/files/files.dart' show fileChannel;
@@ -153,6 +156,14 @@ final _data = FutureProvider.autoDispose((ref) async {
   final db = ref.watch(databaseProvider);
   final photos = ref.watch(photosProvider);
   final counts = await dataSummary(db);
+  int? synced;
+  if (counts['linked'] == 1) {
+    try {
+      synced = await accountChannel.invokeMethod<int>('successAt');
+    } on Exception {
+      synced = null;
+    }
+  }
   int? saved;
   try {
     saved = await fileChannel.invokeMethod<int>('backupDate');
@@ -163,6 +174,9 @@ final _data = FutureProvider.autoDispose((ref) async {
   }
   return (
     counts: counts,
+    synced: synced == null || synced <= 0
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(synced),
     backup: saved == null || saved <= 0
         ? null
         : DateTime.fromMillisecondsSinceEpoch(saved),
@@ -219,6 +233,13 @@ class DataSummary extends ConsumerWidget {
                         dense: true,
                         title: Text(item.key),
                         trailing: Text('${item.value}'),
+                      ),
+                    if (value.synced case final stamp?)
+                      ListTile(
+                        title: Text(s.syncDate),
+                        subtitle: Text(
+                          '${MaterialLocalizations.of(context).formatMediumDate(stamp)} · ${TimeOfDay.fromDateTime(stamp).format(context)}',
+                        ),
                       ),
                     if (value.backup case final date?)
                       ListTile(

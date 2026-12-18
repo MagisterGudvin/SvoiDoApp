@@ -61,7 +61,13 @@ class YandexAccount(private val activity: Activity) : MethodChannel.MethodCallHa
                     try { SyncSchedule.disable(activity) } finally { service.disconnect() }
                     service.status()
                 }
-                call.method == "release" -> { release(); result.success(null) }
+                call.method == "successAt" -> result.success(SyncSchedule.successAt(activity))
+                call.method == "release" -> {
+                    val success = manual && call.arguments == true
+                    release()
+                    if (success) SyncSchedule.markSuccess(activity)
+                    result.success(null)
+                }
                 call.method == "acquire" -> {
                     if (SyncSchedule.running.compareAndSet(false, true)) {
                         manual = true
