@@ -345,6 +345,51 @@ class LocalTasks implements TaskRepository {
       });
 
   @override
+  Future<UndoDelete> createBatch(
+    List<TaskDraft> tasks,
+    List<String> steps,
+  ) async {
+    if (tasks.isEmpty ||
+        tasks.length > 500 ||
+        steps.length > 499 ||
+        (steps.isNotEmpty && tasks.length != 1)) {
+      throw const FormatException('batch');
+    }
+    final ids = <String>{};
+    final time = clock().millisecondsSinceEpoch;
+    final drafts = List<TaskDraft>.unmodifiable(tasks);
+    final children = List<String>.unmodifiable(steps);
+    await db.transaction(() async {
+      for (var i = 0; i < drafts.length; i++) {
+        final id = const Uuid().v4();
+        ids.add(id);
+        await _insertTask(id, drafts[i], batchTime: time, position: i);
+      }
+      final repo = StepsRepository(db);
+      for (final step in children) {
+        await repo.add(const Uuid().v4(), ids.single, step);
+      }
+    });
+    return () => db.transaction(() async {
+      final rows = await (db.select(
+        db.tasks,
+      )..where((t) => t.id.isIn(ids))).get();
+      final byId = {for (final row in rows) row.id: row};
+      var i = 0;
+      for (final id in ids) {
+        final row = byId[id];
+        if (row == null ||
+            row.completed ||
+            row.deleted ||
+            !mapEquals(_fields(_item(row).draft), _fields(drafts[i++]))) {
+          throw TaskConflict();
+        }
+      }
+      await applyTasks(ids, TaskAction.trash);
+    });
+  }
+
+  @override
   Future<void> createTask(String id, TaskDraft draft) =>
       db.transaction(() => _insertTask(id, draft));
 

@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:svoido/features/tasks/paste.dart';
 import 'package:svoido/features/tasks/smart_input.dart';
 import 'package:svoido/features/tasks/input_settings.dart';
 import 'package:svoido/features/tasks/schedule_picker.dart';
@@ -225,6 +227,59 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     Navigator.pop(context);
   }
 
+  Future<void> paste(String raw, {bool shared = false}) async {
+    if (!mounted || busy) return;
+    final lists = ref.read(listsProvider).asData?.value ?? <PersonalList>[];
+    if (listId != null && !lists.any((l) => l.id == listId)) return;
+    setState(() => busy = true);
+    try {
+      final plan = await previewPaste(
+        context,
+        raw,
+        shared
+            ? TaskDraft(
+                title: title.text,
+                listId: listId,
+                important: important,
+                dueDay: due,
+                reminder: reminder,
+                recurrence: recurrence,
+              )
+            : snapshot(),
+        lists,
+        ref.read(inputOption('smart')).asData?.value ?? true,
+      );
+      if (plan == null || !mounted) return;
+      final times =
+          plan.tasks.map((t) => t.reminder).whereType<String>().toList()
+            ..sort();
+      if (times.isNotEmpty) {
+        final valid = await validateReminder(
+          context,
+          DateTime.parse(times.first),
+        );
+        if (valid == null || !mounted) return;
+      }
+      late UndoDelete undo;
+      final saved = await saveAction(context, () async {
+        undo = await repo.createBatch(plan.tasks, plan.steps);
+      });
+      if (!saved || !mounted) return;
+      final s = context.words;
+      showTaskUndo(
+        ScaffoldMessenger.of(context),
+        '${s.save} · ${plan.tasks.length}',
+        s.undo,
+        s.undoFailed,
+        undo,
+        icon: Icons.playlist_add_check,
+      );
+      if (!dirty || shared) Navigator.pop(context);
+    } finally {
+      if (mounted) setState(() => busy = false);
+    }
+  }
+
   final accepted = <HintType, InputHint>{};
 
   TaskDraft confirmedDraft() {
@@ -382,6 +437,17 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                       style: theme.textTheme.titleMedium,
                     ),
                   ),
+                if (widget.shared != null && note.text.isNotEmpty)
+                  TextButton.icon(
+                    onPressed: busy
+                        ? null
+                        : () => paste(
+                            '${title.text}\n${note.text}',
+                            shared: true,
+                          ),
+                    icon: const Icon(Icons.playlist_add),
+                    label: Text(s.pasteList),
+                  ),
                 if (failed)
                   Semantics(liveRegion: true, child: Text(s.saveError)),
                 Row(
@@ -410,6 +476,33 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                         focusNode: focus,
                         autofocus: true,
                         maxLength: 500,
+                        minLines: 1,
+                        maxLines: 2,
+                        inputFormatters: [
+                          TextInputFormatter.withFunction((oldValue, newValue) {
+                            if (!newValue.text.contains('\n') &&
+                                !newValue.text.contains('\r')) {
+                              return newValue;
+                            }
+                            final lines = pasteLines(newValue.text);
+                            if (lines.length < 2) {
+                              return newValue.copyWith(
+                                text: newValue.text.replaceAll(
+                                  RegExp(r'[\r\n]+'),
+                                  ' ',
+                                ),
+                                selection: const TextSelection.collapsed(
+                                  offset: -1,
+                                ),
+                              );
+                            }
+                            WidgetsBinding.instance.addPostFrameCallback(
+                              (_) => paste(newValue.text),
+                            );
+                            WidgetsBinding.instance.scheduleFrame();
+                            return oldValue;
+                          }),
+                        ],
                         enabled: !busy,
                         decoration: InputDecoration(
                           hintText: s.taskTitle,

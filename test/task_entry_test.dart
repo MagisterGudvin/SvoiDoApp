@@ -98,6 +98,10 @@ void main() {
         'https://example.org',
       );
       expect(sharedDraft(' a\r\nb\nc ', null)!.note, 'b\nc');
+      expect(
+        sharedDraft('https://example.org', null)!.note,
+        'https://example.org',
+      );
       expect(sharedDraft('  ', null), isNull);
       expect(sharedDraft('a' * 32001, null), isNull);
       expect(sharedDraft('a\u0000b', null), isNull);

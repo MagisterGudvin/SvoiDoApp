@@ -136,8 +136,9 @@ class SettingsScreen extends ConsumerWidget {
                     final saved = await saveAction(context, () async {
                       await inputChannel.invokeMethod<void>(item.key, value);
                     });
-                    if (saved && context.mounted)
+                    if (saved && context.mounted) {
                       ref.invalidate(inputOption(item.key));
+                    }
                   },
                 ),
               const UpdateTile(),

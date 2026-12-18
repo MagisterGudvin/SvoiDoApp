@@ -107,6 +107,7 @@ abstract interface class TaskRepository {
   Future<void> setListDeleted(String id, bool deleted);
   Stream<List<ListGroupItem>> watchGroups();
   Stream<Map<String, int>> watchCounts(String today);
+  Future<UndoDelete> createBatch(List<TaskDraft> tasks, List<String> steps);
   Future<void> createTask(String id, TaskDraft draft);
   Future<void> editTask(String id, TaskDraft original, TaskDraft draft);
   Future<void> setCompleted(String id, bool value);

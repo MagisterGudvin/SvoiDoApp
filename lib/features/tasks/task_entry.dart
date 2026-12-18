@@ -25,7 +25,11 @@ TaskDraft? sharedDraft(String body, String? subject) {
   }
   return TaskDraft(
     title: line,
-    note: split < 0 ? '' : text.substring(split + 1).trim(),
+    note: RegExp(r'https?://', caseSensitive: false).hasMatch(line)
+        ? text
+        : split < 0
+        ? ''
+        : text.substring(split + 1).trim(),
   );
 }
 

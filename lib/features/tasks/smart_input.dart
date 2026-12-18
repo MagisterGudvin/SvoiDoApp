@@ -170,14 +170,16 @@ List<InputHint> smartHints(
             : _months.indexOf(parts[1]) + 1;
         var year = numbers.length == 3 ? int.parse(numbers.last) : now.year;
         if (numbers.length != 3 &&
-            (parts.length > 2 || DateTime(year, month, n).isBefore(today)))
+            (parts.length > 2 || DateTime(year, month, n).isBefore(today))) {
           year++;
+        }
         final candidate = DateTime(year, month, n);
         if (candidate.day == n &&
             candidate.month == month &&
             year >= 1900 &&
-            year <= 2200)
+            year <= 2200) {
           date = candidate;
+        }
       }
     }
     if (date != null) add(HintType.due, calendarDay(date), day);
@@ -203,8 +205,9 @@ List<InputHint> smartHints(
         'через полтора часа' => 90,
         _ => int.parse(phrase.split(' ')[1]),
       };
-      if (date == null && minutes > 0)
+      if (date == null && minutes > 0) {
         alarm = now.add(Duration(minutes: minutes));
+      }
     } else {
       final time = phrase.split(' ').elementAtOrNull(1)?.split(':');
       var hour = switch (phrase) {
@@ -226,8 +229,9 @@ List<InputHint> smartHints(
             : candidate;
       }
     }
-    if (alarm != null && alarm.isAfter(now))
+    if (alarm != null && alarm.isAfter(now)) {
       add(HintType.alarm, alarm.toIso8601String().substring(0, 16), clock);
+    }
   }
   return result;
 }
