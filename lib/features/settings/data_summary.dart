@@ -1,5 +1,9 @@
 import 'dart:io';
 
+import 'package:flutter/services.dart'
+    show PlatformException, MissingPluginException;
+import 'package:svoido/features/files/files.dart' show fileChannel;
+
 import 'package:drift/drift.dart' show Variable;
 import 'package:svoido/features/tasks/task.dart' show calendarDay;
 
@@ -89,17 +93,19 @@ class _StatsPage extends ConsumerWidget {
                 return ListView.builder(
                   itemCount: rows.length + 3,
                   itemBuilder: (context, index) {
-                    if (index == 0)
+                    if (index == 0) {
                       return ListTile(
                         title: Text(s.dataTasks),
                         trailing: Text('$total'),
                       );
-                    if (index == 1)
+                    }
+                    if (index == 1) {
                       return ListTile(
                         title: Text(s.lateCount),
                         trailing: Text('$late'),
                       );
-                    if (index == 2)
+                    }
+                    if (index == 2) {
                       return total == 0
                           ? const SizedBox.shrink()
                           : ListTile(
@@ -108,6 +114,7 @@ class _StatsPage extends ConsumerWidget {
                                 style: Theme.of(context).textTheme.titleMedium,
                               ),
                             );
+                    }
                     final row = rows[index - 3];
                     return ListTile(
                       title: Text(row.name ?? s.inbox),
@@ -146,8 +153,19 @@ final _data = FutureProvider.autoDispose((ref) async {
   final db = ref.watch(databaseProvider);
   final photos = ref.watch(photosProvider);
   final counts = await dataSummary(db);
+  int? saved;
+  try {
+    saved = await fileChannel.invokeMethod<int>('backupDate');
+  } on MissingPluginException {
+    saved = null;
+  } on PlatformException {
+    saved = null;
+  }
   return (
     counts: counts,
+    backup: saved == null || saved <= 0
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(saved),
     photos: await _size(
       () async => Directory('${(await photos.root()).path}/wallpapers'),
     ),
@@ -202,6 +220,36 @@ class DataSummary extends ConsumerWidget {
                         title: Text(item.key),
                         trailing: Text('${item.value}'),
                       ),
+                    if (value.backup case final date?)
+                      ListTile(
+                        title: Text(s.backupDate),
+                        subtitle: Text(
+                          MaterialLocalizations.of(context)
+                              .formatMediumDate(date),
+                        ),
+                      ),
+                    ListTile(
+                      title: Text(s.clearOldViews),
+                      onTap: () async {
+                        var ok = false;
+                        try {
+                          ok =
+                              await fileChannel.invokeMethod<bool>(
+                                'clearOldViews',
+                              ) ==
+                              true;
+                        } on Exception {
+                          ok = false;
+                        }
+                        if (!context.mounted) return;
+                        ref.invalidate(_data);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            content: Text(ok ? s.viewsCleared : s.viewsFailed),
+                          ),
+                        );
+                      },
+                    ),
                     ListTile(
                       title: Text(s.cloudTitle),
                       subtitle: Text(

@@ -352,6 +352,7 @@ class _TransferState extends ConsumerState<TransferScreen> {
         final date = DateTime.now().toIso8601String().substring(0, 10);
         final ok = await fileChannel.invokeMethod<bool>('save', {
           'name': 'SvoiDo-$date.$format',
+          'backup': !csv,
           'mime': protect
               ? 'application/octet-stream'
               : csv

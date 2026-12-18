@@ -97,6 +97,30 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @clearOldViews.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear viewer copies older than 24 hours'**
+  String get clearOldViews;
+
+  /// No description provided for @viewsCleared.
+  ///
+  /// In en, this message translates to:
+  /// **'Old viewer copies cleared'**
+  String get viewsCleared;
+
+  /// No description provided for @viewsFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not clear all viewer copies'**
+  String get viewsFailed;
+
+  /// No description provided for @backupDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Last backup saved from this device'**
+  String get backupDate;
+
   /// No description provided for @taskStats.
   ///
   /// In en, this message translates to:

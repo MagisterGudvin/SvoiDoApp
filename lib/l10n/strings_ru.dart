@@ -10,6 +10,18 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get clearOldViews => 'Очистить копии для просмотра старше суток';
+
+  @override
+  String get viewsCleared => 'Старые временные копии удалены';
+
+  @override
+  String get viewsFailed => 'Не удалось очистить все временные копии';
+
+  @override
+  String get backupDate => 'Последняя копия, сохранённая на этом устройстве';
+
+  @override
   String get taskStats => 'Статистика';
 
   @override

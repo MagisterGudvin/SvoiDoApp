@@ -1,4 +1,8 @@
 {
+  "clearOldViews": "Clear viewer copies older than 24 hours",
+  "viewsCleared": "Old viewer copies cleared",
+  "viewsFailed": "Could not clear all viewer copies",
+  "backupDate": "Last backup saved from this device",
   "taskStats": "Statistics",
   "openByList": "Open tasks by list",
   "lateCount": "Overdue",
