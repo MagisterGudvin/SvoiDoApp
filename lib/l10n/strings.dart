@@ -97,6 +97,66 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @taskDuration.
+  ///
+  /// In en, this message translates to:
+  /// **'Time estimate'**
+  String get taskDuration;
+
+  /// No description provided for @localEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'Only on this device. Leave blank to clear.'**
+  String get localEstimate;
+
+  /// No description provided for @durationSum.
+  ///
+  /// In en, this message translates to:
+  /// **'About {h} h {m} min'**
+  String durationSum(Object h, Object m);
+
+  /// No description provided for @timeCoverage.
+  ///
+  /// In en, this message translates to:
+  /// **'Estimated — {count} of {total}'**
+  String timeCoverage(Object count, Object total);
+
+  /// No description provided for @noEstimate.
+  ///
+  /// In en, this message translates to:
+  /// **'No estimates yet'**
+  String get noEstimate;
+
+  /// No description provided for @completedHere.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed on this device'**
+  String get completedHere;
+
+  /// No description provided for @historyScope.
+  ///
+  /// In en, this message translates to:
+  /// **'Since 0.17. Counts the last local completion of each completed task outside the trash.'**
+  String get historyScope;
+
+  /// No description provided for @thisWeekStats.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeekStats;
+
+  /// No description provided for @thisMonthStats.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get thisMonthStats;
+
+  /// No description provided for @weekTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Last 7 days'**
+  String get weekTrend;
+
   /// No description provided for @syncDate.
   ///
   /// In en, this message translates to:

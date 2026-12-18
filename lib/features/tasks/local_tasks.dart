@@ -538,6 +538,23 @@ class LocalTasks implements TaskRepository {
     },
   );
 
+  // Only deliberate local transitions, never imports or journal replay.
+  Future<void> _recordCompletions(Iterable<String> ids, bool done) async {
+    if (ids.isEmpty) return;
+    if (!done) {
+      await (db.delete(
+        db.localCompletions,
+      )..where((t) => t.taskId.isIn(ids))).go();
+      return;
+    }
+    final day = calendarDay(clock());
+    await db.batch((b) {
+      b.insertAllOnConflictUpdate(db.localCompletions, [
+        for (final id in ids) LocalCompletion(taskId: id, day: day),
+      ]);
+    });
+  }
+
   @override
   Future<void> setCompleted(String id, bool value) => db.transaction(() async {
     final row = await _inVisibleLists(
@@ -547,6 +564,7 @@ class LocalTasks implements TaskRepository {
     await _writeTask(id, {
       'completed': value,
     }, TasksCompanion(completed: Value(value)));
+    await _recordCompletions([id], value);
     if (row.recurrence == null) return;
     final childId = successorId(id);
     final child = await (db.select(
@@ -686,6 +704,12 @@ class LocalTasks implements TaskRepository {
         }
       }
       await _writeChanges(changes);
+      if (action == TaskAction.complete || action == TaskAction.reopen) {
+        await _recordCompletions(
+          changes.map((c) => c.id),
+          action == TaskAction.complete,
+        );
+      }
     }
   });
 

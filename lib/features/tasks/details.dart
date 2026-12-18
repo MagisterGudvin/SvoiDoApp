@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/workload.dart';
 import 'package:go_router/go_router.dart';
 import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/tasks/schedule_picker.dart';
@@ -214,13 +215,26 @@ class _EditorState extends ConsumerState<_TaskEditor> {
               enabled: !busy,
               tooltip: s.more,
               onSelected: (action) {
-                if (action == 'focus') {
+                if (action == 'estimate') {
+                  estimateTime(context, ref.read(databaseProvider), {
+                    widget.item.id,
+                  }, edit: true);
+                } else if (action == 'focus') {
                   context.push('/focus/${Uri.encodeComponent(widget.item.id)}');
                 } else {
                   remove();
                 }
               },
               itemBuilder: (_) => [
+                RoundedMenuItem(
+                  value: 'estimate',
+                  child: ListTile(
+                    dense: true,
+                    contentPadding: EdgeInsets.zero,
+                    leading: const Icon(Icons.schedule),
+                    title: Text(s.taskDuration),
+                  ),
+                ),
                 if (!dirty && !completed)
                   RoundedMenuItem(
                     value: 'focus',

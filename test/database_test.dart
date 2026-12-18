@@ -46,7 +46,7 @@ void main() {
     addTearDown(db.close);
     await checkPlans(db);
   });
-  for (final version in [8, 9, 10]) {
+  for (final version in [8, 9, 10, 11]) {
     test(
       'v$version upgrades in place and the first page no longer needs a temporary sort',
       () async {

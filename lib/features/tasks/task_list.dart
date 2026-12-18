@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/workload.dart';
 import 'package:svoido/features/tasks/input_settings.dart';
 import 'package:svoido/features/home/list_symbols.dart';
 import 'package:svoido/app/reading.dart';
@@ -371,6 +372,18 @@ class _ViewState extends ConsumerState<TaskListScreen> {
               ? const AccountHeader()
               : null,
           actions: [
+            if (selecting)
+              IconButton(
+                tooltip: s.taskDuration,
+                onPressed: selected.isEmpty || busy
+                    ? null
+                    : () => estimateTime(
+                        context,
+                        ref.read(databaseProvider),
+                        selected.toSet(),
+                      ),
+                icon: const Icon(Icons.schedule),
+              ),
             if (selecting)
               PopupMenuButton<TaskAction>(
                 popUpAnimationStyle: SvoiDoDesign.menuMotion(context),

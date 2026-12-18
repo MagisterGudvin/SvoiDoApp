@@ -10,6 +10,41 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get taskDuration => 'Time estimate';
+
+  @override
+  String get localEstimate => 'Only on this device. Leave blank to clear.';
+
+  @override
+  String durationSum(Object h, Object m) {
+    return 'About $h h $m min';
+  }
+
+  @override
+  String timeCoverage(Object count, Object total) {
+    return 'Estimated — $count of $total';
+  }
+
+  @override
+  String get noEstimate => 'No estimates yet';
+
+  @override
+  String get completedHere => 'Completed on this device';
+
+  @override
+  String get historyScope =>
+      'Since 0.17. Counts the last local completion of each completed task outside the trash.';
+
+  @override
+  String get thisWeekStats => 'This week';
+
+  @override
+  String get thisMonthStats => 'This month';
+
+  @override
+  String get weekTrend => 'Last 7 days';
+
+  @override
   String get syncDate => 'Last successful sync';
 
   @override

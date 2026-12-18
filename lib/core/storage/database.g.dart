@@ -4556,6 +4556,436 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
   }
 }
 
+class TaskEstimates extends Table with TableInfo<TaskEstimates, TaskEstimate> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TaskEstimates(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL PRIMARY KEY REFERENCES tasks(id)ON DELETE CASCADE',
+  );
+  static const VerificationMeta _minutesMeta = const VerificationMeta(
+    'minutes',
+  );
+  late final GeneratedColumn<int> minutes = GeneratedColumn<int>(
+    'minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (minutes BETWEEN 1 AND 1440)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [taskId, minutes];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'task_estimates';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaskEstimate> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_taskIdMeta);
+    }
+    if (data.containsKey('minutes')) {
+      context.handle(
+        _minutesMeta,
+        minutes.isAcceptableOrUnknown(data['minutes']!, _minutesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_minutesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {taskId};
+  @override
+  TaskEstimate map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskEstimate(
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      )!,
+      minutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minutes'],
+      )!,
+    );
+  }
+
+  @override
+  TaskEstimates createAlias(String alias) {
+    return TaskEstimates(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TaskEstimate extends DataClass implements Insertable<TaskEstimate> {
+  final String taskId;
+  final int minutes;
+  const TaskEstimate({required this.taskId, required this.minutes});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['task_id'] = Variable<String>(taskId);
+    map['minutes'] = Variable<int>(minutes);
+    return map;
+  }
+
+  TaskEstimatesCompanion toCompanion(bool nullToAbsent) {
+    return TaskEstimatesCompanion(
+      taskId: Value(taskId),
+      minutes: Value(minutes),
+    );
+  }
+
+  factory TaskEstimate.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskEstimate(
+      taskId: serializer.fromJson<String>(json['task_id']),
+      minutes: serializer.fromJson<int>(json['minutes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'task_id': serializer.toJson<String>(taskId),
+      'minutes': serializer.toJson<int>(minutes),
+    };
+  }
+
+  TaskEstimate copyWith({String? taskId, int? minutes}) => TaskEstimate(
+    taskId: taskId ?? this.taskId,
+    minutes: minutes ?? this.minutes,
+  );
+  TaskEstimate copyWithCompanion(TaskEstimatesCompanion data) {
+    return TaskEstimate(
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      minutes: data.minutes.present ? data.minutes.value : this.minutes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskEstimate(')
+          ..write('taskId: $taskId, ')
+          ..write('minutes: $minutes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(taskId, minutes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskEstimate &&
+          other.taskId == this.taskId &&
+          other.minutes == this.minutes);
+}
+
+class TaskEstimatesCompanion extends UpdateCompanion<TaskEstimate> {
+  final Value<String> taskId;
+  final Value<int> minutes;
+  final Value<int> rowid;
+  const TaskEstimatesCompanion({
+    this.taskId = const Value.absent(),
+    this.minutes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TaskEstimatesCompanion.insert({
+    required String taskId,
+    required int minutes,
+    this.rowid = const Value.absent(),
+  }) : taskId = Value(taskId),
+       minutes = Value(minutes);
+  static Insertable<TaskEstimate> custom({
+    Expression<String>? taskId,
+    Expression<int>? minutes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (taskId != null) 'task_id': taskId,
+      if (minutes != null) 'minutes': minutes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TaskEstimatesCompanion copyWith({
+    Value<String>? taskId,
+    Value<int>? minutes,
+    Value<int>? rowid,
+  }) {
+    return TaskEstimatesCompanion(
+      taskId: taskId ?? this.taskId,
+      minutes: minutes ?? this.minutes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (minutes.present) {
+      map['minutes'] = Variable<int>(minutes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskEstimatesCompanion(')
+          ..write('taskId: $taskId, ')
+          ..write('minutes: $minutes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class LocalCompletions extends Table
+    with TableInfo<LocalCompletions, LocalCompletion> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  LocalCompletions(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL PRIMARY KEY REFERENCES tasks(id)ON DELETE CASCADE',
+  );
+  static const VerificationMeta _dayMeta = const VerificationMeta('day');
+  late final GeneratedColumn<String> day = GeneratedColumn<String>(
+    'day',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [taskId, day];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'local_completions';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<LocalCompletion> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_taskIdMeta);
+    }
+    if (data.containsKey('day')) {
+      context.handle(
+        _dayMeta,
+        day.isAcceptableOrUnknown(data['day']!, _dayMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_dayMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {taskId};
+  @override
+  LocalCompletion map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return LocalCompletion(
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      )!,
+      day: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}day'],
+      )!,
+    );
+  }
+
+  @override
+  LocalCompletions createAlias(String alias) {
+    return LocalCompletions(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class LocalCompletion extends DataClass implements Insertable<LocalCompletion> {
+  final String taskId;
+  final String day;
+  const LocalCompletion({required this.taskId, required this.day});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['task_id'] = Variable<String>(taskId);
+    map['day'] = Variable<String>(day);
+    return map;
+  }
+
+  LocalCompletionsCompanion toCompanion(bool nullToAbsent) {
+    return LocalCompletionsCompanion(taskId: Value(taskId), day: Value(day));
+  }
+
+  factory LocalCompletion.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return LocalCompletion(
+      taskId: serializer.fromJson<String>(json['task_id']),
+      day: serializer.fromJson<String>(json['day']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'task_id': serializer.toJson<String>(taskId),
+      'day': serializer.toJson<String>(day),
+    };
+  }
+
+  LocalCompletion copyWith({String? taskId, String? day}) =>
+      LocalCompletion(taskId: taskId ?? this.taskId, day: day ?? this.day);
+  LocalCompletion copyWithCompanion(LocalCompletionsCompanion data) {
+    return LocalCompletion(
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      day: data.day.present ? data.day.value : this.day,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalCompletion(')
+          ..write('taskId: $taskId, ')
+          ..write('day: $day')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(taskId, day);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is LocalCompletion &&
+          other.taskId == this.taskId &&
+          other.day == this.day);
+}
+
+class LocalCompletionsCompanion extends UpdateCompanion<LocalCompletion> {
+  final Value<String> taskId;
+  final Value<String> day;
+  final Value<int> rowid;
+  const LocalCompletionsCompanion({
+    this.taskId = const Value.absent(),
+    this.day = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  LocalCompletionsCompanion.insert({
+    required String taskId,
+    required String day,
+    this.rowid = const Value.absent(),
+  }) : taskId = Value(taskId),
+       day = Value(day);
+  static Insertable<LocalCompletion> custom({
+    Expression<String>? taskId,
+    Expression<String>? day,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (taskId != null) 'task_id': taskId,
+      if (day != null) 'day': day,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  LocalCompletionsCompanion copyWith({
+    Value<String>? taskId,
+    Value<String>? day,
+    Value<int>? rowid,
+  }) {
+    return LocalCompletionsCompanion(
+      taskId: taskId ?? this.taskId,
+      day: day ?? this.day,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (day.present) {
+      map['day'] = Variable<String>(day.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('LocalCompletionsCompanion(')
+          ..write('taskId: $taskId, ')
+          ..write('day: $day, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   _$WorkspaceDatabase(QueryExecutor e) : super(e);
   late final LocalIdentity localIdentity = LocalIdentity(this);
@@ -4604,6 +5034,12 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final QuickDrafts quickDrafts = QuickDrafts(this);
   late final DiskLink diskLink = DiskLink(this);
   late final Attachments attachments = Attachments(this);
+  late final TaskEstimates taskEstimates = TaskEstimates(this);
+  late final LocalCompletions localCompletions = LocalCompletions(this);
+  late final Index completionsByDay = Index(
+    'completions_by_day',
+    'CREATE INDEX completions_by_day ON local_completions (day)',
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -4628,6 +5064,9 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     quickDrafts,
     diskLink,
     attachments,
+    taskEstimates,
+    localCompletions,
+    completionsByDay,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -4644,6 +5083,20 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('attachments', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tasks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('task_estimates', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tasks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('local_completions', kind: UpdateKind.delete)],
     ),
   ]);
 }

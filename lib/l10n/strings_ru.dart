@@ -10,6 +10,42 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get taskDuration => 'Оценка времени';
+
+  @override
+  String get localEstimate =>
+      'Только на этом устройстве. Пустое поле снимает оценку.';
+
+  @override
+  String durationSum(Object h, Object m) {
+    return 'Примерно $h ч $m мин';
+  }
+
+  @override
+  String timeCoverage(Object count, Object total) {
+    return 'С оценкой — $count из $total';
+  }
+
+  @override
+  String get noEstimate => 'Время не указано';
+
+  @override
+  String get completedHere => 'Выполнено на этом устройстве';
+
+  @override
+  String get historyScope =>
+      'С версии 0.17. Учитывается последняя местная отметка для каждой выполненной задачи вне корзины.';
+
+  @override
+  String get thisWeekStats => 'За текущую неделю';
+
+  @override
+  String get thisMonthStats => 'За текущий месяц';
+
+  @override
+  String get weekTrend => 'Последние 7 дней';
+
+  @override
   String get syncDate => 'Последняя успешная синхронизация';
 
   @override

@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:svoido/features/tasks/workload.dart';
+
 import 'package:svoido/features/settings/data_summary.dart';
 
 import 'package:flutter/services.dart';
@@ -38,6 +40,48 @@ void main() {
         phrase: '',
         limit: limit,
       ), sort: sort).first).map((t) => t.id).toList();
+  test('Estimates stay local, unknown duration remains distinct, rollback is atomic', () async {
+    final workload = Workload(db);
+    await repo.createTask('a', const TaskDraft(title: 'A'));
+    await repo.createTask('b', const TaskDraft(title: 'B'));
+    final count = (await db.select(db.syncOperations).get()).length;
+    await workload.save('a', 25);
+    await expectLater(workload.save('b', 0), throwsRangeError);
+    expect(await workload.sum({'a', 'b'}), (known: 1, minutes: 25));
+    await workload.save('b', 120);
+    expect(await workload.sum({'a', 'b'}), (known: 2, minutes: 145));
+    await workload.save('b', null);
+    expect(await workload.sum({'b'}), (known: 0, minutes: 0));
+    expect((await db.select(db.syncOperations).get()).length, count);
+  });
+  test('Only local transitions count, cross-month week and reopens', () async {
+    var now = DateTime(2026, 12, 31);
+    final local = LocalTasks(db, clock: () => now);
+    for (final id in ['a', 'b', 'c']) {
+      await local.createTask(id, TaskDraft(title: id));
+    }
+    await local.setCompleted('a', true);
+    now = DateTime(2027, 1, 1);
+    await local.applyTasks({'b', 'c'}, TaskAction.complete);
+    await local.setCompleted('a', true);
+    final history = await completionHistory(db, now);
+    expect(history.week, 3);
+    expect(history.month, 2);
+    expect(history.today, 2);
+    expect(history.trend[DateTime(2026, 12, 31)], 1);
+    await local.applyTasks({'a', 'b'}, TaskAction.reopen);
+    expect((await completionHistory(db, now)).week, 1);
+    await local.setDeleted('c', true);
+    expect((await completionHistory(db, now)).week, 0);
+    await expectLater(
+      db.transaction(() async {
+        await local.setCompleted('b', true);
+        throw StateError('cancel');
+      }),
+      throwsStateError,
+    );
+    expect((await completionHistory(db, now)).week, 0);
+  });
   test(
     'Statistics count visible tasks only and exclude today from overdue',
     () async {

@@ -69,9 +69,54 @@ Future<List<({String? name, int active, int late})>> openByList(
   ];
 }
 
-final _stats = FutureProvider.autoDispose(
-  (ref) => openByList(ref.watch(databaseProvider), calendarDay(DateTime.now())),
-);
+Future<({int today, int week, int month, Map<DateTime, int> trend})>
+completionHistory(WorkspaceDatabase db, DateTime now) async {
+  DateTime ago(int n) => DateTime(now.year, now.month, now.day - n);
+  final monday = calendarDay(ago(now.weekday - 1));
+  final month = calendarDay(DateTime(now.year, now.month));
+  final start = calendarDay(ago(6));
+  final today = calendarDay(now);
+  final rows = await db
+      .customSelect(
+        '''
+    SELECT c.day,count(*) AS n FROM local_completions c
+    JOIN tasks t ON t.id=c.task_id LEFT JOIN task_lists l ON l.id=t.list_id
+    WHERE c.day BETWEEN ? AND ? AND t.completed AND NOT t.deleted
+      AND NOT t.paused_copy AND COALESCE(l.deleted,0)=0
+    GROUP BY c.day
+  ''',
+        variables: [
+          Variable.withString(month.compareTo(start) < 0 ? month : start),
+          Variable.withString(today),
+        ],
+      )
+      .get();
+  final counts = {
+    for (final row in rows) row.read<String>('day'): row.read<int>('n'),
+  };
+  int since(String day) => counts.entries
+      .where((e) => e.key.compareTo(day) >= 0)
+      .fold(0, (a, e) => a + e.value);
+  return (
+    today: counts[today] ?? 0,
+    week: since(monday),
+    month: since(month),
+    trend: {
+      for (var i = 6; i >= 0; i--) ago(i): counts[calendarDay(ago(i))] ?? 0,
+    },
+  );
+}
+
+final _stats = FutureProvider.autoDispose((ref) async {
+  final db = ref.watch(databaseProvider);
+  final now = DateTime.now();
+  return db.transaction(
+    () async => (
+      rows: await openByList(db, calendarDay(now)),
+      history: await completionHistory(db, now),
+    ),
+  );
+});
 
 class _StatsPage extends ConsumerWidget {
   @override
@@ -90,11 +135,17 @@ class _StatsPage extends ConsumerWidget {
                   child: Text(s.retry),
                 ),
               ),
-              data: (rows) {
+              data: (data) {
+                final rows = data.rows;
+                final history = data.history;
+                final peak = history.trend.values.fold(
+                  0,
+                  (a, n) => a > n ? a : n,
+                );
                 final total = rows.fold(0, (sum, row) => sum + row.active);
                 final late = rows.fold(0, (sum, row) => sum + row.late);
                 return ListView.builder(
-                  itemCount: rows.length + 3,
+                  itemCount: rows.length + 4,
                   itemBuilder: (context, index) {
                     if (index == 0) {
                       return ListTile(
@@ -109,6 +160,37 @@ class _StatsPage extends ConsumerWidget {
                       );
                     }
                     if (index == 2) {
+                      return ExpansionTile(
+                        title: Text(s.completedHere),
+                        subtitle: Text(s.historyScope),
+                        children: [
+                          for (final item in {
+                            s.today: history.today,
+                            s.thisWeekStats: history.week,
+                            s.thisMonthStats: history.month,
+                          }.entries)
+                            ListTile(
+                              dense: true,
+                              title: Text(item.key),
+                              trailing: Text('${item.value}'),
+                            ),
+                          ListTile(title: Text(s.weekTrend)),
+                          for (final day in history.trend.entries)
+                            ListTile(
+                              dense: true,
+                              title: Text(
+                                MaterialLocalizations.of(context)
+                                    .formatMediumDate(day.key),
+                              ),
+                              trailing: Text('${day.value}'),
+                              subtitle: LinearProgressIndicator(
+                                value: peak == 0 ? 0 : day.value / peak,
+                              ),
+                            ),
+                        ],
+                      );
+                    }
+                    if (index == 3) {
                       return total == 0
                           ? const SizedBox.shrink()
                           : ListTile(
@@ -118,7 +200,7 @@ class _StatsPage extends ConsumerWidget {
                               ),
                             );
                     }
-                    final row = rows[index - 3];
+                    final row = rows[index - 4];
                     return ListTile(
                       title: Text(row.name ?? s.inbox),
                       trailing: Text('${row.active}'),
