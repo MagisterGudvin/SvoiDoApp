@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SvoiDo — Свои дела. Свои правила.</title>
+<meta name="description" content="Планируйте день, ведите списки задач и ставьте напоминания. SvoiDo для Android работает без интернета и регистрации.">
+<link rel="icon" href="logo.svg">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+<a class="brand" href="./"><img src="logo.svg" width="38" height="38" alt="">SvoiDo</a>
+<nav><a href="#tour">Возможности</a><a href="#help">Вопросы</a></nav>
+<a class="repo" href="https://github.com/MagisterGudvin/SvoiDoApp">GitHub ↗</a>
+</header>
+<main>
+<section class="hero">
+<div class="intro">
+<p class="label"><span></span> Планировщик для Android</p>
+<h1>Свои дела.<br><em>Свои правила.<svg viewBox="0 0 400 20" aria-hidden="true"><path d="M4 16 Q170 -6 396 13" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/></svg></em></h1>
+<p class="lead">Соберите задачи на сегодня, разбейте их на шаги и настройте напоминания. Всё работает без интернета и регистрации.</p>
+<a class="download" href="https://github.com/MagisterGudvin/SvoiDoApp/releases/download/v0.14.0/SvoiDo-0.14.0-27.apk"><svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg> Скачать APK</a>
+<p class="version"><a href="https://github.com/MagisterGudvin/SvoiDoApp/releases/latest">Версия 0.14.0</a> · 62,9 МиБ · Android 7.0+</p>
+<a class="beta" href="#beta">Переход с бета-версии</a>
+</div>
+<div class="stage">
+<div class="orb"></div>
+<img class="device back" alt="Мои списки в тёмной теме" src="modern-lists-dark.png">
+<img class="device front" alt="Мой день в светлой теме" src="modern-day-light.png">
+<svg class="star" viewBox="0 0 80 80" aria-hidden="true"><path d="M40 9 50 30 73 33 56 49 60 72 40 61 19 72 23 49 6 33 29 30Z" stroke="#ffbf35" fill="#ffbf35" stroke-width="9" stroke-linejoin="round"/></svg>
+<svg class="rays" viewBox="0 0 80 80" aria-hidden="true"><path d="M10 55 38 60M24 19 49 42M60 7 66 30" stroke="#1463f3" stroke-width="7" stroke-linecap="round"/></svg>
+</div>
+</section>
+<section id="tour">
+<h2>Как устроен SvoiDo</h2>
+<div class="showcase">
+<div class="choices">
+<button aria-pressed="true" data-image="modern-day-light.png"><b>Мой день</b>Выберите, чем займётесь сегодня. Остальные задачи останутся в своих списках.</button>
+<button aria-pressed="false" data-image="dock-list-dark.png"><b>Списки</b>Разделите работу и личные дела. Отметьте звёздочкой самые важные задачи.</button>
+<button aria-pressed="false" data-image="modern-edit-light.png"><b>Детали задачи</b>Добавьте заметку, укажите шаги и настройте напоминание или повтор.</button>
+<button aria-pressed="false" data-image="modern-plan-light.png"><b>План</b>Смотрите задачи со сроками из разных списков на одном экране.</button>
+</div>
+<img class="device" id="screen" src="modern-day-light.png" alt="Мой день" loading="lazy">
+</div>
+</section>
+<section id="help">
+<h2>Частые вопросы</h2>
+<details id="beta"><summary>Как перейти с беты 26?</summary>У беты другой сертификат. Установить новую версию поверх неё нельзя. В старом приложении выберите «Настройки → Импорт и экспорт» и сохраните JSON вне приложения. Проверьте восстановление на другом устройстве или в отдельном профиле Android. До проверки не удаляйте старую версию.</details>
+<details><summary>Как установить приложение?</summary>Скачайте APK и откройте его на телефоне. Если Android запросит разрешение на установку из браузера, предоставьте его только на время установки. Затем нажмите «Установить».</details>
+<details><summary>Где хранятся задачи?</summary>На вашем устройстве. При желании можно подключить Яндекс Диск для обмена задачами между устройствами. Обмен не защищён сквозным шифрованием. Задачи и заметки в экспортированных файлах тоже не зашифрованы.</details>
+<details><summary>Как получать обновления?</summary>Начиная с версии 0.14.0 приложение проверяет выпуски на GitHub. Можно также открыть «Настройки → Проверить обновления». Установку нужно подтвердить в Android.</details>
+</section>
+</main>
+<footer><strong>SvoiDo</strong><a href="https://github.com/MagisterGudvin/SvoiDoApp/releases">Все версии ↗</a><a href="https://github.com/MagisterGudvin/SvoiDoApp/issues">Сообщить об ошибке ↗</a></footer>
+<script>
+const buttons = document.querySelectorAll('.choices button');
+const shot = document.querySelector('#screen');
+buttons.forEach(button => button.onclick = () => {
+  buttons.forEach(other => other.setAttribute('aria-pressed', other === button));
+  shot.src = button.dataset.image;
+  shot.alt = button.querySelector('b').textContent;
+});
+function showBeta() {
+  if (location.hash === '#beta') document.querySelector('#beta').open = true;
+}
+addEventListener('hashchange', showBeta);
+document.querySelector('.beta').addEventListener('click', () => document.querySelector('#beta').open = true);
+showBeta();
+</script>
+</body></html>
