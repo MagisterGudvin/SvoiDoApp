@@ -1,4 +1,9 @@
 {
+  "taskStats": "Statistics",
+  "openByList": "Open tasks by list",
+  "lateCount": "Overdue",
+  "diskPaired": "Workspace linked to Disk",
+  "diskLocal": "Local workspace",
   "partTimes": "Suggested times",
   "partMorning": "Morning",
   "partAfternoon": "Afternoon",

@@ -10,6 +10,21 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get taskStats => 'Статистика';
+
+  @override
+  String get openByList => 'Активные задачи по спискам';
+
+  @override
+  String get lateCount => 'Просроченные';
+
+  @override
+  String get diskPaired => 'Рабочая область связана с Диском';
+
+  @override
+  String get diskLocal => 'Рабочая область на устройстве';
+
+  @override
   String get partTimes => 'Время для подсказок';
 
   @override

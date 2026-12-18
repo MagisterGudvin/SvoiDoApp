@@ -1,5 +1,8 @@
 import 'dart:io';
 
+import 'package:drift/drift.dart' show Variable;
+import 'package:svoido/features/tasks/task.dart' show calendarDay;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -12,23 +15,117 @@ import 'package:svoido/features/settings/photo_store.dart';
 Future<Map<String, int>> dataSummary(WorkspaceDatabase db) async {
   final row = await db.customSelect('''
     WITH visible AS (
-      SELECT t.id, t.completed, t.note FROM tasks t
+      SELECT t.id, t.completed, t.note!='' AS has_note FROM tasks t
       LEFT JOIN task_lists l ON l.id=t.list_id
-      WHERE NOT t.deleted AND COALESCE(l.deleted,0)=0
+      WHERE NOT t.paused_copy AND NOT t.deleted AND COALESCE(l.deleted,0)=0
     )
     SELECT
       (SELECT count(*) FROM task_lists WHERE NOT deleted) AS lists,
       (SELECT count(*) FROM visible WHERE NOT completed) AS active,
       (SELECT count(*) FROM visible WHERE completed) AS done,
-      (SELECT count(*) FROM visible WHERE note!='') AS notes,
+      (SELECT count(*) FROM visible WHERE has_note) AS notes,
       (SELECT count(*) FROM tasks WHERE deleted) AS trash,
       (SELECT count(*) FROM task_steps s JOIN visible v ON v.id=s.task_id WHERE NOT s.deleted) AS steps,
       (SELECT COALESCE(sum(length(payload)),0) FROM attachments) AS files,
       (SELECT page_count FROM pragma_page_count)*(SELECT page_size FROM pragma_page_size) AS bytes,
+      EXISTS(SELECT 1 FROM disk_link) AS linked,
       next_seq-1-COALESCE((SELECT uploaded FROM disk_link),0) AS pending
     FROM local_identity
   ''').getSingle();
   return row.data.cast<String, int>();
+}
+
+Future<List<({String? name, int active, int late})>> openByList(
+  WorkspaceDatabase db,
+  String today,
+) async {
+  final rows = await db
+      .customSelect(
+        '''
+    SELECT l.name, count(*) AS active,
+           count(CASE WHEN t.due_day < ? THEN 1 END) AS late
+    FROM tasks t LEFT JOIN task_lists l ON l.id=t.list_id
+    WHERE NOT t.paused_copy AND NOT t.deleted AND NOT t.completed
+      AND COALESCE(l.deleted,0)=0
+    GROUP BY t.list_id ORDER BY active DESC,l.name,t.list_id
+  ''',
+        variables: [Variable.withString(today)],
+      )
+      .get();
+  return [
+    for (final row in rows)
+      (
+        name: row.readNullable<String>('name'),
+        active: row.read<int>('active'),
+        late: row.read<int>('late'),
+      ),
+  ];
+}
+
+final _stats = FutureProvider.autoDispose(
+  (ref) => openByList(ref.watch(databaseProvider), calendarDay(DateTime.now())),
+);
+
+class _StatsPage extends ConsumerWidget {
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = context.words;
+    return Scaffold(
+      appBar: SvoiDoDesign.pageBar(context, s.taskStats),
+      body: SafeArea(
+        child: ref
+            .watch(_stats)
+            .when(
+              loading: () => const Center(child: CircularProgressIndicator()),
+              error: (_, _) => Center(
+                child: TextButton(
+                  onPressed: () => ref.invalidate(_stats),
+                  child: Text(s.retry),
+                ),
+              ),
+              data: (rows) {
+                final total = rows.fold(0, (sum, row) => sum + row.active);
+                final late = rows.fold(0, (sum, row) => sum + row.late);
+                return ListView.builder(
+                  itemCount: rows.length + 3,
+                  itemBuilder: (context, index) {
+                    if (index == 0)
+                      return ListTile(
+                        title: Text(s.dataTasks),
+                        trailing: Text('$total'),
+                      );
+                    if (index == 1)
+                      return ListTile(
+                        title: Text(s.lateCount),
+                        trailing: Text('$late'),
+                      );
+                    if (index == 2)
+                      return total == 0
+                          ? const SizedBox.shrink()
+                          : ListTile(
+                              title: Text(
+                                s.openByList,
+                                style: Theme.of(context).textTheme.titleMedium,
+                              ),
+                            );
+                    final row = rows[index - 3];
+                    return ListTile(
+                      title: Text(row.name ?? s.inbox),
+                      trailing: Text('${row.active}'),
+                      subtitle: Padding(
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        child: LinearProgressIndicator(
+                          value: row.active / total,
+                        ),
+                      ),
+                    );
+                  },
+                );
+              },
+            ),
+      ),
+    );
+  }
 }
 
 Future<int?> _size(Future<Directory> Function() locate) async {
@@ -81,6 +178,13 @@ class DataSummary extends ConsumerWidget {
                 final c = value.counts;
                 return Column(
                   children: [
+                    ListTile(
+                      title: Text(s.taskStats),
+                      leading: const Icon(Icons.bar_chart),
+                      onTap: () => Navigator.of(
+                        context,
+                      ).push(MaterialPageRoute(builder: (_) => _StatsPage())),
+                    ),
                     for (final item in {
                       s.dataLists: c['lists'],
                       s.dataTasks: c['active'],
@@ -100,7 +204,9 @@ class DataSummary extends ConsumerWidget {
                       ),
                     ListTile(
                       title: Text(s.cloudTitle),
-                      subtitle: Text(s.syncPending(c['pending']!)),
+                      subtitle: Text(
+                        "${c['linked'] == 1 ? s.diskPaired : s.diskLocal}\n${s.syncPending(c['pending']!)}",
+                      ),
                       onTap: () async {
                         await context.push('/cloud');
                         if (context.mounted) ref.invalidate(_data);

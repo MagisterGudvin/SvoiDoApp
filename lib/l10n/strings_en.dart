@@ -10,6 +10,21 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get taskStats => 'Statistics';
+
+  @override
+  String get openByList => 'Open tasks by list';
+
+  @override
+  String get lateCount => 'Overdue';
+
+  @override
+  String get diskPaired => 'Workspace linked to Disk';
+
+  @override
+  String get diskLocal => 'Local workspace';
+
+  @override
   String get partTimes => 'Suggested times';
 
   @override

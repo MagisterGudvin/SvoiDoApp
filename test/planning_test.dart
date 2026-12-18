@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:svoido/features/settings/data_summary.dart';
+
 import 'package:flutter/services.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
@@ -36,6 +38,41 @@ void main() {
         phrase: '',
         limit: limit,
       ), sort: sort).first).map((t) => t.id).toList();
+  test(
+    'Statistics count visible tasks only and exclude today from overdue',
+    () async {
+      await repo.createTask(
+        'today',
+        const TaskDraft(title: 'Today', dueDay: day, note: 'one'),
+      );
+      await repo.createTask(
+        'late',
+        const TaskDraft(title: 'Late', dueDay: '2026-12-11'),
+      );
+      await repo.createTask(
+        'copy',
+        const TaskDraft(title: 'Copy', dueDay: '2026-12-10'),
+      );
+      await db.customStatement(
+        "UPDATE tasks SET paused_copy=1 WHERE id='copy'",
+      );
+      await repo.createList('List', '', null, initialTasks: ['one']);
+      final hidden = await repo.createList(
+        'Hidden',
+        '',
+        null,
+        initialTasks: ['two'],
+      );
+      await repo.setListDeleted(hidden, true);
+      final counts = await dataSummary(db);
+      expect(counts['active'], 3);
+      expect(counts['notes'], 1);
+      expect(await openByList(db, day), [
+        (name: null, active: 2, late: 1),
+        (name: 'List', active: 1, late: 0),
+      ]);
+    },
+  );
   test(
     'Rank before paging, preserve due dates and exclude hidden tasks',
     () async {

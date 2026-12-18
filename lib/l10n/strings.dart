@@ -97,6 +97,36 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @taskStats.
+  ///
+  /// In en, this message translates to:
+  /// **'Statistics'**
+  String get taskStats;
+
+  /// No description provided for @openByList.
+  ///
+  /// In en, this message translates to:
+  /// **'Open tasks by list'**
+  String get openByList;
+
+  /// No description provided for @lateCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get lateCount;
+
+  /// No description provided for @diskPaired.
+  ///
+  /// In en, this message translates to:
+  /// **'Workspace linked to Disk'**
+  String get diskPaired;
+
+  /// No description provided for @diskLocal.
+  ///
+  /// In en, this message translates to:
+  /// **'Local workspace'**
+  String get diskLocal;
+
   /// No description provided for @partTimes.
   ///
   /// In en, this message translates to:
