@@ -98,7 +98,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
         return;
       }
       if (target != null &&
-          RegExp(r'^task/[a-zA-Z0-9_-]{1,160}$').hasMatch(target)) {
+          RegExp(r'^(?:task|focus)/[a-zA-Z0-9_-]{1,160}$').hasMatch(target)) {
         widget.router.push('/$target');
         return;
       }

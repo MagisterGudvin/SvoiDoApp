@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -212,8 +213,24 @@ class _EditorState extends ConsumerState<_TaskEditor> {
               popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
               enabled: !busy,
               tooltip: s.more,
-              onSelected: (_) => remove(),
+              onSelected: (action) {
+                if (action == 'focus') {
+                  context.push('/focus/${Uri.encodeComponent(widget.item.id)}');
+                } else {
+                  remove();
+                }
+              },
               itemBuilder: (_) => [
+                if (!dirty && !completed)
+                  RoundedMenuItem(
+                    value: 'focus',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.timer_outlined),
+                      title: Text(s.oneTask),
+                    ),
+                  ),
                 RoundedMenuItem(
                   value: 'remove',
                   child: ListTile(

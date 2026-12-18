@@ -97,6 +97,78 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @oneTask.
+  ///
+  /// In en, this message translates to:
+  /// **'One task'**
+  String get oneTask;
+
+  /// No description provided for @focusStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start'**
+  String get focusStart;
+
+  /// No description provided for @focusPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get focusPause;
+
+  /// No description provided for @focusContinue.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get focusContinue;
+
+  /// No description provided for @focusStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop timer'**
+  String get focusStop;
+
+  /// No description provided for @focusNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next task'**
+  String get focusNext;
+
+  /// No description provided for @focusLater.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan for tomorrow'**
+  String get focusLater;
+
+  /// No description provided for @stopwatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Stopwatch'**
+  String get stopwatch;
+
+  /// No description provided for @focusBreak.
+  ///
+  /// In en, this message translates to:
+  /// **'Break'**
+  String get focusBreak;
+
+  /// No description provided for @focusMinutes.
+  ///
+  /// In en, this message translates to:
+  /// **'Minutes (1–1440)'**
+  String get focusMinutes;
+
+  /// No description provided for @focusOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Another session is active'**
+  String get focusOther;
+
+  /// No description provided for @focusEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'Time is up'**
+  String get focusEnd;
+
   /// No description provided for @reviewDay.
   ///
   /// In en, this message translates to:

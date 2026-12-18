@@ -10,6 +10,42 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get oneTask => 'Одно дело';
+
+  @override
+  String get focusStart => 'Начать';
+
+  @override
+  String get focusPause => 'Пауза';
+
+  @override
+  String get focusContinue => 'Продолжить';
+
+  @override
+  String get focusStop => 'Завершить таймер';
+
+  @override
+  String get focusNext => 'Следующее дело';
+
+  @override
+  String get focusLater => 'Отложить до завтра';
+
+  @override
+  String get stopwatch => 'Секундомер';
+
+  @override
+  String get focusBreak => 'Перерыв';
+
+  @override
+  String get focusMinutes => 'Минуты (1–1440)';
+
+  @override
+  String get focusOther => 'Уже идёт другое дело';
+
+  @override
+  String get focusEnd => 'Время вышло';
+
+  @override
   String get reviewDay => 'Утренний план и вечерний обзор';
 
   @override

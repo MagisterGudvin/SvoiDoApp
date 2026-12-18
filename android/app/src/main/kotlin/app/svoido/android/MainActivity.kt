@@ -19,6 +19,7 @@ class MainActivity : FlutterActivity() {
 
     override fun onDestroy() {
         if (foreground.get() === this) foreground.clear()
+        if (FocusTimer.listener === focusBridge) FocusTimer.listener = null
         account.destroy()
         super.onDestroy()
     }
@@ -35,6 +36,7 @@ class MainActivity : FlutterActivity() {
         else super.onActivityResult(requestCode, resultCode, data)
     }
 
+    private var focusBridge: MethodChannel? = null
     private val reminders by lazy { Reminders(this) }
     private var request: MethodChannel.Result? = null
     private var bridge: MethodChannel? = null
@@ -68,6 +70,15 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        val timer = FocusTimer(applicationContext)
+        focusBridge = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/focus")
+        FocusTimer.listener = focusBridge
+        focusBridge?.setMethodCallHandler { call, result ->
+            try {
+                result.success(timer.run(call.method, call.argument<String>("id").orEmpty(),
+                    call.argument<Int>("minutes") ?: 0))
+            } catch (_: Exception) { result.error("focus", null, null) }
+        }
         val updates = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/updates")
         updates.setMethodCallHandler(AppUpdates(this, updates))
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/accessibility")

@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/focus.dart';
 import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/home/navigation.dart';
 import 'package:svoido/features/profile/yandex_screen.dart';
@@ -130,6 +131,10 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
                 AppearanceScreen(listId: state.pathParameters['id']),
           ),
         ],
+      ),
+      GoRoute(
+        path: '/focus/:id',
+        builder: (_, state) => FocusScreen(state.pathParameters['id']!),
       ),
       GoRoute(
         path: '/task/:id',

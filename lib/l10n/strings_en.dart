@@ -10,6 +10,42 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get oneTask => 'One task';
+
+  @override
+  String get focusStart => 'Start';
+
+  @override
+  String get focusPause => 'Pause';
+
+  @override
+  String get focusContinue => 'Resume';
+
+  @override
+  String get focusStop => 'Stop timer';
+
+  @override
+  String get focusNext => 'Next task';
+
+  @override
+  String get focusLater => 'Plan for tomorrow';
+
+  @override
+  String get stopwatch => 'Stopwatch';
+
+  @override
+  String get focusBreak => 'Break';
+
+  @override
+  String get focusMinutes => 'Minutes (1–1440)';
+
+  @override
+  String get focusOther => 'Another session is active';
+
+  @override
+  String get focusEnd => 'Time is up';
+
+  @override
   String get reviewDay => 'Morning and evening reviews';
 
   @override
