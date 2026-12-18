@@ -21,7 +21,10 @@ class ReminderReceiver : BroadcastReceiver() {
 }
 
 // SQLite is authoritative. Persist a private projection for cold starts and reboot.
-class Reminders(private val context: Context) {
+class Reminders @JvmOverloads constructor(
+    private val context: Context,
+    private val now: () -> Long = System::currentTimeMillis
+) {
     private val cache = context.getSharedPreferences("scheduled", Context.MODE_PRIVATE)
     private val manager = context.getSystemService(AlarmManager::class.java)!!
     private val notices = context.getSystemService(NotificationManager::class.java)!!
@@ -64,12 +67,6 @@ class Reminders(private val context: Context) {
     }
 
     fun sync(rows: List<Map<String, String>>) {
-        if (Build.VERSION.SDK_INT >= 26 && rows.isNotEmpty()) {
-            // All alarms use one localized channel. Register it before scheduling.
-            notices.createNotificationChannel(NotificationChannel(
-                channel, rows.first().getValue("label"), NotificationManager.IMPORTANCE_HIGH
-            ))
-        }
         val removed = cache.all.keys.toMutableSet()
         val edit = cache.edit()
         for (row in rows) {
@@ -107,18 +104,28 @@ class Reminders(private val context: Context) {
         if (entry.getString("token") != path[1]) return
         if (intent.action == "snooze") {
             notices.cancel(id, 1)
-            entry.put("later", System.currentTimeMillis() + 600000L).put("sent", false)
+            entry.put("later", now() + 600000L).put("sent", false)
             schedule(id, entry)
         } else {
             if (entry.optBoolean("sent") || !enabled()) return
-            if (trigger(entry) > System.currentTimeMillis()) return schedule(id, entry)
+            if (trigger(entry) > now()) return schedule(id, entry)
+            // Saving a future alarm must not touch the notification channel.
+            // Keep the same ID so user sound and importance choices survive.
+            if (Build.VERSION.SDK_INT >= 26) {
+                val label = entry.getString("label")
+                if (notices.getNotificationChannel(channel)?.name?.toString() != label) {
+                    notices.createNotificationChannel(NotificationChannel(
+                        channel, label, NotificationManager.IMPORTANCE_HIGH
+                    ))
+                }
+            }
             val open = pending(id, entry, "open")
             val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(context, channel)
                 else Notification.Builder(context)
             val notice = builder.setSmallIcon(R.drawable.ic_reminder)
                 .setContentTitle(entry.getString("title")).setContentText(entry.getString("label"))
                 .setVisibility(Notification.VISIBILITY_PRIVATE).setCategory(Notification.CATEGORY_REMINDER)
-                .setContentIntent(open).setAutoCancel(true)
+                .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(true)
                 .addAction(0, entry.getString("finish"), pending(id, entry, "finish"))
                 .addAction(0, entry.getString("snooze"), pending(id, entry, "snooze"))
                 .addAction(0, entry.getString("open"), open).build()

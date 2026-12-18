@@ -60,6 +60,8 @@ void main() {
     t,
   ) async {
     t.view.physicalSize = const Size(400, 850);
+    t.view.viewPadding = const FakeViewPadding(bottom: 24);
+    t.view.padding = const FakeViewPadding(bottom: 24);
     t.view.devicePixelRatio = 1;
     addTearDown(t.view.reset);
     final db = WorkspaceDatabase(
@@ -91,6 +93,10 @@ void main() {
     }
 
     void checkLayout({bool day = false}) {
+      final wall = find.ancestor(of: dock, matching: find.byType(Wallpaper));
+      expect(wall, findsOneWidget);
+      expect(t.getRect(wall), const Rect.fromLTWH(0, 0, 400, 850));
+      expect(t.getRect(dock).bottom, 850 - 24 - 12);
       expect(
         find.byTooltip('Profile menu'),
         day ? findsOneWidget : findsNothing,

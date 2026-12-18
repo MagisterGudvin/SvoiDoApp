@@ -4,6 +4,10 @@ import android.app.Notification;
 import android.app.NotificationManager;
 import android.content.Context;
 import android.content.Intent;
+import android.net.Uri;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Locale;
 import android.content.SharedPreferences;
 import android.service.notification.StatusBarNotification;
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -15,6 +19,63 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ReminderTest {
+    @Test
+    public void oneHourReminderIsSilentUntilDueAndDeliveredOnce() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        SharedPreferences cache = context.getSharedPreferences("scheduled", Context.MODE_PRIVATE);
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        String id = "future-test";
+        long start = System.currentTimeMillis();
+        long due = (start / 60000 + 60) * 60000;
+        long[] clock = {start};
+        Reminders reminders = new Reminders(context, () -> clock[0]);
+        Map<String,String> row = new HashMap<>();
+        row.put("id", id);
+        row.put("title", "Buy milk");
+        row.put("label", "Напоминание");
+        row.put("time", new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).format(new Date(due)));
+        row.put("open", "Open");
+        row.put("finish", "Complete");
+        row.put("snooze", "Snooze");
+        try {
+            String channel = "task_reminders";
+            android.app.NotificationChannel before = manager.getNotificationChannel(channel);
+            reminders.sync(Collections.singletonList(row));
+            reminders.sync(Collections.singletonList(row));
+            reminders.restore();
+            JSONObject entry = new JSONObject(cache.getString(id, "{}"));
+            Intent fire = new Intent("fire").setData(new Uri.Builder().scheme("svoido")
+                .authority("alarm").appendPath(id).appendPath(entry.getString("token")).build());
+            clock[0] = due - 1;
+            reminders.receive(fire);
+            assertFalse(new JSONObject(cache.getString(id, "{}")).optBoolean("sent"));
+            assertEquals(before, manager.getNotificationChannel(channel));
+            for (StatusBarNotification active : manager.getActiveNotifications()) {
+                assertNotEquals(id, active.getTag());
+            }
+            clock[0] = due;
+            reminders.receive(fire);
+            assertTrue(new JSONObject(cache.getString(id, "{}")).optBoolean("sent"));
+            Notification notification = null;
+            for (int i = 0; i < 50 && notification == null; i++) {
+                Thread.sleep(100);
+                for (StatusBarNotification active : manager.getActiveNotifications()) {
+                    if (id.equals(active.getTag())) notification = active.getNotification();
+                }
+            }
+            assertNotNull(notification);
+            assertEquals("Buy milk", notification.extras.getString(Notification.EXTRA_TITLE));
+            manager.cancel(id, 1);
+            reminders.receive(fire);
+            Thread.sleep(300);
+            for (StatusBarNotification active : manager.getActiveNotifications()) {
+                assertNotEquals(id, active.getTag());
+            }
+        } finally {
+            reminders.sync(Collections.emptyList());
+        }
+    }
+
     @Test
     public void postsRestoredAlarmAndSnoozes() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();

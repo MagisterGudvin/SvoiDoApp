@@ -37,7 +37,6 @@ class TaskListScreen extends ConsumerStatefulWidget {
 }
 
 class _ViewState extends ConsumerState<TaskListScreen> {
-  String get appearanceId => widget.listId ?? 'view/${widget.scope.name}';
   String phrase = '';
   static const pageSize = 80;
   int limit = pageSize;
@@ -215,378 +214,370 @@ class _ViewState extends ConsumerState<TaskListScreen> {
       onPopInvokedWithResult: (p, _) {
         if (!p && intercept) leaveMode();
       },
-      child: DayBackdrop(
-        listId: appearanceId,
-        child: Scaffold(
-          resizeToAvoidBottomInset: scope == TaskScope.search,
+      child: Scaffold(
+        resizeToAvoidBottomInset: scope == TaskScope.search,
+        backgroundColor: Colors.transparent,
+        appBar: AppBar(
+          toolbarHeight: landscape ? kToolbarHeight : SvoiDoDesign.toolbar,
           backgroundColor: Colors.transparent,
-          appBar: AppBar(
-            toolbarHeight: landscape ? kToolbarHeight : SvoiDoDesign.toolbar,
-            backgroundColor: Colors.transparent,
-            surfaceTintColor: Colors.transparent,
-            scrolledUnderElevation: 0,
-            leading: selecting || suggesting
-                ? IconButton(
-                    tooltip: s.close,
-                    onPressed: busy ? null : leaveMode,
-                    icon: const Icon(Icons.close),
-                  )
-                : null,
-            title: selecting
-                ? Text('${s.selectedLabel} · ${selected.length}')
-                : dashboard
-                ? const AccountHeader()
-                : null,
-            actions: [
-              if (selecting)
-                PopupMenuButton<TaskAction>(
-                  popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
-                  tooltip: s.more,
-                  enabled: selected.isNotEmpty && !busy,
-                  onSelected: (action) => apply(action, today),
-                  itemBuilder: (_) => [
-                    RoundedMenuItem(
-                      value: TaskAction.today,
-                      child: Text(s.addToday),
-                    ),
-                    RoundedMenuItem(
-                      value: TaskAction.complete,
-                      child: Text(s.finish),
-                    ),
-                    RoundedMenuItem(
-                      value: TaskAction.reopen,
-                      child: Text(s.reopen),
-                    ),
-                    RoundedMenuItem(
-                      value: TaskAction.important,
-                      child: Text(s.markImportant),
-                    ),
-                    RoundedMenuItem(
-                      value: TaskAction.unmark,
-                      child: Text(s.unmarkImportant),
-                    ),
-                    RoundedMenuItem(
-                      value: TaskAction.trash,
-                      child: Text(s.remove),
-                    ),
-                  ],
+          surfaceTintColor: Colors.transparent,
+          scrolledUnderElevation: 0,
+          leading: selecting || suggesting
+              ? IconButton(
+                  tooltip: s.close,
+                  onPressed: busy ? null : leaveMode,
+                  icon: const Icon(Icons.close),
                 )
-              else if (suggesting)
-                IconButton(
-                  tooltip: s.selectTasks,
-                  onPressed: busy
-                      ? null
-                      : () => setState(() => selecting = true),
-                  icon: const Icon(Icons.checklist),
-                )
-              else ...[
-                if (quickAdd && landscape)
-                  IconButton.filled(
-                    style: IconButton.styleFrom(
-                      foregroundColor: theme.colorScheme.onPrimary,
-                    ),
-                    tooltip: s.addTask,
-                    icon: const Icon(Icons.add_rounded),
-                    onPressed: openComposer,
+              : null,
+          title: selecting
+              ? Text('${s.selectedLabel} · ${selected.length}')
+              : dashboard
+              ? const AccountHeader()
+              : null,
+          actions: [
+            if (selecting)
+              PopupMenuButton<TaskAction>(
+                popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
+                tooltip: s.more,
+                enabled: selected.isNotEmpty && !busy,
+                onSelected: (action) => apply(action, today),
+                itemBuilder: (_) => [
+                  RoundedMenuItem(
+                    value: TaskAction.today,
+                    child: Text(s.addToday),
                   ),
-                if (scope == TaskScope.day)
-                  IconButton(
-                    tooltip: s.suggestions,
-                    onPressed: () => setState(() => suggesting = true),
-                    icon: const Icon(Icons.lightbulb_outline),
+                  RoundedMenuItem(
+                    value: TaskAction.complete,
+                    child: Text(s.finish),
                   ),
-                IconButton(
-                  tooltip: s.sortBy,
-                  onPressed: pickSort,
-                  icon: Icon(
-                    Icons.sort,
-                    color: sort == TaskSort.newest
-                        ? null
-                        : theme.colorScheme.primary,
+                  RoundedMenuItem(
+                    value: TaskAction.reopen,
+                    child: Text(s.reopen),
                   ),
+                  RoundedMenuItem(
+                    value: TaskAction.important,
+                    child: Text(s.markImportant),
+                  ),
+                  RoundedMenuItem(
+                    value: TaskAction.unmark,
+                    child: Text(s.unmarkImportant),
+                  ),
+                  RoundedMenuItem(
+                    value: TaskAction.trash,
+                    child: Text(s.remove),
+                  ),
+                ],
+              )
+            else if (suggesting)
+              IconButton(
+                tooltip: s.selectTasks,
+                onPressed: busy ? null : () => setState(() => selecting = true),
+                icon: const Icon(Icons.checklist),
+              )
+            else ...[
+              if (quickAdd && landscape)
+                IconButton.filled(
+                  style: IconButton.styleFrom(
+                    foregroundColor: theme.colorScheme.onPrimary,
+                  ),
+                  tooltip: s.addTask,
+                  icon: const Icon(Icons.add_rounded),
+                  onPressed: openComposer,
                 ),
-                PopupMenuButton<String>(
-                  popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
-                  tooltip: s.more,
-                  onSelected: (path) {
-                    if (path == 'select') {
-                      setState(() => selecting = true);
-                    } else {
-                      context.push(path);
-                    }
-                  },
-                  itemBuilder: (_) => [
-                    if (scope != TaskScope.trash &&
-                        (rows.asData?.value.isNotEmpty ?? false))
-                      RoundedMenuItem(
-                        value: 'select',
-                        child: ListTile(
-                          dense: true,
-                          contentPadding: EdgeInsets.zero,
-                          leading: const Icon(Icons.checklist),
-                          title: Text(s.selectTasks),
-                        ),
-                      ),
+              if (scope == TaskScope.day)
+                IconButton(
+                  tooltip: s.suggestions,
+                  onPressed: () => setState(() => suggesting = true),
+                  icon: const Icon(Icons.lightbulb_outline),
+                ),
+              IconButton(
+                tooltip: s.sortBy,
+                onPressed: pickSort,
+                icon: Icon(
+                  Icons.sort,
+                  color: sort == TaskSort.newest
+                      ? null
+                      : theme.colorScheme.primary,
+                ),
+              ),
+              PopupMenuButton<String>(
+                popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
+                tooltip: s.more,
+                onSelected: (path) {
+                  if (path == 'select') {
+                    setState(() => selecting = true);
+                  } else {
+                    context.push(path);
+                  }
+                },
+                itemBuilder: (_) => [
+                  if (scope != TaskScope.trash &&
+                      (rows.asData?.value.isNotEmpty ?? false))
                     RoundedMenuItem(
-                      value: widget.listId == null
-                          ? '/view/${scope.name}/appearance'
-                          : '/list/${widget.listId}/appearance',
+                      value: 'select',
                       child: ListTile(
                         dense: true,
                         contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.palette_outlined),
-                        title: Text(s.appearance),
+                        leading: const Icon(Icons.checklist),
+                        title: Text(s.selectTasks),
                       ),
                     ),
-                  ],
-                ),
-              ],
+                  RoundedMenuItem(
+                    value: widget.listId == null
+                        ? '/view/${scope.name}/appearance'
+                        : '/list/${widget.listId}/appearance',
+                    child: ListTile(
+                      dense: true,
+                      contentPadding: EdgeInsets.zero,
+                      leading: const Icon(Icons.palette_outlined),
+                      title: Text(s.appearance),
+                    ),
+                  ),
+                ],
+              ),
             ],
-          ),
-          bottomNavigationBar: quickAdd && !landscape
-              ? SafeArea(
-                  maintainBottomViewPadding: true,
-                  top: false,
-                  child: Padding(
-                    padding: SvoiDoDesign.footerPadding,
-                    child: Tooltip(
-                      message: s.addTask,
-                      child: CreateButton(
-                        label: s.addTask,
-                        onPressed: openComposer,
-                      ),
+          ],
+        ),
+        bottomNavigationBar: quickAdd && !landscape
+            ? SafeArea(
+                maintainBottomViewPadding: true,
+                top: false,
+                child: Padding(
+                  padding: SvoiDoDesign.footerPadding,
+                  child: Tooltip(
+                    message: s.addTask,
+                    child: CreateButton(
+                      label: s.addTask,
+                      onPressed: openComposer,
                     ),
                   ),
-                )
-              : null,
-          body: SafeArea(
-            top: false,
-            child: CustomScrollView(
-              slivers: [
-                SliverPadding(
-                  padding: EdgeInsets.fromLTRB(
-                    SvoiDoDesign.gutter,
-                    SvoiDoDesign.titleInset,
-                    SvoiDoDesign.gutter,
-                    landscape ? 8 : 16,
-                  ),
-                  sliver: SliverList.list(
-                    children: [
-                      if (symbol.isEmpty)
-                        heading
-                      else
-                        Row(
+                ),
+              )
+            : null,
+        body: SafeArea(
+          top: false,
+          child: CustomScrollView(
+            slivers: [
+              SliverPadding(
+                padding: EdgeInsets.fromLTRB(
+                  SvoiDoDesign.gutter,
+                  SvoiDoDesign.titleInset,
+                  SvoiDoDesign.gutter,
+                  landscape ? 8 : 16,
+                ),
+                sliver: SliverList.list(
+                  children: [
+                    if (symbol.isEmpty)
+                      heading
+                    else
+                      Row(
+                        children: [
+                          Flexible(child: heading),
+                          const SizedBox(width: SvoiDoDesign.compactGap),
+                          ExcludeSemantics(child: ListSymbol(symbol)),
+                        ],
+                      ),
+                    if (scope == TaskScope.day && !suggesting)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 8),
+                        child: Row(
                           children: [
-                            Flexible(child: heading),
-                            const SizedBox(width: SvoiDoDesign.compactGap),
-                            ExcludeSemantics(child: ListSymbol(symbol)),
+                            const Icon(Icons.calendar_today_outlined, size: 16),
+                            const SizedBox(width: 8),
+                            Expanded(
+                              child: Text(
+                                '${s.today}, ${s.dayHeadingDate(DateTime.parse(today))}',
+                                style: theme.textTheme.bodyMedium,
+                              ),
+                            ),
                           ],
                         ),
-                      if (scope == TaskScope.day && !suggesting)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.calendar_today_outlined,
-                                size: 16,
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  '${s.today}, ${s.dayHeadingDate(DateTime.parse(today))}',
-                                  style: theme.textTheme.bodyMedium,
-                                ),
-                              ),
-                            ],
+                      ),
+                    if (scope == TaskScope.search)
+                      Padding(
+                        padding: const EdgeInsets.only(top: 12),
+                        child: TextField(
+                          readOnly: selecting,
+                          autofocus: true,
+                          decoration: InputDecoration(
+                            prefixIcon: const Icon(Icons.search),
+                            labelText: s.searchHint,
                           ),
+                          onChanged: (v) => setState(() {
+                            phrase = v;
+                            limit = pageSize;
+                          }),
                         ),
-                      if (scope == TaskScope.search)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 12),
-                          child: TextField(
-                            readOnly: selecting,
-                            autofocus: true,
-                            decoration: InputDecoration(
-                              prefixIcon: const Icon(Icons.search),
-                              labelText: s.searchHint,
+                      ),
+                  ],
+                ),
+              ),
+              if (deletedLists != null)
+                SliverToBoxAdapter(
+                  child: LoadView(
+                    value: deletedLists,
+                    onRetry: () => ref.invalidate(deletedListsProvider),
+                    data: (items) => Column(
+                      children: [
+                        for (final item in items)
+                          ListTile(
+                            leading: const Icon(Icons.list_alt),
+                            title: Text(item.name),
+                            trailing: IconButton(
+                              tooltip: s.restoreList,
+                              icon: const Icon(Icons.restore),
+                              onPressed: () => saveAction(
+                                context,
+                                () => ref
+                                    .read(tasksProvider)
+                                    .setListDeleted(item.id, false),
+                              ),
                             ),
-                            onChanged: (v) => setState(() {
-                              phrase = v;
-                              limit = pageSize;
-                            }),
                           ),
-                        ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
-                if (deletedLists != null)
-                  SliverToBoxAdapter(
-                    child: LoadView(
-                      value: deletedLists,
-                      onRetry: () => ref.invalidate(deletedListsProvider),
-                      data: (items) => Column(
+              ...rows.when(
+                loading: () => [
+                  const SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(child: CircularProgressIndicator()),
+                  ),
+                ],
+                error: (_, _) => [
+                  SliverFillRemaining(
+                    hasScrollBody: false,
+                    child: Center(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
                         children: [
-                          for (final item in items)
-                            ListTile(
-                              leading: const Icon(Icons.list_alt),
-                              title: Text(item.name),
-                              trailing: IconButton(
-                                tooltip: s.restoreList,
-                                icon: const Icon(Icons.restore),
-                                onPressed: () => saveAction(
-                                  context,
-                                  () => ref
-                                      .read(tasksProvider)
-                                      .setListDeleted(item.id, false),
-                                ),
-                              ),
-                            ),
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(s.storageError),
+                          ),
+                          TextButton(
+                            onPressed: () =>
+                                ref.invalidate(tasksInViewProvider(q)),
+                            child: Text(s.retry),
+                          ),
                         ],
                       ),
                     ),
                   ),
-                ...rows.when(
-                  loading: () => [
-                    const SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(child: CircularProgressIndicator()),
-                    ),
-                  ],
-                  error: (_, _) => [
-                    SliverFillRemaining(
-                      hasScrollBody: false,
-                      child: Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Semantics(
-                              liveRegion: true,
-                              child: Text(s.storageError),
+                ],
+                data: (items) {
+                  if (items.isEmpty &&
+                      deletedLists != null &&
+                      (deletedLists.asData?.value.isNotEmpty ?? true)) {
+                    return [];
+                  }
+                  if (items.isEmpty) {
+                    final searching = scope == TaskScope.search;
+                    return [
+                      SliverFillRemaining(
+                        hasScrollBody: false,
+                        child: Center(
+                          child: Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 0, 24, 80),
+                            child: Column(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                Icon(
+                                  searching
+                                      ? Icons.search_rounded
+                                      : scope == TaskScope.day
+                                      ? Icons.wb_sunny_outlined
+                                      : Icons.check_circle_outline_rounded,
+                                  size: 36,
+                                  color: theme.colorScheme.primary,
+                                ),
+                                const SizedBox(height: 12),
+                                Text(
+                                  searching
+                                      ? (phrase.trim().isEmpty
+                                            ? s.searchHint
+                                            : s.noResults)
+                                      : suggesting
+                                      ? s.noSuggestions
+                                      : s.noTasks,
+                                  textAlign: TextAlign.center,
+                                  style: theme.textTheme.bodyLarge,
+                                ),
+                              ],
                             ),
-                            TextButton(
-                              onPressed: () =>
-                                  ref.invalidate(tasksInViewProvider(q)),
-                              child: Text(s.retry),
-                            ),
-                          ],
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                  data: (items) {
-                    if (items.isEmpty &&
-                        deletedLists != null &&
-                        (deletedLists.asData?.value.isNotEmpty ?? true)) {
-                      return [];
-                    }
-                    if (items.isEmpty) {
-                      final searching = scope == TaskScope.search;
-                      return [
-                        SliverFillRemaining(
-                          hasScrollBody: false,
-                          child: Center(
-                            child: Padding(
-                              padding: const EdgeInsets.fromLTRB(24, 0, 24, 80),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Icon(
-                                    searching
-                                        ? Icons.search_rounded
-                                        : scope == TaskScope.day
-                                        ? Icons.wb_sunny_outlined
-                                        : Icons.check_circle_outline_rounded,
-                                    size: 36,
-                                    color: theme.colorScheme.primary,
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    searching
-                                        ? (phrase.trim().isEmpty
-                                              ? s.searchHint
-                                              : s.noResults)
-                                        : suggesting
-                                        ? s.noSuggestions
-                                        : s.noTasks,
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodyLarge,
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
-                      ];
-                    }
-                    final hasMore = items.length > visibleLimit;
-                    final paged = hasMore
-                        ? items.sublist(0, visibleLimit)
-                        : items;
-                    final separateCompleted =
-                        scope != TaskScope.done &&
-                        scope != TaskScope.trash &&
-                        scope != TaskScope.search;
-                    // Every SQL ordering starts with completed ASC.
-                    final split = separateCompleted
-                        ? paged.indexWhere((t) => t.completed)
-                        : -1;
-                    final active = split < 0 ? paged : paged.sublist(0, split);
-                    final done = split < 0
-                        ? const <TaskItem>[]
-                        : paged.sublist(split);
-                    return [
-                      if (active.isNotEmpty)
-                        group(
-                          active,
-                          lists,
-                          today,
-                          more: hasMore && done.isEmpty,
-                        ),
-                      if (done.isNotEmpty)
-                        SliverPadding(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: SvoiDoDesign.gutter,
-                            vertical: 6,
-                          ),
-                          sliver: SliverToBoxAdapter(
-                            child: ListTile(
-                              contentPadding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                              ),
-                              onTap: selecting && showCompleted
-                                  ? null
-                                  : () => setState(
-                                      () => showCompleted = !showCompleted,
-                                    ),
-                              title: Text(
-                                '${s.done} (${done.length}${hasMore ? '+' : ''})',
-                              ),
-                              trailing: Icon(
-                                showCompleted
-                                    ? Icons.expand_less
-                                    : Icons.expand_more,
-                              ),
-                            ),
-                          ),
-                        ),
-                      if (showCompleted && done.isNotEmpty)
-                        group(done, lists, today),
-                      if (hasMore && (done.isEmpty || showCompleted))
-                        SliverToBoxAdapter(
-                          child: TextButton(
-                            onPressed: visibleLimit != limit
-                                ? null
-                                : () => setState(() => limit += pageSize),
-                            child: Text(s.more),
-                          ),
-                        ),
-                      const SliverToBoxAdapter(child: SizedBox(height: 90)),
                     ];
-                  },
-                ),
-              ],
-            ),
+                  }
+                  final hasMore = items.length > visibleLimit;
+                  final paged = hasMore
+                      ? items.sublist(0, visibleLimit)
+                      : items;
+                  final separateCompleted =
+                      scope != TaskScope.done &&
+                      scope != TaskScope.trash &&
+                      scope != TaskScope.search;
+                  // Every SQL ordering starts with completed ASC.
+                  final split = separateCompleted
+                      ? paged.indexWhere((t) => t.completed)
+                      : -1;
+                  final active = split < 0 ? paged : paged.sublist(0, split);
+                  final done = split < 0
+                      ? const <TaskItem>[]
+                      : paged.sublist(split);
+                  return [
+                    if (active.isNotEmpty)
+                      group(
+                        active,
+                        lists,
+                        today,
+                        more: hasMore && done.isEmpty,
+                      ),
+                    if (done.isNotEmpty)
+                      SliverPadding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: SvoiDoDesign.gutter,
+                          vertical: 6,
+                        ),
+                        sliver: SliverToBoxAdapter(
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                            ),
+                            onTap: selecting && showCompleted
+                                ? null
+                                : () => setState(
+                                    () => showCompleted = !showCompleted,
+                                  ),
+                            title: Text(
+                              '${s.done} (${done.length}${hasMore ? '+' : ''})',
+                            ),
+                            trailing: Icon(
+                              showCompleted
+                                  ? Icons.expand_less
+                                  : Icons.expand_more,
+                            ),
+                          ),
+                        ),
+                      ),
+                    if (showCompleted && done.isNotEmpty)
+                      group(done, lists, today),
+                    if (hasMore && (done.isEmpty || showCompleted))
+                      SliverToBoxAdapter(
+                        child: TextButton(
+                          onPressed: visibleLimit != limit
+                              ? null
+                              : () => setState(() => limit += pageSize),
+                          child: Text(s.more),
+                        ),
+                      ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 90)),
+                  ];
+                },
+              ),
+            ],
           ),
         ),
       ),

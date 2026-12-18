@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:svoido/features/settings/appearance_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/features/home/navigation.dart';
@@ -72,16 +74,22 @@ void main() {
       });
       addTearDown(() => messenger.setMockMethodCallHandler(channel, null));
       await t.pumpWidget(
-        const MaterialApp(
-          localizationsDelegates: Strings.localizationsDelegates,
-          supportedLocales: Strings.supportedLocales,
-          home: WorkspaceTabs(
-            pages: [
-              Scaffold(body: UpdateTile()),
-              SizedBox(),
-              SizedBox(),
-              SizedBox(),
-            ],
+        ProviderScope(
+          overrides: [
+            appearanceProvider('view/day')
+                .overrideWith((_) => Stream.value(const AppearanceStyle())),
+          ],
+          child: const MaterialApp(
+            localizationsDelegates: Strings.localizationsDelegates,
+            supportedLocales: Strings.supportedLocales,
+            home: WorkspaceTabs(
+              pages: [
+                Scaffold(body: UpdateTile()),
+                SizedBox(),
+                SizedBox(),
+                SizedBox(),
+              ],
+            ),
           ),
         ),
       );

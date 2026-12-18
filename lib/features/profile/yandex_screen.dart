@@ -268,7 +268,12 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     final screen = PopScope(
       canPop: !busy || state == null,
       child: Scaffold(
-        appBar: SvoiDoDesign.pageBar(context, s.cloudTitle),
+        backgroundColor: widget.onSelect == null ? null : Colors.transparent,
+        appBar: SvoiDoDesign.pageBar(
+          context,
+          s.cloudTitle,
+          backgroundColor: widget.onSelect == null ? null : Colors.transparent,
+        ),
         body: SafeArea(
           child: SingleChildScrollView(
             padding: const EdgeInsets.all(SvoiDoDesign.gutter),

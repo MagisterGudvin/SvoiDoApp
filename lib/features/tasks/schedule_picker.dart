@@ -28,7 +28,7 @@ String reminderLabel(BuildContext context, String time) {
 }
 
 Future<String?> pickReminder(BuildContext context, String? current) async {
-  final s = context.words, now = DateTime.now();
+  final s = context.words;
   final option = await choose(context, '${s.reminder}\n${s.alarmDelay}', [
     (value: 0, label: s.inHour),
     (value: 1, label: '${s.tomorrow} · 09:00'),
@@ -38,6 +38,7 @@ Future<String?> pickReminder(BuildContext context, String? current) async {
   ]);
   if (option == null || !context.mounted) return null;
   if (option == -2) return '';
+  final now = DateTime.now();
   var when = option == 0
       ? now.add(const Duration(hours: 1))
       : DateTime(now.year, now.month, now.day + option, 9);

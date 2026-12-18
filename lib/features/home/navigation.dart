@@ -1,3 +1,5 @@
+import 'package:flutter/services.dart';
+import 'package:svoido/app/backdrop.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
 import 'package:svoido/features/updates/updates.dart';
 import 'package:material_ui/material_ui.dart';
@@ -54,6 +56,11 @@ class WorkspaceTabsState extends State<WorkspaceTabs> {
   @override
   Widget build(BuildContext context) => WorkspaceFrame(
     current: current,
+    appearanceId: switch (current) {
+      0 => 'view/day',
+      2 => 'view/planned',
+      _ => null,
+    },
     onSelect: select,
     child: IndexedStack(
       index: current,
@@ -83,12 +90,14 @@ class WorkspaceFrame extends StatelessWidget {
     required this.onSelect,
     required this.child,
     this.inlineInput = false,
+    this.appearanceId,
     super.key,
   });
   final int current;
   final ValueChanged<int> onSelect;
   final Widget child;
   final bool inlineInput;
+  final String? appearanceId;
 
   @override
   Widget build(BuildContext context) {
@@ -157,85 +166,98 @@ class WorkspaceFrame extends StatelessWidget {
       );
     }
 
-    final frame = Material(
-      color: colors.surface,
-      child: Column(
-        children: [
-          Expanded(
-            child: Builder(
-              builder: (inner) => MediaQuery.removePadding(
-                context: inner,
-                removeBottom: true,
-                child: child,
+    // Paint once, including the gaps around the dock and the gesture inset.
+    final frame = AnnotatedRegion<SystemUiOverlayStyle>(
+      value: SystemUiOverlayStyle(
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarIconBrightness: colors.brightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark,
+        systemNavigationBarContrastEnforced: false,
+      ),
+      child: DayBackdrop(
+        listId: appearanceId,
+        child: Column(
+          children: [
+            Expanded(
+              child: Builder(
+                builder: (inner) => MediaQuery.removePadding(
+                  context: inner,
+                  removeBottom: true,
+                  child: child,
+                ),
               ),
             ),
-          ),
 
-          SafeArea(
-            top: false,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: DecoratedBox(
-                  key: const ValueKey('workspace-dock'),
-                  decoration: ShapeDecoration(
-                    color: colors.surfaceContainer,
-                    shape: const StadiumBorder(),
-                  ),
-                  child: Padding(
-                    padding: const EdgeInsets.all(4),
-                    child: Stack(
-                      children: [
-                        Positioned.fill(
-                          child: AnimatedAlign(
-                            alignment: AlignmentDirectional(
-                              -1 + 2 * current / (tabs.length - 1),
-                              0,
-                            ),
-                            duration: MediaQuery.disableAnimationsOf(context)
-                                ? Duration.zero
-                                : SvoiDoDesign.motion,
-                            curve: SvoiDoDesign.easing,
-                            child: FractionallySizedBox(
-                              widthFactor: 1 / tabs.length,
-                              heightFactor: 1,
-                              child: DecoratedBox(
-                                decoration: ShapeDecoration(
-                                  color: colors.primary.withValues(alpha: .10),
-                                  shape: const StadiumBorder(),
+            SafeArea(
+              top: false,
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 440),
+                  child: DecoratedBox(
+                    key: const ValueKey('workspace-dock'),
+                    decoration: ShapeDecoration(
+                      color: colors.surfaceContainer,
+                      shape: const StadiumBorder(),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(4),
+                      child: Stack(
+                        children: [
+                          Positioned.fill(
+                            child: AnimatedAlign(
+                              alignment: AlignmentDirectional(
+                                -1 + 2 * current / (tabs.length - 1),
+                                0,
+                              ),
+                              duration: MediaQuery.disableAnimationsOf(context)
+                                  ? Duration.zero
+                                  : SvoiDoDesign.motion,
+                              curve: SvoiDoDesign.easing,
+                              child: FractionallySizedBox(
+                                widthFactor: 1 / tabs.length,
+                                heightFactor: 1,
+                                child: DecoratedBox(
+                                  decoration: ShapeDecoration(
+                                    color: colors.primary.withValues(
+                                      alpha: .10,
+                                    ),
+                                    shape: const StadiumBorder(),
+                                  ),
                                 ),
                               ),
                             ),
                           ),
-                        ),
-                        Material(
-                          type: MaterialType.transparency,
-                          child: LayoutBuilder(
-                            builder: (context, constraints) {
-                              final tabWidth =
-                                  constraints.maxWidth / tabs.length;
-                              final compact =
-                                  MediaQuery.textScalerOf(context).scale(12) *
-                                      5.5 >
-                                  tabWidth;
-                              return Row(
-                                children: [
-                                  for (var i = 0; i < tabs.length; i++)
-                                    destination(i, compact),
-                                ],
-                              );
-                            },
+                          Material(
+                            type: MaterialType.transparency,
+                            child: LayoutBuilder(
+                              builder: (context, constraints) {
+                                final tabWidth =
+                                    constraints.maxWidth / tabs.length;
+                                final compact =
+                                    MediaQuery.textScalerOf(context).scale(12) *
+                                        5.5 >
+                                    tabWidth;
+                                return Row(
+                                  children: [
+                                    for (var i = 0; i < tabs.length; i++)
+                                      destination(i, compact),
+                                  ],
+                                );
+                              },
+                            ),
                           ),
-                        ),
-                      ],
+                        ],
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
     return inlineInput ? frame : _StableWorkspace(child: frame);

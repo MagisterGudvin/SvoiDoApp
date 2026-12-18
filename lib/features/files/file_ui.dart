@@ -265,7 +265,12 @@ class _TransferState extends ConsumerState<TransferScreen> {
   Widget build(BuildContext context) {
     final s = context.words, theme = Theme.of(context);
     final screen = Scaffold(
-      appBar: SvoiDoDesign.pageBar(context, s.dataTransfer),
+      backgroundColor: widget.onSelect == null ? null : Colors.transparent,
+      appBar: SvoiDoDesign.pageBar(
+        context,
+        s.dataTransfer,
+        backgroundColor: widget.onSelect == null ? null : Colors.transparent,
+      ),
       body: SafeArea(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(SvoiDoDesign.gutter),

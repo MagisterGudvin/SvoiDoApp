@@ -63,10 +63,11 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       stream = ref.read(tasksProvider).watchAlarmSchedule().listen((tasks) {
+        final first = latest == null;
         latest = tasks;
-        sync();
+        sync(restore: first);
       }, onError: (_) => error());
-      refresh();
+      refresh(startup: true);
     });
   }
 
@@ -123,10 +124,11 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
     }
   }
 
-  Future<void> refresh() async {
+  Future<void> refresh({bool startup = false}) async {
     unawaited(checkWidget());
     await consume();
-    if (!mounted) return;
+    // Never re-arm cached alarms before SQLite has removed obsolete records.
+    if (!mounted || startup || latest == null) return;
     try {
       await reminderChannel.invokeMethod<void>('restore');
     } on PlatformException {
@@ -134,11 +136,14 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
     }
   }
 
-  Future<void> sync() async {
+  Future<void> sync({bool restore = false}) async {
     if (!mounted || latest == null) return;
     final s = context.words;
     try {
       await reminderChannel.invokeMethod<void>('sync', alarmRows(s, latest!));
+      if (restore && mounted) {
+        await reminderChannel.invokeMethod<void>('restore');
+      }
     } on PlatformException {
       error();
     }
