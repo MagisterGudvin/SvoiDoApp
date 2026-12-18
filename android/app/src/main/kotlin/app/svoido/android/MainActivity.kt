@@ -85,7 +85,7 @@ class MainActivity : FlutterActivity() {
         focusBridge?.setMethodCallHandler { call, result ->
             try {
                 result.success(timer.run(call.method, call.argument<String>("id").orEmpty(),
-                    call.argument<Int>("minutes") ?: 0))
+                    call.argument<Int>("minutes") ?: 0, call.argument<String>("title").orEmpty()))
             } catch (_: Exception) { result.error("focus", null, null) }
         }
         val updates = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/updates")
@@ -131,6 +131,15 @@ class MainActivity : FlutterActivity() {
                         val target = intent.getStringExtra(DayWidget.NAV)
                         intent.removeExtra(DayWidget.NAV)
                         result.success(target)
+                    }
+                    "panels" -> result.success(PlannerWidget.configs(this))
+                    "setPanel" -> {
+                        PlannerWidget.configure(this, requireNotNull(call.argument<String>("id")), requireNotNull(call.argument<String>("config")))
+                        result.success(null)
+                    }
+                    "publishPanels" -> {
+                        PlannerWidget.publish(this, call.arguments<Map<String, Map<String, Any>>>()!!)
+                        result.success(null)
                     }
                     "dayInstalled" -> result.success(DayWidget.installed(this))
                     "dayPanel" -> {

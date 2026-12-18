@@ -22,6 +22,44 @@ import static org.junit.Assert.*;
 
 public class DayWidgetTest {
     @Test
+    public void plannerPanelsInflateAndResizeWithoutStaleActions() throws Exception {
+        Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        org.json.JSONObject week = new org.json.JSONObject().put("kind", "week");
+        org.json.JSONObject list = new org.json.JSONObject().put("kind", "list").put("rows", 2);
+        org.json.JSONObject focus = new org.json.JSONObject().put("kind", "focus");
+        Map<String,String> row = new HashMap<>();
+        row.put("text", "Проверка");
+        row.put("short", "1 · 2");
+        List<Map<String,String>> rows = Collections.nCopies(7, row);
+        Map<String,Object> clock = new HashMap<>();
+        clock.put("elapsed", 1000L);
+        clock.put("length", 60000L);
+        clock.put("running", false);
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            FrameLayout host = new FrameLayout(c);
+            View view = PlannerWidget.render(c, 1, week, "Неделя", rows, "view/planned", 400,
+                null, Collections.emptyMap()).apply(c, host);
+            ViewGroup group = view.findViewById(R.id.panel_content);
+            assertEquals(7, group.getChildCount());
+            PlannerWidget.render(c, 1, week, "Неделя", rows, "view/planned", 128,
+                null, Collections.emptyMap()).reapply(c, view);
+            assertEquals(3, group.getChildCount());
+            PlannerWidget.render(c, 1, list, "Список", rows, "view/inbox", 240,
+                null, Collections.emptyMap()).reapply(c, view);
+            assertEquals(2, group.getChildCount());
+            PlannerWidget.render(c, 1, focus, "Фокус", rows, "focus/a", 180,
+                new FocusTimer(c), clock).reapply(c, view);
+            assertEquals(View.VISIBLE, view.findViewById(R.id.panel_clock).getVisibility());
+            assertTrue(view.findViewById(R.id.panel_pause).isClickable());
+            assertTrue(view.findViewById(R.id.panel_stop).isClickable());
+            PlannerWidget.render(c, 1, focus, "Фокус", Collections.emptyList(), "day", 180,
+                null, Collections.emptyMap()).reapply(c, view);
+            assertEquals(View.GONE, view.findViewById(R.id.panel_clock).getVisibility());
+            assertEquals(0, group.getChildCount());
+        });
+    }
+
+    @Test
     public void launcherInflatesActionsAndReplacesOldRows() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         Map<String, Object> panel = new HashMap<>();

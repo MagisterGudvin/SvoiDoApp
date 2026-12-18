@@ -113,7 +113,12 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : Worker(contex
                     .setMethodCallHandler { call, reply ->
                         try {
                             when (call.method) {
-                                "start" -> reply.success(mapOf("id" to inputData.getString("id"), "day" to inputData.getString("day")))
+                                "start" -> reply.success(mapOf("id" to inputData.getString("id").orEmpty(), "day" to inputData.getString("day").orEmpty(), "panels" to PlannerWidget.installed(context).toString()))
+                                "panels" -> reply.success(PlannerWidget.configs(context))
+                                "publishPanels" -> {
+                                    PlannerWidget.publish(context, call.arguments<Map<String, Map<String, Any>>>()!!)
+                                    reply.success(null)
+                                }
                                 "dayPanel" -> {
                                     DayWidget.publish(context, call.arguments<Map<String, Any>>()!!)
                                     reply.success(null)

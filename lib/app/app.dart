@@ -1,3 +1,4 @@
+import 'package:svoido/features/settings/panel_settings.dart';
 import 'package:svoido/features/tasks/focus.dart';
 import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/home/navigation.dart';
@@ -48,6 +49,10 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
       return null;
     },
     routes: [
+      GoRoute(
+        path: '/panel/:id',
+        builder: (_, state) => PanelSettings(state.pathParameters['id']!),
+      ),
       GoRoute(
         path: '/',
         builder: (_, _) => WorkspaceTabs(

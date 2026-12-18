@@ -10,6 +10,48 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get plannerPanels => 'Week, list and focus widgets';
+
+  @override
+  String get panelHelp =>
+      'Add a widget to your home screen, then tap its settings button.';
+
+  @override
+  String get weekPanel => 'Week';
+
+  @override
+  String get focusPanel => 'Focus';
+
+  @override
+  String get panelPrivate => 'Hide task and list names';
+
+  @override
+  String get panelDone => 'Show completed tasks';
+
+  @override
+  String get panelGreen => 'Green accent';
+
+  @override
+  String get panelHeader => 'Header';
+
+  @override
+  String get panelRows => 'Rows';
+
+  @override
+  String get panelText => 'Text size';
+
+  @override
+  String get panelOpacity => 'Background opacity';
+
+  @override
+  String get panelCompact => 'Compact rows';
+
+  @override
+  String panelCount(Object n) {
+    return 'Tasks — $n';
+  }
+
+  @override
   String get taskDuration => 'Time estimate';
 
   @override

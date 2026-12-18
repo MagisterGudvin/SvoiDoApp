@@ -14,7 +14,13 @@ class ReminderReceiver : BroadcastReceiver() {
         val alarms = Reminders(context)
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED,
-            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED -> alarms.restore()
+            Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                alarms.restore()
+                PlannerWidget.focus(context)
+                if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+                    DayWidget.schedule(context)
+                }
+            }
             "fire", "snooze" -> alarms.receive(intent)
         }
     }

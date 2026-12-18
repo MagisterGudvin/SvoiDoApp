@@ -97,6 +97,84 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @plannerPanels.
+  ///
+  /// In en, this message translates to:
+  /// **'Week, list and focus widgets'**
+  String get plannerPanels;
+
+  /// No description provided for @panelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a widget to your home screen, then tap its settings button.'**
+  String get panelHelp;
+
+  /// No description provided for @weekPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get weekPanel;
+
+  /// No description provided for @focusPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get focusPanel;
+
+  /// No description provided for @panelPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide task and list names'**
+  String get panelPrivate;
+
+  /// No description provided for @panelDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Show completed tasks'**
+  String get panelDone;
+
+  /// No description provided for @panelGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green accent'**
+  String get panelGreen;
+
+  /// No description provided for @panelHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get panelHeader;
+
+  /// No description provided for @panelRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get panelRows;
+
+  /// No description provided for @panelText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get panelText;
+
+  /// No description provided for @panelOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Background opacity'**
+  String get panelOpacity;
+
+  /// No description provided for @panelCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact rows'**
+  String get panelCompact;
+
+  /// No description provided for @panelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks — {n}'**
+  String panelCount(Object n);
+
   /// No description provided for @taskDuration.
   ///
   /// In en, this message translates to:

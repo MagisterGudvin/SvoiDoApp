@@ -1,5 +1,7 @@
 # Проверки
 
+Для 0.18.0 запустить flutter test test/planner_panels_test.dart test/day_widget_test.dart test/quick_flow_test.dart. Проверяются переход через границу года, выбор списка, скрытие названий и заметок, удаление списка, обновление расписания. В Android DayWidgetTest проверяется создание и повторное применение RemoteViews, смена высоты и элементы управления «Фокуса». На телефоне проверить энергосбережение и смену часового пояса.
+
 Android Lint в Actions использует JDK 21 из-за List.removeLast в BidirectionalTextDetector. Целевой байткод приложения остаётся Java 17. В Android distribution на чистом эмуляторе дважды открывается проверенный APK 0.16.0, затем устанавливается подписанный пакет через adb install -r и проверяются версия и два запуска. Проверка экрана приветствия не подтверждает сохранность заполненного профиля. Для этого нужны тесты миграций и обновление с тестовыми данными.
 
 Для 0.17.0 запустить `flutter test --no-pub test/smart_input_test.dart test/paste_test.dart test/quick_flow_test.dart test/external_csv_test.dart test/planning_test.dart`. Проверяются выделение фрагментов, откат записей с журналом, групповой перенос в корзину, сохранение списка и пауза таймера. Android DocumentsTest проверяет случайность и отказ при подмене байтов. Для повторного замера запустить `flutter test --no-pub -r expanded benchmark/keyboard_test.dart benchmark/cards_test.dart`. Снимки в benchmark/preview_test.dart создаются на демонстрационных данных. Не добавлять промежуточные PNG в основную ветку.

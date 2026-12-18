@@ -10,6 +10,48 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get plannerPanels => 'Виджеты недели, списка и фокуса';
+
+  @override
+  String get panelHelp =>
+      'Добавьте виджет на рабочий стол, затем нажмите шестерёнку на нём.';
+
+  @override
+  String get weekPanel => 'Неделя';
+
+  @override
+  String get focusPanel => 'Фокус';
+
+  @override
+  String get panelPrivate => 'Скрыть названия задач и списков';
+
+  @override
+  String get panelDone => 'Показывать выполненные';
+
+  @override
+  String get panelGreen => 'Зелёный акцент';
+
+  @override
+  String get panelHeader => 'Заголовок';
+
+  @override
+  String get panelRows => 'Число строк';
+
+  @override
+  String get panelText => 'Размер текста';
+
+  @override
+  String get panelOpacity => 'Непрозрачность фона';
+
+  @override
+  String get panelCompact => 'Компактные строки';
+
+  @override
+  String panelCount(Object n) {
+    return 'Задач — $n';
+  }
+
+  @override
   String get taskDuration => 'Оценка времени';
 
   @override

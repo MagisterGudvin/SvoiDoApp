@@ -1,0 +1,8 @@
+<resources>
+    <string name="week_widget">Week</string>
+    <string name="list_widget">List</string>
+    <string name="focus_widget">Focus</string>
+    <string name="panel_settings">Widget settings</string>
+    <string name="focus_empty">Start a timer in One Task</string>
+    <string name="focus_running">In progress</string>
+</resources>

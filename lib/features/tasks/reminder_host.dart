@@ -1,7 +1,9 @@
+import 'package:svoido/features/tasks/planner_panels.dart';
 import 'package:svoido/features/tasks/task_entry.dart';
 import 'package:svoido/features/tasks/day_widget.dart';
 
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -26,7 +28,54 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
   AppLifecycleListener? lifecycle;
   List<AlarmEntry>? latest;
   Locale? alarmLocale;
+  StreamSubscription<Object?>? panelChanges;
+  Timer? panelDelay;
   bool widgetInstalled = false;
+  void queuePanels() {
+    panelDelay?.cancel();
+    panelDelay = Timer(const Duration(milliseconds: 150), () async {
+      if (!mounted) return;
+      try {
+        await publishPanels(
+          ref.read(databaseProvider),
+          context.words,
+          reminderChannel,
+        );
+      } on Exception {
+        /* Refresh next time the launcher or workspace resumes. */
+      }
+    });
+  }
+
+  Future<void> checkPanels() async {
+    try {
+      final all = await reminderChannel.invokeMapMethod<String, String>(
+        'panels',
+      );
+      if (!mounted) return;
+      if (all == null ||
+          !all.values.any((raw) => jsonDecode(raw)['kind'] != 'focus')) {
+        await panelChanges?.cancel();
+        panelChanges = null;
+        return;
+      }
+      final db = ref.read(databaseProvider);
+      panelChanges ??= db.tableUpdates().listen((changes) {
+        if (changes.any(
+          (e) =>
+              e.table == 'tasks' ||
+              e.table == 'task_lists' ||
+              e.table == 'local_identity',
+        )) {
+          queuePanels();
+        }
+      });
+      queuePanels();
+    } on Exception {
+      /* No widget on this launcher. */
+    }
+  }
+
   (String, String, List<TaskItem>)? lastPanel;
 
   Future<void> checkWidget() async {
@@ -98,7 +147,9 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
         return;
       }
       if (target != null &&
-          RegExp(r'^(?:task|focus)/[a-zA-Z0-9_-]{1,160}$').hasMatch(target)) {
+          RegExp(
+            r'^(?:(?:task|focus|list)/[a-zA-Z0-9_-]{1,160}|panel/[0-9]+|view/(?:inbox|planned))$',
+          ).hasMatch(target)) {
         widget.router.push('/$target');
         return;
       }
@@ -128,6 +179,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
 
   Future<void> refresh({bool startup = false}) async {
     unawaited(checkWidget());
+    unawaited(checkPanels());
     await consume();
     // Never re-arm cached alarms before SQLite has removed obsolete records.
     if (!mounted || startup || latest == null) return;
@@ -168,6 +220,8 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
     if (Platform.isAndroid) reminderChannel.setMethodCallHandler(null);
     lifecycle?.dispose();
     stream?.cancel();
+    panelDelay?.cancel();
+    panelChanges?.cancel();
     super.dispose();
   }
 
