@@ -1,3 +1,4 @@
+import 'package:svoido/features/settings/data_summary.dart';
 import 'package:svoido/features/tasks/input_settings.dart';
 import 'package:svoido/features/updates/updates.dart';
 import 'package:svoido/features/profile/yandex_identity.dart';
@@ -141,6 +142,13 @@ class SettingsScreen extends ConsumerWidget {
                     }
                   },
                 ),
+              ListTile(
+                leading: const Icon(Icons.storage_outlined),
+                title: Text(s.myDataTitle),
+                onTap: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const DataSummary())),
+              ),
               const UpdateTile(),
               ListTile(
                 leading: const Icon(Icons.lock_outline),

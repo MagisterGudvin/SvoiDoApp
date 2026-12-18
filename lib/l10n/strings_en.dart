@@ -10,6 +10,21 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get dataLists => 'Lists';
+
+  @override
+  String get dataSteps => 'Steps';
+
+  @override
+  String get dataDb => 'SQLite database';
+
+  @override
+  String get dataPhotos => 'Background photos';
+
+  @override
+  String get dataCache => 'Temporary files';
+
+  @override
   String get reasonLate => 'Overdue';
 
   @override
@@ -28,7 +43,7 @@ class StringsEn extends Strings {
   String get myDataTitle => 'My data';
 
   @override
-  String get dataTasks => 'Tasks';
+  String get dataTasks => 'Active tasks';
 
   @override
   String get dataDone => 'Completed';

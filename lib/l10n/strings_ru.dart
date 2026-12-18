@@ -10,6 +10,21 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get dataLists => 'Списки';
+
+  @override
+  String get dataSteps => 'Шаги';
+
+  @override
+  String get dataDb => 'База SQLite';
+
+  @override
+  String get dataPhotos => 'Фотографии фонов';
+
+  @override
+  String get dataCache => 'Временные файлы';
+
+  @override
   String get reasonLate => 'Срок прошёл';
 
   @override
@@ -28,7 +43,7 @@ class StringsRu extends Strings {
   String get myDataTitle => 'Мои данные';
 
   @override
-  String get dataTasks => 'Задачи';
+  String get dataTasks => 'Активные задачи';
 
   @override
   String get dataDone => 'Выполнено';

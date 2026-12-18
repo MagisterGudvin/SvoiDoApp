@@ -1,3 +1,4 @@
+import 'package:svoido/features/settings/data_summary.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:svoido/core/storage/database.dart';
@@ -46,6 +47,10 @@ void main() {
       TaskDraft(title: 'Хлеб'),
       TaskDraft(title: 'Молоко'),
     ], []);
+    final counts = await dataSummary(db);
+    expect(counts['active'], 3);
+    expect(counts['bytes'], greaterThan(0));
+    expect(counts['pending'], 3);
     await undo();
     final rows = await db.select(db.tasks).get();
     expect(rows.where((r) => !r.deleted).single.id, 'keep');

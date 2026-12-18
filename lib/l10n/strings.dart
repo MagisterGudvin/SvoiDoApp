@@ -97,6 +97,36 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @dataLists.
+  ///
+  /// In en, this message translates to:
+  /// **'Lists'**
+  String get dataLists;
+
+  /// No description provided for @dataSteps.
+  ///
+  /// In en, this message translates to:
+  /// **'Steps'**
+  String get dataSteps;
+
+  /// No description provided for @dataDb.
+  ///
+  /// In en, this message translates to:
+  /// **'SQLite database'**
+  String get dataDb;
+
+  /// No description provided for @dataPhotos.
+  ///
+  /// In en, this message translates to:
+  /// **'Background photos'**
+  String get dataPhotos;
+
+  /// No description provided for @dataCache.
+  ///
+  /// In en, this message translates to:
+  /// **'Temporary files'**
+  String get dataCache;
+
   /// No description provided for @reasonLate.
   ///
   /// In en, this message translates to:
@@ -136,7 +166,7 @@ abstract class Strings {
   /// No description provided for @dataTasks.
   ///
   /// In en, this message translates to:
-  /// **'Tasks'**
+  /// **'Active tasks'**
   String get dataTasks;
 
   /// No description provided for @dataDone.
