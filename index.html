@@ -11,7 +11,7 @@
 <body>
 <header>
 <a class="brand" href="./"><img src="logo.svg" width="38" height="38" alt="">SvoiDo</a>
-<nav><a href="#tour">Возможности</a><a href="#help">Вопросы</a></nav>
+<nav><a href="#tour">Возможности</a><a href="#style">Оформление</a><a href="#help">Вопросы</a></nav>
 <a class="repo" href="https://github.com/MagisterGudvin/SvoiDoApp">GitHub ↗</a>
 </header>
 <main>
@@ -36,12 +36,27 @@
 <div class="showcase">
 <div class="choices">
 <button aria-pressed="true" data-image="modern-day-light.png"><b>Мой день</b>Выберите, чем займётесь сегодня. Остальные задачи останутся в своих списках.</button>
-<button aria-pressed="false" data-image="dock-list-dark.png"><b>Списки</b>Разделите работу и личные дела. Отметьте звёздочкой самые важные задачи.</button>
+<button aria-pressed="false" data-image="modern-work-dark.png"><b>Списки</b>Разделите работу и личные дела. Отметьте звёздочкой самые важные задачи.</button>
 <button aria-pressed="false" data-image="modern-edit-light.png"><b>Детали задачи</b>Добавьте заметку, укажите шаги и настройте напоминание или повтор.</button>
 <button aria-pressed="false" data-image="modern-plan-light.png"><b>План</b>Смотрите задачи со сроками из разных списков на одном экране.</button>
 </div>
 <img class="device" id="screen" src="modern-day-light.png" alt="Мой день" loading="lazy">
 </div>
+<p class="caption">На снимках показана версия в разработке. В скачанном APK некоторые элементы выглядят иначе.</p>
+</section>
+<section id="style" class="showcase">
+<div>
+<h2>Оформление</h2>
+<p>Откройте «Настройки → Оформление». Выберите цвет кнопок и прозрачность карточек. На фон можно поставить узор, градиент или своё фото.</p>
+<p>Включите «Раздельное оформление», чтобы сохранить разные цвета и фоны для светлой и тёмной тем.</p>
+<p>Хотите выделить один список? В его меню выберите «Оформление» и отключите «Использовать оформление приложения».</p>
+<div class="themes" role="group" aria-label="Примеры оформления">
+<button aria-pressed="false" data-image="modern-day-light.png">Светлая</button>
+<button aria-pressed="false" data-image="modern-day-dark.png">Тёмная</button>
+<button aria-pressed="true" data-image="modern-custom-dark.png">Лес</button>
+</div>
+</div>
+<img class="device" id="sample" src="modern-custom-dark.png" alt="Мой день с мятным акцентом и лесным фоном" loading="lazy">
 </section>
 <section id="help">
 <h2>Частые вопросы</h2>
@@ -52,12 +67,14 @@
 </main>
 <footer><strong>SvoiDo</strong><a href="https://github.com/MagisterGudvin/SvoiDoApp/releases">Все версии ↗</a><a href="https://github.com/MagisterGudvin/SvoiDoApp/issues">Сообщить об ошибке ↗</a></footer>
 <script>
-const buttons = document.querySelectorAll('.choices button');
-const shot = document.querySelector('#screen');
-buttons.forEach(button => button.onclick = () => {
-  buttons.forEach(other => other.setAttribute('aria-pressed', other === button));
-  shot.src = button.dataset.image;
-  shot.alt = button.querySelector('b').textContent;
-});
+for (const section of document.querySelectorAll('.showcase')) {
+  const buttons = section.querySelectorAll('button');
+  const shot = section.querySelector('img');
+  buttons.forEach(button => button.onclick = () => {
+    buttons.forEach(other => other.setAttribute('aria-pressed', other === button));
+    shot.src = button.dataset.image;
+    shot.alt = button.querySelector('b')?.textContent || 'Мой день, оформление «' + button.textContent + '»';
+  });
+}
 </script>
 </body></html>
