@@ -47,12 +47,14 @@ Future<void> openTaskEntry(GoRouter router, Map<String, String> entry) async {
       return;
     case 'quick':
       final list = entry['list'];
-      final lists = await ProviderScope.containerOf(
+      final repo = ProviderScope.containerOf(
         context,
         listen: false,
-      ).read(listsProvider.future);
+      ).read(tasksProvider);
+      final exists =
+          list != null && list.isNotEmpty && await repo.hasList(list);
       if (!context.mounted) return;
-      if (list != null && lists.any((l) => l.id == list)) {
+      if (exists) {
         router.push('/list/${Uri.encodeComponent(list)}?add=1');
       } else {
         router.push('/view/inbox?add=1');

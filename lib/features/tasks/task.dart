@@ -99,6 +99,8 @@ abstract interface class TaskRepository {
   Future<void> applyTasks(Set<String> ids, TaskAction action, {String? today});
   Future<void> moveTask(String id, {required bool up});
   Stream<TaskItem?> watchTask(String id);
+  Future<List<PersonalList>> readLists();
+  Future<bool> hasList(String id);
   Stream<List<PersonalList>> watchLists({bool deleted = false});
   Future<void> moveList(String id, {required bool up});
   Future<TaskDraft?> readDraft(String scope);

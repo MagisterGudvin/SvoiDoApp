@@ -218,7 +218,7 @@ class _TransferState extends ConsumerState<TransferScreen> {
             raw.contains('\u0000')) {
           throw const FormatException('text');
         }
-        final lists = await ref.read(listsProvider.future);
+        final lists = await ref.read(tasksProvider).readLists();
         if (!mounted) return;
         final smart = await ref.read(inputOption('smart').future);
         if (!mounted) return;

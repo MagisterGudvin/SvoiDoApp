@@ -224,16 +224,24 @@ class LocalTasks implements TaskRepository {
           .map((t) => t == null ? null : _item(t));
 
   @override
+  Future<bool> hasList(String id) async =>
+      (await (db.select(
+        db.taskLists,
+      )..where((l) => l.id.equals(id) & l.deleted.not())).getSingleOrNull()) !=
+      null;
+
+  @override
   Stream<List<PersonalList>> watchLists({bool deleted = false}) =>
-      _orderedLists(deleted)
-          .watch()
-          .distinct(listEquals)
-          .map(
-            (rows) => [
-              for (final l in rows)
-                (id: l.id, name: l.name, symbol: l.symbol, groupId: l.groupId),
-            ],
-          );
+      _orderedLists(deleted).watch().distinct(listEquals).map(_personalLists);
+
+  List<PersonalList> _personalLists(List<TaskList> rows) => [
+    for (final l in rows)
+      (id: l.id, name: l.name, symbol: l.symbol, groupId: l.groupId),
+  ];
+
+  @override
+  Future<List<PersonalList>> readLists() async =>
+      _personalLists(await _orderedLists(false).get());
 
   SimpleSelectStatement<TaskLists, TaskList> _orderedLists(bool deleted) =>
       (db.select(db.taskLists)

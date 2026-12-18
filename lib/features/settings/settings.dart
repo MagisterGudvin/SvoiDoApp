@@ -169,7 +169,7 @@ class SettingsScreen extends ConsumerWidget {
                     ).showSnackBar(SnackBar(content: Text(s.quickWidgetHelp)));
                     return;
                   }
-                  final lists = await ref.read(listsProvider.future);
+                  final lists = await ref.read(tasksProvider).readLists();
                   if (!context.mounted) return;
                   final id = widgets.length == 1
                       ? widgets.keys.single
