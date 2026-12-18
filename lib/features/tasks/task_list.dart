@@ -636,6 +636,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
           final first = index == 0, last = index == items.length - 1;
           final manual = sort == TaskSort.manual && !item.completed;
           final row = _TaskRow(
+            suggesting: suggesting,
             selected: selecting ? selected.contains(item.id) : null,
             toggle: () => toggle(item.id),
             trailing: suggesting
@@ -717,7 +718,9 @@ class _ViewState extends ConsumerState<TaskListScreen> {
 }
 
 class _TaskRow extends ConsumerWidget {
+  final bool suggesting;
   const _TaskRow({
+    required this.suggesting,
     required this.item,
     required this.selected,
     required this.toggle,
@@ -816,6 +819,8 @@ class _TaskRow extends ConsumerWidget {
                             : null,
                       ),
                     ),
+                    if (suggesting)
+                      Text(_reason(context, draft, today), style: subStyle),
                     if (draft.dueDay != null ||
                         listName != null ||
                         draft.reminder != null ||
@@ -931,4 +936,23 @@ class _SwipeHint extends StatelessWidget {
       ),
     );
   }
+}
+
+String _reason(BuildContext context, TaskDraft draft, String today) {
+  final s = context.words;
+  final due = draft.dueDay;
+  if (due != null && due.compareTo(today) < 0) return s.reasonLate;
+  if (due == today) return s.reasonDue;
+  if (draft.reminder != null &&
+      draft.reminder!.compareTo('${today}T23:59') <= 0) {
+    return s.reminder;
+  }
+  if (draft.important) return s.important;
+  final date = DateTime.parse(today);
+  if (draft.myDay ==
+      calendarDay(DateTime(date.year, date.month, date.day - 1))) {
+    return s.reasonYesterday;
+  }
+  if (draft.recurrence != null) return s.reasonRepeat;
+  return due == null ? s.reasonOpen : s.tomorrow;
 }

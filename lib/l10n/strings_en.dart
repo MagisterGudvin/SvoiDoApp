@@ -10,6 +10,39 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get reasonLate => 'Overdue';
+
+  @override
+  String get reasonDue => 'Due today';
+
+  @override
+  String get reasonYesterday => 'On yesterday’s plan';
+
+  @override
+  String get reasonRepeat => 'Repeating';
+
+  @override
+  String get reasonOpen => 'No deadline';
+
+  @override
+  String get myDataTitle => 'My data';
+
+  @override
+  String get dataTasks => 'Tasks';
+
+  @override
+  String get dataDone => 'Completed';
+
+  @override
+  String get dataFiles => 'Attachments';
+
+  @override
+  String get dataNotes => 'Notes';
+
+  @override
+  String get dataDeleted => 'Trash';
+
+  @override
   String get smartInput => 'Smart suggestions';
 
   @override

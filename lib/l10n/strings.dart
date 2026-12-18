@@ -97,6 +97,72 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @reasonLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Overdue'**
+  String get reasonLate;
+
+  /// No description provided for @reasonDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Due today'**
+  String get reasonDue;
+
+  /// No description provided for @reasonYesterday.
+  ///
+  /// In en, this message translates to:
+  /// **'On yesterday’s plan'**
+  String get reasonYesterday;
+
+  /// No description provided for @reasonRepeat.
+  ///
+  /// In en, this message translates to:
+  /// **'Repeating'**
+  String get reasonRepeat;
+
+  /// No description provided for @reasonOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'No deadline'**
+  String get reasonOpen;
+
+  /// No description provided for @myDataTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'My data'**
+  String get myDataTitle;
+
+  /// No description provided for @dataTasks.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get dataTasks;
+
+  /// No description provided for @dataDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Completed'**
+  String get dataDone;
+
+  /// No description provided for @dataFiles.
+  ///
+  /// In en, this message translates to:
+  /// **'Attachments'**
+  String get dataFiles;
+
+  /// No description provided for @dataNotes.
+  ///
+  /// In en, this message translates to:
+  /// **'Notes'**
+  String get dataNotes;
+
+  /// No description provided for @dataDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Trash'**
+  String get dataDeleted;
+
   /// No description provided for @smartInput.
   ///
   /// In en, this message translates to:

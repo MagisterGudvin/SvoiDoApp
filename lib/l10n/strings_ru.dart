@@ -10,6 +10,39 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get reasonLate => 'Срок прошёл';
+
+  @override
+  String get reasonDue => 'Срок сегодня';
+
+  @override
+  String get reasonYesterday => 'Вчера в плане';
+
+  @override
+  String get reasonRepeat => 'Повторяется';
+
+  @override
+  String get reasonOpen => 'Без срока';
+
+  @override
+  String get myDataTitle => 'Мои данные';
+
+  @override
+  String get dataTasks => 'Задачи';
+
+  @override
+  String get dataDone => 'Выполнено';
+
+  @override
+  String get dataFiles => 'Вложения';
+
+  @override
+  String get dataNotes => 'Заметки';
+
+  @override
+  String get dataDeleted => 'Корзина';
+
+  @override
   String get smartInput => 'Подсказки при вводе';
 
   @override

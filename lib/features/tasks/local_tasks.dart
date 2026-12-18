@@ -130,10 +130,21 @@ class LocalTasks implements TaskRepository {
         break;
     }
     if (sort == TaskSort.suggestions) {
+      final current = DateTime.parse(query.today);
+      final tomorrow = calendarDay(
+        DateTime(current.year, current.month, current.day + 1),
+      );
+      final end = '${query.today}T23:59';
       select.where(
         (t) =>
             t.completed.not() &
-            (t.myDay.isNull() | t.myDay.equals(query.today).not()),
+            (t.myDay.isNull() | t.myDay.isSmallerThanValue(query.today)) &
+            ((t.dueDay.isNull() | t.dueDay.isSmallerOrEqualValue(tomorrow)) |
+                (t.reminder.isNotNull() &
+                    t.reminder.isSmallerOrEqualValue(end))) &
+            (t.dueDay.isNotNull() |
+                t.reminder.isNull() |
+                t.reminder.isSmallerOrEqualValue(end)),
       );
     }
     select.orderBy([
@@ -142,10 +153,15 @@ class LocalTasks implements TaskRepository {
         (t) => OrderingTerm.desc(
           t.dueDay.isNotNull() & t.dueDay.isSmallerOrEqualValue(query.today),
         ),
+        (t) => OrderingTerm.desc(
+          t.reminder.isNotNull() &
+              t.reminder.isSmallerOrEqualValue('${query.today}T23:59'),
+        ),
+        (t) => OrderingTerm.desc(t.important),
         (t) => OrderingTerm.asc(t.dueDay.isNull()),
         (t) => OrderingTerm.asc(t.dueDay),
-        (t) => OrderingTerm.desc(t.important),
         (t) => OrderingTerm.desc(t.myDay),
+        (t) => OrderingTerm.desc(t.recurrence.isNotNull()),
       ],
       if (sort == TaskSort.important) (t) => OrderingTerm.desc(t.important),
       if (sort == TaskSort.day) (t) => OrderingTerm.desc(t.myDay),
