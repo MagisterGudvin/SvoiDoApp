@@ -45,6 +45,16 @@ class MainActivity : FlutterActivity() {
         MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/input")
             .setMethodCallHandler { call, result ->
                 when (call.method) {
+                    "widgets" -> result.success(QuickWidget.targets(this))
+                    "setWidget" -> {
+                        val id = call.argument<String>("id")
+                        if (id == null || id !in QuickWidget.targets(this)) result.error("missing", null, null)
+                        else {
+                            getSharedPreferences(QuickWidget.PREFS, MODE_PRIVATE).edit()
+                                .putString(id, call.argument<String>("list")).apply()
+                            result.success(null)
+                        }
+                    }
                     "read" -> result.success(input.getBoolean(call.arguments as String, true))
                     "smart", "keepList" -> {
                         input.edit().putBoolean(call.method, call.arguments == true).apply()
@@ -82,7 +92,16 @@ class MainActivity : FlutterActivity() {
         bridge?.setMethodCallHandler { call, result ->
             try {
                 when (call.method) {
-                    "taskEntry" -> result.success(TaskEntry.consume(intent))
+                    "taskEntry" -> {
+                        if (intent.action == QuickWidget.ACTION) {
+                            intent.action = null
+                            val id = intent.getIntExtra(android.appwidget.AppWidgetManager.EXTRA_APPWIDGET_ID, -1)
+                            val list = QuickWidget.targets(this)[id.toString()]
+                            if (list == null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0)
+                                result.success(null)
+                            else result.success(mapOf("kind" to "quick", "list" to list))
+                        } else result.success(TaskEntry.consume(intent))
+                    }
                     "dayDestination" -> {
                         val target = intent.getStringExtra(DayWidget.NAV)
                         intent.removeExtra(DayWidget.NAV)
@@ -121,7 +140,7 @@ class MainActivity : FlutterActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        if (TaskEntry.accepts(intent) || intent.hasExtra("alarmId") || intent.hasExtra(DayWidget.NAV)) bridge?.invokeMethod("incoming", null)
+        if (intent.action == QuickWidget.ACTION || TaskEntry.accepts(intent) || intent.hasExtra("alarmId") || intent.hasExtra(DayWidget.NAV)) bridge?.invokeMethod("incoming", null)
     }
 
     override fun onRequestPermissionsResult(code: Int, permissions: Array<out String>, results: IntArray) {

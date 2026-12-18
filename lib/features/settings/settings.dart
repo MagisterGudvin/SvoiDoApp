@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/composer.dart';
 import 'package:svoido/features/settings/data_summary.dart';
 import 'package:svoido/features/tasks/input_settings.dart';
 import 'package:svoido/features/updates/updates.dart';
@@ -148,6 +149,44 @@ class SettingsScreen extends ConsumerWidget {
                 onTap: () => Navigator.of(
                   context,
                 ).push(MaterialPageRoute(builder: (_) => const DataSummary())),
+              ),
+              ListTile(
+                leading: const Icon(Icons.widgets_outlined),
+                title: Text(s.quickWidget),
+                onTap: () => saveAction(context, () async {
+                  final widgets =
+                      await inputChannel.invokeMapMethod<String, String>(
+                        'widgets',
+                      ) ??
+                      {};
+                  if (!context.mounted) return;
+                  if (widgets.isEmpty) {
+                    ScaffoldMessenger.of(
+                      context,
+                    ).showSnackBar(SnackBar(content: Text(s.quickWidgetHelp)));
+                    return;
+                  }
+                  final lists = await ref.read(listsProvider.future);
+                  if (!context.mounted) return;
+                  final id = widgets.length == 1
+                      ? widgets.keys.single
+                      : await choose(context, s.quickWidget, [
+                          for (final item in widgets.entries)
+                            (
+                              value: item.key,
+                              label:
+                                  '#${item.key} · ${lists.where((l) => l.id == item.value).firstOrNull?.name ?? s.inbox}',
+                            ),
+                        ]);
+                  if (id == null || !context.mounted) return;
+                  final list = await pickList(context, lists);
+                  if (list != null) {
+                    await inputChannel.invokeMethod<void>('setWidget', {
+                      'id': id,
+                      'list': list,
+                    });
+                  }
+                }),
               ),
               const UpdateTile(),
               ListTile(

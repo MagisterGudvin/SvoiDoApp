@@ -97,6 +97,18 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @quickWidget.
+  ///
+  /// In en, this message translates to:
+  /// **'New task widget'**
+  String get quickWidget;
+
+  /// No description provided for @quickWidgetHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add the New task widget to your Android home screen, then choose its list here.'**
+  String get quickWidgetHelp;
+
   /// No description provided for @protectedBackup.
   ///
   /// In en, this message translates to:

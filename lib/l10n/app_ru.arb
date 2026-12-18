@@ -1,4 +1,6 @@
 {
+  "quickWidget": "Виджет «Новая задача»",
+  "quickWidgetHelp": "Добавьте виджет «Новая задача» на главный экран Android, затем выберите для него список здесь.",
   "protectedBackup": "Копия с паролем",
   "backupPassword": "Пароль",
   "confirmBackupPassword": "Повторите пароль",

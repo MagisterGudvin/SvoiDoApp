@@ -1,4 +1,6 @@
 {
+  "quickWidget": "New task widget",
+  "quickWidgetHelp": "Add the New task widget to your Android home screen, then choose its list here.",
   "protectedBackup": "Password-protected backup",
   "backupPassword": "Password",
   "confirmBackupPassword": "Repeat password",

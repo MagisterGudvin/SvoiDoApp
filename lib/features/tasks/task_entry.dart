@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:svoido/app/providers.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
@@ -42,6 +44,19 @@ Future<void> openTaskEntry(GoRouter router, Map<String, String> entry) async {
       return;
     case 'search':
       router.push('/view/search');
+      return;
+    case 'quick':
+      final list = entry['list'];
+      final lists = await ProviderScope.containerOf(
+        context,
+        listen: false,
+      ).read(listsProvider.future);
+      if (!context.mounted) return;
+      if (list != null && lists.any((l) => l.id == list)) {
+        router.push('/list/${Uri.encodeComponent(list)}?add=1');
+      } else {
+        router.push('/view/inbox?add=1');
+      }
       return;
     case 'new':
       router.push('/view/inbox?add=1');

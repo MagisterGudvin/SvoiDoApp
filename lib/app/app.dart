@@ -119,6 +119,7 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
         path: '/list/:id',
         builder: (_, state) => _StyledTasks(
           TaskScope.list,
+          compose: state.uri.queryParameters['add'] == '1',
           onSelect: selectTab,
           listId: state.pathParameters['id']!,
         ),

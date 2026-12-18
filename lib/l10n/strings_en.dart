@@ -10,6 +10,13 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get quickWidget => 'New task widget';
+
+  @override
+  String get quickWidgetHelp =>
+      'Add the New task widget to your Android home screen, then choose its list here.';
+
+  @override
   String get protectedBackup => 'Password-protected backup';
 
   @override

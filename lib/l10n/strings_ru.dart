@@ -10,6 +10,13 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get quickWidget => 'Виджет «Новая задача»';
+
+  @override
+  String get quickWidgetHelp =>
+      'Добавьте виджет «Новая задача» на главный экран Android, затем выберите для него список здесь.';
+
+  @override
   String get protectedBackup => 'Копия с паролем';
 
   @override
