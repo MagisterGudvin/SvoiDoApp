@@ -110,6 +110,30 @@ void main() {
       await t.drag(find.byIcon(Icons.star_rounded), const Offset(-270, 0));
       await t.pumpAndSettle();
       expect(page().listId, id);
+      // A new tap must reach the label while the strip is still centering.
+      for (final target in [work, id, allTab, id]) {
+        await t.tap(tab(target).hitTestable());
+        await t.pump(const Duration(milliseconds: 45));
+      }
+      await t.pumpAndSettle();
+      expect(page().listId, id);
+      for (var i = 0; i < 6; i++) {
+        await t.flingFrom(
+          const Offset(190, 400),
+          Offset(i.isEven ? -150 : 150, 0),
+          2200,
+        );
+        await t.pump(const Duration(milliseconds: 150));
+      }
+      await t.pumpAndSettle();
+      expect(
+        jsonDecode(saved!)['last'],
+        page().listId ?? 'view/${page().scope.name}',
+      );
+      await t.ensureVisible(tab(id));
+      await t.pumpAndSettle();
+      await t.tap(tab(id));
+      await t.pump(const Duration(milliseconds: 45));
       await tap(find.byTooltip('Add a task'));
       expect(
         t.widget<QuickTaskComposer>(find.byType(QuickTaskComposer)).listId,

@@ -30,7 +30,10 @@ class SmartTabs extends ConsumerStatefulWidget {
 
 class SmartTabsState extends ConsumerState<SmartTabs>
     with TickerProviderStateMixin {
+  final stripScroll = TabBarScrollController();
   TabController? controller;
+  int? animatingTo;
+  int pageRevision = 0;
   List<String> ids = [];
   final keys = <String, GlobalKey<TaskViewState>>{};
   final memory = <String, TaskViewMemory>{};
@@ -39,6 +42,7 @@ class SmartTabsState extends ConsumerState<SmartTabs>
   @override
   void dispose() {
     controller?.dispose();
+    stripScroll.dispose();
     super.dispose();
   }
 
@@ -51,7 +55,17 @@ class SmartTabsState extends ConsumerState<SmartTabs>
 
   void changed() {
     final c = controller!;
-    if (c.indexIsChanging || c.offset.abs() > .001 || active == ids[c.index]) {
+    if (c.indexIsChanging) {
+      // A reversal before the first tick can finish without another animation
+      // tick. Rebind the pager to the last tap instead of finishing the old trip.
+      if (animatingTo != null && animatingTo != c.index) {
+        setState(() => pageRevision++);
+      }
+      animatingTo = c.index;
+      return;
+    }
+    animatingTo = null;
+    if (c.offset.abs() > .001 || active == ids[c.index]) {
       return;
     }
     setState(() => active = ids[c.index]);
@@ -74,6 +88,7 @@ class SmartTabsState extends ConsumerState<SmartTabs>
       return;
     }
     controller?.dispose();
+    animatingTo = null;
     ids = next;
     active = id;
     bool removed(String key) =>
@@ -299,6 +314,7 @@ class SmartTabsState extends ConsumerState<SmartTabs>
               children: [
                 Expanded(
                   child: _Strip(
+                    scroll: stripScroll,
                     controller: c,
                     ids: ids,
                     lists: lists,
@@ -315,7 +331,7 @@ class SmartTabsState extends ConsumerState<SmartTabs>
             ),
           Expanded(
             child: TabBarView(
-              key: ObjectKey(c),
+              key: ValueKey((c, pageRevision)),
               physics: modal ? const NeverScrollableScrollPhysics() : null,
               controller: c,
               children: [
@@ -344,7 +360,9 @@ class SmartTabsState extends ConsumerState<SmartTabs>
 }
 
 class _Strip extends ConsumerWidget {
+  final TabBarScrollController scroll;
   const _Strip({
+    required this.scroll,
     required this.controller,
     required this.ids,
     required this.lists,
@@ -366,6 +384,14 @@ class _Strip extends ConsumerWidget {
         ? ref.watch(countsProvider(today)).asData?.value
         : null;
     return TabBar(
+      scrollController: scroll,
+      onTap: (_) {
+        // Flutter ignores hits while centering the selected label. Allow
+        // another tap to interrupt this animation, leaving flings unchanged.
+        if (scroll.hasClients && controller.indexIsChanging) {
+          scroll.position.context.setIgnorePointer(false);
+        }
+      },
       controller: controller,
       isScrollable: true,
       tabAlignment: TabAlignment.start,
