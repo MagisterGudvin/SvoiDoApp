@@ -298,7 +298,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     Future<void> tap(Finder f) async {
-      await tester.ensureVisible(f);
+      if (f.hitTestable().evaluate().isEmpty) await tester.ensureVisible(f);
       await tester.tap(f);
       await tester.pumpAndSettle();
     }

@@ -56,6 +56,9 @@ void main() {
     await tap(tester, find.bySemanticsLabel('Books'));
     await tap(tester, find.text('Create'));
     expect((await db.select(db.taskLists).getSingle()).symbol, 'icon:books:2');
+    expect(find.text('Reading'), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('tasks-more')));
+    await tap(tester, find.byKey(const ValueKey('manage-lists')));
     expect(find.byIcon(Icons.menu_book_rounded), findsOneWidget);
     await tester.ensureVisible(find.text('Reading'));
     await tester.longPress(find.text('Reading'));

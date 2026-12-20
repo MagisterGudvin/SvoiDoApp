@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/composer.dart';
 import 'package:svoido/app/common.dart';
 import 'package:flutter/foundation.dart' show listEquals;
 import 'package:flutter/services.dart';
@@ -24,10 +25,10 @@ class SmartTabs extends ConsumerStatefulWidget {
   )
   page;
   @override
-  ConsumerState<SmartTabs> createState() => _SmartTabsState();
+  ConsumerState<SmartTabs> createState() => SmartTabsState();
 }
 
-class _SmartTabsState extends ConsumerState<SmartTabs>
+class SmartTabsState extends ConsumerState<SmartTabs>
     with TickerProviderStateMixin {
   TabController? controller;
   List<String> ids = [];
@@ -90,9 +91,10 @@ class _SmartTabsState extends ConsumerState<SmartTabs>
     });
   }
 
+  void selectCreated(String id) => setState(() => pending = id);
   Future<void> create() async {
     final id = await showListEditor(context, group: false);
-    if (mounted && id != null) setState(() => pending = id);
+    if (mounted && id != null) selectCreated(id);
   }
 
   Future<void> menu(BuildContext anchor, String id, PersonalList? item) async {
@@ -192,6 +194,15 @@ class _SmartTabsState extends ConsumerState<SmartTabs>
     configure(prefs, lists);
     final c = controller!, id = active!, scope = tabScope(id);
     TaskViewState? current() => keys[id]?.currentState;
+    void compose() {
+      final target = ids[c.index];
+      if (target == id && current() != null) {
+        current()!.openComposer();
+        return;
+      }
+      showComposer(context, scope: tabScope(target), listId: lists[target]?.id);
+    }
+
     final short = SvoiDoDesign.shortLandscape(context);
     final modal = current()?.selecting == true || current()?.suggesting == true;
     return Scaffold(
@@ -205,10 +216,7 @@ class _SmartTabsState extends ConsumerState<SmartTabs>
                 padding: SvoiDoDesign.footerPadding,
                 child: Tooltip(
                   message: s.addTask,
-                  child: CreateButton(
-                    label: s.addTask,
-                    onPressed: () => current()?.openComposer(),
-                  ),
+                  child: CreateButton(label: s.addTask, onPressed: compose),
                 ),
               ),
             ),
@@ -224,7 +232,7 @@ class _SmartTabsState extends ConsumerState<SmartTabs>
                 if (short)
                   IconButton(
                     tooltip: s.addTask,
-                    onPressed: () => current()?.openComposer(),
+                    onPressed: compose,
                     icon: const Icon(Icons.add),
                   ),
                 IconButton(

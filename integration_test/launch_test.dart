@@ -25,7 +25,9 @@ void main() {
 
       Future<void> tap(Finder finder) async {
         await waitFor(finder);
-        await tester.ensureVisible(finder.first);
+        if (finder.hitTestable().evaluate().isEmpty) {
+          await tester.ensureVisible(finder.first);
+        }
         await waitFor(finder.hitTestable());
         await tester.tap(finder.hitTestable().first);
       }
@@ -40,6 +42,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       await waitFor(find.byKey(const ValueKey('tab-0')));
+      await waitFor(find.byTooltip('Profile menu'));
       expect(find.bySemanticsLabel(RegExp('Local profile')), findsOneWidget);
       await tester.pumpAndSettle();
       await measureKeyboard(tester);

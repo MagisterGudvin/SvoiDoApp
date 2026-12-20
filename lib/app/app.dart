@@ -27,6 +27,7 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
   ready,
 ) {
   final workspace = GlobalKey<WorkspaceTabsState>();
+  final tasks = GlobalKey<SmartTabsState>();
   late final GoRouter router;
   void selectTab(int index) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -60,6 +61,7 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
           key: workspace,
           pages: [
             SmartTabs(
+              key: tasks,
               onManage: () => workspace.currentState?.select(1),
               page: (scope, id, key, memory) => _StyledTasks(
                 scope,
@@ -69,7 +71,12 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
                 memory: memory,
               ),
             ),
-            const HomeScreen(),
+            HomeScreen(
+              onCreated: (id) {
+                tasks.currentState?.selectCreated(id);
+                workspace.currentState?.select(0);
+              },
+            ),
             const _StyledTasks(TaskScope.planned),
             const SettingsScreen(),
           ],

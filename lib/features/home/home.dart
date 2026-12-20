@@ -95,7 +95,8 @@ Future<String?> showListEditor(
 }
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.onCreated});
+  final ValueChanged<String>? onCreated;
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
@@ -103,6 +104,10 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool showLists = true;
   bool manageLists = false;
+  Future<void> create() async {
+    final id = await showListEditor(context, group: false);
+    if (mounted && id != null) widget.onCreated?.call(id);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -170,7 +175,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             IconButton.filled(
               tooltip: s.newList,
               icon: const Icon(Icons.add_rounded),
-              onPressed: () => showListEditor(context, group: false),
+              onPressed: create,
             ),
           IconButton(
             tooltip: s.tabsTitle,
@@ -185,8 +190,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             )
           else
             IconButton(
-              tooltip: s.search,
-              onPressed: () => context.push('/view/search'),
+              tooltip: s.findList,
+              onPressed: () async {
+                final id = await showDialog<String>(
+                  context: context,
+                  builder: (_) => const _FindList(),
+                );
+                if (id != null && context.mounted) context.push('/list/$id');
+              },
               icon: const Icon(Icons.search_rounded),
             ),
           PopupMenuButton<String>(
@@ -277,10 +288,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 if (!SvoiDoDesign.shortLandscape(context))
                   Padding(
                     padding: SvoiDoDesign.footerPadding,
-                    child: CreateButton(
-                      label: s.newList,
-                      onPressed: () => showListEditor(context, group: false),
-                    ),
+                    child: CreateButton(label: s.newList, onPressed: create),
                   ),
               ],
             ),
@@ -821,4 +829,50 @@ Future<bool> confirmListDeletion(
     );
   }
   return ok;
+}
+
+class _FindList extends ConsumerStatefulWidget {
+  const _FindList();
+  @override
+  ConsumerState<_FindList> createState() => _FindListState();
+}
+
+class _FindListState extends ConsumerState<_FindList> {
+  String query = '';
+  @override
+  Widget build(BuildContext context) {
+    final lists =
+        ref.watch(listsProvider).asData?.value ?? const <PersonalList>[];
+    final items = lists
+        .where((l) => l.name.toLowerCase().contains(query))
+        .toList();
+    return AlertDialog(
+      title: TextField(
+        autofocus: true,
+        decoration: InputDecoration(labelText: context.words.findList),
+        onChanged: (s) => setState(() => query = s.toLowerCase().trim()),
+      ),
+      content: SizedBox(
+        width: 420,
+        height: 320,
+        child: ListView.builder(
+          itemCount: items.length,
+          itemBuilder: (_, index) {
+            final item = items[index];
+            return ListTile(
+              leading: ListSymbol(item.symbol),
+              title: Text(item.name),
+              onTap: () => Navigator.pop(context, item.id),
+            );
+          },
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.words.close),
+        ),
+      ],
+    );
+  }
 }
