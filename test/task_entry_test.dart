@@ -55,6 +55,8 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('smart-view/day')));
+      await t.pumpAndSettle();
       await t.tap(find.byTooltip('Add a task'));
       expect(tasks.reads, 1);
       await t.pump();

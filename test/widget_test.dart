@@ -58,8 +58,14 @@ void main() {
       await t.pumpAndSettle();
     }
 
-    await tap(find.byKey(const ValueKey('tab-1')));
-    await tap(find.text('Tasks'));
+    await tap(find.byKey(const ValueKey('tasks-more')));
+    await tap(find.byKey(const ValueKey('manage-lists')));
+    await tap(
+      find.descendant(
+        of: find.byType(CustomScrollView),
+        matching: find.text('Tasks'),
+      ),
+    );
     await tap(find.text('Task x'));
     await tap(find.text('Add a step'));
     await t.enterText(find.byType(TextFormField).last, 'A step');
@@ -126,8 +132,14 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tap(find.byKey(const ValueKey('tab-1')));
-      await tap(find.text('Tasks'));
+      await tap(find.byKey(const ValueKey('tasks-more')));
+      await tap(find.byKey(const ValueKey('manage-lists')));
+      await tap(
+        find.descendant(
+          of: find.byType(CustomScrollView),
+          matching: find.text('Tasks'),
+        ),
+      );
       await tap(find.byTooltip('Add a task'));
       await tester.enterText(find.byType(TextField).first, 'Read book');
       await tester.pumpAndSettle();
@@ -198,8 +210,8 @@ void main() {
     expect(find.text('Connect Yandex ID'), findsNothing);
     await tester.tap(find.text('Continue on this device'));
     await tester.pumpAndSettle();
-    expect(find.text('Local profile'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('tab-0')));
+    expect(find.bySemanticsLabel(RegExp('Local profile')), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('smart-view/day')));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Add a task'));
     await tester.pumpAndSettle();

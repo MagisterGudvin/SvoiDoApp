@@ -119,7 +119,9 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('tab-1')));
+      await t.tap(find.byKey(const ValueKey('tasks-more')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('manage-lists')));
       await t.pumpAndSettle();
       await t.tap(find.byTooltip('New list'));
       await t.pumpAndSettle();

@@ -303,13 +303,15 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap(find.byKey(const ValueKey('tab-0')));
-    await tap(find.byTooltip('Suggestions'));
+    await tap(find.byKey(const ValueKey('smart-view/day')));
+    await tap(find.byKey(const ValueKey('tasks-more')));
+    await tap(find.text('Suggestions'));
     await tap(find.byTooltip('Add to My Day').first);
     await tap(find.byTooltip('Add to My Day'));
     expect(find.text('No other open tasks'), findsOneWidget);
     await tap(find.byTooltip('Close'));
-    await tap(find.byTooltip('Sort by'));
+    await tap(find.byKey(const ValueKey('tasks-more')));
+    await tap(find.text('Sort by'));
     await tap(find.text('Title'));
     expect(
       tester.getTopLeft(find.text('Alpha')).dy,
@@ -320,7 +322,7 @@ void main() {
       await tester.pumpAndSettle();
       await tap(find.text('Beta'));
       expect(find.text('Selected · 2'), findsOneWidget);
-      await tap(find.byTooltip('More'));
+      await tap(find.byTooltip('More').last);
       await tester.tap(find.text('Delete'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));

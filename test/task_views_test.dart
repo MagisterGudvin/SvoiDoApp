@@ -33,9 +33,16 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      await t.tap(find.byKey(const ValueKey('tab-1')));
+      await t.tap(find.byKey(const ValueKey('tasks-more')));
       await t.pumpAndSettle();
-      await t.tap(find.text('Tasks'));
+      await t.tap(find.byKey(const ValueKey('manage-lists')));
+      await t.pumpAndSettle();
+      await t.tap(
+        find.descendant(
+          of: find.byType(CustomScrollView),
+          matching: find.text('Tasks'),
+        ),
+      );
       await t.pumpAndSettle();
       final scroll = find.byType(Scrollable).first;
       await t.scrollUntilVisible(find.text('More'), 500, scrollable: scroll);
@@ -78,9 +85,16 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('tab-1')));
+      await tester.tap(find.byKey(const ValueKey('tasks-more')));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Tasks'));
+      await tester.tap(find.byKey(const ValueKey('manage-lists')));
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.descendant(
+          of: find.byType(CustomScrollView),
+          matching: find.text('Tasks'),
+        ),
+      );
       await tester.pumpAndSettle();
       Future<void> swipe(double fraction) async {
         final row = find.ancestor(
@@ -180,7 +194,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('tab-0')));
+    await tester.tap(find.byKey(const ValueKey('smart-view/day')));
     await tester.pumpAndSettle();
     expect(find.text('Today, Thursday, December 3'), findsOneWidget);
     expect(find.text('Pack bag'), findsNothing);

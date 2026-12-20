@@ -40,7 +40,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       await waitFor(find.byKey(const ValueKey('tab-0')));
-      expect(find.text('Local profile'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Local profile')), findsOneWidget);
       await tester.pumpAndSettle();
       await measureKeyboard(tester);
       // Only the probe above uses the device IME. Mixing tester.enterText
@@ -51,7 +51,9 @@ void main() {
         'status',
       );
       expect(account?['state'], anyOf('disabled', 'local'));
-      await tap(find.byKey(const ValueKey('tab-1')));
+      await tap(find.byKey(const ValueKey('tasks-more')));
+      await tester.pumpAndSettle();
+      await tap(find.byKey(const ValueKey('manage-lists')));
       await tester.pumpAndSettle();
       await tap(find.byTooltip('More'));
       await tester.pumpAndSettle();
@@ -109,7 +111,11 @@ void main() {
       await tester.pumpAndSettle();
       await tap(find.text('Save appearance'));
       await tester.pumpAndSettle();
-      await tap(find.byTooltip('Suggestions'));
+      await tap(find.byKey(const ValueKey('smart-view/day')));
+      await tester.pumpAndSettle();
+      await tap(find.byKey(const ValueKey('tasks-more')));
+      await tester.pumpAndSettle();
+      await tap(find.text('Suggestions'));
       await tester.pumpAndSettle();
       await waitFor(find.text('Prepare lunch'));
       await tap(find.byTooltip('Add to My Day'));
@@ -122,9 +128,16 @@ void main() {
       await tap(find.byTooltip('Close'));
       await tester.pumpAndSettle();
       await waitFor(find.text('Prepare lunch'));
-      await tap(find.byKey(const ValueKey('tab-1')));
+      await tap(find.byKey(const ValueKey('tasks-more')));
       await tester.pumpAndSettle();
-      await tap(find.text('Tasks'));
+      await tap(find.byKey(const ValueKey('manage-lists')));
+      await tester.pumpAndSettle();
+      await tap(
+        find.descendant(
+          of: find.byType(CustomScrollView),
+          matching: find.text('Tasks'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tap(find.byTooltip('Add a task'));
       await tester.pumpAndSettle();

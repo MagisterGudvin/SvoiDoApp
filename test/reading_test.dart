@@ -41,7 +41,8 @@ void main() {
     tester,
   ) async {
     final db = await start(tester);
-    await tap(tester, find.byKey(const ValueKey('tab-1')));
+    await tap(tester, find.byKey(const ValueKey('tasks-more')));
+    await tap(tester, find.byKey(const ValueKey('manage-lists')));
     await tap(tester, find.text('New list'));
     await tester.enterText(find.byType(TextField), 'Reading');
     await tester.pumpAndSettle();
