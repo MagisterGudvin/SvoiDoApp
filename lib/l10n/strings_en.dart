@@ -10,6 +10,74 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get autoCopies => 'Automatic backups';
+
+  @override
+  String get autoExplain =>
+      'Once a day Android saves unencrypted JSON in the local folder you choose. This includes tasks, lists, steps and attachments, including trash. Limit — 16 MB. Only older, unchanged automatic backups in this folder are removed after the new copy is verified. Manual backups are kept.';
+
+  @override
+  String get autoKeep => 'Backups to keep';
+
+  @override
+  String get autoSelect => 'Choose folder and enable';
+
+  @override
+  String get autoDisable => 'Disable and keep files';
+
+  @override
+  String get autoFailed =>
+      'Backup could not finish. Check folder access, free space and backup size.';
+
+  @override
+  String get autoPending => 'First backup scheduled';
+
+  @override
+  String get autoOff => 'Automatic backups are off';
+
+  @override
+  String get plannerPanels => 'Week, list and focus widgets';
+
+  @override
+  String get panelHelp =>
+      'Add a widget to your home screen, then tap its settings button.';
+
+  @override
+  String get weekPanel => 'Week';
+
+  @override
+  String get focusPanel => 'Focus';
+
+  @override
+  String get panelPrivate => 'Hide task and list names';
+
+  @override
+  String get panelDone => 'Show completed tasks';
+
+  @override
+  String get panelGreen => 'Green accent';
+
+  @override
+  String get panelHeader => 'Header';
+
+  @override
+  String get panelRows => 'Rows';
+
+  @override
+  String get panelText => 'Text size';
+
+  @override
+  String get panelOpacity => 'Background opacity';
+
+  @override
+  String get panelCompact => 'Compact rows';
+
+  @override
+  String panelCount(Object n) {
+    return 'Tasks — $n';
+  }
+
+  @override
   String get taskDuration => 'Time estimate';
 
   @override

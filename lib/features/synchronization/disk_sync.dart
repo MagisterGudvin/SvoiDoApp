@@ -120,6 +120,13 @@ SyncOperation _checked(SyncOperation op, String device, int seq) {
 
 class DiskSync {
   DiskSync(this.db);
+
+  /// Use the same validation for an offline migration as for live replay.
+  static void validatePacket(String file, String text, String account) {
+    _require(_file.hasMatch(file));
+    _decode(file, text, account);
+  }
+
   final WorkspaceDatabase db;
   bool _busy = false;
   Future<DiskLinkData?> _link() => db.select(db.diskLink).getSingleOrNull();

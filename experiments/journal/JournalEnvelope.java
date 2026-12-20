@@ -15,7 +15,7 @@ import javax.crypto.spec.SecretKeySpec;
 final class JournalEnvelope implements AutoCloseable {
     private static final SecureRandom RANDOM = new SecureRandom();
     private static final int MAGIC = 0x53564502; // SVE, version 2
-    private static final int LIMIT = 2097152;
+    private static final int LIMIT = 2097152 + 256; // v1 body plus its original packet name
     private static final int HEADER = 4 + 12;
     private final byte[] scope;
     private final byte[] key = new byte[32];

@@ -1,0 +1,24 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/panel_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="@drawable/day_panel" android:orientation="vertical" android:paddingStart="12dp" android:paddingEnd="12dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal">
+        <TextView android:id="@+id/panel_header" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" android:gravity="center_vertical" android:textStyle="bold"
+            android:ellipsize="end" android:maxLines="1" android:textSize="17sp" android:text="@string/day_start"
+            android:textColor="@color/day_text" />
+        <TextView android:id="@+id/panel_gear" android:layout_width="48dp" android:layout_height="48dp"
+            android:gravity="center" android:textSize="21sp" android:text="⚙"
+            android:textColor="@color/day_hint" android:contentDescription="@string/panel_settings"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/panel_content" android:layout_width="match_parent"
+        android:layout_height="0dp" android:layout_weight="1" android:orientation="vertical" />
+    <LinearLayout android:id="@+id/panel_clock" android:layout_width="match_parent"
+        android:layout_height="48dp" android:orientation="horizontal" android:visibility="gone">
+        <Chronometer android:id="@+id/panel_elapsed" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="match_parent" android:gravity="center_vertical" android:textSize="18sp"/>
+        <TextView android:id="@+id/panel_pause" android:layout_width="52dp" android:layout_height="48dp"
+            android:gravity="center" android:textSize="20sp"/>
+        <TextView android:id="@+id/panel_stop" android:layout_width="48dp" android:layout_height="48dp"
+            android:gravity="center" android:text="■" android:textSize="18sp" android:contentDescription="@string/focus_stop"/>
+    </LinearLayout>
+</LinearLayout>

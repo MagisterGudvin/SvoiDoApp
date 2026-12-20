@@ -1,3 +1,5 @@
+import 'package:svoido/features/files/auto_copies.dart' show backupChannel;
+import 'package:svoido/features/files/files.dart';
 import 'package:flutter/services.dart';
 import 'package:svoido/core/storage/open.dart';
 import 'package:svoido/core/storage/database.dart';
@@ -58,4 +60,29 @@ Future<void> runBackgroundSync(WorkspaceDatabase db) async {
 Future<void> backgroundDay() async {
   WidgetsFlutterBinding.ensureInitialized();
   await runDayWidget(openLocalWorkspace());
+}
+
+@pragma('vm:entry-point')
+Future<void> backgroundBackup() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await runLocalBackup(openLocalWorkspace());
+}
+
+Future<void> runLocalBackup(WorkspaceDatabase db) async {
+  var outcome = 'invalid';
+  try {
+    if (await db.select(db.localIdentity).getSingleOrNull() == null) return;
+    final bytes = await DataTransfer(db).export(csv: false);
+    if (await backupChannel.invokeMethod<bool>('save', bytes) == true) {
+      outcome = 'ok';
+    }
+  } on Object {
+    outcome = 'invalid';
+  } finally {
+    try {
+      await db.close();
+    } finally {
+      await backupChannel.invokeMethod<void>('complete', outcome);
+    }
+  }
 }

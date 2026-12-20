@@ -25,12 +25,14 @@ class MainActivity : FlutterActivity() {
     }
 
     private val account by lazy { YandexAccount(this) }
+    private val backups by lazy { LocalBackups(this) }
     private val documents by lazy { Documents(this) }
     private val picker by lazy { WallpaperPicker(this) }
 
     @Deprecated("FlutterActivity result bridge")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == WallpaperPicker.REQUEST) picker.finish(resultCode, data)
+        else if (requestCode == LocalBackups.REQUEST) backups.finish(resultCode, data)
         else if (requestCode == Documents.REQUEST) documents.finish(resultCode, data)
         else if (account.accepts(requestCode)) account.finish(resultCode, data)
         else super.onActivityResult(requestCode, resultCode, data)
@@ -79,13 +81,15 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/backups")
+            .setMethodCallHandler(backups)
         val timer = FocusTimer(applicationContext)
         focusBridge = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/focus")
         FocusTimer.listener = focusBridge
         focusBridge?.setMethodCallHandler { call, result ->
             try {
                 result.success(timer.run(call.method, call.argument<String>("id").orEmpty(),
-                    call.argument<Int>("minutes") ?: 0))
+                    call.argument<Int>("minutes") ?: 0, call.argument<String>("title").orEmpty()))
             } catch (_: Exception) { result.error("focus", null, null) }
         }
         val updates = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/updates")
@@ -131,6 +135,15 @@ class MainActivity : FlutterActivity() {
                         val target = intent.getStringExtra(DayWidget.NAV)
                         intent.removeExtra(DayWidget.NAV)
                         result.success(target)
+                    }
+                    "panels" -> result.success(PlannerWidget.configs(this))
+                    "setPanel" -> {
+                        PlannerWidget.configure(this, requireNotNull(call.argument<String>("id")), requireNotNull(call.argument<String>("config")))
+                        result.success(null)
+                    }
+                    "publishPanels" -> {
+                        PlannerWidget.publish(this, call.arguments<Map<String, Map<String, Any>>>()!!)
+                        result.success(null)
                     }
                     "dayInstalled" -> result.success(DayWidget.installed(this))
                     "dayPanel" -> {

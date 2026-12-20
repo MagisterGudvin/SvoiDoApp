@@ -1,0 +1,8 @@
+<resources>
+    <string name="week_widget">Неделя</string>
+    <string name="list_widget">Список</string>
+    <string name="focus_widget">Фокус</string>
+    <string name="panel_settings">Настроить виджет</string>
+    <string name="focus_empty">Запустите таймер в «Одном деле»</string>
+    <string name="focus_running">В работе</string>
+</resources>

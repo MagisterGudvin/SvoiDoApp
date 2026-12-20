@@ -97,6 +97,132 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @autoCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups'**
+  String get autoCopies;
+
+  /// No description provided for @autoExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day Android saves unencrypted JSON in the local folder you choose. This includes tasks, lists, steps and attachments, including trash. Limit — 16 MB. Only older, unchanged automatic backups in this folder are removed after the new copy is verified. Manual backups are kept.'**
+  String get autoExplain;
+
+  /// No description provided for @autoKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups to keep'**
+  String get autoKeep;
+
+  /// No description provided for @autoSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder and enable'**
+  String get autoSelect;
+
+  /// No description provided for @autoDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable and keep files'**
+  String get autoDisable;
+
+  /// No description provided for @autoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup could not finish. Check folder access, free space and backup size.'**
+  String get autoFailed;
+
+  /// No description provided for @autoPending.
+  ///
+  /// In en, this message translates to:
+  /// **'First backup scheduled'**
+  String get autoPending;
+
+  /// No description provided for @autoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups are off'**
+  String get autoOff;
+
+  /// No description provided for @plannerPanels.
+  ///
+  /// In en, this message translates to:
+  /// **'Week, list and focus widgets'**
+  String get plannerPanels;
+
+  /// No description provided for @panelHelp.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a widget to your home screen, then tap its settings button.'**
+  String get panelHelp;
+
+  /// No description provided for @weekPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Week'**
+  String get weekPanel;
+
+  /// No description provided for @focusPanel.
+  ///
+  /// In en, this message translates to:
+  /// **'Focus'**
+  String get focusPanel;
+
+  /// No description provided for @panelPrivate.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide task and list names'**
+  String get panelPrivate;
+
+  /// No description provided for @panelDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Show completed tasks'**
+  String get panelDone;
+
+  /// No description provided for @panelGreen.
+  ///
+  /// In en, this message translates to:
+  /// **'Green accent'**
+  String get panelGreen;
+
+  /// No description provided for @panelHeader.
+  ///
+  /// In en, this message translates to:
+  /// **'Header'**
+  String get panelHeader;
+
+  /// No description provided for @panelRows.
+  ///
+  /// In en, this message translates to:
+  /// **'Rows'**
+  String get panelRows;
+
+  /// No description provided for @panelText.
+  ///
+  /// In en, this message translates to:
+  /// **'Text size'**
+  String get panelText;
+
+  /// No description provided for @panelOpacity.
+  ///
+  /// In en, this message translates to:
+  /// **'Background opacity'**
+  String get panelOpacity;
+
+  /// No description provided for @panelCompact.
+  ///
+  /// In en, this message translates to:
+  /// **'Compact rows'**
+  String get panelCompact;
+
+  /// No description provided for @panelCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks — {n}'**
+  String panelCount(Object n);
+
   /// No description provided for @taskDuration.
   ///
   /// In en, this message translates to:

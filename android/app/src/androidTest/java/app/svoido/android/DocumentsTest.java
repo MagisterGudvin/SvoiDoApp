@@ -13,6 +13,19 @@ import static org.junit.Assert.*;
 
 public class DocumentsTest {
     @Test
+    public void rotationNeverTargetsNewCopyOrOtherFolder() {
+        String name = "SvoiDo-20261231-235959-" + java.util.UUID.randomUUID() + ".json";
+        Uri tree = Uri.parse("content://com.android.externalstorage.documents/tree/primary%3ABackups");
+        Uri copy = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, "primary:Backups/" + name);
+        Uri fresh = android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, "primary:Backups/new.json");
+        assertTrue(LocalBackups.eligible(tree, fresh, copy, name));
+        assertFalse(LocalBackups.eligible(tree, copy, copy, name));
+        assertFalse(LocalBackups.eligible(tree, fresh, copy, "manual.json"));
+        assertFalse(LocalBackups.eligible(tree, fresh,
+            android.provider.DocumentsContract.buildDocumentUriUsingTree(tree, "primary:Other/" + name), name));
+    }
+
+    @Test
     public void protectedCopyAuthenticatesBeforeReturningPlaintext() throws Exception {
         byte[] source = "Список покупок".getBytes("UTF-8");
         char[] password = "Пароль для проверки".toCharArray();

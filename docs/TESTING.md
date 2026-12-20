@@ -1,5 +1,11 @@
 # Проверки
 
+Изолированный сценарий шифрования запускается отдельным шагом Android CI. Скомпилируйте ProtectedBackup.java и experiments/journal/*.java в каталог ENVELOPE_CLASSES и запустите flutter test --no-pub --dart-define=SVOIDO_EXPERIMENTAL_V2=true experiments/journal/exchange_test.dart с этой переменной окружения. Не передавайте этот флаг сборке APK.
+
+В test/auto_copies_test.dart проверяются чтение автокопии штатным импортом, отсутствие идентификатора профиля, отказ хранилища и отсутствие профиля. DocumentsTest проверяет границы удаления. На устройстве проверить первый запуск WorkManager, отмену диалога, отзыв доступа, заполненное хранилище, ручные и изменённые копии в той же папке.
+
+Для 0.18.0 запустить flutter test test/planner_panels_test.dart test/day_widget_test.dart test/quick_flow_test.dart. Проверяются переход через границу года, выбор списка, скрытие названий и заметок, удаление списка, обновление расписания. В Android DayWidgetTest проверяется создание и повторное применение RemoteViews, смена высоты и элементы управления «Фокуса». На телефоне проверить энергосбережение и смену часового пояса.
+
 Android Lint в Actions использует JDK 21 из-за List.removeLast в BidirectionalTextDetector. Целевой байткод приложения остаётся Java 17. В Android distribution на чистом эмуляторе дважды открывается проверенный APK 0.16.0, затем устанавливается подписанный пакет через adb install -r и проверяются версия и два запуска. Проверка экрана приветствия не подтверждает сохранность заполненного профиля. Для этого нужны тесты миграций и обновление с тестовыми данными.
 
 Для 0.17.0 запустить `flutter test --no-pub test/smart_input_test.dart test/paste_test.dart test/quick_flow_test.dart test/external_csv_test.dart test/planning_test.dart`. Проверяются выделение фрагментов, откат записей с журналом, групповой перенос в корзину, сохранение списка и пауза таймера. Android DocumentsTest проверяет случайность и отказ при подмене байтов. Для повторного замера запустить `flutter test --no-pub -r expanded benchmark/keyboard_test.dart benchmark/cards_test.dart`. Снимки в benchmark/preview_test.dart создаются на демонстрационных данных. Не добавлять промежуточные PNG в основную ветку.

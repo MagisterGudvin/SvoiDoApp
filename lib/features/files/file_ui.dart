@@ -1,3 +1,4 @@
+import 'package:svoido/features/files/auto_copies.dart';
 import 'package:svoido/features/files/csv_mapping.dart';
 import 'package:flutter/foundation.dart' show compute;
 import 'package:svoido/features/files/password.dart';
@@ -458,6 +459,17 @@ class _TransferState extends ConsumerState<TransferScreen> {
                     onTap: busy ? null : () => run(format),
                   ),
                 ),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.backup_outlined),
+                  title: Text(s.autoCopies),
+                  onTap: busy
+                      ? null
+                      : () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const AutoCopies()),
+                        ),
+                ),
+              ),
               Padding(
                 padding: const EdgeInsets.all(12),
                 child: Text(s.filePrivacy, style: theme.textTheme.bodySmall),
