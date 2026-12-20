@@ -97,6 +97,54 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @autoCopies.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups'**
+  String get autoCopies;
+
+  /// No description provided for @autoExplain.
+  ///
+  /// In en, this message translates to:
+  /// **'Once a day Android saves unencrypted JSON in the local folder you choose. This includes tasks, lists, steps and attachments, including trash. Limit — 16 MB. Only older, unchanged automatic backups in this folder are removed after the new copy is verified. Manual backups are kept.'**
+  String get autoExplain;
+
+  /// No description provided for @autoKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Backups to keep'**
+  String get autoKeep;
+
+  /// No description provided for @autoSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose folder and enable'**
+  String get autoSelect;
+
+  /// No description provided for @autoDisable.
+  ///
+  /// In en, this message translates to:
+  /// **'Disable and keep files'**
+  String get autoDisable;
+
+  /// No description provided for @autoFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Backup could not finish. Check folder access, free space and backup size.'**
+  String get autoFailed;
+
+  /// No description provided for @autoPending.
+  ///
+  /// In en, this message translates to:
+  /// **'First backup scheduled'**
+  String get autoPending;
+
+  /// No description provided for @autoOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Automatic backups are off'**
+  String get autoOff;
+
   /// No description provided for @plannerPanels.
   ///
   /// In en, this message translates to:

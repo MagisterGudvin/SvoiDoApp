@@ -25,12 +25,14 @@ class MainActivity : FlutterActivity() {
     }
 
     private val account by lazy { YandexAccount(this) }
+    private val backups by lazy { LocalBackups(this) }
     private val documents by lazy { Documents(this) }
     private val picker by lazy { WallpaperPicker(this) }
 
     @Deprecated("FlutterActivity result bridge")
     override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
         if (requestCode == WallpaperPicker.REQUEST) picker.finish(resultCode, data)
+        else if (requestCode == LocalBackups.REQUEST) backups.finish(resultCode, data)
         else if (requestCode == Documents.REQUEST) documents.finish(resultCode, data)
         else if (account.accepts(requestCode)) account.finish(resultCode, data)
         else super.onActivityResult(requestCode, resultCode, data)
@@ -79,6 +81,8 @@ class MainActivity : FlutterActivity() {
                     else -> result.notImplemented()
                 }
             }
+        MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/backups")
+            .setMethodCallHandler(backups)
         val timer = FocusTimer(applicationContext)
         focusBridge = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/focus")
         FocusTimer.listener = focusBridge

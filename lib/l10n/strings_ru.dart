@@ -10,6 +10,32 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get autoCopies => 'Автоматические копии';
+
+  @override
+  String get autoExplain =>
+      'Раз в сутки Android сохранит обычный JSON без пароля в выбранной локальной папке. В копию входят задачи, списки, шаги и вложения, включая корзину. Лимит — 16 МБ. Старые неизменённые автокопии в этой папке удаляются только после проверки новой. Ручные копии сохраняются.';
+
+  @override
+  String get autoKeep => 'Сколько копий хранить';
+
+  @override
+  String get autoSelect => 'Выбрать папку и включить';
+
+  @override
+  String get autoDisable => 'Отключить без удаления файлов';
+
+  @override
+  String get autoFailed =>
+      'Не удалось завершить копирование. Проверьте доступ к папке, свободное место и размер копии.';
+
+  @override
+  String get autoPending => 'Первая копия запланирована';
+
+  @override
+  String get autoOff => 'Автоматические копии выключены';
+
+  @override
   String get plannerPanels => 'Виджеты недели, списка и фокуса';
 
   @override

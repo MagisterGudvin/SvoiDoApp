@@ -20,7 +20,14 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : Worker(contex
     private var engine: FlutterEngine? = null
 
     override fun doWork(): Result {
-        if (inputData.getBoolean("widget", false)) return updateWidget()
+        val backup = inputData.getString("backup")
+        if (backup != null) {
+            if (!LocalBackups.enabled(applicationContext, backup)) return Result.success()
+            val result = localWork(backup)
+            if (outcome != "ok") LocalBackups.failure(applicationContext, backup)
+            return result
+        }
+        if (inputData.getBoolean("widget", false)) return localWork(null)
         val owner = inputData.getString("owner") ?: return Result.failure()
         val context = applicationContext
         if (!SyncSchedule.enabled(context, owner)) return Result.success()
@@ -99,7 +106,7 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : Worker(contex
     }
 
     // Local work is independent of account state, connectivity and the disk sync lock.
-    private fun updateWidget(): Result {
+    private fun localWork(backup: String?): Result {
         val context = applicationContext
         main.post {
             if (isStopped || done.count == 0L) return@post
@@ -109,6 +116,23 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : Worker(contex
                 loader.ensureInitializationComplete(context, null)
                 val flutter = FlutterEngine(context)
                 engine = flutter
+                if (backup != null) {
+                    MethodChannel(flutter.dartExecutor.binaryMessenger, "app.svoido.android/backups")
+                        .setMethodCallHandler { call, reply ->
+                            when (call.method) {
+                                "save" -> LocalBackups.save(context, backup, call.arguments as ByteArray, reply)
+                                "complete" -> {
+                                    outcome = call.arguments as? String ?: "invalid"
+                                    reply.success(null)
+                                    done.countDown()
+                                }
+                                else -> reply.notImplemented()
+                            }
+                        }
+                    flutter.dartExecutor.executeDartEntrypoint(
+                        DartExecutor.DartEntrypoint(loader.findAppBundlePath(), "backgroundBackup"))
+                    return@post
+                }
                 MethodChannel(flutter.dartExecutor.binaryMessenger, "app.svoido.android/day")
                     .setMethodCallHandler { call, reply ->
                         try {
@@ -147,7 +171,7 @@ class SyncWorker(context: Context, parameters: WorkerParameters) : Worker(contex
         } finally {
             done.countDown()
             main.post {
-                try { engine?.destroy() } finally { MainActivity.refreshWorkspace() }
+                try { engine?.destroy() } finally { if (backup == null) MainActivity.refreshWorkspace() }
             }
         }
         return if (outcome != "ok" && runAttemptCount < 2) Result.retry() else Result.success()

@@ -10,6 +10,32 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get autoCopies => 'Automatic backups';
+
+  @override
+  String get autoExplain =>
+      'Once a day Android saves unencrypted JSON in the local folder you choose. This includes tasks, lists, steps and attachments, including trash. Limit — 16 MB. Only older, unchanged automatic backups in this folder are removed after the new copy is verified. Manual backups are kept.';
+
+  @override
+  String get autoKeep => 'Backups to keep';
+
+  @override
+  String get autoSelect => 'Choose folder and enable';
+
+  @override
+  String get autoDisable => 'Disable and keep files';
+
+  @override
+  String get autoFailed =>
+      'Backup could not finish. Check folder access, free space and backup size.';
+
+  @override
+  String get autoPending => 'First backup scheduled';
+
+  @override
+  String get autoOff => 'Automatic backups are off';
+
+  @override
   String get plannerPanels => 'Week, list and focus widgets';
 
   @override
