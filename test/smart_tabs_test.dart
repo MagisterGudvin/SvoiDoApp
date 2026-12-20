@@ -1,0 +1,252 @@
+import 'dart:convert';
+
+import 'package:drift/drift.dart' show DatabaseConnection;
+import 'package:drift/native.dart';
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:svoido/app/app.dart';
+import 'package:svoido/app/providers.dart';
+import 'package:svoido/core/storage/database.dart';
+import 'package:svoido/core/storage/open.dart';
+import 'package:svoido/features/home/tab_preferences.dart';
+import 'package:svoido/features/tasks/composer.dart';
+import 'package:svoido/features/tasks/input_settings.dart';
+import 'package:svoido/features/tasks/local_tasks.dart';
+import 'package:svoido/features/tasks/task.dart';
+import 'package:svoido/features/tasks/task_list.dart';
+
+void main() {
+  for (final size in [1, 5, 20, 50, 100]) {
+    test('Stable tab order and visibility with $size lists', () {
+      final ids = List.generate(size, (i) => 'id$i');
+      final prefs = TabPreferences()..last = ids.last;
+      prefs.order.addAll(ids.reversed);
+      prefs.pinned.add(ids.first);
+      prefs.hidden.add('view/day');
+      final restored = TabPreferences.fromJson(jsonDecode(jsonEncode(prefs)));
+      expect(restored.arrange(ids), [
+        allTab,
+        ids.first,
+        ...ids.skip(1).toList().reversed,
+        'view/important',
+        'view/planned',
+      ]);
+      expect(restored.arrange(ids, includeHidden: true), hasLength(size + 4));
+      expect(restored.last, ids.last);
+    });
+  }
+  testWidgets(
+    'Swipe, list actions, counts, restart, delete and undo across tabs',
+    (t) async {
+      t.view.physicalSize = const Size(390, 790);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final db = WorkspaceDatabase(
+        DatabaseConnection(
+          NativeDatabase.memory(setup: configureSqlite),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      await db.createLocalProfile();
+      final repo = LocalTasks(db);
+      final id = await repo.createList('Home', 'icon:home:1', null);
+      final work = await repo.createList('Work', '', null);
+      await repo.createTask(
+        'a',
+        TaskDraft(
+          title: 'Tea',
+          listId: id,
+          important: true,
+          dueDay: '2027-01-01',
+        ),
+      );
+      String? saved;
+      final messenger = t.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(inputChannel, (call) async {
+        if (call.method == 'readTabs') return saved;
+        if (call.method == 'writeTabs') saved = call.arguments as String;
+        return null;
+      });
+      messenger.setMockMethodCallHandler(
+        const MethodChannel('app.svoido.android/accessibility'),
+        (call) async => 5000,
+      );
+      Future<void> start() async {
+        await t.pumpWidget(
+          ProviderScope(
+            overrides: [databaseProvider.overrideWithValue(db)],
+            child: const SvoiDoApp(),
+          ),
+        );
+        await t.pumpAndSettle();
+      }
+
+      Finder tab(String id) => find.byKey(ValueKey('smart-$id'));
+      Future<void> tap(Finder f) async {
+        await t.tap(f);
+        await t.pumpAndSettle();
+      }
+
+      TaskListScreen page() =>
+          t.widget<TaskListScreen>(find.byType(TaskListScreen));
+      await start();
+      expect(page().scope, TaskScope.all);
+      expect(
+        find.descendant(of: tab(allTab), matching: find.text('1')),
+        findsOneWidget,
+      );
+      await t.dragFrom(const Offset(320, 400), const Offset(-290, 0));
+      await t.pumpAndSettle();
+      expect(page().listId, id);
+      expect(jsonDecode(saved!)['last'], id);
+      await t.drag(
+        find.byIcon(Icons.check_box_outline_blank_rounded),
+        const Offset(270, 0),
+      );
+      await t.pumpAndSettle();
+      expect(page().scope, TaskScope.all);
+      await t.drag(find.byIcon(Icons.star_rounded), const Offset(-270, 0));
+      await t.pumpAndSettle();
+      expect(page().listId, id);
+      await tap(find.byTooltip('Add a task'));
+      expect(
+        t.widget<QuickTaskComposer>(find.byType(QuickTaskComposer)).listId,
+        id,
+      );
+      await tap(find.byTooltip('Close'));
+      await t.longPress(tab(id));
+      await t.pumpAndSettle();
+      await tap(find.text('Rename'));
+      await t.enterText(find.byType(TextField), 'House');
+      await tap(find.text('Save'));
+      expect(page().listId, id);
+      expect(find.text('House'), findsOneWidget);
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump();
+      await start();
+      expect(page().listId, id);
+      await t.longPress(tab(id));
+      await t.pumpAndSettle();
+      await tap(find.text('Delete list'));
+      await t.tap(find.text('Delete'));
+      for (var i = 0; i < 8; i++) {
+        await t.pump(const Duration(milliseconds: 100));
+      }
+      expect(page().scope, TaskScope.all);
+      expect(tab(id), findsNothing);
+      await t.tap(tab(work));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 350));
+      await t.pump();
+      await tap(find.text('Undo'));
+      expect(page().listId, work);
+      await tap(tab(id));
+      expect(find.text('Tea'), findsOneWidget);
+      await tap(find.byTooltip('New list'));
+      await t.enterText(find.byType(TextField), 'Books');
+      await t.pumpAndSettle();
+      await tap(find.text('Create'));
+      expect(
+        page().listId,
+        (await db.select(db.taskLists).get())
+            .singleWhere((l) => l.name == 'Books')
+            .id,
+      );
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump();
+      await db.close();
+    },
+  );
+  testWidgets(
+    'Tabs retain independent scroll positions, adapt to reordered or hidden lists',
+    (t) async {
+      t.view.physicalSize = const Size(390, 790);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      final db = WorkspaceDatabase(
+        DatabaseConnection(
+          NativeDatabase.memory(setup: configureSqlite),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      await db.createLocalProfile();
+      final repo = LocalTasks(db);
+      final id = await repo.createList(
+        'Books',
+        '',
+        null,
+        initialTasks: List.generate(32, (i) => 'Title $i'),
+      );
+      final other = await repo.createList('Work', '', null);
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const SvoiDoApp(),
+        ),
+      );
+      await t.pumpAndSettle();
+      Future<void> tap(Finder f) async {
+        await t.tap(f);
+        await t.pumpAndSettle();
+      }
+
+      Finder tab(String id) => find.byKey(ValueKey('smart-$id'));
+      double offset() => t
+          .state<ScrollableState>(
+            find
+                .descendant(
+                  of: find.byType(CustomScrollView),
+                  matching: find.byType(Scrollable),
+                )
+                .first,
+          )
+          .position
+          .pixels;
+      await tap(tab(id));
+      await t.drag(find.byType(CustomScrollView), const Offset(0, -500));
+      await t.pumpAndSettle();
+      final before = offset();
+      expect(before, greaterThan(0));
+      await tap(tab(other));
+      expect(offset(), 0);
+      await tap(tab(id));
+      expect(offset(), before);
+      await t.longPress(tab(id));
+      await t.pumpAndSettle();
+      await tap(find.text('Change order'));
+      final row = find.byKey(ValueKey('order-$id'));
+      final handle = find.descendant(
+        of: row,
+        matching: find.byIcon(Icons.drag_handle),
+      );
+      final drag = await t.startGesture(t.getCenter(handle));
+      await t.pump();
+      await drag.moveBy(const Offset(0, 22));
+      await t.pump(const Duration(milliseconds: 100));
+      for (var i = 0; i < 5; i++) {
+        await drag.moveBy(const Offset(0, 12));
+        await t.pump(const Duration(milliseconds: 90));
+      }
+      await t.pump(const Duration(milliseconds: 250));
+      await drag.up();
+      await t.pumpAndSettle();
+      expect(
+        t.getTopLeft(row).dy,
+        greaterThan(t.getTopLeft(find.byKey(ValueKey('order-$other'))).dy),
+      );
+      await tap(find.descendant(of: row, matching: find.byTooltip('Hide tab')));
+      await tap(find.byType(BackButton));
+      expect(tab(id), findsNothing);
+      expect(
+        t.widget<TaskListScreen>(find.byType(TaskListScreen)).scope,
+        TaskScope.all,
+      );
+      expect((await db.select(db.tasks).get()), hasLength(32));
+      await t.pumpWidget(const SizedBox.shrink());
+      await t.pump();
+      await db.close();
+    },
+  );
+}
