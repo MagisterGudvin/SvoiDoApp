@@ -10,6 +10,57 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get tasksTitle => 'Задачи';
+
+  @override
+  String get calendarTitle => 'Календарь';
+
+  @override
+  String get allTab => 'Все';
+
+  @override
+  String get tabsTitle => 'Вкладки и списки';
+
+  @override
+  String get tabsOrder => 'Изменить порядок';
+
+  @override
+  String get tabsPin => 'Закрепить';
+
+  @override
+  String get tabsUnpin => 'Открепить';
+
+  @override
+  String get tabRename => 'Переименовать';
+
+  @override
+  String get tabIcon => 'Иконка и цвет';
+
+  @override
+  String get tabCounts => 'Счётчики задач';
+
+  @override
+  String get tabIcons => 'Иконки вкладок';
+
+  @override
+  String get tabStart => 'Стартовая вкладка';
+
+  @override
+  String get tabRecent => 'Последняя открытая';
+
+  @override
+  String get tabShow => 'Показать вкладку';
+
+  @override
+  String get tabHide => 'Скрыть вкладку';
+
+  @override
+  String get findList => 'Поиск списков';
+
+  @override
+  String get listsMenu => 'Управление списками';
+
+  @override
   String get autoCopies => 'Автоматические копии';
 
   @override

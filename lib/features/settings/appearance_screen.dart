@@ -1,3 +1,4 @@
+import 'package:svoido/features/home/tab_settings.dart';
 import 'package:svoido/app/reading.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -273,6 +274,12 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
             onChanged: (v) => setState(() => inherit = v),
           ),
         if (id == null) ...[
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.tab),
+            title: Text(s.tabsTitle),
+            onTap: () => tabSettings(context),
+          ),
           heading('${s.fontSizeLabel} · $percent%'),
           Slider(
             value: percent.toDouble(),

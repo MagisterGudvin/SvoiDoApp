@@ -69,6 +69,11 @@ class MainActivity : FlutterActivity() {
                         }
                     }
                     "dismissed" -> result.success(input.getString("dismissed", ""))
+                    "readTabs" -> result.success(input.getString("tabs", null))
+                    "writeTabs" -> {
+                        input.edit().putString("tabs", call.arguments as String).apply()
+                        result.success(null)
+                    }
                     "dismiss" -> {
                         input.edit().putString("dismissed", call.arguments as String).apply()
                         result.success(null)
