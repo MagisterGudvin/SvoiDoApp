@@ -48,6 +48,10 @@ jobs:
           scripts/check.sh
           cp build/app/outputs/flutter-apk/app-debug.apk "$RUNNER_TEMP/app-debug.apk"
           stat -c 'Debug APK bytes %s' "$RUNNER_TEMP/app-debug.apk"
+      - name: Verify sealed journal migration in isolation
+        env:
+          ENVELOPE_CLASSES: ${{ runner.temp }}/envelope
+        run: flutter test --no-pub --dart-define=SVOIDO_EXPERIMENTAL_V2=true experiments/journal/exchange_test.dart
       - name: Android Lint
         run: android/gradlew -p android :app:lintDebug
       - name: Verify release build without publishing

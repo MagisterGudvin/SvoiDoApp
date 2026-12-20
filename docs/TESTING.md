@@ -1,5 +1,7 @@
 # Проверки
 
+Изолированный сценарий шифрования запускается отдельным шагом Android CI. Скомпилируйте ProtectedBackup.java и experiments/journal/*.java в каталог ENVELOPE_CLASSES и запустите flutter test --no-pub --dart-define=SVOIDO_EXPERIMENTAL_V2=true experiments/journal/exchange_test.dart с этой переменной окружения. Не передавайте этот флаг сборке APK.
+
 В test/auto_copies_test.dart проверяются чтение автокопии штатным импортом, отсутствие идентификатора профиля, отказ хранилища и отсутствие профиля. DocumentsTest проверяет границы удаления. На устройстве проверить первый запуск WorkManager, отмену диалога, отзыв доступа, заполненное хранилище, ручные и изменённые копии в той же папке.
 
 Для 0.18.0 запустить flutter test test/planner_panels_test.dart test/day_widget_test.dart test/quick_flow_test.dart. Проверяются переход через границу года, выбор списка, скрытие названий и заметок, удаление списка, обновление расписания. В Android DayWidgetTest проверяется создание и повторное применение RemoteViews, смена высоты и элементы управления «Фокуса». На телефоне проверить энергосбережение и смену часового пояса.
