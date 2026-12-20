@@ -1,3 +1,4 @@
+import 'package:svoido/features/home/smart_tabs.dart';
 import 'package:svoido/features/settings/panel_settings.dart';
 import 'package:svoido/features/tasks/focus.dart';
 import 'package:svoido/features/files/file_ui.dart';
@@ -57,11 +58,20 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
         path: '/',
         builder: (_, _) => WorkspaceTabs(
           key: workspace,
-          pages: const [
-            _StyledTasks(TaskScope.day, dashboard: true),
-            HomeScreen(),
-            _StyledTasks(TaskScope.planned),
-            SettingsScreen(),
+          pages: [
+            SmartTabs(
+              onManage: () => workspace.currentState?.select(1),
+              page: (scope, id, key, memory) => _StyledTasks(
+                scope,
+                listId: id,
+                dashboard: true,
+                viewKey: key,
+                memory: memory,
+              ),
+            ),
+            const HomeScreen(),
+            const _StyledTasks(TaskScope.planned),
+            const SettingsScreen(),
           ],
         ),
       ),
@@ -159,9 +169,13 @@ class _StyledTasks extends ConsumerWidget {
     this.listId,
     this.compose = false,
     this.dashboard = false,
+    this.viewKey,
+    this.memory,
   });
   final ValueChanged<int>? onSelect;
   final bool compose, dashboard;
+  final GlobalKey<TaskViewState>? viewKey;
+  final TaskViewMemory? memory;
   final TaskScope scope;
   final String? listId;
   @override
@@ -199,7 +213,8 @@ class _StyledTasks extends ConsumerWidget {
       dashboard: dashboard,
       scope: scope,
       listId: listId,
-      key: ValueKey(id),
+      key: viewKey ?? ValueKey(id),
+      memory: memory,
     );
     return Theme(
       data: global.accent == style.accent && global.rgb == style.rgb

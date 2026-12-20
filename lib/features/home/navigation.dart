@@ -1,3 +1,5 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:svoido/features/home/tab_preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:svoido/app/backdrop.dart';
 import 'package:flutter/foundation.dart' show kReleaseMode;
@@ -5,14 +7,14 @@ import 'package:svoido/features/updates/updates.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
 
-class WorkspaceTabs extends StatefulWidget {
+class WorkspaceTabs extends ConsumerStatefulWidget {
   const WorkspaceTabs({required this.pages, super.key});
   final List<Widget> pages;
   @override
-  State<WorkspaceTabs> createState() => WorkspaceTabsState();
+  ConsumerState<WorkspaceTabs> createState() => WorkspaceTabsState();
 }
 
-class WorkspaceTabsState extends State<WorkspaceTabs> {
+class WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
   late final AppLifecycleListener lifecycle;
   @override
   void initState() {
@@ -54,32 +56,38 @@ class WorkspaceTabsState extends State<WorkspaceTabs> {
   }
 
   @override
-  Widget build(BuildContext context) => WorkspaceFrame(
-    current: current,
-    appearanceId: switch (current) {
-      0 => 'view/day',
-      2 => 'view/planned',
-      _ => null,
+  Widget build(BuildContext context) => PopScope(
+    canPop: current != 1,
+    onPopInvokedWithResult: (p, _) {
+      if (!p && current == 1) select(0);
     },
-    onSelect: select,
-    child: IndexedStack(
-      index: current,
-      children: [
-        for (var i = 0; i < widget.pages.length; i++)
-          if (!visited.contains(i))
-            const SizedBox.shrink()
-          else
-            HeroMode(
-              enabled: i == current,
-              child: TickerMode(
+    child: WorkspaceFrame(
+      current: current,
+      appearanceId: switch (current) {
+        0 => ref.watch(tabsProvider.select((p) => p?.last)) ?? allTab,
+        2 => 'view/planned',
+        _ => null,
+      },
+      onSelect: select,
+      child: IndexedStack(
+        index: current,
+        children: [
+          for (var i = 0; i < widget.pages.length; i++)
+            if (!visited.contains(i))
+              const SizedBox.shrink()
+            else
+              HeroMode(
                 enabled: i == current,
-                child: ExcludeFocus(
-                  excluding: i != current,
-                  child: widget.pages[i],
+                child: TickerMode(
+                  enabled: i == current,
+                  child: ExcludeFocus(
+                    excluding: i != current,
+                    child: widget.pages[i],
+                  ),
                 ),
               ),
-            ),
-      ],
+        ],
+      ),
     ),
   );
 }
@@ -103,14 +111,18 @@ class WorkspaceFrame extends StatelessWidget {
   Widget build(BuildContext context) {
     final s = context.words, colors = Theme.of(context).colorScheme;
     final tabs = [
-      (s.day, Icons.home_outlined, Icons.home_rounded),
-      (s.navLists, Icons.format_list_bulleted_rounded, Icons.view_list_rounded),
-      (s.navPlan, Icons.calendar_today_outlined, Icons.calendar_month_rounded),
+      (s.tasksTitle, Icons.check_box_outlined, Icons.check_box_rounded),
+      (
+        s.calendarTitle,
+        Icons.calendar_today_outlined,
+        Icons.calendar_month_rounded,
+      ),
       (s.settings, Icons.settings_outlined, Icons.settings_rounded),
     ];
     Widget destination(int i, bool compact) {
       final (label, icon, active) = tabs[i];
-      final selected = current == i;
+      final index = i == 0 ? 0 : i + 1;
+      final selected = current == index || current == 1 && i == 0;
       final ink = selected
           ? colors.onPrimaryContainer
           : colors.onSurfaceVariant;
@@ -125,9 +137,9 @@ class WorkspaceFrame extends StatelessWidget {
           selected: selected,
           button: true,
           child: InkWell(
-            key: ValueKey('tab-$i'),
+            key: ValueKey('tab-$index'),
             customBorder: const StadiumBorder(),
-            onTap: () => onSelect(i),
+            onTap: () => onSelect(index),
             child: compact
                 ? Tooltip(
                     message: label,
@@ -209,7 +221,10 @@ class WorkspaceFrame extends StatelessWidget {
                           Positioned.fill(
                             child: AnimatedAlign(
                               alignment: AlignmentDirectional(
-                                -1 + 2 * current / (tabs.length - 1),
+                                -1 +
+                                    2 *
+                                        (current <= 1 ? 0 : current - 1) /
+                                        (tabs.length - 1),
                                 0,
                               ),
                               duration: MediaQuery.disableAnimationsOf(context)

@@ -39,7 +39,7 @@ class TabPreferences {
     Iterable<String> personal, {
     bool includeHidden = false,
   }) {
-    final available = {...systemTabs, ...personal}..remove(allTab);
+    final available = {...personal, ...systemTabs}..remove(allTab);
     if (!includeHidden) available.removeAll(hidden);
     final sorted = {...order.where(available.contains), ...available};
     return [
@@ -62,7 +62,9 @@ class TabStore extends Notifier<TabPreferences?> {
   Future<void> _load() async {
     var prefs = TabPreferences();
     try {
-      final raw = await inputChannel.invokeMethod<String>('readTabs');
+      final raw = await inputChannel
+          .invokeMethod<String>('readTabs')
+          .timeout(const Duration(milliseconds: 500));
       if (raw != null) prefs = TabPreferences.fromJson(jsonDecode(raw));
     } on Exception {
       // No platform storage in previews, or invalid local preferences.

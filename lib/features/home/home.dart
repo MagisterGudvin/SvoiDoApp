@@ -1,3 +1,4 @@
+import 'package:svoido/features/home/tab_settings.dart';
 import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:svoido/app/reading.dart';
 import 'package:svoido/features/home/list_symbols.dart';
@@ -58,11 +59,12 @@ class AccountHeader extends ConsumerWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                display.isEmpty ? name : s.greet(name),
+                s.tasksTitle,
+                semanticsLabel: display.isEmpty ? name : s.greet(name),
                 maxLines: SvoiDoDesign.shortLandscape(context) ? 1 : 2,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -80,13 +82,13 @@ class AccountHeader extends ConsumerWidget {
   }
 }
 
-void _showEditor(
+Future<String?> showListEditor(
   BuildContext context, {
   required bool group,
   PersonalList? item,
   ListGroupItem? folder,
 }) {
-  showDialog<void>(
+  return showDialog<String>(
     context: context,
     builder: (_) => _CreateDialog(group: group, item: item, folder: folder),
   );
@@ -168,8 +170,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             IconButton.filled(
               tooltip: s.newList,
               icon: const Icon(Icons.add_rounded),
-              onPressed: () => _showEditor(context, group: false),
+              onPressed: () => showListEditor(context, group: false),
             ),
+          IconButton(
+            tooltip: s.tabsTitle,
+            icon: const Icon(Icons.tab),
+            onPressed: () => tabSettings(context),
+          ),
           if (manageLists)
             IconButton(
               tooltip: s.finishManagingLists,
@@ -188,7 +195,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onSelected: (value) {
               if (value == 'templates') _chooseTemplate(context);
               if (value == 'group') {
-                _showEditor(context, group: true);
+                showListEditor(context, group: true);
               }
               if (value == 'manage') {
                 setState(() {
@@ -272,7 +279,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     padding: SvoiDoDesign.footerPadding,
                     child: CreateButton(
                       label: s.newList,
-                      onPressed: () => _showEditor(context, group: false),
+                      onPressed: () => showListEditor(context, group: false),
                     ),
                   ),
               ],
@@ -320,12 +327,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : const Icon(Icons.chevron_right_rounded),
     onTap: () {
       if (manageLists) {
-        _showEditor(context, group: false, item: item);
+        showListEditor(context, group: false, item: item);
       } else {
         context.push('/list/${item.id}');
       }
     },
-    onLongPress: () => _showEditor(context, group: false, item: item),
+    onLongPress: () => showListEditor(context, group: false, item: item),
   );
 
   Widget _groupTile(
@@ -347,7 +354,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ? IconButton(
               tooltip: s.edit,
               icon: const Icon(Icons.edit_outlined, size: 20),
-              onPressed: () => _showEditor(context, group: true, folder: group),
+              onPressed: () =>
+                  showListEditor(context, group: true, folder: group),
             )
           : null,
       children: [
@@ -634,41 +642,8 @@ class _CreateState extends ConsumerState<_CreateDialog> {
   }
 
   Future<void> removeList(PersonalList item) async {
-    final s = context.words;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (c) => SvoiDoDesign.dialog(
-        title: Text(item.name),
-        content: Text(s.moveListToTrash),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text(s.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(s.remove),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted || busy) return;
     setState(() => busy = true);
-    late UndoDelete undo;
-    final messenger = ScaffoldMessenger.of(context);
-    final ok = await saveAction(context, () async {
-      undo = await ref.read(tasksProvider).trashList(item.id);
-    });
-    if (ok && messenger.mounted) {
-      showTaskUndo(
-        messenger,
-        s.listDeleted,
-        s.undo,
-        s.undoFailed,
-        undo,
-        subject: item.name,
-      );
-    }
+    final ok = await confirmListDeletion(context, ref, item);
     if (!mounted) return;
     if (ok) {
       Navigator.pop(context);
@@ -700,7 +675,7 @@ class _CreateState extends ConsumerState<_CreateDialog> {
     });
     if (!mounted) return;
     if (ok) {
-      Navigator.pop(context, widget.template == null ? null : createdId);
+      Navigator.pop(context, createdId);
     } else {
       setState(() => busy = false);
     }
@@ -804,4 +779,46 @@ class _CreateState extends ConsumerState<_CreateDialog> {
       ],
     );
   }
+}
+
+Future<bool> confirmListDeletion(
+  BuildContext context,
+  WidgetRef ref,
+  PersonalList item,
+) async {
+  final s = context.words;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (c) => SvoiDoDesign.dialog(
+      title: Text(item.name),
+      content: Text(s.moveListToTrash),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(c, false),
+          child: Text(s.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(c, true),
+          child: Text(s.remove),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return false;
+  late UndoDelete undo;
+  final messenger = ScaffoldMessenger.of(context);
+  final ok = await saveAction(context, () async {
+    undo = await ref.read(tasksProvider).trashList(item.id);
+  });
+  if (ok && messenger.mounted) {
+    showTaskUndo(
+      messenger,
+      s.listDeleted,
+      s.undo,
+      s.undoFailed,
+      undo,
+      subject: item.name,
+    );
+  }
+  return ok;
 }
