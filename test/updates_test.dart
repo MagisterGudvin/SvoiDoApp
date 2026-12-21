@@ -151,7 +151,7 @@ void main() {
       await t.pumpWidget(
         ProviderScope(
           overrides: [
-            appearanceProvider('view/day')
+            appearanceProvider('view/all')
                 .overrideWith((_) => Stream.value(const AppearanceStyle())),
           ],
           child: const MaterialApp(

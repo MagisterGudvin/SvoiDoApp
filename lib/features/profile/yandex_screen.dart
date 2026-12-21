@@ -1,3 +1,4 @@
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/home/navigation.dart';
 import 'package:svoido/features/synchronization/disk_sync.dart';
 
@@ -267,16 +268,17 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     ].join(' ');
     final screen = PopScope(
       canPop: !busy || state == null,
-      child: Scaffold(
+      child: GlassScaffold(
+        workspace: true,
         backgroundColor: widget.onSelect == null ? null : Colors.transparent,
         appBar: SvoiDoDesign.pageBar(
           context,
           s.cloudTitle,
           backgroundColor: widget.onSelect == null ? null : Colors.transparent,
         ),
-        body: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(SvoiDoDesign.gutter),
+        body: GlassBody(
+          builder: (insets) => SingleChildScrollView(
+            padding: insets + const EdgeInsets.all(SvoiDoDesign.gutter),
             child: Column(
               spacing: SvoiDoDesign.actionGap,
               crossAxisAlignment: CrossAxisAlignment.stretch,

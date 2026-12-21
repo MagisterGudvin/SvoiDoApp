@@ -1,8 +1,10 @@
+import 'package:flutter/gestures.dart' show Drag;
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/tasks/workload.dart';
 import 'package:svoido/features/tasks/input_settings.dart';
 import 'package:svoido/features/home/list_symbols.dart';
 import 'package:svoido/app/reading.dart';
-import 'package:svoido/features/home/home.dart';
+
 import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -27,24 +29,52 @@ class TaskListScreen extends ConsumerStatefulWidget {
     this.listId,
     this.compose = false,
     this.dashboard = false,
+    this.memory,
     super.key,
   });
   final int cardOpacity;
+  final TaskViewMemory? memory;
   final bool compose, dashboard;
   final TaskScope scope;
   final String? listId;
 
   @override
-  ConsumerState<TaskListScreen> createState() => _ViewState();
+  ConsumerState<TaskListScreen> createState() => TaskViewState();
 }
 
-class _ViewState extends ConsumerState<TaskListScreen> {
-  String phrase = '';
-  static const pageSize = 80;
-  int limit = pageSize;
+class TaskViewMemory {
+  TaskViewMemory([this.onModeChanged]);
+  final VoidCallback? onModeChanged;
+  int limit = 80;
   bool showCompleted = false;
   TaskSort sort = TaskSort.newest;
-  bool suggesting = false, selecting = false, busy = false;
+}
+
+class TaskViewState extends ConsumerState<TaskListScreen> {
+  String phrase = '';
+  static const pageSize = 80;
+  late final memory = widget.memory ?? TaskViewMemory();
+  int get limit => memory.limit;
+  set limit(int value) => memory.limit = value;
+  bool get showCompleted => memory.showCompleted;
+  set showCompleted(bool value) => memory.showCompleted = value;
+  TaskSort get sort => memory.sort;
+  set sort(TaskSort value) => memory.sort = value;
+  void selectTasks() => setState(() => selecting = true);
+  void suggest() => setState(() => suggesting = true);
+  bool _suggesting = false, _selecting = false, busy = false;
+  bool get suggesting => _suggesting;
+  bool get selecting => _selecting;
+  set suggesting(bool value) {
+    _suggesting = value;
+    memory.onModeChanged?.call();
+  }
+
+  set selecting(bool value) {
+    _selecting = value;
+    memory.onModeChanged?.call();
+  }
+
   final selected = <String>{};
 
   void leaveMode() {
@@ -351,143 +381,148 @@ class _ViewState extends ConsumerState<TaskListScreen> {
       onPopInvokedWithResult: (p, _) {
         if (!p && intercept) leaveMode();
       },
-      child: Scaffold(
+      child: GlassScaffold(
+        workspace: !widget.dashboard,
         resizeToAvoidBottomInset: scope == TaskScope.search,
         backgroundColor: Colors.transparent,
-        appBar: AppBar(
-          toolbarHeight: landscape ? kToolbarHeight : SvoiDoDesign.toolbar,
-          backgroundColor: Colors.transparent,
-          surfaceTintColor: Colors.transparent,
-          scrolledUnderElevation: 0,
-          leading: selecting || suggesting
-              ? IconButton(
-                  tooltip: s.close,
-                  onPressed: busy ? null : leaveMode,
-                  icon: const Icon(Icons.close),
-                )
-              : null,
-          title: selecting
-              ? Text('${s.selectedLabel} · ${selected.length}')
-              : dashboard
-              ? const AccountHeader()
-              : null,
-          actions: [
-            if (selecting)
-              IconButton(
-                tooltip: s.taskDuration,
-                onPressed: selected.isEmpty || busy
-                    ? null
-                    : () => estimateTime(
-                        context,
-                        ref.read(databaseProvider),
-                        selected.toSet(),
+        appBar: dashboard
+            ? null
+            : AppBar(
+                toolbarHeight: landscape
+                    ? kToolbarHeight
+                    : SvoiDoDesign.toolbar,
+                backgroundColor: Colors.transparent,
+                surfaceTintColor: Colors.transparent,
+                scrolledUnderElevation: 0,
+                leading: selecting || suggesting
+                    ? IconButton(
+                        tooltip: s.close,
+                        onPressed: busy ? null : leaveMode,
+                        icon: const Icon(Icons.close),
+                      )
+                    : null,
+                title: selecting
+                    ? Text('${s.selectedLabel} · ${selected.length}')
+                    : null,
+                actions: [
+                  if (selecting)
+                    IconButton(
+                      tooltip: s.taskDuration,
+                      onPressed: selected.isEmpty || busy
+                          ? null
+                          : () => estimateTime(
+                              context,
+                              ref.read(databaseProvider),
+                              selected.toSet(),
+                            ),
+                      icon: const Icon(Icons.schedule),
+                    ),
+                  if (selecting)
+                    PopupMenuButton<TaskAction>(
+                      popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
+                      tooltip: s.more,
+                      enabled: selected.isNotEmpty && !busy,
+                      onSelected: (action) => apply(action, today),
+                      itemBuilder: (_) => [
+                        RoundedMenuItem(
+                          value: TaskAction.today,
+                          child: Text(s.addToday),
+                        ),
+                        RoundedMenuItem(
+                          value: TaskAction.complete,
+                          child: Text(s.finish),
+                        ),
+                        RoundedMenuItem(
+                          value: TaskAction.reopen,
+                          child: Text(s.reopen),
+                        ),
+                        RoundedMenuItem(
+                          value: TaskAction.important,
+                          child: Text(s.markImportant),
+                        ),
+                        RoundedMenuItem(
+                          value: TaskAction.unmark,
+                          child: Text(s.unmarkImportant),
+                        ),
+                        RoundedMenuItem(
+                          value: TaskAction.trash,
+                          child: Text(s.remove),
+                        ),
+                      ],
+                    )
+                  else if (suggesting)
+                    IconButton(
+                      tooltip: s.selectTasks,
+                      onPressed: busy
+                          ? null
+                          : () => setState(() => selecting = true),
+                      icon: const Icon(Icons.checklist),
+                    )
+                  else ...[
+                    if (quickAdd && landscape)
+                      IconButton.filled(
+                        style: IconButton.styleFrom(
+                          foregroundColor: theme.colorScheme.onPrimary,
+                        ),
+                        tooltip: s.addTask,
+                        icon: const Icon(Icons.add_rounded),
+                        onPressed: openComposer,
                       ),
-                icon: const Icon(Icons.schedule),
-              ),
-            if (selecting)
-              PopupMenuButton<TaskAction>(
-                popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
-                tooltip: s.more,
-                enabled: selected.isNotEmpty && !busy,
-                onSelected: (action) => apply(action, today),
-                itemBuilder: (_) => [
-                  RoundedMenuItem(
-                    value: TaskAction.today,
-                    child: Text(s.addToday),
-                  ),
-                  RoundedMenuItem(
-                    value: TaskAction.complete,
-                    child: Text(s.finish),
-                  ),
-                  RoundedMenuItem(
-                    value: TaskAction.reopen,
-                    child: Text(s.reopen),
-                  ),
-                  RoundedMenuItem(
-                    value: TaskAction.important,
-                    child: Text(s.markImportant),
-                  ),
-                  RoundedMenuItem(
-                    value: TaskAction.unmark,
-                    child: Text(s.unmarkImportant),
-                  ),
-                  RoundedMenuItem(
-                    value: TaskAction.trash,
-                    child: Text(s.remove),
-                  ),
-                ],
-              )
-            else if (suggesting)
-              IconButton(
-                tooltip: s.selectTasks,
-                onPressed: busy ? null : () => setState(() => selecting = true),
-                icon: const Icon(Icons.checklist),
-              )
-            else ...[
-              if (quickAdd && landscape)
-                IconButton.filled(
-                  style: IconButton.styleFrom(
-                    foregroundColor: theme.colorScheme.onPrimary,
-                  ),
-                  tooltip: s.addTask,
-                  icon: const Icon(Icons.add_rounded),
-                  onPressed: openComposer,
-                ),
-              if (scope == TaskScope.day)
-                IconButton(
-                  tooltip: s.suggestions,
-                  onPressed: () => setState(() => suggesting = true),
-                  icon: const Icon(Icons.lightbulb_outline),
-                ),
-              IconButton(
-                tooltip: s.sortBy,
-                onPressed: pickSort,
-                icon: Icon(
-                  Icons.sort,
-                  color: sort == TaskSort.newest
-                      ? null
-                      : theme.colorScheme.primary,
-                ),
-              ),
-              PopupMenuButton<String>(
-                popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
-                tooltip: s.more,
-                onSelected: (path) {
-                  if (path == 'select') {
-                    setState(() => selecting = true);
-                  } else {
-                    context.push(path);
-                  }
-                },
-                itemBuilder: (_) => [
-                  if (scope != TaskScope.trash &&
-                      (rows.asData?.value.isNotEmpty ?? false))
-                    RoundedMenuItem(
-                      value: 'select',
-                      child: ListTile(
-                        dense: true,
-                        contentPadding: EdgeInsets.zero,
-                        leading: const Icon(Icons.checklist),
-                        title: Text(s.selectTasks),
+                    if (scope == TaskScope.day)
+                      IconButton(
+                        tooltip: s.suggestions,
+                        onPressed: () => setState(() => suggesting = true),
+                        icon: const Icon(Icons.lightbulb_outline),
+                      ),
+                    IconButton(
+                      tooltip: s.sortBy,
+                      onPressed: pickSort,
+                      icon: Icon(
+                        Icons.sort,
+                        color: sort == TaskSort.newest
+                            ? null
+                            : theme.colorScheme.primary,
                       ),
                     ),
-                  RoundedMenuItem(
-                    value: widget.listId == null
-                        ? '/view/${scope.name}/appearance'
-                        : '/list/${widget.listId}/appearance',
-                    child: ListTile(
-                      dense: true,
-                      contentPadding: EdgeInsets.zero,
-                      leading: const Icon(Icons.palette_outlined),
-                      title: Text(s.appearance),
+                    PopupMenuButton<String>(
+                      popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
+                      tooltip: s.more,
+                      onSelected: (path) {
+                        if (path == 'select') {
+                          setState(() => selecting = true);
+                        } else {
+                          context.push(path);
+                        }
+                      },
+                      itemBuilder: (_) => [
+                        if (scope != TaskScope.trash &&
+                            (rows.asData?.value.isNotEmpty ?? false))
+                          RoundedMenuItem(
+                            value: 'select',
+                            child: ListTile(
+                              dense: true,
+                              contentPadding: EdgeInsets.zero,
+                              leading: const Icon(Icons.checklist),
+                              title: Text(s.selectTasks),
+                            ),
+                          ),
+                        RoundedMenuItem(
+                          value: widget.listId == null
+                              ? '/view/${scope.name}/appearance'
+                              : '/list/${widget.listId}/appearance',
+                          child: ListTile(
+                            dense: true,
+                            contentPadding: EdgeInsets.zero,
+                            leading: const Icon(Icons.palette_outlined),
+                            title: Text(s.appearance),
+                          ),
+                        ),
+                      ],
                     ),
-                  ),
+                  ],
                 ],
               ),
-            ],
-          ],
-        ),
-        bottomNavigationBar: quickAdd && !landscape
+        bottomNavigationBar: !widget.dashboard && quickAdd && !landscape
             ? SafeArea(
                 maintainBottomViewPadding: true,
                 top: false,
@@ -505,70 +540,82 @@ class _ViewState extends ConsumerState<TaskListScreen> {
             : null,
         body: SafeArea(
           top: false,
+          bottom: false,
           child: CustomScrollView(
-            slivers: [
-              SliverPadding(
-                padding: EdgeInsets.fromLTRB(
-                  SvoiDoDesign.gutter,
-                  SvoiDoDesign.titleInset,
-                  SvoiDoDesign.gutter,
-                  landscape ? 8 : 16,
-                ),
-                sliver: SliverList.list(
-                  children: [
-                    if (symbol.isEmpty)
-                      heading
-                    else
-                      Row(
-                        children: [
-                          Flexible(child: heading),
-                          const SizedBox(width: SvoiDoDesign.compactGap),
-                          ExcludeSemantics(child: ListSymbol(symbol)),
-                        ],
-                      ),
-                    if (scope == TaskScope.day && !suggesting)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 8),
-                        child: Row(
+            key: widget.dashboard && rows.hasValue
+                ? PageStorageKey(widget.listId ?? scope.name)
+                : null,
+            slivers: glassSlivers([
+              if (widget.dashboard && scope != TaskScope.day)
+                const SliverToBoxAdapter(child: SizedBox(height: 12))
+              else
+                SliverPadding(
+                  padding: EdgeInsets.fromLTRB(
+                    SvoiDoDesign.gutter,
+                    SvoiDoDesign.titleInset,
+                    SvoiDoDesign.gutter,
+                    landscape ? 8 : 16,
+                  ),
+                  sliver: SliverList.list(
+                    children: [
+                      if (dashboard)
+                        const SizedBox.shrink()
+                      else if (symbol.isEmpty)
+                        heading
+                      else
+                        Row(
                           children: [
-                            const Icon(Icons.calendar_today_outlined, size: 16),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Text(
-                                '${s.today}, ${s.dayHeadingDate(DateTime.parse(today))}',
-                                style: theme.textTheme.bodyMedium,
-                              ),
-                            ),
+                            Flexible(child: heading),
+                            const SizedBox(width: SvoiDoDesign.compactGap),
+                            ExcludeSemantics(child: ListSymbol(symbol)),
                           ],
                         ),
-                      ),
-                    if (scope == TaskScope.day &&
-                        !selecting &&
-                        !suggesting &&
-                        (ref.watch(inputOption('review')).asData?.value ??
-                            false) &&
-                        rows.hasValue &&
-                        rows.value!.length <= visibleLimit)
-                      review(today, rows.value!),
-                    if (scope == TaskScope.search)
-                      Padding(
-                        padding: const EdgeInsets.only(top: 12),
-                        child: TextField(
-                          readOnly: selecting,
-                          autofocus: true,
-                          decoration: InputDecoration(
-                            prefixIcon: const Icon(Icons.search),
-                            labelText: s.searchHint,
+                      if (scope == TaskScope.day && !suggesting)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Row(
+                            children: [
+                              const Icon(
+                                Icons.calendar_today_outlined,
+                                size: 16,
+                              ),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  '${s.today}, ${s.dayHeadingDate(DateTime.parse(today))}',
+                                  style: theme.textTheme.bodyMedium,
+                                ),
+                              ),
+                            ],
                           ),
-                          onChanged: (v) => setState(() {
-                            phrase = v;
-                            limit = pageSize;
-                          }),
                         ),
-                      ),
-                  ],
+                      if (scope == TaskScope.day &&
+                          !selecting &&
+                          !suggesting &&
+                          (ref.watch(inputOption('review')).asData?.value ??
+                              false) &&
+                          rows.hasValue &&
+                          rows.value!.length <= visibleLimit)
+                        review(today, rows.value!),
+                      if (scope == TaskScope.search)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 12),
+                          child: TextField(
+                            readOnly: selecting,
+                            autofocus: true,
+                            decoration: InputDecoration(
+                              prefixIcon: const Icon(Icons.search),
+                              labelText: s.searchHint,
+                            ),
+                            onChanged: (v) => setState(() {
+                              phrase = v;
+                              limit = pageSize;
+                            }),
+                          ),
+                        ),
+                    ],
+                  ),
                 ),
-              ),
               if (deletedLists != null)
                 SliverToBoxAdapter(
                   child: LoadView(
@@ -734,7 +781,7 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                   ];
                 },
               ),
-            ],
+            ]),
           ),
         ),
       ),
@@ -831,6 +878,9 @@ class _ViewState extends ConsumerState<TaskListScreen> {
                 : null,
             item: item,
             today: today,
+            chipSymbol: widget.scope == TaskScope.all
+                ? lists[item.draft.listId]?.symbol ?? ''
+                : null,
             listName:
                 widget.scope == TaskScope.list ||
                     widget.scope == TaskScope.inbox
@@ -884,13 +934,14 @@ class _TaskRow extends ConsumerWidget {
     required this.trailing,
     required this.today,
     required this.listName,
+    required this.chipSymbol,
   });
   final TaskItem item;
   final bool? selected;
   final VoidCallback toggle;
   final Widget? trailing;
   final String today;
-  final String? listName;
+  final String? listName, chipSymbol;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -912,6 +963,14 @@ class _TaskRow extends ConsumerWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
+    // A drag on either action column pages through lists. Drags beginning
+    // on the title keep the existing completion and trash gestures.
+    Widget action(Widget child) {
+      final pager = Scrollable.maybeOf(context, axis: Axis.horizontal);
+      if (pager == null || selected != null || suggesting) return child;
+      return _PageHandle(pager: pager, child: child);
+    }
+
     return InkWell(
       borderRadius: SvoiDoDesign.controlRadius,
       onLongPress: item.deleted ? null : toggle,
@@ -936,20 +995,22 @@ class _TaskRow extends ConsumerWidget {
             else if (item.deleted)
               SizedBox(width: 48, child: Icon(Icons.delete_outline, color: ink))
             else
-              Semantics(
-                label: draft.title,
-                checked: item.completed,
-                child: IconButton(
-                  tooltip: item.completed ? s.reopen : s.finish,
-                  icon: Icon(
-                    item.completed
-                        ? Icons.check_box_rounded
-                        : Icons.check_box_outline_blank_rounded,
-                    color: item.completed ? theme.colorScheme.primary : ink,
-                  ),
-                  onPressed: () => saveAction(
-                    context,
-                    () => repo.setCompleted(item.id, !item.completed),
+              action(
+                Semantics(
+                  label: draft.title,
+                  checked: item.completed,
+                  child: IconButton(
+                    tooltip: item.completed ? s.reopen : s.finish,
+                    icon: Icon(
+                      item.completed
+                          ? Icons.check_box_rounded
+                          : Icons.check_box_outline_blank_rounded,
+                      color: item.completed ? theme.colorScheme.primary : ink,
+                    ),
+                    onPressed: () => saveAction(
+                      context,
+                      () => repo.setCompleted(item.id, !item.completed),
+                    ),
                   ),
                 ),
               ),
@@ -988,6 +1049,39 @@ class _TaskRow extends ConsumerWidget {
                           spacing: 8,
                           runSpacing: 2,
                           children: [
+                            if (chipSymbol case final symbol?)
+                              if (listName case final name?)
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 2,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    borderRadius: BorderRadius.circular(7),
+                                    color: symbolColor(
+                                      context,
+                                      symbol,
+                                    ).withValues(alpha: .12),
+                                  ),
+                                  child: Row(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      ListSymbol(symbol, size: 14),
+                                      const SizedBox(width: 4),
+                                      Flexible(
+                                        child: Text(
+                                          name,
+                                          maxLines: 1,
+                                          overflow: TextOverflow.ellipsis,
+                                          style: subStyle?.copyWith(
+                                            color: symbolColor(context, symbol),
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
                             if (draft.dueDay case final date?)
                               metadata(
                                 Icons.event_outlined,
@@ -1010,7 +1104,8 @@ class _TaskRow extends ConsumerWidget {
                                 repeatLabel(context, rule),
                               ),
                             if (listName case final name?)
-                              metadata(Icons.list_alt_rounded, name),
+                              if (chipSymbol == null)
+                                metadata(Icons.list_alt_rounded, name),
                           ],
                         ),
                       ),
@@ -1031,22 +1126,24 @@ class _TaskRow extends ConsumerWidget {
                   ),
                 )
               else
-                Semantics(
-                  label: draft.title,
-                  toggled: draft.important,
-                  child: IconButton(
-                    tooltip: draft.important
-                        ? s.unmarkImportant
-                        : s.markImportant,
-                    icon: Icon(
-                      draft.important
-                          ? Icons.star_rounded
-                          : Icons.star_border_rounded,
-                      color: draft.important ? importanceColor(theme) : ink,
-                    ),
-                    onPressed: () => saveAction(
-                      context,
-                      () => repo.setImportant(item.id, !draft.important),
+                action(
+                  Semantics(
+                    label: draft.title,
+                    toggled: draft.important,
+                    child: IconButton(
+                      tooltip: draft.important
+                          ? s.unmarkImportant
+                          : s.markImportant,
+                      icon: Icon(
+                        draft.important
+                            ? Icons.star_rounded
+                            : Icons.star_border_rounded,
+                        color: draft.important ? importanceColor(theme) : ink,
+                      ),
+                      onPressed: () => saveAction(
+                        context,
+                        () => repo.setImportant(item.id, !draft.important),
+                      ),
                     ),
                   ),
                 ),
@@ -1112,4 +1209,26 @@ String _reason(BuildContext context, TaskDraft draft, String today) {
   }
   if (draft.recurrence != null) return s.reasonRepeat;
   return due == null ? s.reasonOpen : s.tomorrow;
+}
+
+class _PageHandle extends StatefulWidget {
+  const _PageHandle({required this.pager, required this.child});
+  final ScrollableState pager;
+  final Widget child;
+  @override
+  State<_PageHandle> createState() => _PageHandleState();
+}
+
+class _PageHandleState extends State<_PageHandle> {
+  Drag? drag;
+  @override
+  Widget build(BuildContext context) => GestureDetector(
+    excludeFromSemantics: true,
+    onHorizontalDragStart: (details) =>
+        drag = widget.pager.position.drag(details, () => drag = null),
+    onHorizontalDragUpdate: (details) => drag?.update(details),
+    onHorizontalDragEnd: (details) => drag?.end(details),
+    onHorizontalDragCancel: () => drag?.cancel(),
+    child: widget.child,
+  );
 }

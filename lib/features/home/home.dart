@@ -1,3 +1,5 @@
+import 'package:svoido/app/glass.dart';
+import 'package:svoido/features/home/tab_settings.dart';
 import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:svoido/app/reading.dart';
 import 'package:svoido/features/home/list_symbols.dart';
@@ -58,11 +60,12 @@ class AccountHeader extends ConsumerWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Text(
-                display.isEmpty ? name : s.greet(name),
+                s.tasksTitle,
+                semanticsLabel: display.isEmpty ? name : s.greet(name),
                 maxLines: SvoiDoDesign.shortLandscape(context) ? 1 : 2,
                 overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ),
@@ -80,20 +83,21 @@ class AccountHeader extends ConsumerWidget {
   }
 }
 
-void _showEditor(
+Future<String?> showListEditor(
   BuildContext context, {
   required bool group,
   PersonalList? item,
   ListGroupItem? folder,
 }) {
-  showDialog<void>(
+  return showDialog<String>(
     context: context,
     builder: (_) => _CreateDialog(group: group, item: item, folder: folder),
   );
 }
 
 class HomeScreen extends ConsumerStatefulWidget {
-  const HomeScreen({super.key});
+  const HomeScreen({super.key, this.onCreated});
+  final ValueChanged<String>? onCreated;
   @override
   ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
@@ -101,6 +105,10 @@ class HomeScreen extends ConsumerStatefulWidget {
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   bool showLists = true;
   bool manageLists = false;
+  Future<void> create() async {
+    final id = await showListEditor(context, group: false);
+    if (mounted && id != null) widget.onCreated?.call(id);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -157,7 +165,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final hasLists =
         (lists.asData?.value.isNotEmpty ?? false) ||
         (groups.asData?.value.isNotEmpty ?? false);
-    return Scaffold(
+    return GlassScaffold(
+      workspace: true,
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         toolbarHeight: landscape ? kToolbarHeight : SvoiDoDesign.toolbar,
@@ -168,8 +177,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             IconButton.filled(
               tooltip: s.newList,
               icon: const Icon(Icons.add_rounded),
-              onPressed: () => _showEditor(context, group: false),
+              onPressed: create,
             ),
+          IconButton(
+            tooltip: s.tabsTitle,
+            icon: const Icon(Icons.tab),
+            onPressed: () => tabSettings(context),
+          ),
           if (manageLists)
             IconButton(
               tooltip: s.finishManagingLists,
@@ -178,8 +192,14 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             )
           else
             IconButton(
-              tooltip: s.search,
-              onPressed: () => context.push('/view/search'),
+              tooltip: s.findList,
+              onPressed: () async {
+                final id = await showDialog<String>(
+                  context: context,
+                  builder: (_) => const _FindList(),
+                );
+                if (id != null && context.mounted) context.push('/list/$id');
+              },
               icon: const Icon(Icons.search_rounded),
             ),
           PopupMenuButton<String>(
@@ -188,7 +208,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             onSelected: (value) {
               if (value == 'templates') _chooseTemplate(context);
               if (value == 'group') {
-                _showEditor(context, group: true);
+                showListEditor(context, group: true);
               }
               if (value == 'manage') {
                 setState(() {
@@ -211,71 +231,65 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ],
       ),
+      bottomNavigationBar: landscape
+          ? null
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Padding(
+                padding: SvoiDoDesign.footerPadding,
+                child: CreateButton(label: s.newList, onPressed: create),
+              ),
+            ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: LoadView(
-                    value: counts,
-                    onRetry: () => ref.invalidate(countsProvider(day)),
-                    data: (values) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: CustomScrollView(
-                        scrollCacheExtent: const ScrollCacheExtent.pixels(140),
-                        slivers: [
-                          _personalLists(lists, groups, values, hasLists),
-                          SliverList.list(
-                            children: [
-                              const SizedBox(height: 2),
-                              for (final (scope, icon, darkColor, lightColor)
-                                  in smart)
-                                _OverviewRow(
-                                  leading: Icon(
-                                    icon,
-                                    color: dark ? darkColor : lightColor,
-                                  ),
-                                  title: scopeName(s, scope),
-                                  trailing: _CountPill(values[scope.name] ?? 0),
-                                  onTap: () =>
-                                      context.push('/view/${scope.name}'),
-                                ),
-                              if ((values['trash'] ?? 0) > 0)
-                                _OverviewRow(
-                                  leading: Icon(
-                                    Icons.delete_outline_rounded,
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                  title: s.trash,
-                                  trailing: _CountPill(values['trash']!),
-                                  onTap: () => context.push('/view/trash'),
-                                ),
-                              const Padding(
-                                padding: EdgeInsets.fromLTRB(8, 12, 8, 4),
-                                child: Divider(height: 1),
-                              ),
-                            ],
+            child: LoadView(
+              value: counts,
+              onRetry: () => ref.invalidate(countsProvider(day)),
+              data: (values) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: CustomScrollView(
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(140),
+                  slivers: glassSlivers([
+                    _personalLists(lists, groups, values, hasLists),
+                    SliverList.list(
+                      children: [
+                        const SizedBox(height: 2),
+                        for (final (scope, icon, darkColor, lightColor)
+                            in smart)
+                          _OverviewRow(
+                            leading: Icon(
+                              icon,
+                              color: dark ? darkColor : lightColor,
+                            ),
+                            title: scopeName(s, scope),
+                            trailing: _CountPill(values[scope.name] ?? 0),
+                            onTap: () => context.push('/view/${scope.name}'),
                           ),
+                        if ((values['trash'] ?? 0) > 0)
+                          _OverviewRow(
+                            leading: Icon(
+                              Icons.delete_outline_rounded,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            title: s.trash,
+                            trailing: _CountPill(values['trash']!),
+                            onTap: () => context.push('/view/trash'),
+                          ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(8, 12, 8, 4),
+                          child: Divider(height: 1),
+                        ),
+                      ],
+                    ),
 
-                          const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                        ],
-                      ),
-                    ),
-                  ),
+                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                  ]),
                 ),
-                if (!SvoiDoDesign.shortLandscape(context))
-                  Padding(
-                    padding: SvoiDoDesign.footerPadding,
-                    child: CreateButton(
-                      label: s.newList,
-                      onPressed: () => _showEditor(context, group: false),
-                    ),
-                  ),
-              ],
+              ),
             ),
           ),
         ),
@@ -320,12 +334,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         : const Icon(Icons.chevron_right_rounded),
     onTap: () {
       if (manageLists) {
-        _showEditor(context, group: false, item: item);
+        showListEditor(context, group: false, item: item);
       } else {
         context.push('/list/${item.id}');
       }
     },
-    onLongPress: () => _showEditor(context, group: false, item: item),
+    onLongPress: () => showListEditor(context, group: false, item: item),
   );
 
   Widget _groupTile(
@@ -347,7 +361,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ? IconButton(
               tooltip: s.edit,
               icon: const Icon(Icons.edit_outlined, size: 20),
-              onPressed: () => _showEditor(context, group: true, folder: group),
+              onPressed: () =>
+                  showListEditor(context, group: true, folder: group),
             )
           : null,
       children: [
@@ -634,41 +649,8 @@ class _CreateState extends ConsumerState<_CreateDialog> {
   }
 
   Future<void> removeList(PersonalList item) async {
-    final s = context.words;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (c) => SvoiDoDesign.dialog(
-        title: Text(item.name),
-        content: Text(s.moveListToTrash),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.pop(c, false),
-            child: Text(s.cancel),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.pop(c, true),
-            child: Text(s.remove),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted || busy) return;
     setState(() => busy = true);
-    late UndoDelete undo;
-    final messenger = ScaffoldMessenger.of(context);
-    final ok = await saveAction(context, () async {
-      undo = await ref.read(tasksProvider).trashList(item.id);
-    });
-    if (ok && messenger.mounted) {
-      showTaskUndo(
-        messenger,
-        s.listDeleted,
-        s.undo,
-        s.undoFailed,
-        undo,
-        subject: item.name,
-      );
-    }
+    final ok = await confirmListDeletion(context, ref, item);
     if (!mounted) return;
     if (ok) {
       Navigator.pop(context);
@@ -700,7 +682,7 @@ class _CreateState extends ConsumerState<_CreateDialog> {
     });
     if (!mounted) return;
     if (ok) {
-      Navigator.pop(context, widget.template == null ? null : createdId);
+      Navigator.pop(context, createdId);
     } else {
       setState(() => busy = false);
     }
@@ -800,6 +782,94 @@ class _CreateState extends ConsumerState<_CreateDialog> {
               ? null
               : submit,
           child: Text(widget.editing ? s.save : s.create),
+        ),
+      ],
+    );
+  }
+}
+
+Future<bool> confirmListDeletion(
+  BuildContext context,
+  WidgetRef ref,
+  PersonalList item,
+) async {
+  final s = context.words;
+  final confirmed = await showDialog<bool>(
+    context: context,
+    builder: (c) => SvoiDoDesign.dialog(
+      title: Text(item.name),
+      content: Text(s.moveListToTrash),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(c, false),
+          child: Text(s.cancel),
+        ),
+        FilledButton(
+          onPressed: () => Navigator.pop(c, true),
+          child: Text(s.remove),
+        ),
+      ],
+    ),
+  );
+  if (confirmed != true || !context.mounted) return false;
+  late UndoDelete undo;
+  final messenger = ScaffoldMessenger.of(context);
+  final ok = await saveAction(context, () async {
+    undo = await ref.read(tasksProvider).trashList(item.id);
+  });
+  if (ok && messenger.mounted) {
+    showTaskUndo(
+      messenger,
+      s.listDeleted,
+      s.undo,
+      s.undoFailed,
+      undo,
+      subject: item.name,
+    );
+  }
+  return ok;
+}
+
+class _FindList extends ConsumerStatefulWidget {
+  const _FindList();
+  @override
+  ConsumerState<_FindList> createState() => _FindListState();
+}
+
+class _FindListState extends ConsumerState<_FindList> {
+  String query = '';
+  @override
+  Widget build(BuildContext context) {
+    final lists =
+        ref.watch(listsProvider).asData?.value ?? const <PersonalList>[];
+    final items = lists
+        .where((l) => l.name.toLowerCase().contains(query))
+        .toList();
+    return AlertDialog(
+      title: TextField(
+        autofocus: true,
+        decoration: InputDecoration(labelText: context.words.findList),
+        onChanged: (s) => setState(() => query = s.toLowerCase().trim()),
+      ),
+      content: SizedBox(
+        width: 420,
+        height: 320,
+        child: ListView.builder(
+          itemCount: items.length,
+          itemBuilder: (_, index) {
+            final item = items[index];
+            return ListTile(
+              leading: ListSymbol(item.symbol),
+              title: Text(item.name),
+              onTap: () => Navigator.pop(context, item.id),
+            );
+          },
+        ),
+      ),
+      actions: [
+        TextButton(
+          onPressed: () => Navigator.pop(context),
+          child: Text(context.words.close),
         ),
       ],
     );

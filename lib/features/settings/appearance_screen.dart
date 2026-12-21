@@ -1,3 +1,5 @@
+import 'package:svoido/app/glass.dart';
+import 'package:svoido/features/home/tab_settings.dart';
 import 'package:svoido/app/reading.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -32,7 +34,7 @@ class AppearanceScreen extends ConsumerWidget {
         ? TaskScope.values.asNameMap()[id.substring(5)]
         : null;
     final profile = ref.watch(profileProvider).asData?.value;
-    return Scaffold(
+    return GlassScaffold(
       appBar: SvoiDoDesign.pageBar(
         context,
         id == null ? s.appearance : s.listAppearance,
@@ -273,6 +275,12 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
             onChanged: (v) => setState(() => inherit = v),
           ),
         if (id == null) ...[
+          ListTile(
+            contentPadding: EdgeInsets.zero,
+            leading: const Icon(Icons.tab),
+            title: Text(s.tabsTitle),
+            onTap: () => tabSettings(context),
+          ),
           heading('${s.fontSizeLabel} · $percent%'),
           Slider(
             value: percent.toDouble(),
@@ -494,7 +502,12 @@ class _EditorState extends ConsumerState<_AppearanceEditor> {
       children: [
         Expanded(
           child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            padding: EdgeInsets.fromLTRB(
+              16,
+              MediaQuery.paddingOf(context).top + 8,
+              16,
+              8,
+            ),
             child: controls,
           ),
         ),

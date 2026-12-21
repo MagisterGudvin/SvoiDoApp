@@ -45,15 +45,14 @@ void main() {
       if (i > 0) opens.add(watch.elapsedMicroseconds);
       expect(find.byKey(const ValueKey('tab-0')), findsOneWidget);
       watch.reset();
-      await t.tap(find.byKey(const ValueKey('tab-1')));
+      await t.tap(find.byKey(const ValueKey('tasks-more')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('manage-lists')));
       await t.pump();
       if (i > 0) firstFrames.add(watch.elapsedMicroseconds);
       await t.pumpAndSettle();
       if (i > 0) switches.add(watch.elapsedMicroseconds);
-      final mounted = find
-          .textContaining('Дом ', skipOffstage: false)
-          .evaluate()
-          .length;
+      final mounted = find.textContaining('Дом ').evaluate().length;
       expect(mounted, greaterThan(0));
       if (mounted > maxMounted) maxMounted = mounted;
       if (i == 0) stdout.writeln('Mounted lists: $mounted');
@@ -68,7 +67,9 @@ void main() {
       await t.tap(find.byKey(const ValueKey('tab-0')));
       await t.pumpAndSettle();
       watch.reset();
-      await t.tap(find.byKey(const ValueKey('tab-1')));
+      await t.tap(find.byKey(const ValueKey('tasks-more')));
+      await t.pumpAndSettle();
+      await t.tap(find.byKey(const ValueKey('manage-lists')));
       await t.pumpAndSettle();
       if (i > 0) repeatSwitches.add(watch.elapsedMicroseconds);
       if (i == 7) {

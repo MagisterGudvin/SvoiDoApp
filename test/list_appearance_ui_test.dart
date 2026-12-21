@@ -31,7 +31,9 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('tab-1')));
+      await tester.tap(find.byKey(const ValueKey('tasks-more')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const ValueKey('manage-lists')));
       await tester.pumpAndSettle();
       final list = find.text('Cycling');
       await tester.ensureVisible(list);

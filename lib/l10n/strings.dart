@@ -97,6 +97,108 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @tasksTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks'**
+  String get tasksTitle;
+
+  /// No description provided for @calendarTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Calendar'**
+  String get calendarTitle;
+
+  /// No description provided for @allTab.
+  ///
+  /// In en, this message translates to:
+  /// **'All'**
+  String get allTab;
+
+  /// No description provided for @tabsTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Tabs and lists'**
+  String get tabsTitle;
+
+  /// No description provided for @tabsOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Change order'**
+  String get tabsOrder;
+
+  /// No description provided for @tabsPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin'**
+  String get tabsPin;
+
+  /// No description provided for @tabsUnpin.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin'**
+  String get tabsUnpin;
+
+  /// No description provided for @tabRename.
+  ///
+  /// In en, this message translates to:
+  /// **'Rename'**
+  String get tabRename;
+
+  /// No description provided for @tabIcon.
+  ///
+  /// In en, this message translates to:
+  /// **'Icon and color'**
+  String get tabIcon;
+
+  /// No description provided for @tabCounts.
+  ///
+  /// In en, this message translates to:
+  /// **'Task counts'**
+  String get tabCounts;
+
+  /// No description provided for @tabIcons.
+  ///
+  /// In en, this message translates to:
+  /// **'Tab icons'**
+  String get tabIcons;
+
+  /// No description provided for @tabStart.
+  ///
+  /// In en, this message translates to:
+  /// **'Start tab'**
+  String get tabStart;
+
+  /// No description provided for @tabRecent.
+  ///
+  /// In en, this message translates to:
+  /// **'Last opened'**
+  String get tabRecent;
+
+  /// No description provided for @tabShow.
+  ///
+  /// In en, this message translates to:
+  /// **'Show tab'**
+  String get tabShow;
+
+  /// No description provided for @tabHide.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide tab'**
+  String get tabHide;
+
+  /// No description provided for @findList.
+  ///
+  /// In en, this message translates to:
+  /// **'Search lists'**
+  String get findList;
+
+  /// No description provided for @listsMenu.
+  ///
+  /// In en, this message translates to:
+  /// **'List management'**
+  String get listsMenu;
+
   /// No description provided for @autoCopies.
   ///
   /// In en, this message translates to:

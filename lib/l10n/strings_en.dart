@@ -10,6 +10,57 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get tasksTitle => 'Tasks';
+
+  @override
+  String get calendarTitle => 'Calendar';
+
+  @override
+  String get allTab => 'All';
+
+  @override
+  String get tabsTitle => 'Tabs and lists';
+
+  @override
+  String get tabsOrder => 'Change order';
+
+  @override
+  String get tabsPin => 'Pin';
+
+  @override
+  String get tabsUnpin => 'Unpin';
+
+  @override
+  String get tabRename => 'Rename';
+
+  @override
+  String get tabIcon => 'Icon and color';
+
+  @override
+  String get tabCounts => 'Task counts';
+
+  @override
+  String get tabIcons => 'Tab icons';
+
+  @override
+  String get tabStart => 'Start tab';
+
+  @override
+  String get tabRecent => 'Last opened';
+
+  @override
+  String get tabShow => 'Show tab';
+
+  @override
+  String get tabHide => 'Hide tab';
+
+  @override
+  String get findList => 'Search lists';
+
+  @override
+  String get listsMenu => 'List management';
+
+  @override
   String get autoCopies => 'Automatic backups';
 
   @override

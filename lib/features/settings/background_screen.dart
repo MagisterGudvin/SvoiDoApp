@@ -225,7 +225,7 @@ class _BackgroundState extends State<_BackgroundScreen> {
       style: style(wall, pattern),
       bytes: bytes,
     );
-    return Scaffold(
+    return GlassScaffold(
       appBar: SvoiDoDesign.pageBar(context, s.background),
       bottomNavigationBar: SafeArea(
         top: false,
@@ -246,10 +246,15 @@ class _BackgroundState extends State<_BackgroundScreen> {
         child: LayoutBuilder(
           builder: (context, bounds) {
             final pinned =
-                bounds.maxHeight >= 570 &&
+                bounds.maxHeight - MediaQuery.paddingOf(context).top >= 570 &&
                 MediaQuery.textScalerOf(context).scale(16) <= 21;
             final controls = ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: EdgeInsets.fromLTRB(
+                16,
+                (pinned ? 0 : MediaQuery.paddingOf(context).top) + 8,
+                16,
+                24,
+              ),
               children: [
                 if (!pinned) preview,
                 const SizedBox(height: 12),
@@ -397,7 +402,12 @@ class _BackgroundState extends State<_BackgroundScreen> {
             return Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 6, 16, 2),
+                  padding: EdgeInsets.fromLTRB(
+                    16,
+                    MediaQuery.paddingOf(context).top + 6,
+                    16,
+                    2,
+                  ),
                   child: preview,
                 ),
                 Expanded(child: controls),

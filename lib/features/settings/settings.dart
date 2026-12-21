@@ -1,3 +1,4 @@
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/settings/panel_settings.dart';
 import 'package:svoido/features/tasks/smart_input.dart';
 import 'package:svoido/features/tasks/composer.dart';
@@ -51,200 +52,197 @@ class SettingsScreen extends ConsumerWidget {
         ),
       ),
     );
-    return Scaffold(
+    return GlassScaffold(
+      workspace: true,
       backgroundColor: Colors.transparent,
       appBar: SvoiDoDesign.pageBar(
         context,
         s.settings,
         backgroundColor: Colors.transparent,
       ),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(16),
-          children: [
-            section([
-              ListTile(
-                leading: const Icon(Icons.person_outline),
-                title: Text(identity == null ? s.displayName : s.localName),
-                subtitle: Text(
-                  profile.name.isEmpty ? s.localProfile : profile.name,
-                ),
-                onTap: () async {
-                  final name = await showDialog<String>(
-                    context: context,
-                    builder: (context) => _NameDialog(profile.name),
-                  );
-                  if (name != null && context.mounted) {
-                    await saveAction(context, () => repo.rename(name));
-                  }
-                },
+      body: GlassList(
+        padding: const EdgeInsets.all(16),
+        children: [
+          section([
+            ListTile(
+              leading: const Icon(Icons.person_outline),
+              title: Text(identity == null ? s.displayName : s.localName),
+              subtitle: Text(
+                profile.name.isEmpty ? s.localProfile : profile.name,
               ),
-              ListTile(
-                leading: AccountPhoto(
-                  identity?["account"],
-                  identity?["avatar"],
-                  fallback: const YandexMark(),
-                ),
-                title: Text(s.cloudTitle),
-                subtitle: Text(
-                  identity?["name"] ?? s.diskSettings,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                onTap: () => context.push('/cloud'),
-              ),
-              ListTile(
-                leading: const Icon(Icons.restore),
-                title: Text(s.recoveryTitle),
-                onTap: () => showDialog<void>(
+              onTap: () async {
+                final name = await showDialog<String>(
                   context: context,
-                  builder: (_) => const _RecoveryDialog(),
-                ),
+                  builder: (context) => _NameDialog(profile.name),
+                );
+                if (name != null && context.mounted) {
+                  await saveAction(context, () => repo.rename(name));
+                }
+              },
+            ),
+            ListTile(
+              leading: AccountPhoto(
+                identity?["account"],
+                identity?["avatar"],
+                fallback: const YandexMark(),
               ),
-            ]),
-            section([
-              ListTile(
-                leading: const Icon(Icons.palette_outlined),
-                title: Text(s.appearance),
-                subtitle: Text(themes[profile.theme]!),
-                onTap: () => context.push('/appearance'),
+              title: Text(s.cloudTitle),
+              subtitle: Text(
+                identity?["name"] ?? s.diskSettings,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
               ),
-              ListTile(
-                leading: const Icon(Icons.language),
-                title: Text(s.language),
-                subtitle: Text(languages[profile.language]!),
-                onTap: () async {
-                  final v = await choose(context, s.language, [
-                    for (final e in languages.entries)
-                      (value: e.key, label: e.value),
-                  ]);
-                  if (v != null && context.mounted) {
-                    await saveAction(context, () => repo.setLanguage(v));
-                  }
-                },
+              onTap: () => context.push('/cloud'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.restore),
+              title: Text(s.recoveryTitle),
+              onTap: () => showDialog<void>(
+                context: context,
+                builder: (_) => const _RecoveryDialog(),
               ),
-            ]),
-            section([
-              ListTile(
-                leading: const Icon(Icons.import_export_rounded),
-                title: Text(s.dataTransfer),
-                onTap: () => context.push('/transfer'),
-              ),
-              for (final item in {
-                'smart': s.smartInput,
-                'keepList': s.keepList,
-                'review': s.reviewDay,
-              }.entries)
-                SwitchListTile(
-                  title: Text(item.value),
-                  value:
-                      ref.watch(inputOption(item.key)).asData?.value ??
-                      (item.key != 'review'),
-                  onChanged: (value) async {
-                    final saved = await saveAction(context, () async {
-                      await inputChannel.invokeMethod<void>(item.key, value);
-                    });
-                    if (saved && context.mounted) {
-                      ref.invalidate(inputOption(item.key));
-                    }
-                  },
-                ),
-              ListTile(
-                leading: const Icon(Icons.schedule),
-                title: Text(s.partTimes),
-                onTap: () async {
-                  final times =
-                      ref.read(suggestedTimes).asData?.value ?? defaultTimes;
-                  final labels = [
-                    s.partMorning,
-                    s.partAfternoon,
-                    s.partEvening,
-                    s.partNight,
-                  ];
-                  TimeOfDay at(int i) =>
-                      TimeOfDay(hour: times[i] ~/ 60, minute: times[i] % 60);
-                  final index = await choose(context, s.partTimes, [
-                    for (var i = 0; i < 4; i++)
-                      (
-                        value: i,
-                        label: '${labels[i]} · ${at(i).format(context)}',
-                      ),
-                  ]);
-                  if (index == null || !context.mounted) return;
-                  final time = await showTimePicker(
-                    context: context,
-                    initialTime: at(index),
-                  );
-                  if (time == null || !context.mounted) return;
-                  final changed = times.toList()
-                    ..[index] = time.hour * 60 + time.minute;
+            ),
+          ]),
+          section([
+            ListTile(
+              leading: const Icon(Icons.palette_outlined),
+              title: Text(s.appearance),
+              subtitle: Text(themes[profile.theme]!),
+              onTap: () => context.push('/appearance'),
+            ),
+            ListTile(
+              leading: const Icon(Icons.language),
+              title: Text(s.language),
+              subtitle: Text(languages[profile.language]!),
+              onTap: () async {
+                final v = await choose(context, s.language, [
+                  for (final e in languages.entries)
+                    (value: e.key, label: e.value),
+                ]);
+                if (v != null && context.mounted) {
+                  await saveAction(context, () => repo.setLanguage(v));
+                }
+              },
+            ),
+          ]),
+          section([
+            ListTile(
+              leading: const Icon(Icons.import_export_rounded),
+              title: Text(s.dataTransfer),
+              onTap: () => context.push('/transfer'),
+            ),
+            for (final item in {
+              'smart': s.smartInput,
+              'keepList': s.keepList,
+              'review': s.reviewDay,
+            }.entries)
+              SwitchListTile(
+                title: Text(item.value),
+                value:
+                    ref.watch(inputOption(item.key)).asData?.value ??
+                    (item.key != 'review'),
+                onChanged: (value) async {
                   final saved = await saveAction(context, () async {
-                    await inputChannel.invokeMethod<void>('setTimes', changed);
+                    await inputChannel.invokeMethod<void>(item.key, value);
                   });
-                  if (saved && context.mounted) ref.invalidate(suggestedTimes);
+                  if (saved && context.mounted) {
+                    ref.invalidate(inputOption(item.key));
+                  }
                 },
               ),
-              ListTile(
-                leading: const Icon(Icons.storage_outlined),
-                title: Text(s.myDataTitle),
-                onTap: () => Navigator.of(
-                  context,
-                ).push(MaterialPageRoute(builder: (_) => const DataSummary())),
-              ),
-              ListTile(
-                leading: const Icon(Icons.widgets_outlined),
-                title: Text(s.quickWidget),
-                onTap: () => saveAction(context, () async {
-                  final widgets =
-                      await inputChannel.invokeMapMethod<String, String>(
-                        'widgets',
-                      ) ??
-                      {};
-                  if (!context.mounted) return;
-                  if (widgets.isEmpty) {
-                    ScaffoldMessenger.of(
-                      context,
-                    ).showSnackBar(SnackBar(content: Text(s.quickWidgetHelp)));
-                    return;
-                  }
-                  final lists = await ref.read(tasksProvider).readLists();
-                  if (!context.mounted) return;
-                  final id = widgets.length == 1
-                      ? widgets.keys.single
-                      : await choose(context, s.quickWidget, [
-                          for (final item in widgets.entries)
-                            (
-                              value: item.key,
-                              label:
-                                  '#${item.key} · ${lists.where((l) => l.id == item.value).firstOrNull?.name ?? s.inbox}',
-                            ),
-                        ]);
-                  if (id == null || !context.mounted) return;
-                  final list = await pickList(context, lists);
-                  if (list != null) {
-                    await inputChannel.invokeMethod<void>('setWidget', {
-                      'id': id,
-                      'list': list,
-                    });
-                  }
-                }),
-              ),
-              ListTile(
-                leading: const Icon(Icons.dashboard_customize_outlined),
-                title: Text(s.plannerPanels),
-                onTap: () =>
-                    saveAction(context, () => openPanelSettings(context)),
-              ),
-              const UpdateTile(),
-              ListTile(
-                leading: const Icon(Icons.lock_outline),
-                title: Text(s.privacyPolicy),
-                trailing: const Icon(Icons.chevron_right),
-                onTap: () => context.push("/privacy"),
-              ),
-            ]),
-          ],
-        ),
+            ListTile(
+              leading: const Icon(Icons.schedule),
+              title: Text(s.partTimes),
+              onTap: () async {
+                final times =
+                    ref.read(suggestedTimes).asData?.value ?? defaultTimes;
+                final labels = [
+                  s.partMorning,
+                  s.partAfternoon,
+                  s.partEvening,
+                  s.partNight,
+                ];
+                TimeOfDay at(int i) =>
+                    TimeOfDay(hour: times[i] ~/ 60, minute: times[i] % 60);
+                final index = await choose(context, s.partTimes, [
+                  for (var i = 0; i < 4; i++)
+                    (
+                      value: i,
+                      label: '${labels[i]} · ${at(i).format(context)}',
+                    ),
+                ]);
+                if (index == null || !context.mounted) return;
+                final time = await showTimePicker(
+                  context: context,
+                  initialTime: at(index),
+                );
+                if (time == null || !context.mounted) return;
+                final changed = times.toList()
+                  ..[index] = time.hour * 60 + time.minute;
+                final saved = await saveAction(context, () async {
+                  await inputChannel.invokeMethod<void>('setTimes', changed);
+                });
+                if (saved && context.mounted) ref.invalidate(suggestedTimes);
+              },
+            ),
+            ListTile(
+              leading: const Icon(Icons.storage_outlined),
+              title: Text(s.myDataTitle),
+              onTap: () => Navigator.of(context)
+                  .push(MaterialPageRoute(builder: (_) => const DataSummary())),
+            ),
+            ListTile(
+              leading: const Icon(Icons.widgets_outlined),
+              title: Text(s.quickWidget),
+              onTap: () => saveAction(context, () async {
+                final widgets =
+                    await inputChannel.invokeMapMethod<String, String>(
+                      'widgets',
+                    ) ??
+                    {};
+                if (!context.mounted) return;
+                if (widgets.isEmpty) {
+                  ScaffoldMessenger.of(context)
+                      .showSnackBar(SnackBar(content: Text(s.quickWidgetHelp)));
+                  return;
+                }
+                final lists = await ref.read(tasksProvider).readLists();
+                if (!context.mounted) return;
+                final id = widgets.length == 1
+                    ? widgets.keys.single
+                    : await choose(context, s.quickWidget, [
+                        for (final item in widgets.entries)
+                          (
+                            value: item.key,
+                            label:
+                                '#${item.key} · ${lists.where((l) => l.id == item.value).firstOrNull?.name ?? s.inbox}',
+                          ),
+                      ]);
+                if (id == null || !context.mounted) return;
+                final list = await pickList(context, lists);
+                if (list != null) {
+                  await inputChannel.invokeMethod<void>('setWidget', {
+                    'id': id,
+                    'list': list,
+                  });
+                }
+              }),
+            ),
+            ListTile(
+              leading: const Icon(Icons.dashboard_customize_outlined),
+              title: Text(s.plannerPanels),
+              onTap: () =>
+                  saveAction(context, () => openPanelSettings(context)),
+            ),
+            const UpdateTile(),
+            ListTile(
+              leading: const Icon(Icons.lock_outline),
+              title: Text(s.privacyPolicy),
+              trailing: const Icon(Icons.chevron_right),
+              onTap: () => context.push("/privacy"),
+            ),
+          ]),
+        ],
       ),
     );
   }
@@ -370,12 +368,11 @@ class PrivacyScreen extends StatelessWidget {
       (s.privacyHeading4, s.privacyBody4),
       (s.privacyHeading5, s.privacyBody5),
     ];
-    return Scaffold(
+    return GlassScaffold(
       appBar: AppBar(title: Text(s.about)),
-      body: SafeArea(
-        top: false,
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 12, 20, 32),
+      body: GlassBody(
+        builder: (insets) => SingleChildScrollView(
+          padding: insets + const EdgeInsets.fromLTRB(20, 12, 20, 32),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 640),

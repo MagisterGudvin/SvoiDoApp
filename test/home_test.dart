@@ -42,7 +42,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap(find.byKey(const ValueKey('tab-1')));
+    await tap(find.byKey(const ValueKey('tasks-more')));
+    await tap(find.byKey(const ValueKey('manage-lists')));
     await tap(find.text('Шаблоны списков'));
     expect(
       tester
@@ -118,7 +119,8 @@ void main() {
       await tester.pumpAndSettle();
     }
 
-    await tap(find.byKey(const ValueKey('tab-1')));
+    await tap(find.byKey(const ValueKey('tasks-more')));
+    await tap(find.byKey(const ValueKey('manage-lists')));
     await tap(find.byTooltip('More'));
     await tap(find.text('Manage lists'));
     await tap(find.byTooltip('Move down').first);

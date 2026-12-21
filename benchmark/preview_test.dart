@@ -155,6 +155,26 @@ void main() {
       }
       await repo.setCompleted('Проверить почту', true);
       await t.pumpAndSettle();
+      await capture('tabs');
+      await t.drag(find.byType(CustomScrollView).first, const Offset(0, -195));
+      await t.pumpAndSettle();
+      await capture('scroll');
+      await t.drag(find.byType(CustomScrollView).first, const Offset(0, 600));
+      await t.pumpAndSettle();
+      final workTab = find.byKey(ValueKey('smart-$work'));
+      await t.ensureVisible(workTab);
+      await t.pumpAndSettle();
+      await tap(workTab);
+      await capture('selected');
+      await t.longPress(workTab);
+      await t.pumpAndSettle();
+      await capture('tabmenu');
+      await t.tapAt(const Offset(12, 510));
+      await t.pumpAndSettle();
+      final dayTab = find.byKey(const ValueKey('smart-view/day'));
+      await t.ensureVisible(dayTab);
+      await t.pumpAndSettle();
+      await tap(dayTab);
       final press = await t.startGesture(
         t.getCenter(find.byIcon(Icons.expand_more).first),
       );
@@ -178,10 +198,15 @@ void main() {
       await capture('edit');
       await tap(find.byType(BackButton));
       await tap(find.byKey(const ValueKey('tab-3')));
+      await t.drag(find.byType(ListView).first, const Offset(0, -280));
+      await t.pumpAndSettle();
+      await capture('settings-scroll');
 
       await tap(find.byKey(const ValueKey('tab-2')));
       await capture('plan');
-      await tap(find.byKey(const ValueKey('tab-1')));
+      await tap(find.byKey(const ValueKey('tab-0')));
+      await tap(find.byKey(const ValueKey('tasks-more')));
+      await tap(find.byKey(const ValueKey('manage-lists')));
       await capture('lists');
       await tap(find.text('Создать список'));
 

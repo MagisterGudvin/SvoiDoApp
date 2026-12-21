@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/app/common.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
@@ -72,9 +73,10 @@ class _FocusState extends ConsumerState<FocusScreen> {
     final s = context.words;
     final lists = ref.watch(listsProvider).asData?.value;
     final steps = ref.watch(stepsProvider(widget.id)).asData?.value;
-    return Scaffold(
+    return GlassScaffold(
       appBar: SvoiDoDesign.pageBar(context, s.oneTask),
       body: SafeArea(
+        top: false,
         child: LoadView(
           value: ref.watch(taskProvider(widget.id)),
           onRetry: () => ref.invalidate(taskProvider(widget.id)),
@@ -83,7 +85,7 @@ class _FocusState extends ConsumerState<FocusScreen> {
               return Center(child: Text(s.notFound));
             }
             final draft = item.draft;
-            return ListView(
+            return GlassList(
               padding: const EdgeInsets.fromLTRB(24, 16, 24, 32),
               children: [
                 Text(

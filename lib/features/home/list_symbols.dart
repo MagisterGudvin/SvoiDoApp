@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/l10n/strings.dart';
 
@@ -297,15 +298,15 @@ class _PickerState extends State<_Picker> {
   int group = -1;
   String query = '';
   final controller = TextEditingController();
-  final scroll = ScrollController();
+  final viewKey = GlobalKey();
   @override
   void dispose() {
     controller.dispose();
-    scroll.dispose();
     super.dispose();
   }
 
   void filter(VoidCallback update) {
+    final scroll = PrimaryScrollController.of(viewKey.currentContext!);
     if (scroll.hasClients) scroll.jumpTo(0);
     setState(update);
   }
@@ -349,7 +350,7 @@ class _PickerState extends State<_Picker> {
                   .contains(key),
         )
         .toList();
-    return Scaffold(
+    return GlassScaffold(
       appBar: SvoiDoDesign.pageBar(
         context,
         s.chooseIcon,
@@ -363,10 +364,11 @@ class _PickerState extends State<_Picker> {
       ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: CustomScrollView(
-          controller: scroll,
+          key: viewKey,
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-          slivers: [
+          slivers: glassSlivers([
             SliverPadding(
               padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
               sliver: SliverList.list(
@@ -505,7 +507,7 @@ class _PickerState extends State<_Picker> {
                 },
               ),
             ),
-          ],
+          ]),
         ),
       ),
     );

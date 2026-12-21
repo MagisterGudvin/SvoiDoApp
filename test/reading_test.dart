@@ -41,7 +41,8 @@ void main() {
     tester,
   ) async {
     final db = await start(tester);
-    await tap(tester, find.byKey(const ValueKey('tab-1')));
+    await tap(tester, find.byKey(const ValueKey('tasks-more')));
+    await tap(tester, find.byKey(const ValueKey('manage-lists')));
     await tap(tester, find.text('New list'));
     await tester.enterText(find.byType(TextField), 'Reading');
     await tester.pumpAndSettle();
@@ -55,6 +56,9 @@ void main() {
     await tap(tester, find.bySemanticsLabel('Books'));
     await tap(tester, find.text('Create'));
     expect((await db.select(db.taskLists).getSingle()).symbol, 'icon:books:2');
+    expect(find.text('Reading'), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('tasks-more')));
+    await tap(tester, find.byKey(const ValueKey('manage-lists')));
     expect(find.byIcon(Icons.menu_book_rounded), findsOneWidget);
     await tester.ensureVisible(find.text('Reading'));
     await tester.longPress(find.text('Reading'));

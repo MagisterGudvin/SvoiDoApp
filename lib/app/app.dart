@@ -1,3 +1,5 @@
+import 'package:svoido/features/home/tab_preferences.dart';
+import 'package:svoido/features/home/smart_tabs.dart';
 import 'package:svoido/features/settings/panel_settings.dart';
 import 'package:svoido/features/tasks/focus.dart';
 import 'package:svoido/features/files/file_ui.dart';
@@ -26,6 +28,7 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
   ready,
 ) {
   final workspace = GlobalKey<WorkspaceTabsState>();
+  final tasks = GlobalKey<SmartTabsState>();
   late final GoRouter router;
   void selectTab(int index) {
     FocusManager.instance.primaryFocus?.unfocus();
@@ -57,11 +60,28 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
         path: '/',
         builder: (_, _) => WorkspaceTabs(
           key: workspace,
-          pages: const [
-            _StyledTasks(TaskScope.day, dashboard: true),
-            HomeScreen(),
-            _StyledTasks(TaskScope.planned),
-            SettingsScreen(),
+          pages: [
+            _ActiveTaskTheme(
+              child: SmartTabs(
+                key: tasks,
+                onManage: () => workspace.currentState?.select(1),
+                page: (scope, id, key, memory) => _StyledTasks(
+                  scope,
+                  listId: id,
+                  dashboard: true,
+                  viewKey: key,
+                  memory: memory,
+                ),
+              ),
+            ),
+            HomeScreen(
+              onCreated: (id) {
+                tasks.currentState?.selectCreated(id);
+                workspace.currentState?.select(0);
+              },
+            ),
+            const _StyledTasks(TaskScope.planned),
+            const SettingsScreen(),
           ],
         ),
       ),
@@ -152,6 +172,60 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
   return router;
 });
 
+({ThemeData theme, int opacity}) _taskPresentation(
+  BuildContext context,
+  WidgetRef ref,
+  String id,
+) {
+  final app = Theme.of(context);
+  final light = app.brightness == Brightness.light;
+  // Wallpaper owns the full style. Rebuild the task screen only when the
+  // visible palette or opacity changes, including on first local read.
+  palette(AppearanceStyle value) {
+    final selected = value.forLight(light);
+    return (
+      accent: selected.accent,
+      rgb: selected.rgb,
+      opacity: selected.opacity,
+    );
+  }
+
+  final global = ref.watch(
+    appearanceProvider(null).select(
+      (result) => palette(result.asData?.value ?? const AppearanceStyle()),
+    ),
+  );
+  final style = ref.watch(
+    appearanceProvider(id).select((result) {
+      final own = result.asData?.value;
+      return own == null ? global : palette(own);
+    }),
+  );
+  final amoled =
+      ref.watch(profileProvider).asData?.value?.theme == DisplayTheme.amoled;
+  return (
+    opacity: style.opacity,
+    theme: global.accent == style.accent && global.rgb == style.rgb
+        ? app
+        : SvoiDoDesign.theme(
+            app.brightness,
+            accent: style.accent,
+            rgb: style.rgb,
+            amoled: amoled,
+          ),
+  );
+}
+
+class _ActiveTaskTheme extends ConsumerWidget {
+  const _ActiveTaskTheme({required this.child});
+  final Widget child;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final id = ref.watch(tabsProvider.select((p) => p?.last)) ?? allTab;
+    return Theme(data: _taskPresentation(context, ref, id).theme, child: child);
+  }
+}
+
 class _StyledTasks extends ConsumerWidget {
   const _StyledTasks(
     this.scope, {
@@ -159,57 +233,30 @@ class _StyledTasks extends ConsumerWidget {
     this.listId,
     this.compose = false,
     this.dashboard = false,
+    this.viewKey,
+    this.memory,
   });
   final ValueChanged<int>? onSelect;
   final bool compose, dashboard;
+  final GlobalKey<TaskViewState>? viewKey;
+  final TaskViewMemory? memory;
   final TaskScope scope;
   final String? listId;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final id = listId ?? 'view/${scope.name}';
-    final app = Theme.of(context);
-    final light = app.brightness == Brightness.light;
-    // Wallpaper owns the full style. Rebuild the task screen only when the
-    // visible palette or opacity changes, including on first local read.
-    palette(AppearanceStyle value) {
-      final selected = value.forLight(light);
-      return (
-        accent: selected.accent,
-        rgb: selected.rgb,
-        opacity: selected.opacity,
-      );
-    }
-
-    final global = ref.watch(
-      appearanceProvider(null).select(
-        (result) => palette(result.asData?.value ?? const AppearanceStyle()),
-      ),
-    );
-    final style = ref.watch(
-      appearanceProvider(id).select((result) {
-        final own = result.asData?.value;
-        return own == null ? global : palette(own);
-      }),
-    );
-    final amoled =
-        ref.watch(profileProvider).asData?.value?.theme == DisplayTheme.amoled;
+    final style = _taskPresentation(context, ref, id);
     final tasks = TaskListScreen(
       cardOpacity: style.opacity,
       compose: compose,
       dashboard: dashboard,
       scope: scope,
       listId: listId,
-      key: ValueKey(id),
+      key: viewKey ?? ValueKey(id),
+      memory: memory,
     );
     return Theme(
-      data: global.accent == style.accent && global.rgb == style.rgb
-          ? app
-          : SvoiDoDesign.theme(
-              app.brightness,
-              accent: style.accent,
-              rgb: style.rgb,
-              amoled: amoled,
-            ),
+      data: style.theme,
       child: onSelect == null
           ? tasks
           : WorkspaceFrame(

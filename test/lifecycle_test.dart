@@ -67,10 +67,12 @@ void main() {
           await t.pumpAndSettle();
           expect(find.text('Get started'), findsNothing);
           expect(
-            find.text(linked ? 'Hello, Иван 🌙!' : 'Local profile'),
+            find.bySemanticsLabel(
+              RegExp(linked ? 'Hello, Иван 🌙!' : 'Local profile'),
+            ),
             findsOneWidget,
           );
-          await t.tap(find.byKey(const ValueKey('tab-0')));
+          await t.tap(find.byKey(const ValueKey('smart-view/day')));
           await t.pumpAndSettle();
           for (final state in [
             AppLifecycleState.inactive,

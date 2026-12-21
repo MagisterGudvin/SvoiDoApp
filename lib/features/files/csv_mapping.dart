@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/features/files/files.dart';
 
@@ -33,7 +34,7 @@ class _MappingState extends State<CsvMapping> {
         title != null &&
         selected.isNotEmpty &&
         columns.values.toSet().length == columns.length;
-    return Scaffold(
+    return GlassScaffold(
       appBar: SvoiDoDesign.pageBar(context, s.csvExternal),
       bottomNavigationBar: SafeArea(
         child: Padding(
@@ -47,9 +48,9 @@ class _MappingState extends State<CsvMapping> {
           ),
         ),
       ),
-      body: SafeArea(
-        child: ListView.builder(
-          padding: const EdgeInsets.all(16),
+      body: GlassBody(
+        builder: (insets) => ListView.builder(
+          padding: insets + const EdgeInsets.all(16),
           itemCount: table.rows.length + 1,
           itemBuilder: (context, index) {
             if (index == 0) {

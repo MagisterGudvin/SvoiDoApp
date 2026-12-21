@@ -1,3 +1,4 @@
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/files/auto_copies.dart';
 import 'package:svoido/features/files/csv_mapping.dart';
 import 'package:flutter/foundation.dart' show compute;
@@ -384,16 +385,17 @@ class _TransferState extends ConsumerState<TransferScreen> {
   @override
   Widget build(BuildContext context) {
     final s = context.words, theme = Theme.of(context);
-    final screen = Scaffold(
+    final screen = GlassScaffold(
+      workspace: true,
       backgroundColor: widget.onSelect == null ? null : Colors.transparent,
       appBar: SvoiDoDesign.pageBar(
         context,
         s.dataTransfer,
         backgroundColor: widget.onSelect == null ? null : Colors.transparent,
       ),
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(SvoiDoDesign.gutter),
+      body: GlassBody(
+        builder: (insets) => SingleChildScrollView(
+          padding: insets + const EdgeInsets.all(SvoiDoDesign.gutter),
           child: Column(
             spacing: SvoiDoDesign.compactGap,
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -505,9 +507,11 @@ class _SelectListsState extends State<_SelectLists> {
   @override
   Widget build(BuildContext context) {
     final s = context.words, source = widget.source;
-    return Scaffold(
+    return GlassScaffold(
       appBar: SvoiDoDesign.pageBar(context, s.msChoose),
       body: SafeArea(
+        top: false,
+        bottom: false,
         child: ListView.builder(
           itemCount: source.length + 2,
           itemBuilder: (_, index) {

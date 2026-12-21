@@ -128,7 +128,13 @@ void main() {
     final frame = t.getRect(dock), button = t.getRect(add);
     final router = GoRouter.of(t.element(dock));
     Future<void> tab(int index) async {
-      await t.tap(find.byKey(ValueKey('tab-$index')));
+      await t.tap(find.byKey(ValueKey('tab-${index == 1 ? 0 : index}')));
+      if (index == 1) {
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('tasks-more')));
+        await t.pumpAndSettle();
+        await t.tap(find.byKey(const ValueKey('manage-lists')));
+      }
       await t.pumpAndSettle();
     }
 
@@ -149,7 +155,11 @@ void main() {
         final label = find.descendant(of: create, matching: find.byType(Text));
         expect(t.getCenter(label).dx, closeTo(t.getCenter(create).dx, 0.5));
       }
-      expect(t.getTopLeft(title), const Offset(16, 76));
+      if (day) {
+        expect(find.byType(TabBar), findsOneWidget);
+      } else {
+        expect(t.getTopLeft(title), const Offset(16, 76));
+      }
       expect(t.getRect(dock), frame);
     }
 
@@ -376,11 +386,17 @@ void main() {
       );
       await t.pumpAndSettle();
       Future<void> tab(int index) async {
-        await t.tap(find.byKey(ValueKey('tab-$index')));
+        await t.tap(find.byKey(ValueKey('tab-${index == 1 ? 0 : index}')));
+        if (index == 1) {
+          await t.pumpAndSettle();
+          await t.tap(find.byKey(const ValueKey('tasks-more')));
+          await t.pumpAndSettle();
+          await t.tap(find.byKey(const ValueKey('manage-lists')));
+        }
         await t.pumpAndSettle();
       }
 
-      expect(find.textContaining('Александр'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Александр')), findsOneWidget);
       expect(
         find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Настройки'),
         findsOneWidget,
