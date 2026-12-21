@@ -92,6 +92,10 @@ void main() {
       TaskListScreen page() =>
           t.widget<TaskListScreen>(find.byType(TaskListScreen));
       await start();
+      final strip = t.widget<TabBar>(find.byType(TabBar));
+      expect(strip.dividerHeight, 0);
+      expect(strip.indicatorSize, TabBarIndicatorSize.tab);
+      expect((strip.indicator! as ShapeDecoration).shape, isA<StadiumBorder>());
       expect(page().scope, TaskScope.all);
       expect(
         find.descendant(of: tab(allTab), matching: find.text('1')),

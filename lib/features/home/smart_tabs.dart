@@ -295,24 +295,32 @@ class SmartTabsState extends ConsumerState<SmartTabs>
       body: Column(
         children: [
           if (!modal)
-            Row(
-              children: [
-                Expanded(
-                  child: _Strip(
-                    scroll: stripScroll,
-                    controller: c,
-                    ids: ids,
-                    lists: lists,
-                    prefs: prefs,
-                    menu: menu,
-                  ),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              child: Material(
+                color: Theme.of(context).colorScheme.surfaceContainer,
+                shape: const StadiumBorder(),
+                clipBehavior: Clip.antiAlias,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: _Strip(
+                        scroll: stripScroll,
+                        controller: c,
+                        ids: ids,
+                        lists: lists,
+                        prefs: prefs,
+                        menu: menu,
+                      ),
+                    ),
+                    IconButton(
+                      tooltip: s.newList,
+                      onPressed: create,
+                      icon: const Icon(Icons.add),
+                    ),
+                  ],
                 ),
-                IconButton(
-                  tooltip: s.newList,
-                  onPressed: create,
-                  icon: const Icon(Icons.add),
-                ),
-              ],
+              ),
             ),
           Expanded(
             child: TabBarView(
@@ -368,6 +376,11 @@ class _Strip extends ConsumerWidget {
     final counts = prefs.counts
         ? ref.watch(countsProvider(today)).asData?.value
         : null;
+    final selectedInk = Color.lerp(
+      colors.primary,
+      colors.onSurface,
+      colors.brightness == Brightness.dark ? 0.26 : 0.15,
+    )!;
     return TabBar(
       scrollController: scroll,
       onTap: (_) {
@@ -381,16 +394,22 @@ class _Strip extends ConsumerWidget {
       isScrollable: true,
       tabAlignment: TabAlignment.start,
       labelPadding: const EdgeInsets.symmetric(horizontal: 12),
-      labelColor: colors.primary,
+      labelColor: selectedInk,
       unselectedLabelColor: colors.onSurfaceVariant,
       labelStyle: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15),
       unselectedLabelStyle: const TextStyle(
         fontWeight: FontWeight.w500,
         fontSize: 15,
       ),
-      indicator: UnderlineTabIndicator(
-        borderRadius: BorderRadius.circular(4),
-        borderSide: BorderSide(width: 4, color: colors.primary),
+      dividerHeight: 0,
+      splashBorderRadius: BorderRadius.circular(40),
+      indicatorSize: TabBarIndicatorSize.tab,
+      indicatorPadding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
+      indicator: ShapeDecoration(
+        shape: const StadiumBorder(),
+        color: colors.primary.withValues(
+          alpha: colors.brightness == Brightness.dark ? 0.18 : 0.12,
+        ),
       ),
       indicatorAnimation: TabIndicatorAnimation.linear,
       tabs: [
@@ -447,7 +466,7 @@ class _Strip extends ConsumerWidget {
                               final ink =
                                   DefaultTextStyle.of(context).style.color ??
                                   colors.onSurface;
-                              final selected = ink == colors.primary;
+                              final selected = ink == selectedInk;
                               return Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 6,
