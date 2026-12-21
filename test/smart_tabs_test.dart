@@ -140,6 +140,28 @@ void main() {
         id,
       );
       await tap(find.byTooltip('Close'));
+      final dim = find.byKey(const ValueKey('tab-menu-dim'));
+      final panel = find.byKey(const ValueKey('tab-menu-panel'));
+      for (final back in [false, true]) {
+        await t.longPress(tab(work));
+        await t.pumpAndSettle();
+        expect(t.getRect(dim), const Rect.fromLTWH(0, 0, 390, 790));
+        expect(t.widget<Material>(panel).elevation, 0);
+        expect(t.widget<Material>(panel).shape, isNull);
+        expect(
+          t.getTopLeft(panel).dy,
+          greaterThan(t.getBottomLeft(tab(work)).dy),
+        );
+        if (back) {
+          await t.binding.handlePopRoute();
+        } else {
+          await t.tapAt(const Offset(20, 500));
+        }
+        await t.pumpAndSettle();
+        expect(dim, findsNothing);
+        expect(panel, findsNothing);
+        expect(page().listId, id);
+      }
       await t.longPress(tab(id));
       await t.pumpAndSettle();
       await tap(find.text('Rename'));

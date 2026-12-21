@@ -1,3 +1,4 @@
+import 'package:svoido/features/home/tab_menu.dart';
 import 'package:svoido/features/tasks/composer.dart';
 import 'package:svoido/app/common.dart';
 import 'package:flutter/foundation.dart' show listEquals;
@@ -117,10 +118,7 @@ class SmartTabsState extends ConsumerState<SmartTabs>
     final box = anchor.findRenderObject()! as RenderBox;
     final overlay =
         Overlay.of(context).context.findRenderObject()! as RenderBox;
-    final origin = box.localToGlobal(
-      Offset(0, box.size.height),
-      ancestor: overlay,
-    );
+    final tab = box.localToGlobal(Offset.zero, ancestor: overlay) & box.size;
     final pinned = ref.read(tabsProvider)!.pinned.contains(id);
     HapticFeedback.selectionClick();
     RoundedMenuItem<String> entry(String value, String label, IconData icon) {
@@ -139,30 +137,17 @@ class SmartTabsState extends ConsumerState<SmartTabs>
       );
     }
 
-    final choice = await showMenu<String>(
-      context: context,
-      position: RelativeRect.fromRect(
-        origin & Size(box.size.width, 0),
-        Offset.zero & overlay.size,
-      ),
-      popUpAnimationStyle: SvoiDoDesign.menuMotion(context),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
-      items: [
-        if (item != null) ...[
-          entry('edit', s.tabRename, Icons.edit_outlined),
-          entry('icon', s.tabIcon, Icons.palette_outlined),
-        ],
-        if (id != allTab)
-          entry(
-            'pin',
-            pinned ? s.tabsUnpin : s.tabsPin,
-            Icons.push_pin_outlined,
-          ),
-        entry('order', s.tabsOrder, Icons.swap_vert),
-        entry('new', s.newList, Icons.add),
-        if (item != null) entry('delete', s.deleteList, Icons.delete_outline),
+    final choice = await showTabMenu(context, tab, [
+      if (item != null) ...[
+        entry('edit', s.tabRename, Icons.edit_outlined),
+        entry('icon', s.tabIcon, Icons.palette_outlined),
       ],
-    );
+      if (id != allTab)
+        entry('pin', pinned ? s.tabsUnpin : s.tabsPin, Icons.push_pin_outlined),
+      entry('order', s.tabsOrder, Icons.swap_vert),
+      entry('new', s.newList, Icons.add),
+      if (item != null) entry('delete', s.deleteList, Icons.delete_outline),
+    ]);
     if (!mounted) return;
     switch (choice) {
       case 'edit':
