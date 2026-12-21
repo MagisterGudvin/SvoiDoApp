@@ -110,6 +110,8 @@ void main() {
 
   test('SQLite search agrees with Unicode substring matching', () async {
     final drafts = [
+      const TaskDraft(title: 'KİТ', note: 'План Team'),
+      const TaskDraft(title: 'KiТ', note: 'abc\u0000TEAM'),
       const TaskDraft(title: 'ЁЖ', note: 'СрОчНо 12'),
       const TaskDraft(title: 'День', note: 'ДО\u0000ЗВОНОК'),
       const TaskDraft(title: 'a*b', note: 'ТЕСТ % [1] ?_'),
@@ -121,6 +123,10 @@ void main() {
     for (final phrase in [
       'ё',
       'ёж сроч',
+      'kiт',
+      'KİТ',
+      'TEAM',
+      'план tea',
       '12',
       'ЗВОНОК',
       'срочно 1',

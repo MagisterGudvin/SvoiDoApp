@@ -59,13 +59,19 @@ class LocalTasks implements TaskRepository {
 
   // Only literal characters are admitted. Punctuation, wildcards, other
   // alphabets and long queries retain the original substring semantics.
-  static final _simplePhrase = RegExp(r'^[а-яё0-9 ]{1,64}$');
+  static final _simplePhrase = RegExp(r'^[а-яёa-z0-9 ]{1,64}$');
   static String? _searchPattern(String phrase) {
     if (!_simplePhrase.hasMatch(phrase)) return null;
     final glob = StringBuffer('*');
     for (final c in phrase.split('')) {
       final upper = c.toUpperCase();
-      glob.write(c == upper ? c : '[$c$upper]');
+      // Dart also lowercases dotted capital I and the Kelvin sign to ASCII.
+      final extra = switch (c) {
+        'i' => 'İ',
+        'k' => 'K',
+        _ => '',
+      };
+      glob.write(c == upper ? c : '[$c$upper$extra]');
     }
     return (glob..write('*')).toString();
   }
@@ -94,7 +100,7 @@ class LocalTasks implements TaskRepository {
       case TaskScope.search:
         final phrase = query.phrase.trim().toLowerCase();
         if (phrase.isEmpty) return Stream.value(const []);
-        // Simple Russian phrases have one-to-one case pairs. Compile them
+        // Compile simple Russian and Latin phrases to a literal GLOB
         // once for SQLite instead of calling back into Dart for every row.
         final pattern = _searchPattern(phrase);
         Expression<bool> matches(Expression<String> text) {
