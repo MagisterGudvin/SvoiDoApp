@@ -7,6 +7,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/app.dart';
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/core/storage/open.dart';
@@ -257,6 +258,18 @@ void main() {
       await tap(tab(id));
       await t.drag(find.byType(CustomScrollView), const Offset(0, -500));
       await t.pumpAndSettle();
+      final panels = find.byType(GlassPanel);
+      expect(panels, findsNWidgets(2));
+      final content = t.getRect(find.byType(CustomScrollView));
+      for (final panel in panels.evaluate()) {
+        final band = find.byWidget(panel.widget);
+        final blur = find.descendant(
+          of: band,
+          matching: find.byType(BackdropFilter),
+        );
+        expect(t.widget<BackdropFilter>(blur).enabled, isTrue);
+        expect(content.overlaps(t.getRect(band)), isTrue);
+      }
       final before = offset();
       expect(before, greaterThan(0));
       await tap(tab(other));

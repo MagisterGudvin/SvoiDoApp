@@ -46,7 +46,9 @@ class SvoiDoDesign {
     final top = MediaQuery.paddingOf(context).top;
     final maxTitle = MediaQuery.textScalerOf(context).scale(30) * 3;
     return PreferredSize(
-      preferredSize: Size.fromHeight(toolbar + titleInset + maxTitle),
+      preferredSize: Size.fromHeight(
+        toolbar + titleInset + maxTitle + compactGap,
+      ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -63,7 +65,12 @@ class SvoiDoDesign {
             top: false,
             bottom: false,
             child: Padding(
-              padding: const EdgeInsets.fromLTRB(gutter, titleInset, gutter, 0),
+              padding: const EdgeInsets.fromLTRB(
+                gutter,
+                titleInset,
+                gutter,
+                compactGap,
+              ),
               child: heading(context, label),
             ),
           ),
@@ -342,7 +349,7 @@ class SvoiDoDesign {
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
       appBarTheme: AppBarTheme(
-        backgroundColor: scheme.surface,
+        backgroundColor: Colors.transparent,
         foregroundColor: scheme.onSurface,
         titleTextStyle: sectionTitle.copyWith(color: scheme.onSurface),
         scrolledUnderElevation: 0,

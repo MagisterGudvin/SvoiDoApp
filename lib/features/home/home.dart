@@ -1,3 +1,4 @@
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/home/tab_settings.dart';
 import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:svoido/app/reading.dart';
@@ -164,7 +165,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final hasLists =
         (lists.asData?.value.isNotEmpty ?? false) ||
         (groups.asData?.value.isNotEmpty ?? false);
-    return Scaffold(
+    return GlassScaffold(
+      workspace: true,
       backgroundColor: Colors.transparent,
       appBar: AppBar(
         toolbarHeight: landscape ? kToolbarHeight : SvoiDoDesign.toolbar,
@@ -229,68 +231,65 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           ),
         ],
       ),
+      bottomNavigationBar: landscape
+          ? null
+          : ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 680),
+              child: Padding(
+                padding: SvoiDoDesign.footerPadding,
+                child: CreateButton(label: s.newList, onPressed: create),
+              ),
+            ),
       body: SafeArea(
         top: false,
+        bottom: false,
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 680),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                Expanded(
-                  child: LoadView(
-                    value: counts,
-                    onRetry: () => ref.invalidate(countsProvider(day)),
-                    data: (values) => Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      child: CustomScrollView(
-                        scrollCacheExtent: const ScrollCacheExtent.pixels(140),
-                        slivers: [
-                          _personalLists(lists, groups, values, hasLists),
-                          SliverList.list(
-                            children: [
-                              const SizedBox(height: 2),
-                              for (final (scope, icon, darkColor, lightColor)
-                                  in smart)
-                                _OverviewRow(
-                                  leading: Icon(
-                                    icon,
-                                    color: dark ? darkColor : lightColor,
-                                  ),
-                                  title: scopeName(s, scope),
-                                  trailing: _CountPill(values[scope.name] ?? 0),
-                                  onTap: () =>
-                                      context.push('/view/${scope.name}'),
-                                ),
-                              if ((values['trash'] ?? 0) > 0)
-                                _OverviewRow(
-                                  leading: Icon(
-                                    Icons.delete_outline_rounded,
-                                    color: theme.colorScheme.onSurfaceVariant,
-                                  ),
-                                  title: s.trash,
-                                  trailing: _CountPill(values['trash']!),
-                                  onTap: () => context.push('/view/trash'),
-                                ),
-                              const Padding(
-                                padding: EdgeInsets.fromLTRB(8, 12, 8, 4),
-                                child: Divider(height: 1),
-                              ),
-                            ],
+            child: LoadView(
+              value: counts,
+              onRetry: () => ref.invalidate(countsProvider(day)),
+              data: (values) => Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                child: CustomScrollView(
+                  scrollCacheExtent: const ScrollCacheExtent.pixels(140),
+                  slivers: glassSlivers([
+                    _personalLists(lists, groups, values, hasLists),
+                    SliverList.list(
+                      children: [
+                        const SizedBox(height: 2),
+                        for (final (scope, icon, darkColor, lightColor)
+                            in smart)
+                          _OverviewRow(
+                            leading: Icon(
+                              icon,
+                              color: dark ? darkColor : lightColor,
+                            ),
+                            title: scopeName(s, scope),
+                            trailing: _CountPill(values[scope.name] ?? 0),
+                            onTap: () => context.push('/view/${scope.name}'),
                           ),
-
-                          const SliverToBoxAdapter(child: SizedBox(height: 12)),
-                        ],
-                      ),
+                        if ((values['trash'] ?? 0) > 0)
+                          _OverviewRow(
+                            leading: Icon(
+                              Icons.delete_outline_rounded,
+                              color: theme.colorScheme.onSurfaceVariant,
+                            ),
+                            title: s.trash,
+                            trailing: _CountPill(values['trash']!),
+                            onTap: () => context.push('/view/trash'),
+                          ),
+                        const Padding(
+                          padding: EdgeInsets.fromLTRB(8, 12, 8, 4),
+                          child: Divider(height: 1),
+                        ),
+                      ],
                     ),
-                  ),
+
+                    const SliverToBoxAdapter(child: SizedBox(height: 12)),
+                  ]),
                 ),
-                if (!SvoiDoDesign.shortLandscape(context))
-                  Padding(
-                    padding: SvoiDoDesign.footerPadding,
-                    child: CreateButton(label: s.newList, onPressed: create),
-                  ),
-              ],
+              ),
             ),
           ),
         ),

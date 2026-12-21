@@ -1,4 +1,5 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/home/tab_preferences.dart';
 import 'package:flutter/services.dart';
 import 'package:svoido/app/backdrop.dart';
@@ -190,19 +191,11 @@ class WorkspaceFrame extends StatelessWidget {
       ),
       child: DayBackdrop(
         listId: appearanceId,
-        child: Column(
-          children: [
-            Expanded(
-              child: Builder(
-                builder: (inner) => MediaQuery.removePadding(
-                  context: inner,
-                  removeBottom: true,
-                  child: child,
-                ),
-              ),
-            ),
-
-            SafeArea(
+        child: WorkspaceDock(
+          dock: Align(
+            alignment: Alignment.bottomCenter,
+            heightFactor: 1,
+            child: SafeArea(
               top: false,
               child: Padding(
                 padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
@@ -211,7 +204,7 @@ class WorkspaceFrame extends StatelessWidget {
                   child: DecoratedBox(
                     key: const ValueKey('workspace-dock'),
                     decoration: ShapeDecoration(
-                      color: colors.surfaceContainer,
+                      color: colors.surfaceContainer.withValues(alpha: .78),
                       shape: const StadiumBorder(),
                     ),
                     child: Padding(
@@ -271,7 +264,8 @@ class WorkspaceFrame extends StatelessWidget {
                 ),
               ),
             ),
-          ],
+          ),
+          child: child,
         ),
       ),
     );

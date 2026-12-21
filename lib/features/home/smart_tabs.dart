@@ -1,3 +1,4 @@
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/home/tab_menu.dart';
 import 'package:svoido/features/tasks/composer.dart';
 import 'package:svoido/app/common.dart';
@@ -205,7 +206,8 @@ class SmartTabsState extends ConsumerState<SmartTabs>
 
     final short = SvoiDoDesign.shortLandscape(context);
     final modal = current()?.selecting == true || current()?.suggesting == true;
-    return Scaffold(
+    return GlassScaffold(
+      workspace: true,
       backgroundColor: Colors.transparent,
       bottomNavigationBar: short || modal
           ? null
@@ -292,13 +294,13 @@ class SmartTabsState extends ConsumerState<SmartTabs>
                 ),
               ],
             ),
-      body: Column(
-        children: [
-          if (!modal)
-            Padding(
+      strip: modal
+          ? null
+          : Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Material(
-                color: Theme.of(context).colorScheme.surfaceContainer,
+                color: Theme.of(context).colorScheme.surfaceContainer
+                    .withValues(alpha: .72),
                 shape: const StadiumBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: Row(
@@ -322,30 +324,26 @@ class SmartTabsState extends ConsumerState<SmartTabs>
                 ),
               ),
             ),
-          Expanded(
-            child: TabBarView(
-              key: ValueKey((c, pageRevision)),
-              physics: modal ? const NeverScrollableScrollPhysics() : null,
-              controller: c,
-              children: [
-                for (final key in ids)
-                  KeyedSubtree(
-                    key: ValueKey(key),
-                    child: widget.page(
-                      tabScope(key),
-                      lists[key]?.id,
-                      keys.putIfAbsent(key, () => GlobalKey<TaskViewState>()),
-                      memory.putIfAbsent(
-                        key,
-                        () => TaskViewMemory(() {
-                          if (mounted && active == key) setState(() {});
-                        }),
-                      ),
-                    ),
-                  ),
-              ],
+      body: TabBarView(
+        key: ValueKey((c, pageRevision)),
+        physics: modal ? const NeverScrollableScrollPhysics() : null,
+        controller: c,
+        children: [
+          for (final key in ids)
+            KeyedSubtree(
+              key: ValueKey(key),
+              child: widget.page(
+                tabScope(key),
+                lists[key]?.id,
+                keys.putIfAbsent(key, () => GlobalKey<TaskViewState>()),
+                memory.putIfAbsent(
+                  key,
+                  () => TaskViewMemory(() {
+                    if (mounted && active == key) setState(() {});
+                  }),
+                ),
+              ),
             ),
-          ),
         ],
       ),
     );

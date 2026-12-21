@@ -156,6 +156,11 @@ void main() {
       await repo.setCompleted('Проверить почту', true);
       await t.pumpAndSettle();
       await capture('tabs');
+      await t.drag(find.byType(CustomScrollView).first, const Offset(0, -195));
+      await t.pumpAndSettle();
+      await capture('scroll');
+      await t.drag(find.byType(CustomScrollView).first, const Offset(0, 600));
+      await t.pumpAndSettle();
       final workTab = find.byKey(ValueKey('smart-$work'));
       await t.ensureVisible(workTab);
       await t.pumpAndSettle();
@@ -193,6 +198,9 @@ void main() {
       await capture('edit');
       await tap(find.byType(BackButton));
       await tap(find.byKey(const ValueKey('tab-3')));
+      await t.drag(find.byType(ListView).first, const Offset(0, -280));
+      await t.pumpAndSettle();
+      await capture('settings-scroll');
 
       await tap(find.byKey(const ValueKey('tab-2')));
       await capture('plan');

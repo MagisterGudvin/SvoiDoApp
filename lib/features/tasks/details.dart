@@ -1,3 +1,4 @@
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/tasks/workload.dart';
 import 'package:go_router/go_router.dart';
 import 'package:svoido/features/files/file_ui.dart';
@@ -198,7 +199,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
         if (p || busy) return;
         if (await confirmDiscard(context) && mounted) leave();
       },
-      child: Scaffold(
+      child: GlassScaffold(
         appBar: SvoiDoDesign.pageBar(
           context,
           s.editTask,
@@ -276,246 +277,240 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                   ),
                 ),
               ),
-        body: SafeArea(
-          top: false,
-          child: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-            children: [
-              group(
-                Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.center,
-                    children: [
-                      IconButton(
-                        tooltip: completed ? s.reopen : s.finish,
-                        onPressed: busy || dirty
-                            ? null
-                            : () => saveAction(
-                                context,
-                                () => ref
-                                    .read(tasksProvider)
-                                    .setCompleted(widget.item.id, !completed),
-                              ),
-                        icon: Icon(
-                          completed
-                              ? Icons.check_box_rounded
-                              : Icons.check_box_outline_blank_rounded,
-                          color: completed
-                              ? colors.primary
-                              : colors.onSurfaceVariant,
-                        ),
-                      ),
-                      Expanded(
-                        child: TextField(
-                          enabled: !busy,
-                          controller: title,
-                          maxLength: 500,
-                          minLines: 1,
-                          maxLines: null,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
-                            decoration: completed
-                                ? TextDecoration.lineThrough
-                                : null,
-                          ),
-                          decoration: InputDecoration(
-                            hintText: s.taskTitle,
-                            counterText: '',
-                            border: InputBorder.none,
-                            enabledBorder: InputBorder.none,
-                            focusedBorder: InputBorder.none,
-                            filled: false,
-                            contentPadding: const EdgeInsets.symmetric(
-                              vertical: 10,
-                            ),
-                          ),
-                          onChanged: textChanged,
-                        ),
-                      ),
-                      IconButton(
-                        tooltip: important
-                            ? s.unmarkImportant
-                            : s.markImportant,
-                        onPressed: busy
-                            ? null
-                            : () => setState(() => important = !important),
-                        icon: Icon(
-                          important
-                              ? Icons.star_rounded
-                              : Icons.star_border_rounded,
-                          color: important
-                              ? importanceColor(theme)
-                              : colors.onSurfaceVariant,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              group(
-                Column(
+        body: GlassList(
+          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          children: [
+            group(
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
                   children: [
-                    _DetailLine(
-                      icon: Icons.event_outlined,
-                      label: s.due,
-                      value: due == null
-                          ? s.noDate
-                          : due == today
-                          ? s.today
-                          : dateLabel(context, due!),
-                      action: busy
+                    IconButton(
+                      tooltip: completed ? s.reopen : s.finish,
+                      onPressed: busy || dirty
                           ? null
-                          : () async {
-                              final v = await pickDueDay(context, due);
-                              if (v != null && mounted) {
-                                setState(() => due = v.isEmpty ? null : v);
-                              }
-                            },
-                      trailing: due == null
-                          ? null
-                          : IconButton(
-                              tooltip: s.noDate,
-                              onPressed: busy
-                                  ? null
-                                  : () => setState(() => due = null),
-                              icon: const Icon(Icons.close, size: 18),
+                          : () => saveAction(
+                              context,
+                              () => ref
+                                  .read(tasksProvider)
+                                  .setCompleted(widget.item.id, !completed),
                             ),
-                    ),
-                    _DetailLine(
-                      icon: Icons.schedule_rounded,
-                      label: s.reminderTime,
-                      value: alarm == null
-                          ? s.noReminder
-                          : TimeOfDay.fromDateTime(alarm).format(context),
-                      action: busy || completed ? null : changeTime,
-                    ),
-                    _DetailLine(
-                      icon: Icons.notifications_none,
-                      label: s.reminder,
-                      value: alarm == null
-                          ? null
-                          : calendar.formatCompactDate(alarm),
-                      action: busy || completed ? null : chooseAlarm,
-                      trailing: Switch(
-                        value: alarm != null,
-                        onChanged: busy || completed
-                            ? null
-                            : (enabled) {
-                                if (enabled) {
-                                  chooseAlarm();
-                                } else {
-                                  setState(() => reminder = null);
-                                }
-                              },
+                      icon: Icon(
+                        completed
+                            ? Icons.check_box_rounded
+                            : Icons.check_box_outline_blank_rounded,
+                        color: completed
+                            ? colors.primary
+                            : colors.onSurfaceVariant,
                       ),
                     ),
-                    _DetailLine(
-                      icon: Icons.repeat,
-                      label: s.repeatTask,
-                      value: recurrence == null
-                          ? s.noRepeat
-                          : repeatLabel(context, recurrence),
-                      action: busy || completed
-                          ? null
-                          : () async {
-                              final v = await pickRepeat(context, recurrence);
-                              if (v != null && mounted) {
-                                setState(() {
-                                  recurrence = v.isEmpty ? null : v;
-                                });
-                              }
-                            },
-                    ),
-                    _DetailLine(
-                      icon: Icons.wb_sunny_outlined,
-                      label: s.day,
-                      action: busy
-                          ? null
-                          : () => setState(
-                              () => day = day == today ? null : today,
-                            ),
-                      trailing: Switch(
-                        value: day == today,
-                        onChanged: busy
-                            ? null
-                            : (v) => setState(() => day = v ? today : null),
+                    Expanded(
+                      child: TextField(
+                        enabled: !busy,
+                        controller: title,
+                        maxLength: 500,
+                        minLines: 1,
+                        maxLines: null,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w600,
+                          decoration: completed
+                              ? TextDecoration.lineThrough
+                              : null,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: s.taskTitle,
+                          counterText: '',
+                          border: InputBorder.none,
+                          enabledBorder: InputBorder.none,
+                          focusedBorder: InputBorder.none,
+                          filled: false,
+                          contentPadding: const EdgeInsets.symmetric(
+                            vertical: 10,
+                          ),
+                        ),
+                        onChanged: textChanged,
                       ),
                     ),
-                    _DetailLine(
-                      icon: Icons.list_rounded,
-                      label: s.list,
-                      value: listName,
-                      action: busy
+                    IconButton(
+                      tooltip: important ? s.unmarkImportant : s.markImportant,
+                      onPressed: busy
                           ? null
-                          : () async {
-                              final v = await pickList(context, lists);
-                              if (v != null && mounted) {
-                                setState(() => list = v.isEmpty ? null : v);
-                              }
-                            },
+                          : () => setState(() => important = !important),
+                      icon: Icon(
+                        important
+                            ? Icons.star_rounded
+                            : Icons.star_border_rounded,
+                        color: important
+                            ? importanceColor(theme)
+                            : colors.onSurfaceVariant,
+                      ),
                     ),
-                    StepsPanel(taskId: widget.item.id),
                   ],
                 ),
               ),
-              const SizedBox(height: 16),
-              group(
-                Padding(
-                  padding: const EdgeInsets.all(12),
-                  child: Column(
-                    children: [
-                      Row(
-                        children: [
-                          Icon(
-                            Icons.description_outlined,
-                            color: colors.onSurfaceVariant,
+            ),
+            const SizedBox(height: 16),
+            group(
+              Column(
+                children: [
+                  _DetailLine(
+                    icon: Icons.event_outlined,
+                    label: s.due,
+                    value: due == null
+                        ? s.noDate
+                        : due == today
+                        ? s.today
+                        : dateLabel(context, due!),
+                    action: busy
+                        ? null
+                        : () async {
+                            final v = await pickDueDay(context, due);
+                            if (v != null && mounted) {
+                              setState(() => due = v.isEmpty ? null : v);
+                            }
+                          },
+                    trailing: due == null
+                        ? null
+                        : IconButton(
+                            tooltip: s.noDate,
+                            onPressed: busy
+                                ? null
+                                : () => setState(() => due = null),
+                            icon: const Icon(Icons.close, size: 18),
                           ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              s.note,
-                              style: theme.textTheme.titleMedium,
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-                      TextField(
-                        key: const ValueKey('task-note'),
-                        controller: note,
-                        enabled: !busy,
-                        decoration: InputDecoration(
-                          hintText: s.note,
-                          fillColor: colors.surface,
-                          enabledBorder: const OutlineInputBorder(
-                            borderRadius: SvoiDoDesign.controlRadius,
-                            borderSide: BorderSide.none,
+                  ),
+                  _DetailLine(
+                    icon: Icons.schedule_rounded,
+                    label: s.reminderTime,
+                    value: alarm == null
+                        ? s.noReminder
+                        : TimeOfDay.fromDateTime(alarm).format(context),
+                    action: busy || completed ? null : changeTime,
+                  ),
+                  _DetailLine(
+                    icon: Icons.notifications_none,
+                    label: s.reminder,
+                    value: alarm == null
+                        ? null
+                        : calendar.formatCompactDate(alarm),
+                    action: busy || completed ? null : chooseAlarm,
+                    trailing: Switch(
+                      value: alarm != null,
+                      onChanged: busy || completed
+                          ? null
+                          : (enabled) {
+                              if (enabled) {
+                                chooseAlarm();
+                              } else {
+                                setState(() => reminder = null);
+                              }
+                            },
+                    ),
+                  ),
+                  _DetailLine(
+                    icon: Icons.repeat,
+                    label: s.repeatTask,
+                    value: recurrence == null
+                        ? s.noRepeat
+                        : repeatLabel(context, recurrence),
+                    action: busy || completed
+                        ? null
+                        : () async {
+                            final v = await pickRepeat(context, recurrence);
+                            if (v != null && mounted) {
+                              setState(() {
+                                recurrence = v.isEmpty ? null : v;
+                              });
+                            }
+                          },
+                  ),
+                  _DetailLine(
+                    icon: Icons.wb_sunny_outlined,
+                    label: s.day,
+                    action: busy
+                        ? null
+                        : () =>
+                              setState(() => day = day == today ? null : today),
+                    trailing: Switch(
+                      value: day == today,
+                      onChanged: busy
+                          ? null
+                          : (v) => setState(() => day = v ? today : null),
+                    ),
+                  ),
+                  _DetailLine(
+                    icon: Icons.list_rounded,
+                    label: s.list,
+                    value: listName,
+                    action: busy
+                        ? null
+                        : () async {
+                            final v = await pickList(context, lists);
+                            if (v != null && mounted) {
+                              setState(() => list = v.isEmpty ? null : v);
+                            }
+                          },
+                  ),
+                  StepsPanel(taskId: widget.item.id),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            group(
+              Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.description_outlined,
+                          color: colors.onSurfaceVariant,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Text(
+                            s.note,
+                            style: theme.textTheme.titleMedium,
                           ),
                         ),
-                        minLines: 3,
-                        maxLines: null,
-                        onChanged: textChanged,
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    TextField(
+                      key: const ValueKey('task-note'),
+                      controller: note,
+                      enabled: !busy,
+                      decoration: InputDecoration(
+                        hintText: s.note,
+                        fillColor: colors.surface,
+                        enabledBorder: const OutlineInputBorder(
+                          borderRadius: SvoiDoDesign.controlRadius,
+                          borderSide: BorderSide.none,
+                        ),
                       ),
-                    ],
-                  ),
+                      minLines: 3,
+                      maxLines: null,
+                      onChanged: textChanged,
+                    ),
+                  ],
                 ),
               ),
-              const SizedBox(height: 12),
-              AttachmentsPanel(widget.item.id),
-              Padding(
-                padding: const EdgeInsets.only(top: 28, bottom: 8),
-                child: Text(
-                  '${s.createdOn} · ${calendar.formatMediumDate(created)}, ${calendar.formatTimeOfDay(TimeOfDay.fromDateTime(created), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}',
-                  textAlign: TextAlign.center,
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: colors.onSurfaceVariant,
-                  ),
+            ),
+            const SizedBox(height: 12),
+            AttachmentsPanel(widget.item.id),
+            Padding(
+              padding: const EdgeInsets.only(top: 28, bottom: 8),
+              child: Text(
+                '${s.createdOn} · ${calendar.formatMediumDate(created)}, ${calendar.formatTimeOfDay(TimeOfDay.fromDateTime(created), alwaysUse24HourFormat: MediaQuery.alwaysUse24HourFormatOf(context))}',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: colors.onSurfaceVariant,
                 ),
               ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

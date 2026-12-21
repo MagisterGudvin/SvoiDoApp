@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/profile/yandex_identity.dart'
     show accountChannel;
 
@@ -122,9 +123,11 @@ class _StatsPage extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = context.words;
-    return Scaffold(
+    return GlassScaffold(
       appBar: SvoiDoDesign.pageBar(context, s.taskStats),
       body: SafeArea(
+        top: false,
+        bottom: false,
         child: ref
             .watch(_stats)
             .when(
@@ -277,9 +280,11 @@ class DataSummary extends ConsumerWidget {
     final info = ref.watch(_data);
     String size(int? n) =>
         n == null ? '—' : '${(n / 1048576).toStringAsFixed(2)} MiB';
-    return Scaffold(
+    return GlassScaffold(
       appBar: SvoiDoDesign.pageBar(context, s.myDataTitle),
       body: SafeArea(
+        top: false,
+        bottom: false,
         child: ListView(
           children: [
             info.when(

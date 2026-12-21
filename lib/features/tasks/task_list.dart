@@ -1,4 +1,5 @@
 import 'package:flutter/gestures.dart' show Drag;
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/tasks/workload.dart';
 import 'package:svoido/features/tasks/input_settings.dart';
 import 'package:svoido/features/home/list_symbols.dart';
@@ -380,7 +381,8 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
       onPopInvokedWithResult: (p, _) {
         if (!p && intercept) leaveMode();
       },
-      child: Scaffold(
+      child: GlassScaffold(
+        workspace: !widget.dashboard,
         resizeToAvoidBottomInset: scope == TaskScope.search,
         backgroundColor: Colors.transparent,
         appBar: dashboard
@@ -538,12 +540,12 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
             : null,
         body: SafeArea(
           top: false,
+          bottom: false,
           child: CustomScrollView(
-            primary: widget.dashboard ? false : null,
             key: widget.dashboard && rows.hasValue
                 ? PageStorageKey(widget.listId ?? scope.name)
                 : null,
-            slivers: [
+            slivers: glassSlivers([
               if (widget.dashboard && scope != TaskScope.day)
                 const SliverToBoxAdapter(child: SizedBox(height: 12))
               else
@@ -779,7 +781,7 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
                   ];
                 },
               ),
-            ],
+            ]),
           ),
         ),
       ),

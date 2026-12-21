@@ -1,3 +1,4 @@
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/app/common.dart';
 
 import 'dart:convert';
@@ -110,12 +111,14 @@ class _PanelState extends ConsumerState<PanelSettings> {
       );
     }
 
-    return Scaffold(
+    return GlassScaffold(
       appBar: SvoiDoDesign.pageBar(
         context,
         '${_name(kind, s)} · #${widget.id}',
       ),
       body: SafeArea(
+        top: false,
+        bottom: false,
         child: ListView(
           children: [
             if (kind == 'list') ...[

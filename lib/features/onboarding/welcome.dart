@@ -1,3 +1,4 @@
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -120,16 +121,15 @@ class _ProfileChoiceState extends ConsumerState<ProfileChoiceScreen> {
   @override
   Widget build(BuildContext context) {
     final s = context.words, theme = Theme.of(context);
-    return Scaffold(
+    return GlassScaffold(
       appBar: SvoiDoDesign.pageBar(context, s.chooseProfile),
-      body: SafeArea(
-        top: false,
-        child: Align(
+      body: GlassBody(
+        builder: (insets) => Align(
           alignment: Alignment.topCenter,
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 520),
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 24),
+              padding: insets + const EdgeInsets.fromLTRB(16, 8, 16, 24),
               children: [
                 Text(
                   s.chooseStorage,

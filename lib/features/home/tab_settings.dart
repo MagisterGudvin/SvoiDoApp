@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:svoido/app/glass.dart';
 import 'package:svoido/app/common.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
@@ -56,10 +57,11 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
       });
     }
 
-    return Scaffold(
+    return GlassScaffold(
       appBar: AppBar(title: Text(s.tabsTitle)),
-      body: SafeArea(
-        child: ReorderableListView.builder(
+      body: GlassBody(
+        builder: (insets) => ReorderableListView.builder(
+          padding: insets,
           buildDefaultDragHandles: false,
           header: Column(
             children: [
