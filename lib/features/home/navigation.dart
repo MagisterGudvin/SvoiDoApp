@@ -135,11 +135,7 @@ class WorkspaceFrame extends StatelessWidget {
         dockPosition ?? AlwaysStoppedAnimation(_dockPosition(current));
     final tabs = [
       (s.tasksTitle, Icons.check_box_outlined, Icons.check_box_rounded),
-      (
-        s.calendarTitle,
-        Icons.calendar_today_outlined,
-        Icons.calendar_month_rounded,
-      ),
+      (s.navPlan, Icons.calendar_today_outlined, Icons.calendar_month_rounded),
       (s.settings, Icons.settings_outlined, Icons.settings_rounded),
     ];
     Widget destination(int i, bool compact) {

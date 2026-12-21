@@ -52,7 +52,7 @@ class PanelSettings extends ConsumerStatefulWidget {
 class _PanelState extends ConsumerState<PanelSettings> {
   Map<String, dynamic>? config;
   bool saving = false;
-  bool missing = false;
+  bool missing = false, failed = false;
   @override
   void initState() {
     super.initState();
@@ -60,17 +60,20 @@ class _PanelState extends ConsumerState<PanelSettings> {
   }
 
   Future<void> load() async {
+    if (failed) setState(() => failed = false);
     try {
       final all = await reminderChannel.invokeMapMethod<String, String>(
         'panels',
       );
-      final raw = all?[widget.id];
+      if (all == null) throw const FormatException();
+      final raw = all[widget.id];
       if (raw != null && mounted) {
         setState(() => config = jsonDecode(raw));
         return;
       }
     } on Exception {
-      /* Widget may have been removed. */
+      if (mounted) setState(() => failed = true);
+      return;
     }
     if (mounted) setState(() => missing = true);
   }
@@ -83,7 +86,9 @@ class _PanelState extends ConsumerState<PanelSettings> {
       return GlassScaffold(
         appBar: SvoiDoDesign.pageBar(context, s.plannerPanels),
         body: Center(
-          child: missing
+          child: failed
+              ? FilledButton(onPressed: load, child: Text(s.retry))
+              : missing
               ? Text(s.panelHelp)
               : const CircularProgressIndicator(),
         ),

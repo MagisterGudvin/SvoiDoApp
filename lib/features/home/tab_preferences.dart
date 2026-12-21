@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/services.dart';
@@ -59,25 +60,59 @@ class TabStore extends Notifier<TabPreferences?> {
     return null;
   }
 
+  bool loaded = false;
+  final pending = <String, dynamic>{};
+
   Future<void> _load() async {
-    var prefs = TabPreferences();
+    // The fallback is interactive, but must never overwrite unread settings.
+    final fallback = Timer(const Duration(milliseconds: 500), () {
+      if (ref.mounted && state == null) state = TabPreferences();
+    });
+    TabPreferences prefs;
     try {
-      final raw = await inputChannel
-          .invokeMethod<String>('readTabs')
-          .timeout(const Duration(milliseconds: 500));
-      if (raw != null) prefs = TabPreferences.fromJson(jsonDecode(raw));
+      final raw = await inputChannel.invokeMethod<String>('readTabs');
+      prefs = raw == null
+          ? TabPreferences()
+          : TabPreferences.fromJson(jsonDecode(raw));
+    } on MissingPluginException {
+      prefs = TabPreferences();
     } on Exception {
-      // No platform storage in previews, or invalid local preferences.
+      fallback.cancel();
+      if (ref.mounted) state = TabPreferences();
+      return;
     } on TypeError {
-      // Ignore preferences from an incompatible format.
+      fallback.cancel();
+      if (ref.mounted) state = TabPreferences();
+      return;
     }
-    if (ref.mounted) state = prefs;
+    fallback.cancel();
+    if (!ref.mounted) return;
+    if (pending.isNotEmpty) {
+      prefs = TabPreferences.fromJson({...prefs.toJson(), ...pending});
+    }
+    loaded = true;
+    state = prefs;
+    if (pending.isNotEmpty) {
+      pending.clear();
+      await _write(prefs);
+    }
   }
 
   Future<void> edit(void Function(TabPreferences) change) async {
     final next = TabPreferences.fromJson(state!.toJson());
     change(next);
+    final before = state!.toJson();
     state = next;
+    if (!loaded) {
+      next.toJson().forEach((key, value) {
+        if (jsonEncode(value) != jsonEncode(before[key])) pending[key] = value;
+      });
+      return;
+    }
+    await _write(next);
+  }
+
+  Future<void> _write(TabPreferences next) async {
     try {
       await inputChannel.invokeMethod<void>('writeTabs', jsonEncode(next));
     } on MissingPluginException {

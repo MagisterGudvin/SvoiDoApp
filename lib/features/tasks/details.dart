@@ -39,7 +39,23 @@ class _TaskEditor extends ConsumerStatefulWidget {
 }
 
 class _EditorState extends ConsumerState<_TaskEditor> {
-  late final initial = widget.item.draft;
+  late TaskItem baseline = widget.item;
+  TaskDraft get initial => baseline.draft;
+  @override
+  void didUpdateWidget(_TaskEditor oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (dirty || busy) return;
+    baseline = widget.item;
+    if (title.text != initial.title) title.text = initial.title;
+    if (note.text != initial.note) note.text = initial.note;
+    due = initial.dueDay;
+    day = initial.myDay;
+    list = initial.listId;
+    reminder = initial.reminder;
+    recurrence = initial.recurrence;
+    important = initial.important;
+  }
+
   late final title = TextEditingController(text: initial.title),
       note = TextEditingController(text: initial.note);
   late String? due = initial.dueDay, day = initial.myDay, list = initial.listId;
@@ -70,7 +86,11 @@ class _EditorState extends ConsumerState<_TaskEditor> {
   }
 
   Future<void> save() async {
-    if (busy || title.text.trim().isEmpty) return;
+    if (busy ||
+        title.text.trim().isEmpty ||
+        title.text.trim().runes.length > 500) {
+      return;
+    }
     FocusScope.of(context).focusedChild?.unfocus();
     setState(() => busy = true);
     final draft = TaskDraft(
@@ -96,6 +116,14 @@ class _EditorState extends ConsumerState<_TaskEditor> {
   }
 
   Future<void> remove() async {
+    if (busy) return;
+    if (dirty) {
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(context.words.saveBeforeDelete)));
+      return;
+    }
+    final expected = baseline;
     final s = context.words,
         messenger = ScaffoldMessenger.of(context),
         repo = ref.read(tasksProvider),
@@ -120,10 +148,10 @@ class _EditorState extends ConsumerState<_TaskEditor> {
     if (confirm != true || !mounted) return;
     setState(() => busy = true);
     final nav = Navigator.of(context);
-    final subject = initial.title;
+    final subject = expected.draft.title;
     late UndoDelete undo;
     final ok = await saveAction(context, () async {
-      undo = await repo.trashTasks({id});
+      undo = await repo.trashTasks({id}, expected: expected);
     });
     if (!ok) {
       if (mounted) setState(() => busy = false);
@@ -183,14 +211,18 @@ class _EditorState extends ConsumerState<_TaskEditor> {
     );
     // Controllers update the text locally. Only navigation and command
     // availability need a rebuild when text changes.
-    (bool, bool) controls() => (dirty, title.text.trim().isNotEmpty);
+    (bool, bool, bool) controls() => (
+      dirty,
+      title.text.trim().isNotEmpty,
+      title.text.trim().runes.length > 500,
+    );
     final shown = controls();
     void textChanged(String _) {
       if (controls() != shown) setState(() {});
     }
 
     final landscape = SvoiDoDesign.shortLandscape(context);
-    final VoidCallback? onSave = busy || !shown.$2
+    final VoidCallback? onSave = busy || !shown.$2 || shown.$3
         ? null
         : () => dirty ? save() : leave();
     return PopScope(
@@ -320,6 +352,8 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                         ),
                         decoration: InputDecoration(
                           hintText: s.taskTitle,
+                          errorMaxLines: 4,
+                          errorText: shown.$3 ? s.longName : null,
                           counterText: '',
                           border: InputBorder.none,
                           enabledBorder: InputBorder.none,

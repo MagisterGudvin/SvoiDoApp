@@ -1,3 +1,4 @@
+import 'package:svoido/core/storage/database.dart' show JournalSizeError;
 import 'package:flutter/foundation.dart'
     show TargetPlatform, defaultTargetPlatform;
 import 'package:material_ui/material_ui.dart';
@@ -516,7 +517,11 @@ Future<bool> saveAction(
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            error is TaskConflict
+            error is JournalSizeError
+                ? context.words.largeNote
+                : error is FormatException && error.message == 'name'
+                ? context.words.longName
+                : error is TaskConflict
                 ? context.words.taskConflict
                 : context.words.saveError,
           ),

@@ -83,7 +83,7 @@ _Entry _entry(Map<String, dynamic> row) {
   }
   if (kind != 'file') {
     validatePatch(kind, fields);
-    _check(utf8.encode(jsonEncode(fields)).length <= 512 * 1024);
+    _check(utf8.encode(jsonEncode(fields)).length <= archiveLimit);
   }
   return (kind: kind, id: id, value: value, fields: fields);
 }

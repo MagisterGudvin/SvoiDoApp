@@ -169,22 +169,11 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     }
   }
 
-  TaskDraft snapshot() => TaskDraft(
-    title: title.text,
-    note: note.text,
-    listId: listId,
-    important: important,
-    dueDay: due,
-    reminder: reminder,
-    recurrence: recurrence,
-    myDay: day ? calendarDay(DateTime.now()) : null,
-  );
-
   void change([VoidCallback? update]) {
     if (update != null) setState(update);
     if (widget.shared != null) return;
     final version = ++revision;
-    final draft = dirty ? snapshot() : null;
+    final draft = dirty ? confirmedDraft() : null;
     final key = scopeKey;
     pending = pending.then((_) async {
       if (version != revision) return;
@@ -216,7 +205,10 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     if (widget.shared == null && (discard || failed)) {
       final ok = await saveAction(
         context,
-        () => repo.saveDraft(scopeKey, discard || !dirty ? null : snapshot()),
+        () => repo.saveDraft(
+          scopeKey,
+          discard || !dirty ? null : confirmedDraft(),
+        ),
       );
       if (!ok) {
         if (mounted) setState(() => busy = false);
@@ -245,7 +237,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                 reminder: reminder,
                 recurrence: recurrence,
               )
-            : snapshot(),
+            : confirmedDraft(),
         lists,
         ref.read(inputOption('smart')).asData?.value ?? true,
         times: ref.read(suggestedTimes).asData?.value ?? defaultTimes,
@@ -302,7 +294,11 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
   }
 
   Future<void> submit() async {
-    if (busy || title.text.trim().isEmpty) return;
+    if (busy ||
+        title.text.trim().isEmpty ||
+        title.text.trim().runes.length > 500) {
+      return;
+    }
     setState(() => busy = true);
     final confirmed = confirmedDraft();
     if (confirmed.title.trim().isEmpty) {
@@ -310,7 +306,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
       focus.requestFocus();
       return;
     }
-    if (accepted.containsKey(HintType.alarm)) {
+    if (confirmed.reminder != null) {
       final valid = await validateReminder(
         context,
         DateTime.parse(confirmed.reminder!),
@@ -403,7 +399,11 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
     final theme = Theme.of(context);
     // The text fields paint their own edits. Refresh the tools only when a
     // command changes state, while still persisting every draft revision.
-    (bool, bool) controls() => (dirty, title.text.trim().isNotEmpty);
+    (bool, bool, bool) controls() => (
+      dirty,
+      title.text.trim().isNotEmpty,
+      title.text.trim().runes.length > 500,
+    );
     final shown = controls();
     void textChanged(String _) {
       if (controls() != shown) setState(() {});
@@ -509,6 +509,8 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                         enabled: !busy,
                         decoration: InputDecoration(
                           hintText: s.taskTitle,
+                          errorMaxLines: 4,
+                          errorText: shown.$3 ? s.longName : null,
                           counterText: '',
                           isDense: true,
                           contentPadding: const EdgeInsets.symmetric(
@@ -527,7 +529,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                     ),
                     IconButton.filled(
                       tooltip: s.saveTask,
-                      onPressed: busy || title.text.trim().isEmpty
+                      onPressed: busy || shown.$3 || title.text.trim().isEmpty
                           ? null
                           : submit,
                       icon: const Icon(Icons.check_rounded),
@@ -577,7 +579,7 @@ class _ComposerState extends ConsumerState<QuickTaskComposer> {
                               }),
                               onSelected: busy
                                   ? null
-                                  : (selected) => setState(() {
+                                  : (selected) => change(() {
                                       if (selected) {
                                         accepted[hint.type] = hint;
                                       } else {

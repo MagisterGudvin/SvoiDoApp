@@ -5,6 +5,8 @@ import 'package:uuid/uuid.dart';
 
 part 'database.g.dart';
 
+class JournalSizeError implements Exception {}
+
 typedef TaskChange = ({
   String id,
   TasksCompanion values,
@@ -201,6 +203,13 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
         ],
       };
     }
+    // Reserve room for the operation metadata and the v1 envelope.
+    final encoded = jsonEncode(fields);
+    if (entityType == 'task' &&
+        encoded.length > 200000 &&
+        utf8.encode(jsonEncode(encoded)).length > 2097152 - 4096) {
+      throw JournalSizeError();
+    }
     await write();
     await into(syncOperations).insert(
       SyncOperationsCompanion.insert(
@@ -209,7 +218,7 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
         clock: identity.logicalClock,
         entityType: entityType,
         entityId: entityId,
-        fields: jsonEncode(fields),
+        fields: encoded,
       ),
     );
   });

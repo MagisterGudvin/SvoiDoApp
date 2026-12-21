@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/drift.dart';
 import 'package:flutter/foundation.dart' show listEquals, mapEquals;
 import 'package:svoido/core/storage/database.dart';
@@ -76,12 +78,7 @@ class LocalTasks implements TaskRepository {
     return (glob..write('*')).toString();
   }
 
-  @override
-  Stream<List<TaskItem>> watchTasks(
-    TaskQuery query, {
-    TaskSort sort = TaskSort.newest,
-    bool includeNotes = true,
-  }) {
+  SimpleSelectStatement<Tasks, Task> _filtered(TaskQuery query) {
     final select = db.select(db.tasks);
     select.where((t) => t.deleted.equals(query.scope == TaskScope.trash));
     switch (query.scope) {
@@ -99,7 +96,7 @@ class LocalTasks implements TaskRepository {
         select.where((t) => t.completed.equals(true));
       case TaskScope.search:
         final phrase = query.phrase.trim().toLowerCase();
-        if (phrase.isEmpty) return Stream.value(const []);
+        if (phrase.isEmpty) return select..where((t) => const Constant(false));
         // Compile simple Russian and Latin phrases to a literal GLOB
         // once for SQLite instead of calling back into Dart for every row.
         final pattern = _searchPattern(phrase);
@@ -135,6 +132,29 @@ class LocalTasks implements TaskRepository {
       case TaskScope.trash:
         break;
     }
+    return select;
+  }
+
+  @override
+  Future<T> withSelection<T>(
+    Set<String> ids,
+    TaskQuery query,
+    Future<T> Function() action,
+  ) => db.transaction(() async {
+    final rows = _filtered(query)
+      ..where(_visible)
+      ..where((t) => t.id.isIn(ids));
+    if ((await _cards(rows).get()).length != ids.length) throw TaskConflict();
+    return action();
+  });
+
+  @override
+  Stream<List<TaskItem>> watchTasks(
+    TaskQuery query, {
+    TaskSort sort = TaskSort.newest,
+    bool includeNotes = true,
+  }) {
+    final select = _filtered(query);
     if (sort == TaskSort.suggestions) {
       final current = DateTime.parse(query.today);
       final tomorrow = calendarDay(
@@ -515,37 +535,86 @@ class LocalTasks implements TaskRepository {
         if (changes.containsKey('listId')) {
           await _requireVisibleList(draft.listId);
         }
-        await _writeTask(
-          id,
-          changes,
-          TasksCompanion(
-            title: changes.containsKey('title')
-                ? Value(draft.title.trim())
-                : const Value.absent(),
-            note: changes.containsKey('note')
-                ? Value(draft.note)
-                : const Value.absent(),
-            important: changes.containsKey('important')
-                ? Value(draft.important)
-                : const Value.absent(),
-            listId: changes.containsKey('listId')
-                ? Value(draft.listId)
-                : const Value.absent(),
-            dueDay: changes.containsKey('dueDay')
-                ? Value(draft.dueDay)
-                : const Value.absent(),
-            reminder: changes.containsKey('reminder')
-                ? Value(draft.reminder)
-                : const Value.absent(),
-            recurrence: changes.containsKey('recurrence')
-                ? Value(draft.recurrence)
-                : const Value.absent(),
-            myDay: changes.containsKey('myDay')
-                ? Value(draft.myDay)
-                : const Value.absent(),
-          ),
-        );
+        await _writeTask(id, changes, _patch(draft, changes));
       });
+
+  TasksCompanion _patch(TaskDraft draft, Map<String, Object?> changes) =>
+      TasksCompanion(
+        title: changes.containsKey('title')
+            ? Value(draft.title.trim())
+            : const Value.absent(),
+        note: changes.containsKey('note')
+            ? Value(draft.note)
+            : const Value.absent(),
+        important: changes.containsKey('important')
+            ? Value(draft.important)
+            : const Value.absent(),
+        listId: changes.containsKey('listId')
+            ? Value(draft.listId)
+            : const Value.absent(),
+        dueDay: changes.containsKey('dueDay')
+            ? Value(draft.dueDay)
+            : const Value.absent(),
+        reminder: changes.containsKey('reminder')
+            ? Value(draft.reminder)
+            : const Value.absent(),
+        recurrence: changes.containsKey('recurrence')
+            ? Value(draft.recurrence)
+            : const Value.absent(),
+        myDay: changes.containsKey('myDay')
+            ? Value(draft.myDay)
+            : const Value.absent(),
+      );
+
+  // A paused successor cannot be edited in the UI. Use the journal to
+  // distinguish explicit edits from automatic refreshes during reactivation.
+  Future<void> _refreshSuccessor(Task parent, Task child) async {
+    final history =
+        await (db.select(db.syncOperations)
+              ..where(
+                (o) =>
+                    o.entityType.equals('task') &
+                    o.entityId.isIn([parent.id, child.id]),
+              )
+              ..orderBy([
+                (o) => OrderingTerm.asc(o.clock),
+                (o) => OrderingTerm.asc(o.deviceId),
+              ]))
+            .get();
+    final edited = <String>{}, changed = <String>{};
+    bool paused = false, created = false;
+    for (final op in history) {
+      final data = jsonDecode(op.fields) as Map<String, dynamic>;
+      if (op.entityId == parent.id) {
+        if (paused) changed.addAll(data.keys);
+      } else {
+        if (created && !data.containsKey('pausedCopy')) {
+          edited.addAll(data.keys);
+        }
+        created = true;
+        if (data['pausedCopy'] case final bool value) {
+          paused = value;
+          changed.clear();
+        }
+      }
+    }
+    const schedule = {'recurrence', 'dueDay', 'reminder'};
+    final renew =
+        changed.any(schedule.contains) && !edited.any(schedule.contains);
+    final next = nextOccurrence(_item(parent).draft, clock());
+    final patch = _fields(next)
+      ..removeWhere(
+        (k, v) => schedule.contains(k)
+            ? !renew
+            : !changed.contains(k) || edited.contains(k),
+      );
+    patch['pausedCopy'] = false;
+    await _writeTask(
+      child.id,
+      patch,
+      _patch(next, patch).copyWith(pausedCopy: const Value(false)),
+    );
+  }
 
   Future<void> _writeTask(
     String id,
@@ -601,6 +670,10 @@ class LocalTasks implements TaskRepository {
     if (child != null) {
       // A reopened occurrence keeps its successor's edits, but suspends it.
       if (!child.completed && !child.deleted && child.pausedCopy == value) {
+        if (value) {
+          await _refreshSuccessor(row, child);
+          return;
+        }
         await _writeTask(childId, {
           'pausedCopy': !value,
         }, TasksCompanion(pausedCopy: Value(!value)));
@@ -625,9 +698,20 @@ class LocalTasks implements TaskRepository {
     'important': value,
   }, TasksCompanion(important: Value(value)));
   @override
-  Future<UndoDelete> trashTasks(Set<String> ids) {
+  Future<UndoDelete> trashTasks(Set<String> ids, {TaskItem? expected}) {
     final snapshot = Set<String>.unmodifiable(ids);
-    return db.reversibleDelete('task', snapshot, (deleted) {
+    return db.reversibleDelete('task', snapshot, (deleted) async {
+      if (deleted && expected != null) {
+        final row = await (db.select(
+          db.tasks,
+        )..where((t) => t.id.equals(snapshot.single))).getSingleOrNull();
+        if (row == null ||
+            expected.id != row.id ||
+            row.completed != expected.completed ||
+            !mapEquals(_fields(_item(row).draft), _fields(expected.draft))) {
+          throw TaskConflict();
+        }
+      }
       if (snapshot.length == 1) {
         // Validate the deletion in the UPDATE itself. A missing or hidden task
         // rolls back the counter and journal in the same transaction.

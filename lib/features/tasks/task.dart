@@ -86,7 +86,12 @@ typedef AlarmEntry = ({String id, String title, String time});
 typedef UndoDelete = Future<void> Function();
 
 abstract interface class TaskRepository {
-  Future<UndoDelete> trashTasks(Set<String> ids);
+  Future<T> withSelection<T>(
+    Set<String> ids,
+    TaskQuery query,
+    Future<T> Function() action,
+  );
+  Future<UndoDelete> trashTasks(Set<String> ids, {TaskItem? expected});
   Future<UndoDelete> trashList(String id);
   Stream<List<TaskItem>> watchReminders();
   Stream<List<AlarmEntry>> watchAlarmSchedule();

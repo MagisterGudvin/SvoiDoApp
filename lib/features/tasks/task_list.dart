@@ -103,16 +103,32 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
     final repo = ref.read(tasksProvider), s = context.words;
     setState(() => busy = true);
     late UndoDelete undo;
-    final ok = await saveAction(context, () async {
+    Future<void> run() async {
       if (action == TaskAction.trash) {
         undo = await repo.trashTasks(ids);
       } else {
         await repo.applyTasks(ids, action, today: today);
       }
-    });
+    }
+
+    final ok = await saveAction(
+      context,
+      () => single != null
+          ? run()
+          : repo.withSelection(ids, (
+              scope: widget.scope,
+              listId: widget.listId,
+              today: today,
+              phrase: phrase.trim().toLowerCase(),
+              limit: limit,
+            ), run),
+    );
     if (!mounted) return;
     setState(() => busy = false);
-    if (!ok) return;
+    if (!ok) {
+      if (single == null) leaveMode();
+      return;
+    }
     if (single == null) leaveMode();
     final messenger = ScaffoldMessenger.of(context);
     if (action == TaskAction.trash) {
@@ -351,12 +367,6 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
                     false))
         ? ref.watch(_listsByIdProvider)
         : const <String, PersonalList>{};
-    final shortPlanTitle =
-        scope == TaskScope.planned &&
-        MediaQuery.textScalerOf(context)
-                    .scale(SvoiDoDesign.screenTitle.fontSize!) *
-                8 >
-            MediaQuery.sizeOf(context).width - 40;
     final name = scope == TaskScope.list
         ? lists[widget.listId]?.name ?? s.list
         : scopeName(s, scope);
@@ -368,7 +378,7 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
       context,
       suggesting
           ? s.suggestions
-          : shortPlanTitle
+          : scope == TaskScope.planned
           ? s.navPlan
           : name,
     );

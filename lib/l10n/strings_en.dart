@@ -1288,6 +1288,18 @@ class StringsEn extends Strings {
       'This task has changed. Copy your edits and reopen it.';
 
   @override
+  String get largeNote =>
+      'This note is too large to sync. Shorten it before saving.';
+
+  @override
+  String get longName =>
+      'Name too long. Combined characters can take several positions.';
+
+  @override
+  String get saveBeforeDelete =>
+      'Save your changes or leave the editor without saving before deleting.';
+
+  @override
   String get saveError => 'Could not save your changes. Try again.';
 
   @override

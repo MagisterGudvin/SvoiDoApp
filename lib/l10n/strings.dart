@@ -2468,6 +2468,24 @@ abstract class Strings {
   /// **'This task has changed. Copy your edits and reopen it.'**
   String get taskConflict;
 
+  /// No description provided for @largeNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This note is too large to sync. Shorten it before saving.'**
+  String get largeNote;
+
+  /// No description provided for @longName.
+  ///
+  /// In en, this message translates to:
+  /// **'Name too long. Combined characters can take several positions.'**
+  String get longName;
+
+  /// No description provided for @saveBeforeDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Save your changes or leave the editor without saving before deleting.'**
+  String get saveBeforeDelete;
+
   /// No description provided for @saveError.
   ///
   /// In en, this message translates to:

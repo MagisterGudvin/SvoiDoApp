@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:math';
+import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:drift/drift.dart';
@@ -151,6 +152,7 @@ class DiskSync {
   }) async {
     if (_busy) throw SyncBusy();
     _busy = true;
+    Directory? staging;
     try {
       final info = await preview(account);
       if (info.first && !consent) throw WrongAccount();
@@ -163,15 +165,36 @@ class DiskSync {
           : (jsonDecode(previous.receipts) as List).cast<String>().toSet();
       // A partial listing or a removed packet must not look like a clean sync.
       _require(files.containsAll(known));
+      // Stage large downloads outside the database write transaction. Replay
+      // remains atomic, including when a later file is missing or malformed.
       final incoming = <SyncOperation>[];
+      final staged = <String, File>{};
       var size = 0;
       for (final file in files.difference(known)) {
         _require(_file.hasMatch(file));
         final body = await disk.read(file);
         size += body.length;
-        _require(size <= 32 * 1024 * 1024);
-        incoming.addAll(_decode(file, body, account));
+        if (size <= 4 * 1024 * 1024) {
+          incoming.addAll(_decode(file, body, account));
+        } else {
+          staging ??= await Directory.systemTemp.createTemp('svoido-sync-');
+          final temp = File('${staging.path}/${staged.length}');
+          await temp.writeAsString(body);
+          staged[file] = temp;
+        }
       }
+      Stream<SyncOperation> operations() async* {
+        for (final op in incoming) {
+          yield op;
+        }
+        for (final entry in staged.entries) {
+          final body = await entry.value.readAsString();
+          for (final op in _decode(entry.key, body, account)) {
+            yield op;
+          }
+        }
+      }
+
       final local = await db.select(db.localIdentity).getSingle();
       final received = await db.transaction(() async {
         final link = await _link();
@@ -197,7 +220,7 @@ class DiskSync {
                 ),
               );
         }
-        final count = await _merge(db, local.deviceId, incoming);
+        final count = await _merge(db, local.deviceId, operations());
         known.addAll(files);
         await db
             .update(db.diskLink)
@@ -215,6 +238,29 @@ class DiskSync {
                 )
                 ..orderBy([(r) => OrderingTerm.asc(r.seq)]))
               .get();
+      // v1 cannot represent a legacy oversized note. Only elide it on
+      // the wire if a later local operation explicitly replaces that field.
+      // Keep the original journal, identity, clock and every other field.
+      final replaced = <String>{};
+      for (var i = pending.length - 1; i >= 0; i--) {
+        final op = pending[i];
+        if (op.entityType != 'task' || !op.fields.contains('"note"')) continue;
+        final fields = jsonDecode(op.fields) as Map<String, dynamic>;
+        if (!fields.containsKey('note')) continue;
+        if (!replaced.add(op.entityId) && op.fields.length > 200000) {
+          final packet = jsonEncode({
+            'version': 1,
+            'account': account,
+            'ops': [op],
+          });
+          if (utf8.encode(packet).length > _limit) {
+            fields.remove('note');
+            pending[i] = fields.isEmpty
+                ? op.copyWith(entityType: 'skip', entityId: '', fields: '{}')
+                : op.copyWith(fields: jsonEncode(fields));
+          }
+        }
+      }
       var sent = 0;
       while (sent < pending.length) {
         var n = min(128, pending.length - sent);
@@ -249,6 +295,11 @@ class DiskSync {
       return (sent: sent, received: received);
     } finally {
       _busy = false;
+      try {
+        await staging?.delete(recursive: true);
+      } on FileSystemException {
+        // Cache cleanup cannot change the result of a committed exchange.
+      }
     }
   }
 }

@@ -92,7 +92,9 @@ class _StepDialog extends StatefulWidget {
 class _StepDialogState extends State<_StepDialog> {
   late String value = widget.initial ?? '';
   void submit() {
-    if (value.trim().isNotEmpty) Navigator.pop(context, value.trim());
+    if (value.trim().isNotEmpty && value.trim().runes.length <= 500) {
+      Navigator.pop(context, value.trim());
+    }
   }
 
   @override
@@ -105,6 +107,11 @@ class _StepDialogState extends State<_StepDialog> {
       initialValue: value,
       autofocus: true,
       maxLength: 500,
+      decoration: InputDecoration(
+        errorText: value.trim().runes.length > 500
+            ? context.words.longName
+            : null,
+      ),
       onChanged: (v) => setState(() => value = v),
       onFieldSubmitted: (_) => submit(),
     ),
@@ -114,7 +121,9 @@ class _StepDialogState extends State<_StepDialog> {
         child: Text(context.words.cancel),
       ),
       FilledButton(
-        onPressed: value.trim().isEmpty ? null : submit,
+        onPressed: value.trim().isEmpty || value.trim().runes.length > 500
+            ? null
+            : submit,
         child: Text(context.words.save),
       ),
     ],

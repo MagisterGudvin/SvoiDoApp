@@ -77,24 +77,23 @@ void validatePatch(String type, Map<String, dynamic> data) {
 Future<int> _merge(
   WorkspaceDatabase db,
   String self,
-  List<SyncOperation> incoming,
+  Stream<SyncOperation> incoming,
 ) async {
-  if (incoming.isEmpty) return 0;
-  final existing = await db.select(db.syncOperations).get();
-  final all = {
-    for (final op in existing) (device: op.deviceId, seq: op.seq): op,
-  };
+  final journal = db.syncOperations;
   final touched = <_Key>{};
   var count = 0;
-  for (final op in incoming) {
-    final key = (device: op.deviceId, seq: op.seq);
-    final prior = all[key];
+  await for (final op in incoming) {
+    final prior =
+        await (db.select(journal)..where(
+              (o) => o.deviceId.equals(op.deviceId) & o.seq.equals(op.seq),
+            ))
+            .getSingleOrNull();
     if (prior != null) {
       _require(_public(prior) == op);
       continue;
     }
     _require(self != op.deviceId);
-    all[key] = op;
+
     await db.into(db.syncOperations).insert(op);
     if (op.entityType != 'skip') {
       touched.add((type: op.entityType, id: op.entityId));
@@ -102,24 +101,41 @@ Future<int> _merge(
     count++;
   }
   if (count == 0) return 0;
-  final ordered = all.values.toList()
-    ..sort((a, b) {
-      final order = a.clock.compareTo(b.clock);
-      return order != 0 ? order : a.deviceId.compareTo(b.deviceId);
-    });
+  // Keep the ordering index small even for years of note revisions.
+  final ordered =
+      await (db.selectOnly(journal)
+            ..addColumns([
+              journal.deviceId,
+              journal.seq,
+              journal.clock,
+              journal.entityType,
+              journal.entityId,
+            ])
+            ..orderBy([
+              OrderingTerm.asc(journal.clock),
+              OrderingTerm.asc(journal.deviceId),
+            ]))
+          .get();
   final seq = <String, int>{}, clocks = <String, int>{};
   final states = <_Key, EntityState>{};
   final deletes = <_Key, List<OperationId>>{};
   final stepOrder = <String, List<String>>{};
-  for (final op in ordered) {
-    final device = op.deviceId;
-    _require(
-      op.seq == (seq[device] ?? 0) + 1 && op.clock > (clocks[device] ?? 0),
+  for (final row in ordered) {
+    final device = row.read(journal.deviceId)!;
+    final number = row.read(journal.seq)!;
+    final stamp = row.read(journal.clock)!;
+    _require(number == (seq[device] ?? 0) + 1 && stamp > (clocks[device] ?? 0));
+    seq[device] = number;
+    clocks[device] = stamp;
+    final key = (
+      type: row.read(journal.entityType)!,
+      id: row.read(journal.entityId)!,
     );
-    seq[device] = op.seq;
-    clocks[device] = op.clock;
-    final key = (type: op.entityType, id: op.entityId);
     if (!touched.contains(key) && key.type != 'step') continue;
+    final op =
+        await (db.select(journal)
+              ..where((o) => o.deviceId.equals(device) & o.seq.equals(number)))
+            .getSingle();
     final data = jsonDecode(op.fields) as Map<String, dynamic>;
     validatePatch(key.type, data);
     if (key.type == 'step' && data.containsKey('taskId')) {
@@ -239,7 +255,9 @@ Future<int> _merge(
       .update(db.localIdentity)
       .write(
         LocalIdentityCompanion(
-          logicalClock: Value(max(identity.logicalClock, ordered.last.clock)),
+          logicalClock: Value(
+            max(identity.logicalClock, ordered.last.read(journal.clock)!),
+          ),
         ),
       );
   return count;
