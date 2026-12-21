@@ -1,4 +1,3 @@
-import 'package:flutter/gestures.dart' show Drag;
 import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/tasks/workload.dart';
 import 'package:svoido/features/tasks/input_settings.dart';
@@ -788,43 +787,6 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
     );
   }
 
-  Future<bool> swipe(TaskItem item, DismissDirection direction) async {
-    final s = context.words;
-    final repo = ref.read(tasksProvider);
-    final delete = direction == DismissDirection.endToStart;
-    late UndoDelete undo;
-    final ok = await saveAction(context, () async {
-      if (delete) {
-        undo = await repo.trashTasks({item.id});
-      } else {
-        await repo.setCompleted(item.id, !item.completed);
-        undo = () => repo.setCompleted(item.id, item.completed);
-      }
-    });
-    if (ok && mounted) {
-      final message = delete
-          ? s.deleted
-          : item.completed
-          ? s.taskReopened
-          : s.taskCompleted;
-      showTaskUndo(
-        ScaffoldMessenger.of(context),
-        message,
-        s.undo,
-        s.undoFailed,
-        undo,
-        subject: item.draft.title,
-        icon: delete
-            ? Icons.delete_outline
-            : item.completed
-            ? Icons.undo
-            : Icons.check_circle_outline,
-      );
-    }
-    // SQLite drives row removal and regrouping, including in search results.
-    return false;
-  }
-
   Widget group(
     List<TaskItem> items,
     Map<String, PersonalList> lists,
@@ -892,31 +854,7 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
           return Padding(
             key: ValueKey(item.id),
             padding: const EdgeInsets.only(bottom: 8),
-            child: TaskCardSurface(
-              opacity: widget.cardOpacity,
-              child: item.deleted || selecting || suggesting
-                  ? row
-                  : Dismissible(
-                      key: ValueKey(item.id),
-                      movementDuration: MediaQuery.disableAnimationsOf(context)
-                          ? Duration.zero
-                          : SvoiDoDesign.motion,
-                      background: _SwipeHint(
-                        icon: item.completed ? Icons.undo : Icons.check,
-                        label: item.completed
-                            ? context.words.reopen
-                            : context.words.finish,
-                        delete: false,
-                      ),
-                      secondaryBackground: _SwipeHint(
-                        icon: Icons.delete_outline,
-                        label: context.words.remove,
-                        delete: true,
-                      ),
-                      confirmDismiss: (direction) => swipe(item, direction),
-                      child: row,
-                    ),
-            ),
+            child: TaskCardSurface(opacity: widget.cardOpacity, child: row),
           );
         },
       ),
@@ -963,14 +901,6 @@ class _TaskRow extends ConsumerWidget {
       maxLines: 1,
       overflow: TextOverflow.ellipsis,
     );
-    // A drag on either action column pages through lists. Drags beginning
-    // on the title keep the existing completion and trash gestures.
-    Widget action(Widget child) {
-      final pager = Scrollable.maybeOf(context, axis: Axis.horizontal);
-      if (pager == null || selected != null || suggesting) return child;
-      return _PageHandle(pager: pager, child: child);
-    }
-
     return InkWell(
       borderRadius: SvoiDoDesign.controlRadius,
       onLongPress: item.deleted ? null : toggle,
@@ -995,22 +925,20 @@ class _TaskRow extends ConsumerWidget {
             else if (item.deleted)
               SizedBox(width: 48, child: Icon(Icons.delete_outline, color: ink))
             else
-              action(
-                Semantics(
-                  label: draft.title,
-                  checked: item.completed,
-                  child: IconButton(
-                    tooltip: item.completed ? s.reopen : s.finish,
-                    icon: Icon(
-                      item.completed
-                          ? Icons.check_box_rounded
-                          : Icons.check_box_outline_blank_rounded,
-                      color: item.completed ? theme.colorScheme.primary : ink,
-                    ),
-                    onPressed: () => saveAction(
-                      context,
-                      () => repo.setCompleted(item.id, !item.completed),
-                    ),
+              Semantics(
+                label: draft.title,
+                checked: item.completed,
+                child: IconButton(
+                  tooltip: item.completed ? s.reopen : s.finish,
+                  icon: Icon(
+                    item.completed
+                        ? Icons.check_box_rounded
+                        : Icons.check_box_outline_blank_rounded,
+                    color: item.completed ? theme.colorScheme.primary : ink,
+                  ),
+                  onPressed: () => saveAction(
+                    context,
+                    () => repo.setCompleted(item.id, !item.completed),
                   ),
                 ),
               ),
@@ -1126,66 +1054,27 @@ class _TaskRow extends ConsumerWidget {
                   ),
                 )
               else
-                action(
-                  Semantics(
-                    label: draft.title,
-                    toggled: draft.important,
-                    child: IconButton(
-                      tooltip: draft.important
-                          ? s.unmarkImportant
-                          : s.markImportant,
-                      icon: Icon(
-                        draft.important
-                            ? Icons.star_rounded
-                            : Icons.star_border_rounded,
-                        color: draft.important ? importanceColor(theme) : ink,
-                      ),
-                      onPressed: () => saveAction(
-                        context,
-                        () => repo.setImportant(item.id, !draft.important),
-                      ),
+                Semantics(
+                  label: draft.title,
+                  toggled: draft.important,
+                  child: IconButton(
+                    tooltip: draft.important
+                        ? s.unmarkImportant
+                        : s.markImportant,
+                    icon: Icon(
+                      draft.important
+                          ? Icons.star_rounded
+                          : Icons.star_border_rounded,
+                      color: draft.important ? importanceColor(theme) : ink,
+                    ),
+                    onPressed: () => saveAction(
+                      context,
+                      () => repo.setImportant(item.id, !draft.important),
                     ),
                   ),
                 ),
             ],
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SwipeHint extends StatelessWidget {
-  const _SwipeHint({
-    required this.icon,
-    required this.label,
-    required this.delete,
-  });
-  final IconData icon;
-  final String label;
-  final bool delete;
-  @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    final ink = delete ? scheme.onErrorContainer : scheme.onPrimaryContainer;
-    return ColoredBox(
-      color: delete ? scheme.errorContainer : scheme.primaryContainer,
-      child: Align(
-        alignment: delete
-            ? AlignmentDirectional.centerEnd
-            : AlignmentDirectional.centerStart,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16),
-          child: Row(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Icon(icon, color: ink),
-              const SizedBox(width: 8),
-              Flexible(
-                child: Text(label, style: TextStyle(color: ink)),
-              ),
-            ],
-          ),
         ),
       ),
     );
@@ -1209,26 +1098,4 @@ String _reason(BuildContext context, TaskDraft draft, String today) {
   }
   if (draft.recurrence != null) return s.reasonRepeat;
   return due == null ? s.reasonOpen : s.tomorrow;
-}
-
-class _PageHandle extends StatefulWidget {
-  const _PageHandle({required this.pager, required this.child});
-  final ScrollableState pager;
-  final Widget child;
-  @override
-  State<_PageHandle> createState() => _PageHandleState();
-}
-
-class _PageHandleState extends State<_PageHandle> {
-  Drag? drag;
-  @override
-  Widget build(BuildContext context) => GestureDetector(
-    excludeFromSemantics: true,
-    onHorizontalDragStart: (details) =>
-        drag = widget.pager.position.drag(details, () => drag = null),
-    onHorizontalDragUpdate: (details) => drag?.update(details),
-    onHorizontalDragEnd: (details) => drag?.end(details),
-    onHorizontalDragCancel: () => drag?.cancel(),
-    child: widget.child,
-  );
 }

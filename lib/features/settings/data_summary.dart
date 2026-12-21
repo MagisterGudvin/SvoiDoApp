@@ -237,9 +237,17 @@ Future<int?> _size(Future<Directory> Function() locate) async {
   }
 }
 
+final storageSizesProvider = Provider((ref) {
+  final photos = ref.watch(photosProvider);
+  return () => (
+    _size(() async => Directory('${(await photos.root()).path}/wallpapers')),
+    _size(getTemporaryDirectory),
+  ).wait;
+});
+
 final _data = FutureProvider.autoDispose((ref) async {
   final db = ref.watch(databaseProvider);
-  final photos = ref.watch(photosProvider);
+  final sizes = ref.watch(storageSizesProvider)();
   final counts = await dataSummary(db);
   int? synced;
   if (counts['linked'] == 1) {
@@ -257,6 +265,7 @@ final _data = FutureProvider.autoDispose((ref) async {
   } on PlatformException {
     saved = null;
   }
+  final (photoBytes, cacheBytes) = await sizes;
   return (
     counts: counts,
     synced: synced == null || synced <= 0
@@ -265,10 +274,8 @@ final _data = FutureProvider.autoDispose((ref) async {
     backup: saved == null || saved <= 0
         ? null
         : DateTime.fromMillisecondsSinceEpoch(saved),
-    photos: await _size(
-      () async => Directory('${(await photos.root()).path}/wallpapers'),
-    ),
-    cache: await _size(getTemporaryDirectory),
+    photos: photoBytes,
+    cache: cacheBytes,
   );
 });
 
@@ -288,7 +295,15 @@ class DataSummary extends ConsumerWidget {
         child: ListView(
           children: [
             info.when(
-              loading: () => const LinearProgressIndicator(),
+              skipLoadingOnRefresh: false,
+              loading: () => Padding(
+                padding: const EdgeInsets.symmetric(vertical: 40),
+                child: Center(
+                  child: CircularProgressIndicator(
+                    semanticsLabel: s.myDataTitle,
+                  ),
+                ),
+              ),
               error: (_, _) => TextButton(
                 onPressed: () => ref.invalidate(_data),
                 child: Text(s.retry),

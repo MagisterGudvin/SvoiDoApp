@@ -213,7 +213,14 @@ void main() {
       await tap(find.text('Отмена'));
       await tap(find.text('Работа'));
       if (theme == DisplayTheme.dark) await capture('work');
-      await t.drag(find.text('Купить билеты'), const Offset(-290, 0));
+      Future<void> deleteTask(String title) async {
+        await tap(find.text(title));
+        await tap(find.byIcon(Icons.more_vert));
+        await tap(find.text('Удалить'));
+        await t.tap(find.text('Удалить').last);
+      }
+
+      await deleteTask('Купить билеты');
       for (var i = 0; i < 6; i++) {
         await t.pump(const Duration(milliseconds: 110));
       }
@@ -225,7 +232,7 @@ void main() {
       expect(find.text('Купить билеты'), findsOneWidget);
       await tap(find.byType(BackButton));
       await tap(find.byKey(const ValueKey('tab-0')));
-      await t.drag(find.text('Тренировка'), const Offset(-290, 0));
+      await deleteTask('Тренировка');
       for (var i = 0; i < 6; i++) {
         await t.pump(const Duration(milliseconds: 110));
       }

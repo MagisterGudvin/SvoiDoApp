@@ -85,7 +85,7 @@ void main() {
   });
 
   test(
-    'Swipe and undo reject hidden rows without advancing the journal',
+    'Deletion and undo reject hidden rows without advancing the journal',
     () async {
       final list = await repo.createList('Work', '', null);
       await repo.createTask('target', TaskDraft(title: 'Book', listId: list));

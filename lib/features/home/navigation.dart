@@ -15,7 +15,13 @@ class WorkspaceTabs extends ConsumerStatefulWidget {
   ConsumerState<WorkspaceTabs> createState() => WorkspaceTabsState();
 }
 
-class WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
+// List management belongs to the Tasks destination.
+double _dockPosition(int index) => index <= 1 ? 0 : (index - 1) / 2;
+
+class WorkspaceTabsState extends ConsumerState<WorkspaceTabs>
+    with SingleTickerProviderStateMixin {
+  // Each scaffold hosts its own dock. Keep motion alive across page changes.
+  late final dock = AnimationController(vsync: this);
   late final AppLifecycleListener lifecycle;
   @override
   void initState() {
@@ -41,6 +47,7 @@ class WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
   @override
   void dispose() {
     lifecycle.dispose();
+    dock.dispose();
     super.dispose();
   }
 
@@ -50,6 +57,16 @@ class WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
   void select(int index) {
     if (current == index) return;
     FocusManager.instance.primaryFocus?.unfocus();
+    final target = _dockPosition(index);
+    if (MediaQuery.disableAnimationsOf(context)) {
+      dock.value = target;
+    } else {
+      dock.animateTo(
+        target,
+        duration: SvoiDoDesign.tabDuration,
+        curve: Curves.ease,
+      );
+    }
     setState(() {
       current = index;
       visited.add(index);
@@ -64,6 +81,7 @@ class WorkspaceTabsState extends ConsumerState<WorkspaceTabs> {
     },
     child: WorkspaceFrame(
       current: current,
+      dockPosition: dock.view,
       appearanceId: switch (current) {
         0 => ref.watch(tabsProvider.select((p) => p?.last)) ?? allTab,
         2 => 'view/planned',
@@ -100,8 +118,10 @@ class WorkspaceFrame extends StatelessWidget {
     required this.child,
     this.inlineInput = false,
     this.appearanceId,
+    this.dockPosition,
     super.key,
   });
+  final Animation<double>? dockPosition;
   final int current;
   final ValueChanged<int> onSelect;
   final Widget child;
@@ -111,6 +131,8 @@ class WorkspaceFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = context.words, colors = Theme.of(context).colorScheme;
+    final position =
+        dockPosition ?? AlwaysStoppedAnimation(_dockPosition(current));
     final tabs = [
       (s.tasksTitle, Icons.check_box_outlined, Icons.check_box_rounded),
       (
@@ -212,28 +234,21 @@ class WorkspaceFrame extends StatelessWidget {
                       child: Stack(
                         children: [
                           Positioned.fill(
-                            child: AnimatedAlign(
-                              alignment: AlignmentDirectional(
-                                -1 +
-                                    2 *
-                                        (current <= 1 ? 0 : current - 1) /
-                                        (tabs.length - 1),
-                                0,
+                            child: AnimatedBuilder(
+                              animation: position,
+                              builder: (_, child) => Align(
+                                alignment: AlignmentDirectional(
+                                  2 * position.value - 1,
+                                  0,
+                                ),
+                                child: child,
                               ),
-                              duration: MediaQuery.disableAnimationsOf(context)
-                                  ? Duration.zero
-                                  : SvoiDoDesign.motion,
-                              curve: SvoiDoDesign.easing,
                               child: FractionallySizedBox(
                                 widthFactor: 1 / tabs.length,
                                 heightFactor: 1,
                                 child: DecoratedBox(
-                                  decoration: ShapeDecoration(
-                                    color: colors.primary.withValues(
-                                      alpha: .10,
-                                    ),
-                                    shape: const StadiumBorder(),
-                                  ),
+                                  key: const ValueKey('dock-indicator'),
+                                  decoration: SvoiDoDesign.tabIndicator(colors),
                                 ),
                               ),
                             ),

@@ -78,7 +78,7 @@ Future<Map<String, Object>> panelSnapshot(
             : 'id, title, important, completed';
         final limit = hidden
             ? ''
-            : 'ORDER BY completed, position, created_at DESC, id LIMIT 7';
+            : 'ORDER BY completed, created_at DESC, position, id LIMIT 7';
         final tasks = await db
             .customSelect(
               'SELECT $query FROM tasks WHERE $filter AND NOT deleted AND NOT paused_copy $done $limit',

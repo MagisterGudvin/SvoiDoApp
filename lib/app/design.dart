@@ -157,6 +157,13 @@ class SvoiDoDesign {
   static const panelCorner = Radius.circular(20);
   static const motion = Duration(milliseconds: 180);
   static const easing = Curves.easeOutCubic;
+  static ShapeDecoration tabIndicator(ColorScheme colors) => ShapeDecoration(
+    shape: const StadiumBorder(),
+    color: colors.primary.withValues(
+      alpha: colors.brightness == Brightness.dark ? 0.18 : 0.12,
+    ),
+  );
+
   static const tabDuration = Duration(milliseconds: 190);
   static const menuDuration = Duration(milliseconds: 150);
   static const microDuration = Duration(milliseconds: 100);

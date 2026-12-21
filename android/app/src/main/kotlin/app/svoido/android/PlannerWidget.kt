@@ -113,8 +113,15 @@ open class PlannerWidget : AppWidgetProvider() {
                 lines: List<Map<String, String>>, path: String, timer: FocusTimer? = null,
                 state: Map<String, Any> = emptyMap()) {
             val m = AppWidgetManager.getInstance(c)
-            val height = m.getAppWidgetOptions(id).getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 220)
-            m.updateAppWidget(id, render(c, id, cfg, header, lines, path, height, timer, state))
+            val options = m.getAppWidgetOptions(id)
+            val tall = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 220)
+            val short = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, tall)
+            fun layout(height: Int) = render(c, id, cfg, header, lines, path, height, timer, state)
+            val portrait = layout(tall)
+            val views = if (short in 1 until tall && timer == null) {
+                RemoteViews(layout(short), portrait)
+            } else portrait
+            m.updateAppWidget(id, views)
         }
 
         @JvmStatic
@@ -141,10 +148,13 @@ open class PlannerWidget : AppWidgetProvider() {
             panel.setTextViewText(R.id.panel_header, if (cfg.optBoolean("header", true)) header else "")
             panel.removeAllViews(R.id.panel_content)
             val font = cfg.optInt("font", 14).coerceIn(12, 20)
-            val capacity = ((height - 48) / (if (cfg.optBoolean("compact")) font + 5 else font + 19)).coerceIn(1, 7)
+            // RemoteViews divides the remaining height equally between visible rows.
+            val lineHeight = kotlin.math.ceil((font + 5) * c.resources.configuration.fontScale).toInt()
+            val rowHeight = if (cfg.optBoolean("compact")) maxOf(24, lineHeight) else maxOf(48, lineHeight)
+            val capacity = ((height - 48) / rowHeight).coerceIn(1, 7)
             val count = if (cfg.getString("kind") == "week") 7 else minOf(capacity, cfg.optInt("rows", 5).coerceIn(1, 7))
             val small = cfg.getString("kind") == "week" &&
-                height - 48 < (font + 5) * 7 * c.resources.configuration.fontScale
+                height - 48 < lineHeight * 7
             val visible = if (small) lines.chunked(3).map { group ->
                 mapOf("text" to group.joinToString("    ") { it["short"].orEmpty() })
             } else lines.take(count)

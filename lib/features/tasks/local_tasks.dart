@@ -629,7 +629,7 @@ class LocalTasks implements TaskRepository {
     final snapshot = Set<String>.unmodifiable(ids);
     return db.reversibleDelete('task', snapshot, (deleted) {
       if (snapshot.length == 1) {
-        // Validate the swipe in the UPDATE itself. A missing or hidden task
+        // Validate the deletion in the UPDATE itself. A missing or hidden task
         // rolls back the counter and journal in the same transaction.
         return _writeTask(
           snapshot.single,

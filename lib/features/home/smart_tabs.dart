@@ -403,12 +403,7 @@ class _Strip extends ConsumerWidget {
       splashBorderRadius: BorderRadius.circular(40),
       indicatorSize: TabBarIndicatorSize.tab,
       indicatorPadding: const EdgeInsets.fromLTRB(4, 4, 4, 6),
-      indicator: ShapeDecoration(
-        shape: const StadiumBorder(),
-        color: colors.primary.withValues(
-          alpha: colors.brightness == Brightness.dark ? 0.18 : 0.12,
-        ),
-      ),
+      indicator: SvoiDoDesign.tabIndicator(colors),
       indicatorAnimation: TabIndicatorAnimation.linear,
       tabs: [
         for (final id in ids)

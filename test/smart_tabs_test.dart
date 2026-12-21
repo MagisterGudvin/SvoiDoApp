@@ -102,6 +102,14 @@ void main() {
         find.descendant(of: tab(allTab), matching: find.text('1')),
         findsOneWidget,
       );
+      final journal = await db.select(db.syncOperations).get();
+      for (final dx in [-285.0, 285.0]) {
+        await t.drag(find.text('Tea'), Offset(dx, 0));
+        await t.pumpAndSettle();
+        expect(page().listId, dx < 0 ? id : null);
+        expect(await db.select(db.syncOperations).get(), journal);
+        expect(find.byType(SnackBar), findsNothing);
+      }
       await t.dragFrom(const Offset(320, 400), const Offset(-290, 0));
       await t.pumpAndSettle();
       expect(page().listId, id);

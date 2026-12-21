@@ -22,6 +22,26 @@ import static org.junit.Assert.*;
 
 public class DayWidgetTest {
     @Test
+    public void listPanelReservesRoomForScaledTextAndTapTargets() throws Exception {
+        Context base = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        Configuration config = new Configuration(base.getResources().getConfiguration());
+        config.fontScale = 2f;
+        Context c = base.createConfigurationContext(config);
+        org.json.JSONObject list = new org.json.JSONObject().put("kind", "list").put("rows", 7);
+        org.json.JSONObject compact = new org.json.JSONObject(list.toString()).put("compact", true);
+        List<Map<String,String>> rows = Collections.nCopies(7, Collections.singletonMap("text", "Проверка"));
+        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
+            View view = PlannerWidget.render(c, 1, list, "Список", rows, "view/inbox", 208,
+                null, Collections.emptyMap()).apply(c, new FrameLayout(c));
+            ViewGroup group = view.findViewById(R.id.panel_content);
+            assertEquals(3, group.getChildCount());
+            PlannerWidget.render(c, 1, compact, "Список", rows, "view/inbox", 208,
+                null, Collections.emptyMap()).reapply(c, view);
+            assertEquals(4, group.getChildCount());
+        });
+    }
+
+    @Test
     public void plannerPanelsInflateAndResizeWithoutStaleActions() throws Exception {
         Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();
         org.json.JSONObject week = new org.json.JSONObject().put("kind", "week");

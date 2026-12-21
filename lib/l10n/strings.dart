@@ -277,6 +277,18 @@ abstract class Strings {
   /// **'Hide task and list names'**
   String get panelPrivate;
 
+  /// No description provided for @panelHideTimes.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide reminder times'**
+  String get panelHideTimes;
+
+  /// No description provided for @panelHideFocus.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide task name'**
+  String get panelHideFocus;
+
   /// No description provided for @panelDone.
   ///
   /// In en, this message translates to:
@@ -3193,18 +3205,6 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Move this list and its tasks to the trash?'**
   String get moveListToTrash;
-
-  /// No description provided for @taskCompleted.
-  ///
-  /// In en, this message translates to:
-  /// **'Task completed'**
-  String get taskCompleted;
-
-  /// No description provided for @taskReopened.
-  ///
-  /// In en, this message translates to:
-  /// **'Task reopened'**
-  String get taskReopened;
 
   /// No description provided for @listTemplates.
   ///

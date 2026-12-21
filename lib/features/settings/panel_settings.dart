@@ -51,6 +51,7 @@ class PanelSettings extends ConsumerStatefulWidget {
 
 class _PanelState extends ConsumerState<PanelSettings> {
   Map<String, dynamic>? config;
+  bool saving = false;
   bool missing = false;
   @override
   void initState() {
@@ -79,8 +80,8 @@ class _PanelState extends ConsumerState<PanelSettings> {
     final s = context.words;
     final cfg = config;
     if (cfg == null) {
-      return Scaffold(
-        appBar: AppBar(),
+      return GlassScaffold(
+        appBar: SvoiDoDesign.pageBar(context, s.plannerPanels),
         body: Center(
           child: missing
               ? Text(s.panelHelp)
@@ -89,7 +90,6 @@ class _PanelState extends ConsumerState<PanelSettings> {
       );
     }
     final kind = cfg['kind'] as String;
-    final lists = ref.watch(listsProvider).asData?.value ?? [];
     final list = cfg['list'] ?? '';
     Widget toggle(String key, String label, [bool initial = false]) =>
         SwitchListTile(
@@ -116,32 +116,40 @@ class _PanelState extends ConsumerState<PanelSettings> {
         context,
         '${_name(kind, s)} · #${widget.id}',
       ),
-      body: SafeArea(
-        top: false,
-        bottom: false,
-        child: ListView(
+      body: AbsorbPointer(
+        absorbing: saving,
+        child: GlassList(
+          padding: const EdgeInsets.symmetric(vertical: 8),
           children: [
             if (kind == 'list') ...[
-              ListTile(
-                title: Text(s.chooseList),
-                subtitle: Text(
-                  list == ''
-                      ? s.inbox
-                      : lists.where((l) => l.id == list).firstOrNull?.name ??
-                            s.listDeleted,
+              LoadView(
+                value: ref.watch(listsProvider),
+                onRetry: () => ref.invalidate(listsProvider),
+                data: (lists) => ListTile(
+                  title: Text(s.chooseList),
+                  subtitle: Text(
+                    list == ''
+                        ? s.inbox
+                        : lists.where((l) => l.id == list).firstOrNull?.name ??
+                              s.listDeleted,
+                  ),
+                  onTap: () async {
+                    final value = await pickList(context, lists);
+                    if (value != null && mounted) {
+                      setState(() => cfg['list'] = value);
+                    }
+                  },
                 ),
-                onTap: () async {
-                  final value = await pickList(context, lists);
-                  if (value != null && mounted) {
-                    setState(() => cfg['list'] = value);
-                  }
-                },
               ),
               toggle('done', s.panelDone),
               toggle('compact', s.panelCompact),
               slider('rows', s.panelRows, 5, 1, 7),
             ],
-            toggle('hidden', s.panelPrivate),
+            toggle('hidden', switch (kind) {
+              'week' => s.panelHideTimes,
+              'focus' => s.panelHideFocus,
+              _ => s.panelPrivate,
+            }),
             toggle('header', s.panelHeader, true),
             ListTile(
               title: Text(s.theme),
@@ -169,16 +177,24 @@ class _PanelState extends ConsumerState<PanelSettings> {
         child: Padding(
           padding: const EdgeInsets.all(12),
           child: FilledButton(
-            onPressed: () async {
-              final ok = await saveAction(
-                context,
-                () => reminderChannel.invokeMethod<void>('setPanel', {
-                  'id': widget.id,
-                  'config': jsonEncode(cfg),
-                }),
-              );
-              if (ok && context.mounted) Navigator.pop(context);
-            },
+            onPressed: saving
+                ? null
+                : () async {
+                    setState(() => saving = true);
+                    final ok = await saveAction(
+                      context,
+                      () => reminderChannel.invokeMethod<void>('setPanel', {
+                        'id': widget.id,
+                        'config': jsonEncode(cfg),
+                      }),
+                    );
+                    if (!context.mounted) return;
+                    if (ok) {
+                      Navigator.pop(context);
+                    } else {
+                      setState(() => saving = false);
+                    }
+                  },
             child: Text(s.save),
           ),
         ),

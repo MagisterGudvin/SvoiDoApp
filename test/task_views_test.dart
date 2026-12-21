@@ -1,3 +1,4 @@
+import 'package:svoido/app/backdrop.dart';
 import 'package:flutter/services.dart';
 import 'package:drift/drift.dart' show DatabaseConnection;
 import 'package:drift/native.dart';
@@ -53,7 +54,7 @@ void main() {
       await t.tap(find.text('More'));
       await t.pumpAndSettle();
       expect(position.pixels, closeTo(before, 1));
-      expect(find.byType(Dismissible).evaluate().length, lessThan(40));
+      expect(find.byType(TaskCardSurface).evaluate().length, lessThan(40));
       await t.scrollUntilVisible(find.text('Row 1'), 500, scrollable: scroll);
       await t.pumpAndSettle();
       expect(find.text('Row 1'), findsOneWidget);
@@ -63,7 +64,7 @@ void main() {
     },
   );
   testWidgets(
-    'Swipe tasks both ways, undo deletion and reopen a completed task',
+    'Drags never edit tasks, explicit completion, reopening and undo work',
     (tester) async {
       final db = WorkspaceDatabase(
         DatabaseConnection(
@@ -99,7 +100,7 @@ void main() {
       Future<void> swipe(double fraction) async {
         final row = find.ancestor(
           of: find.text('Plan trip'),
-          matching: find.byType(Dismissible),
+          matching: find.byType(TaskCardSurface),
         );
         final distance = tester.getSize(row).width * fraction;
         await tester.drag(row, Offset(distance, 0));
@@ -119,16 +120,37 @@ void main() {
         expect(find.text('Task deleted'), findsNothing);
       }
 
-      await swipe(.12);
-      expect((await db.select(db.tasks).getSingle()).completed, false);
-      await swipe(.8);
+      Future<void> deleteFromEditor() async {
+        await tester.tap(find.text('Plan trip'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('More'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete'));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text('Delete').last);
+        for (var i = 0; i < 6; i++) {
+          await tester.pump(const Duration(milliseconds: 100));
+        }
+      }
+
+      final journal = await db.select(db.syncOperations).get();
+      for (final dx in [.12, .8, -.8]) {
+        await swipe(dx);
+        expect(await db.select(db.syncOperations).get(), journal);
+        expect(find.byType(SnackBar), findsNothing);
+      }
+      await tester.tap(find.byTooltip('Complete'));
+      await tester.pumpAndSettle();
       expect((await db.select(db.tasks).getSingle()).completed, true);
       await tester.tap(find.text('Completed (1)'));
       await tester.pumpAndSettle();
       await swipe(.8);
-      expect((await db.select(db.tasks).getSingle()).completed, false);
-      await tester.pumpAndSettle();
       await swipe(-.8);
+      expect((await db.select(db.tasks).getSingle()).completed, true);
+      await tester.tap(find.byTooltip('Reopen'));
+      await tester.pumpAndSettle();
+      expect((await db.select(db.tasks).getSingle()).completed, false);
+      await deleteFromEditor();
       expect((await db.select(db.tasks).getSingle()).deleted, true);
       expect(
         find.ancestor(
@@ -148,21 +170,7 @@ void main() {
       await tester.pumpAndSettle();
       expect((await db.select(db.tasks).getSingle()).deleted, false);
       expect(find.text('Plan trip'), findsOneWidget);
-      await tester.tap(find.text('Plan trip'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('More'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Delete').last);
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 200));
-      await expectUndoTimeout();
-      await repo.setDeleted('id', false);
-      await tester.pumpAndSettle();
-      await swipe(-.8);
+      await deleteFromEditor();
       await expectUndoTimeout();
       expect((await db.select(db.tasks).getSingle()).deleted, isTrue);
       await tester.pumpWidget(const SizedBox.shrink());

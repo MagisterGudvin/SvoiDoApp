@@ -25,6 +25,23 @@ void main() {
         DateTime(2026, 12, 30, 22),
         configs,
       );
+  test(
+    'List panel uses default newest order even after manual moves',
+    () async {
+      await repo.createTask('a', const TaskDraft(title: 'Old'));
+      await repo.createTask('b', const TaskDraft(title: 'New'));
+      await db.customStatement(
+        "UPDATE tasks SET created_at=1, position=0 WHERE id='a'",
+      );
+      await db.customStatement(
+        "UPDATE tasks SET created_at=2, position=5 WHERE id='b'",
+      );
+      final panels = await read({'1': '{"kind":"list"}'});
+      final rows = (panels['1'] as Map)['rows'] as List;
+      expect(rows.first['path'], 'task/b');
+      expect(rows.last['path'], 'task/a');
+    },
+  );
   test('Week crosses a year and hides notes, times outside the day and inactive tasks', () async {
     for (final id in ['a', 'b', 'c', 'd']) {
       await repo.createTask(

@@ -1,3 +1,4 @@
+import 'package:svoido/app/backdrop.dart';
 import 'package:svoido/features/profile/yandex_screen.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
@@ -187,13 +188,15 @@ void main() {
       await tester.pumpAndSettle();
       await waitFor(find.byTooltip('Add a task'));
       await waitFor(find.byTooltip('Remove importance'));
-      final rows = find.descendant(
-        of: find.byType(CustomScrollView),
-        matching: find.ancestor(of: task, matching: find.byType(Dismissible)),
+      await tester.drag(task.first, const Offset(220, 0));
+      await tester.pumpAndSettle();
+      final card = find.ancestor(
+        of: task,
+        matching: find.byType(TaskCardSurface),
       );
-      await waitFor(rows);
-      final row = rows.first;
-      await tester.drag(row, Offset(tester.getSize(row).width * .75, 0));
+      await tap(
+        find.descendant(of: card, matching: find.byTooltip('Complete')),
+      );
       await tester.pumpAndSettle();
       final completed = find.textContaining('Completed (');
       await waitFor(completed);
@@ -201,7 +204,13 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Android smoke task'), findsAtLeastNWidgets(1));
       expect(find.byTooltip('Reopen'), findsAtLeastNWidgets(1));
-      await tester.drag(row, Offset(-tester.getSize(row).width * .75, 0));
+      await tap(task.first);
+      await tester.pumpAndSettle();
+      await tap(find.byTooltip('More'));
+      await tester.pumpAndSettle();
+      await tap(find.text('Delete'));
+      await tester.pumpAndSettle();
+      await tap(find.text('Delete').last);
       // Waiting for all frames would also wait out the undo countdown.
       await waitFor(find.text('Task deleted'));
       await tap(find.text('Undo'));

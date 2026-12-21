@@ -103,6 +103,12 @@ class StringsEn extends Strings {
   String get panelPrivate => 'Hide task and list names';
 
   @override
+  String get panelHideTimes => 'Hide reminder times';
+
+  @override
+  String get panelHideFocus => 'Hide task name';
+
+  @override
   String get panelDone => 'Show completed tasks';
 
   @override
@@ -1663,12 +1669,6 @@ class StringsEn extends Strings {
 
   @override
   String get moveListToTrash => 'Move this list and its tasks to the trash?';
-
-  @override
-  String get taskCompleted => 'Task completed';
-
-  @override
-  String get taskReopened => 'Task reopened';
 
   @override
   String get listTemplates => 'List templates';

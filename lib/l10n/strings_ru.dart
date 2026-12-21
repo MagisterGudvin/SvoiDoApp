@@ -103,6 +103,12 @@ class StringsRu extends Strings {
   String get panelPrivate => 'Скрыть названия задач и списков';
 
   @override
+  String get panelHideTimes => 'Скрыть время напоминаний';
+
+  @override
+  String get panelHideFocus => 'Скрыть название задачи';
+
+  @override
   String get panelDone => 'Показывать выполненные';
 
   @override
@@ -1676,12 +1682,6 @@ class StringsRu extends Strings {
 
   @override
   String get moveListToTrash => 'Переместить список и его задачи в корзину?';
-
-  @override
-  String get taskCompleted => 'Задача выполнена';
-
-  @override
-  String get taskReopened => 'Задача возвращена в работу';
 
   @override
   String get listTemplates => 'Шаблоны списков';
