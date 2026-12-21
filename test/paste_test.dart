@@ -1,3 +1,4 @@
+import 'package:svoido/features/tasks/steps.dart';
 import 'package:svoido/features/settings/data_summary.dart';
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -65,5 +66,54 @@ void main() {
     await repo.setCompleted(row.id, true);
     await expectLater(undo(), throwsA(isA<TaskConflict>()));
     expect((await db.select(db.tasks).getSingle()).deleted, isFalse);
+  });
+  for (final change in [
+    'rename',
+    'done',
+    'remove',
+    'add',
+    'estimate',
+    'file',
+  ]) {
+    test('Batch undo preserves later $change changes', () async {
+      final undo = await repo.createBatch(
+        const [TaskDraft(title: 'Заказ')],
+        ['Шаг'],
+      );
+      final step = await db.select(db.taskSteps).getSingle();
+      final steps = StepsRepository(db);
+      switch (change) {
+        case 'rename':
+          await steps.rename(step.id, 'Адрес');
+        case 'done':
+          await steps.complete(step.id, true);
+        case 'remove':
+          await steps.remove(step.id);
+        case 'add':
+          await steps.add('more', step.taskId, 'Уточнить');
+        case 'estimate':
+          await db.customStatement(
+            'INSERT INTO task_estimates(task_id, minutes) VALUES (?,30)',
+            [step.taskId],
+          );
+        case 'file':
+          await db.customStatement(
+            "INSERT INTO attachments VALUES ('a',?,'a.txt','text/plain',?,X'61')",
+            [step.taskId, '0' * 64],
+          );
+      }
+      final before = await db.select(db.syncOperations).get();
+      await expectLater(undo(), throwsA(isA<TaskConflict>()));
+      expect((await db.select(db.tasks).getSingle()).deleted, isFalse);
+      expect(await db.select(db.syncOperations).get(), before);
+    });
+  }
+  test('Unchanged pasted steps permit undo', () async {
+    final undo = await repo.createBatch(
+      const [TaskDraft(title: 'Заказ')],
+      [' Шаг ', 'Шаг'],
+    );
+    await undo();
+    expect((await db.select(db.tasks).getSingle()).deleted, isTrue);
   });
 }

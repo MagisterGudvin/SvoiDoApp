@@ -382,7 +382,9 @@ class LocalTasks implements TaskRepository {
     final ids = <String>{};
     final time = clock().millisecondsSinceEpoch;
     final drafts = List<TaskDraft>.unmodifiable(tasks);
-    final children = List<String>.unmodifiable(steps);
+    final children = {
+      for (final title in steps) const Uuid().v4(): title.trim(),
+    };
     await db.transaction(() async {
       for (var i = 0; i < drafts.length; i++) {
         final id = const Uuid().v4();
@@ -390,8 +392,8 @@ class LocalTasks implements TaskRepository {
         await _insertTask(id, drafts[i], batchTime: time, position: i);
       }
       final repo = StepsRepository(db);
-      for (final step in children) {
-        await repo.add(const Uuid().v4(), ids.single, step);
+      for (final step in children.entries) {
+        await repo.add(step.key, ids.single, step.value);
       }
     });
     return () => db.transaction(() async {
@@ -408,6 +410,26 @@ class LocalTasks implements TaskRepository {
             !mapEquals(_fields(_item(row).draft), _fields(drafts[i++]))) {
           throw TaskConflict();
         }
+      }
+      // A child edit does not touch the parent row. Validate the entire
+      // batch in the same transaction, without reading attachment payloads.
+      final current = await (db.select(
+        db.taskSteps,
+      )..where((s) => s.taskId.isIn(ids) & s.deleted.not())).get();
+      if (current.length != children.length ||
+          current.any((s) => s.completed || children[s.id] != s.title)) {
+        throw TaskConflict();
+      }
+      final added =
+          existsQuery(
+            db.select(db.attachments)..where((a) => a.taskId.isIn(ids)),
+          ) |
+          existsQuery(
+            db.select(db.taskEstimates)..where((e) => e.taskId.isIn(ids)),
+          );
+      final result = await db.selectExpressions([added]).getSingle();
+      if (result.read(added)!) {
+        throw TaskConflict();
       }
       await applyTasks(ids, TaskAction.trash);
     });
