@@ -78,7 +78,7 @@ class SmartTabsState extends ConsumerState<SmartTabs>
     final next = prefs.arrange(lists.keys);
     final target = next.contains(pending)
         ? pending
-        : active ?? prefs.start ?? prefs.last;
+        : active ?? (next.contains(prefs.start) ? prefs.start : prefs.last);
     if (target == pending) pending = null;
     final id = next.contains(target) ? target! : allTab;
     final duration = MediaQuery.disableAnimationsOf(context)

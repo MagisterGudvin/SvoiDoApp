@@ -312,4 +312,98 @@ void main() {
       await db.close();
     },
   );
+  testWidgets('Unavailable start tab falls back to the last visible tab', (
+    t,
+  ) async {
+    final db = WorkspaceDatabase(
+      DatabaseConnection(
+        NativeDatabase.memory(setup: configureSqlite),
+        closeStreamsSynchronously: true,
+      ),
+    );
+    await db.createLocalProfile();
+    final prefs = TabPreferences()
+      ..last = 'view/day'
+      ..start = 'removed';
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      inputChannel,
+      (call) async => call.method == 'readTabs' ? jsonEncode(prefs) : null,
+    );
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [databaseProvider.overrideWithValue(db)],
+        child: const SvoiDoApp(),
+      ),
+    );
+    await t.pumpAndSettle();
+    expect(
+      t.widget<TaskListScreen>(find.byType(TaskListScreen)).scope,
+      TaskScope.day,
+    );
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pump();
+    await db.close();
+  });
+  testWidgets(
+    'Narrow Russian tabs and menu survive 20 restarts and text scaling',
+    (t) async {
+      t.view.devicePixelRatio = 1;
+      t.view.physicalSize = const Size(320, 640);
+      addTearDown(t.view.reset);
+      t.platformDispatcher.localesTestValue = const [Locale('ru')];
+      addTearDown(t.platformDispatcher.clearLocalesTestValue);
+      addTearDown(t.platformDispatcher.clearTextScaleFactorTestValue);
+      final db = WorkspaceDatabase(
+        DatabaseConnection(
+          NativeDatabase.memory(setup: configureSqlite),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      await db.createLocalProfile();
+      final repo = LocalTasks(db);
+      final title = 'Проект 🚀 ' * 10;
+      final id = await repo.createList(title.trim(), '', null);
+      final tab = find.byKey(ValueKey('smart-$id'));
+      final prefs = TabPreferences()
+        ..last = id
+        ..icons = true;
+      t.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        inputChannel,
+        (call) async => call.method == 'readTabs' ? jsonEncode(prefs) : null,
+      );
+      for (var i = 0; i < 20; i++) {
+        t.platformDispatcher.textScaleFactorTestValue = [
+          1.0,
+          1.3,
+          1.5,
+          2.0,
+        ][i % 4];
+        await t.pumpWidget(
+          ProviderScope(
+            overrides: [databaseProvider.overrideWithValue(db)],
+            child: const SvoiDoApp(),
+          ),
+        );
+        await t.pumpAndSettle();
+        expect(
+          t.widget<TaskListScreen>(find.byType(TaskListScreen)).listId,
+          id,
+        );
+        expect(t.getSize(tab).height, greaterThanOrEqualTo(48));
+        if (i < 4) {
+          await t.longPress(tab.hitTestable());
+          await t.pumpAndSettle();
+          final menu = find.byKey(const ValueKey('tab-menu-panel'));
+          expect(t.getRect(menu).bottom, lessThanOrEqualTo(640));
+          await t.binding.handlePopRoute();
+          await t.pumpAndSettle();
+          expect(menu, findsNothing);
+        }
+        await t.pumpWidget(const SizedBox.shrink());
+        await t.pump();
+      }
+      await db.close();
+    },
+    timeout: const Timeout(Duration(minutes: 4)),
+  );
 }
