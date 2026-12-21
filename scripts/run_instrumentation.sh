@@ -12,7 +12,7 @@ trap 'kill "$logcat_pid" 2>/dev/null || true; rm -f "$report"' EXIT
 adb shell pm grant app.svoido.android android.permission.POST_NOTIFICATIONS
 timeout 150 adb shell am instrument -w -e class app.svoido.android.ReminderTest,app.svoido.android.WallpaperTest,app.svoido.android.AccountTest,app.svoido.android.DocumentsTest,app.svoido.android.DayWidgetTest,app.svoido.android.TaskEntryTest,app.svoido.android.UpdateTest \
   app.svoido.android.test/androidx.test.runner.AndroidJUnitRunner | tr -d '\r' | tee "$report"
-grep -Eq '^OK \(20 tests\)' "$report"
+grep -Eq '^OK \(21 tests\)' "$report"
 if [[ "${GITHUB_ACTIONS:-}" == true ]]; then
   mkdir -p widget-previews
   for theme in light dark; do
