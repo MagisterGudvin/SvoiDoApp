@@ -278,7 +278,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                 ),
               ),
         body: GlassList(
-          padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
           children: [
             group(
               Padding(
