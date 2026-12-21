@@ -406,7 +406,7 @@ class _Strip extends ConsumerWidget {
       indicator: SvoiDoDesign.tabIndicator(colors),
       indicatorAnimation: TabIndicatorAnimation.linear,
       tabs: [
-        for (final id in ids)
+        for (final (index, id) in ids.indexed)
           Builder(
             builder: (anchor) {
               final list = lists[id], scope = tabScope(id);
@@ -454,12 +454,36 @@ class _Strip extends ConsumerWidget {
                         ),
                         if (count > 0) ...[
                           const SizedBox(width: 5),
-                          Builder(
-                            builder: (context) {
-                              final ink =
-                                  DefaultTextStyle.of(context).style.color ??
-                                  colors.onSurface;
-                              final selected = ink == selectedInk;
+                          AnimatedBuilder(
+                            animation: controller.animation!,
+                            builder: (context, _) {
+                              final position = controller.animation!.value;
+                              final distance =
+                                  (controller.index - controller.previousIndex)
+                                      .abs();
+                              final progress =
+                                  controller.indexIsChanging && distance > 1
+                                  ? (index == controller.index ||
+                                            index == controller.previousIndex
+                                        ? 1 -
+                                              (position - index).abs() /
+                                                  distance
+                                        : 0.0)
+                                  : 1 - (position - index).abs();
+                              final weight = progress.clamp(0.0, 1.0);
+                              final fill = Color.lerp(
+                                colors.surfaceContainerHighest,
+                                colors.primary,
+                                weight,
+                              )!;
+                              // Interpolating both inks can make the number invisible mid-swipe.
+                              final ink = weight == 0
+                                  ? colors.onSurfaceVariant
+                                  : weight == 1
+                                  ? colors.onPrimary
+                                  : fill.computeLuminance() > .179
+                                  ? Colors.black
+                                  : Colors.white;
                               return Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 6,
@@ -467,18 +491,14 @@ class _Strip extends ConsumerWidget {
                                 ),
                                 decoration: ShapeDecoration(
                                   shape: const StadiumBorder(),
-                                  color: selected
-                                      ? colors.primary
-                                      : colors.surfaceContainerHighest,
+                                  color: fill,
                                 ),
                                 child: Text(
                                   count > 99 ? '99+' : '$count',
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
-                                    color: selected
-                                        ? colors.onPrimary
-                                        : colors.onSurfaceVariant,
+                                    color: ink,
                                   ),
                                 ),
                               );

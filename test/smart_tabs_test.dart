@@ -19,6 +19,13 @@ import 'package:svoido/features/tasks/task.dart';
 import 'package:svoido/features/tasks/task_list.dart';
 
 void main() {
+  test('Tab symbols default on and preserve an explicit opt-out', () {
+    expect(TabPreferences().icons, isTrue);
+    final saved = TabPreferences().toJson()..remove('icons');
+    expect(TabPreferences.fromJson(saved).icons, isTrue);
+    saved['icons'] = false;
+    expect(TabPreferences.fromJson(saved).icons, isFalse);
+  });
   for (final size in [1, 5, 20, 50, 100]) {
     test('Stable tab order and visibility with $size lists', () {
       final ids = List.generate(size, (i) => 'id$i');
@@ -61,6 +68,7 @@ void main() {
           listId: id,
           important: true,
           dueDay: '2027-01-01',
+          reminder: '2027-01-01T15:10',
         ),
       );
       String? saved;
@@ -102,6 +110,33 @@ void main() {
         find.descendant(of: tab(allTab), matching: find.text('1')),
         findsOneWidget,
       );
+      final bell = find.byIcon(Icons.notifications_none);
+      expect(bell, findsOneWidget);
+      final reminder = t.widget<Text>(
+        find.ancestor(of: bell, matching: find.byType(Text)).first,
+      );
+      final label = reminder.textSpan!.toPlainText();
+      expect(label, contains(':10'));
+      expect(label, isNot(contains('2027')));
+      Color badge(String key) {
+        final count = find.descendant(of: tab(key), matching: find.text('1'));
+        final chip = t.widget<Container>(
+          find.ancestor(of: count, matching: find.byType(Container)).first,
+        );
+        return (chip.decoration! as ShapeDecoration).color!;
+      }
+
+      final active = badge(allTab), inactive = badge(id);
+      final drag = await t.startGesture(const Offset(330, 400));
+      await drag.moveBy(const Offset(-30, 0));
+      await t.pump();
+      await drag.moveBy(const Offset(-110, 0));
+      await t.pump();
+      expect(badge(id), isNot(inactive));
+      expect(badge(allTab), isNot(active));
+      await drag.cancel();
+      await t.pumpAndSettle();
+      await tap(tab(allTab));
       final journal = await db.select(db.syncOperations).get();
       for (final dx in [-285.0, 285.0]) {
         await t.drag(find.text('Tea'), Offset(dx, 0));

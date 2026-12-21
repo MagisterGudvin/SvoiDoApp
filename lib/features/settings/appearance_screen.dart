@@ -14,6 +14,7 @@ import 'package:svoido/features/settings/colour_picker.dart';
 import 'package:svoido/features/settings/photo_store.dart';
 import 'package:svoido/features/settings/wall_settings.dart';
 import 'package:svoido/features/tasks/task.dart';
+import 'package:svoido/features/tasks/task_list.dart' show TaskPreviewCard;
 
 part 'background_screen.dart';
 
@@ -545,9 +546,7 @@ class _PreviewState extends State<_AppearancePreview> {
   });
   @override
   Widget build(BuildContext context) {
-    final s = context.words,
-        theme = Theme.of(context),
-        colors = theme.colorScheme;
+    final s = context.words;
     final labels = [s.previewOne, s.previewTwo, s.previewThree, s.taskTitle];
     return ClipRRect(
       borderRadius: SvoiDoDesign.controlRadius,
@@ -560,92 +559,28 @@ class _PreviewState extends State<_AppearancePreview> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          widget.title,
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.titleLarge?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        Text(
-                          s.dayHeadingDate(DateTime.now()),
-                          style: theme.textTheme.bodySmall,
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton.filled(
-                    tooltip: count == 3 ? s.addTask : s.remove,
-                    onPressed: () => setState(() => count = count == 3 ? 4 : 3),
-                    icon: Icon(count == 3 ? Icons.add : Icons.remove),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 8),
+              SvoiDoDesign.heading(context, widget.title),
+              const SizedBox(height: 10),
               for (int i = 0; i < count; i++)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
-                  child: Material(
-                    borderRadius: SvoiDoDesign.controlRadius,
-                    color: colors.surfaceContainer.withValues(
-                      alpha: widget.style.opacity / 100,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.symmetric(
-                        vertical: 3.0 + 3 * ReadingLayout.spacingOf(context),
-                      ),
-                      child: Row(
-                        children: [
-                          IconButton(
-                            tooltip: done.contains(i) ? s.reopen : s.finish,
-                            onPressed: () => toggle(done, i),
-                            color: colors.primary,
-                            icon: Icon(
-                              done.contains(i)
-                                  ? Icons.check_circle
-                                  : Icons.radio_button_unchecked,
-                              size: 20,
-                            ),
-                          ),
-                          Expanded(
-                            child: Text(
-                              labels[i],
-                              maxLines: 2,
-                              overflow: TextOverflow.ellipsis,
-                              style: theme.textTheme.bodyMedium?.copyWith(
-                                decoration: done.contains(i)
-                                    ? TextDecoration.lineThrough
-                                    : null,
-                              ),
-                            ),
-                          ),
-                          IconButton(
-                            tooltip: stars.contains(i)
-                                ? s.unmarkImportant
-                                : s.markImportant,
-                            onPressed: () => toggle(stars, i),
-                            color: stars.contains(i)
-                                ? colors.primary
-                                : colors.onSurfaceVariant,
-                            icon: Icon(
-                              stars.contains(i)
-                                  ? Icons.star
-                                  : Icons.star_border,
-                              size: 20,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
+                  child: TaskPreviewCard(
+                    title: labels[i],
+                    completed: done.contains(i),
+                    important: stars.contains(i),
+                    opacity: widget.style.opacity,
+                    onComplete: () => toggle(done, i),
+                    onStar: () => toggle(stars, i),
                   ),
                 ),
+              Tooltip(
+                message: count == 3 ? s.addTask : s.remove,
+                child: CreateButton(
+                  label: count == 3 ? s.addTask : s.remove,
+                  icon: count == 3 ? Icons.add_rounded : Icons.remove_rounded,
+                  onPressed: () => setState(() => count = count == 3 ? 4 : 3),
+                ),
+              ),
             ],
           ),
         ),

@@ -7,7 +7,13 @@ import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
 
 class CreateButton extends StatelessWidget {
-  const CreateButton({required this.label, required this.onPressed, super.key});
+  const CreateButton({
+    required this.label,
+    required this.onPressed,
+    this.icon = Icons.add_rounded,
+    super.key,
+  });
+  final IconData icon;
 
   final String label;
   final VoidCallback onPressed;
@@ -26,7 +32,7 @@ class CreateButton extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          const Icon(Icons.add_rounded, size: iconSize),
+          Icon(icon, size: iconSize),
           const SizedBox(width: gap),
           Flexible(child: Text(label, textAlign: TextAlign.center)),
           // Balance the leading icon so the text stays on the button axis.

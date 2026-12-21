@@ -158,7 +158,16 @@ void main() {
       if (day) {
         expect(find.byType(TabBar), findsOneWidget);
       } else {
-        expect(t.getTopLeft(title), const Offset(16, 76));
+        final rect = t.getRect(title);
+        expect(rect.left, greaterThanOrEqualTo(SvoiDoDesign.gutter));
+        if (find
+            .ancestor(of: title, matching: find.byType(AppBar))
+            .evaluate()
+            .isEmpty) {
+          expect(rect.top, inInclusiveRange(56, 66));
+        } else {
+          expect(rect.center.dy, closeTo(SvoiDoDesign.toolbar / 2, 1));
+        }
       }
       expect(t.getRect(dock), frame);
     }
@@ -168,6 +177,17 @@ void main() {
     final menuCenter = t.getCenter(more);
     await tab(2);
     checkLayout();
+    expect(
+      t
+          .getTopLeft(
+            find.descendant(
+              of: find.byType(AppBar),
+              matching: find.text('Plan'),
+            ),
+          )
+          .dy,
+      lessThan(20),
+    );
     expect(t.getCenter(more), menuCenter);
     await tab(1);
     checkLayout();

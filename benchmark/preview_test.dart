@@ -198,6 +198,7 @@ void main() {
       await capture('edit');
       await tap(find.byType(BackButton));
       await tap(find.byKey(const ValueKey('tab-3')));
+      await capture('settings');
       await t.drag(find.byType(ListView).first, const Offset(0, -280));
       await t.pumpAndSettle();
       await capture('settings-scroll');
@@ -213,6 +214,10 @@ void main() {
       await tap(find.text('Отмена'));
       await tap(find.text('Работа'));
       if (theme == DisplayTheme.dark) await capture('work');
+      await tap(find.byTooltip('Ещё'));
+      await tap(find.text('Оформление'));
+      await capture('list-appearance');
+      await tap(find.byType(BackButton));
       Future<void> deleteTask(String title) async {
         await tap(find.text(title));
         await tap(find.byIcon(Icons.more_vert));

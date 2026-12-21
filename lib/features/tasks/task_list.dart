@@ -374,14 +374,31 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
     final symbol = scope == TaskScope.list
         ? lists[widget.listId]?.symbol ?? ''
         : '';
-    final heading = SvoiDoDesign.heading(
-      context,
-      suggesting
-          ? s.suggestions
-          : scope == TaskScope.planned
-          ? s.navPlan
-          : name,
-    );
+    final label = suggesting ? s.suggestions : name;
+    final heading = SvoiDoDesign.heading(context, label);
+    final header = symbol.isEmpty
+        ? heading
+        : Row(
+            children: [
+              Flexible(child: heading),
+              const SizedBox(width: SvoiDoDesign.compactGap),
+              ExcludeSemantics(child: ListSymbol(symbol)),
+            ],
+          );
+    final inline =
+        !dashboard &&
+        !selecting &&
+        !landscape &&
+        SvoiDoDesign.fitsToolbar(
+          context,
+          label,
+          actions: suggesting
+              ? 1
+              : scope == TaskScope.day
+              ? 3
+              : 2,
+          extra: (symbol.isEmpty ? 0.0 : 32.0) + (suggesting ? 56 : 0),
+        );
     // Only a transient mode can intercept Back on an inactive tab.
     final intercept =
         (selecting || suggesting) && TickerMode.valuesOf(context).enabled;
@@ -410,8 +427,12 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
                         icon: const Icon(Icons.close),
                       )
                     : null,
+                centerTitle: false,
+                titleSpacing: 16,
                 title: selecting
                     ? Text('${s.selectedLabel} · ${selected.length}')
+                    : inline
+                    ? header
                     : null,
                 actions: [
                   if (selecting)
@@ -555,7 +576,7 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
                 ? PageStorageKey(widget.listId ?? scope.name)
                 : null,
             slivers: glassSlivers([
-              if (widget.dashboard && scope != TaskScope.day)
+              if (dashboard && scope != TaskScope.day)
                 const SliverToBoxAdapter(child: SizedBox(height: 12))
               else
                 SliverPadding(
@@ -563,22 +584,11 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
                     SvoiDoDesign.gutter,
                     SvoiDoDesign.titleInset,
                     SvoiDoDesign.gutter,
-                    landscape ? 8 : 16,
+                    landscape || inline ? 8 : 16,
                   ),
                   sliver: SliverList.list(
                     children: [
-                      if (dashboard)
-                        const SizedBox.shrink()
-                      else if (symbol.isEmpty)
-                        heading
-                      else
-                        Row(
-                          children: [
-                            Flexible(child: heading),
-                            const SizedBox(width: SvoiDoDesign.compactGap),
-                            ExcludeSemantics(child: ListSymbol(symbol)),
-                          ],
-                        ),
+                      if (!dashboard && !inline) header,
                       if (scope == TaskScope.day && !suggesting)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
@@ -872,9 +882,48 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
   }
 }
 
+class TaskPreviewCard extends StatelessWidget {
+  const TaskPreviewCard({
+    super.key,
+    required this.title,
+    required this.completed,
+    required this.important,
+    required this.opacity,
+    required this.onComplete,
+    required this.onStar,
+  });
+  final String title;
+  final bool completed, important;
+  final int opacity;
+  final VoidCallback onComplete, onStar;
+  @override
+  Widget build(BuildContext context) => TaskCardSurface(
+    opacity: opacity,
+    child: _TaskRow(
+      suggesting: false,
+      item: TaskItem(
+        id: 'preview',
+        draft: TaskDraft(title: title, important: important),
+        completed: completed,
+        deleted: false,
+        created: DateTime(2000),
+      ),
+      selected: null,
+      toggle: onComplete,
+      trailing: null,
+      today: '',
+      listName: null,
+      chipSymbol: null,
+      previewStar: onStar,
+    ),
+  );
+}
+
 class _TaskRow extends ConsumerWidget {
   final bool suggesting;
+  final VoidCallback? previewStar;
   const _TaskRow({
+    this.previewStar,
     required this.suggesting,
     required this.item,
     required this.selected,
@@ -913,8 +962,10 @@ class _TaskRow extends ConsumerWidget {
     );
     return InkWell(
       borderRadius: SvoiDoDesign.controlRadius,
-      onLongPress: item.deleted ? null : toggle,
-      onTap: selected != null
+      onLongPress: item.deleted || previewStar != null ? null : toggle,
+      onTap: previewStar != null
+          ? toggle
+          : selected != null
           ? toggle
           : item.deleted
           ? null
@@ -946,10 +997,12 @@ class _TaskRow extends ConsumerWidget {
                         : Icons.check_box_outline_blank_rounded,
                     color: item.completed ? theme.colorScheme.primary : ink,
                   ),
-                  onPressed: () => saveAction(
-                    context,
-                    () => repo.setCompleted(item.id, !item.completed),
-                  ),
+                  onPressed: previewStar != null
+                      ? toggle
+                      : () => saveAction(
+                          context,
+                          () => repo.setCompleted(item.id, !item.completed),
+                        ),
                 ),
               ),
             Expanded(
@@ -1028,13 +1081,15 @@ class _TaskRow extends ConsumerWidget {
                                     : dateLabel(context, date),
                               ),
                             if (draft.reminder case final time?)
-                              metadata(
-                                Icons.notifications_none,
-                                time.startsWith(today)
-                                    ? TimeOfDay.fromDateTime(
-                                        DateTime.parse(time),
-                                      ).format(context)
-                                    : reminderLabel(context, time),
+                              Semantics(
+                                excludeSemantics: true,
+                                label:
+                                    '${s.reminder}, ${reminderLabel(context, time)}',
+                                child: metadata(
+                                  Icons.notifications_none,
+                                  TimeOfDay.fromDateTime(DateTime.parse(time))
+                                      .format(context),
+                                ),
                               ),
                             if (draft.recurrence case final rule?)
                               metadata(
@@ -1077,10 +1132,12 @@ class _TaskRow extends ConsumerWidget {
                           : Icons.star_border_rounded,
                       color: draft.important ? importanceColor(theme) : ink,
                     ),
-                    onPressed: () => saveAction(
-                      context,
-                      () => repo.setImportant(item.id, !draft.important),
-                    ),
+                    onPressed:
+                        previewStar ??
+                        () => saveAction(
+                          context,
+                          () => repo.setImportant(item.id, !draft.important),
+                        ),
                   ),
                 ),
             ],

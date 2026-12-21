@@ -162,6 +162,25 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       ),
     ];
     final landscape = SvoiDoDesign.shortLandscape(context);
+    final inline =
+        !landscape &&
+        SvoiDoDesign.fitsToolbar(context, s.yourLists, actions: 3);
+    final title = Semantics(
+      header: true,
+      expanded: showLists,
+      button: true,
+      child: InkWell(
+        borderRadius: SvoiDoDesign.controlRadius,
+        onTap: () => setState(() => showLists = !showLists),
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 48),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: SvoiDoDesign.heading(context, s.yourLists),
+          ),
+        ),
+      ),
+    );
     final hasLists =
         (lists.asData?.value.isNotEmpty ?? false) ||
         (groups.asData?.value.isNotEmpty ?? false);
@@ -169,7 +188,9 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       workspace: true,
       backgroundColor: Colors.transparent,
       appBar: AppBar(
-        toolbarHeight: landscape ? kToolbarHeight : SvoiDoDesign.toolbar,
+        centerTitle: false,
+        titleSpacing: 16,
+        title: inline ? title : null,
         backgroundColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         actions: [
@@ -254,7 +275,13 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 child: CustomScrollView(
                   scrollCacheExtent: const ScrollCacheExtent.pixels(140),
                   slivers: glassSlivers([
-                    _personalLists(lists, groups, values, hasLists),
+                    _personalLists(
+                      lists,
+                      groups,
+                      values,
+                      hasLists,
+                      inline ? null : title,
+                    ),
                     SliverList.list(
                       children: [
                         const SizedBox(height: 2),
@@ -387,6 +414,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     AsyncValue<List<ListGroupItem>> groups,
     Map<String, int> counts,
     bool hasLists,
+    Widget? title,
   ) {
     final s = context.words;
     final items = lists.asData?.value;
@@ -397,40 +425,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         (members[item.groupId] ??= []).add(item);
       }
     }
-    final landscape = SvoiDoDesign.shortLandscape(context);
     final loose = members[null] ?? const <PersonalList>[];
     return SliverMainAxisGroup(
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                const SizedBox(height: SvoiDoDesign.titleInset),
-                Semantics(
-                  header: true,
-                  expanded: showLists,
-                  button: true,
-                  child: InkWell(
-                    borderRadius: SvoiDoDesign.controlRadius,
-                    onTap: () => setState(() => showLists = !showLists),
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      child: Align(
-                        alignment: AlignmentDirectional.topStart,
-                        child: Text(
-                          s.yourLists,
-                          style: landscape
-                              ? SvoiDoDesign.sectionTitle
-                              : SvoiDoDesign.screenTitle,
-                        ),
-                      ),
-                    ),
-                  ),
-                ),
-              ],
+            padding: const EdgeInsets.only(
+              top: SvoiDoDesign.titleInset,
+              bottom: 8,
             ),
+            child: title,
           ),
         ),
         if (showLists)

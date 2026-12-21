@@ -4,6 +4,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/app.dart';
+import 'package:svoido/app/backdrop.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/core/storage/database.dart';
@@ -49,6 +50,15 @@ void main() {
       }
 
       await openAppearance();
+      final boxes = find.descendant(
+        of: find.byType(TaskCardSurface),
+        matching: find.byIcon(Icons.check_box_outline_blank_rounded),
+      );
+      expect(boxes, findsNWidgets(2));
+      await tester.tap(boxes.first);
+      await tester.pumpAndSettle();
+      expect(boxes, findsOneWidget);
+      expect(await db.select(db.tasks).get(), isEmpty);
       await tester.tap(find.text('Use app appearance'));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.byTooltip('Mint'));

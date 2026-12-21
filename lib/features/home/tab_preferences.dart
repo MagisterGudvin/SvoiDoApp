@@ -10,7 +10,7 @@ const allTab = 'view/all';
 const systemTabs = [allTab, 'view/day', 'view/important', 'view/planned'];
 
 class TabPreferences {
-  bool counts = true, icons = false;
+  bool counts = true, icons = true;
   String last = allTab;
   String? start;
   final hidden = <String>{}, pinned = <String>{};
@@ -19,7 +19,7 @@ class TabPreferences {
   TabPreferences();
   TabPreferences.fromJson(Map<String, dynamic> json) {
     counts = json['counts'] != false;
-    icons = json['icons'] == true;
+    icons = json['icons'] != false;
     last = json['last'] as String? ?? allTab;
     start = json['start'] as String?;
     hidden.addAll((json['hidden'] as List).cast<String>());

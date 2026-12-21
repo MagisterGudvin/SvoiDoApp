@@ -16,8 +16,41 @@ class SvoiDoDesign {
     return size.height <= 420 && size.width >= 480;
   }
 
-  static const toolbar = 64.0;
-  static const titleInset = 12.0;
+  static const toolbar = 56.0;
+  static const titleInset = 2.0;
+
+  // Reserve space for navigation, actions and cutouts. Keep a separate
+  // two-line heading if an inline label would have to be truncated.
+  static bool fitsToolbar(
+    BuildContext context,
+    String label, {
+    required int actions,
+    double extra = 0,
+  }) {
+    final media = MediaQuery.sizeOf(context);
+    final space =
+        media.width -
+        MediaQuery.paddingOf(context).horizontal -
+        (Navigator.canPop(context) ? kToolbarHeight : 0) -
+        2 * gutter -
+        actions * tapSize -
+        extra;
+    if (space <= 0) return false;
+    final painter = TextPainter(
+      text: TextSpan(
+        text: label,
+        style:
+            Theme.of(context).textTheme.titleLarge?.merge(screenTitle) ??
+            screenTitle,
+      ),
+      textScaler: MediaQuery.textScalerOf(context),
+      textDirection: Directionality.of(context),
+      maxLines: 1,
+    )..layout(maxWidth: space);
+    final fits = !painter.didExceedMaxLines && painter.height <= toolbar - 4;
+    painter.dispose();
+    return fits;
+  }
 
   static Widget heading(BuildContext context, String label) => Semantics(
     header: true,
@@ -29,8 +62,7 @@ class SvoiDoDesign {
     ),
   );
 
-  // A shrink-wrapped header lets long names use a second line without
-  // measuring the text twice. Use a single toolbar in short windows.
+  // Keep the full two-line layout for long names and large text.
   static PreferredSizeWidget pageBar(
     BuildContext context,
     String label, {
@@ -41,6 +73,15 @@ class SvoiDoDesign {
       return AppBar(
         backgroundColor: backgroundColor,
         title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+        actions: actions,
+      );
+    }
+    if (fitsToolbar(context, label, actions: actions?.length ?? 0)) {
+      return AppBar(
+        centerTitle: false,
+        titleSpacing: gutter,
+        backgroundColor: backgroundColor,
+        title: heading(context, label),
         actions: actions,
       );
     }
@@ -497,7 +538,7 @@ String scopeName(Strings s, TaskScope scope) => switch (scope) {
   TaskScope.inbox => s.inbox,
   TaskScope.day => s.day,
   TaskScope.important => s.important,
-  TaskScope.planned => s.planned,
+  TaskScope.planned => s.navPlan,
   TaskScope.all => s.allTasks,
   TaskScope.done => s.done,
   TaskScope.trash => s.trash,
