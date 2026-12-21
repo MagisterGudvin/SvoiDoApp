@@ -1,8 +1,85 @@
+import 'dart:ui' as ui;
+
+import 'package:flutter/rendering.dart' show RenderRepaintBoundary;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/glass.dart';
 
 void main() {
+  testWidgets('Both panel edges progressively lose contrast without a seam', (
+    t,
+  ) async {
+    final key = GlobalKey();
+    await t.pumpWidget(
+      MaterialApp(
+        home: Center(
+          child: RepaintBoundary(
+            key: key,
+            child: SizedBox(
+              width: 96,
+              height: 240,
+              child: Stack(
+                children: [
+                  Row(
+                    children: [
+                      for (var i = 0; i < 24; i++)
+                        SizedBox(
+                          width: 4,
+                          height: 240,
+                          child: ColoredBox(
+                            color: i.isEven ? Colors.white : Colors.black,
+                          ),
+                        ),
+                    ],
+                  ),
+                  for (final bottom in [false, true])
+                    Align(
+                      alignment: bottom
+                          ? Alignment.bottomCenter
+                          : Alignment.topCenter,
+                      child: GlassPanel(
+                        bottom: bottom,
+                        child: const SizedBox(width: 96, height: 72),
+                      ),
+                    ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await t.pumpAndSettle();
+    final boundary =
+        key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+    final pixels = await t.runAsync(() async {
+      final image = await boundary.toImage();
+      try {
+        return (await image.toByteData(format: ui.ImageByteFormat.rawRgba))!;
+      } finally {
+        image.dispose();
+      }
+    });
+    int red(int x, int y) => pixels!.getUint8((96 * y + x) * 4);
+    for (final bottom in [false, true]) {
+      int contrast(int y) {
+        final row = bottom ? 239 - y : y;
+        return (red(49, row) - red(53, row)).abs();
+      }
+
+      expect(contrast(36), lessThan(15));
+      expect(contrast(72), inInclusiveRange(40, 215));
+      expect(contrast(100), 255);
+      for (var y = 37; y <= 100; y++) {
+        expect(
+          contrast(y) - contrast(y - 1),
+          inInclusiveRange(-3, 16),
+          reason: 'bottom=$bottom row=$y',
+        );
+      }
+    }
+  });
+
   testWidgets('Glass panels leave both ends and focused rows reachable', (
     t,
   ) async {

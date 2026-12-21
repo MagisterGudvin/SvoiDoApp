@@ -156,7 +156,7 @@ void main() {
       await repo.setCompleted('Проверить почту', true);
       await t.pumpAndSettle();
       await capture('tabs');
-      await t.drag(find.byType(CustomScrollView).first, const Offset(0, -195));
+      await t.drag(find.byType(CustomScrollView).first, const Offset(0, -214));
       await t.pumpAndSettle();
       await capture('scroll');
       await t.drag(find.byType(CustomScrollView).first, const Offset(0, 600));
@@ -245,7 +245,19 @@ void main() {
         ),
       );
       await t.pumpAndSettle();
-      if (theme == DisplayTheme.dark) await capture('custom');
+      if (theme == DisplayTheme.dark) {
+        await capture('custom');
+        final all = find.byKey(const ValueKey('smart-view/all'));
+        await t.ensureVisible(all);
+        await t.pumpAndSettle();
+        await tap(all);
+        await t.drag(
+          find.byType(CustomScrollView).first,
+          const Offset(0, -206),
+        );
+        await t.pumpAndSettle();
+        await capture('wall-scroll');
+      }
       await t.pumpWidget(const SizedBox.shrink());
       await t.pump();
       await db.close();
