@@ -23,11 +23,16 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
   @override
   Widget build(BuildContext context) {
     final s = context.words, prefs = ref.watch(tabsProvider);
-    final lists = ref.watch(listsProvider).asData?.value;
+    final result = ref.watch(listsProvider);
+    final lists = result.asData?.value;
     if (prefs == null || lists == null) {
       return Scaffold(
-        appBar: AppBar(),
-        body: const Center(child: CircularProgressIndicator()),
+        appBar: AppBar(title: Text(s.tabsTitle)),
+        body: LoadView(
+          value: result,
+          onRetry: () => ref.invalidate(listsProvider),
+          data: (_) => const Center(child: CircularProgressIndicator()),
+        ),
       );
     }
     final byId = {for (final list in lists) list.id: list};
@@ -120,7 +125,7 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                     child: Tooltip(
                       message: s.tabsOrder,
                       child: const SizedBox.square(
-                        dimension: 48,
+                        dimension: SvoiDoDesign.tapSize,
                         child: Icon(Icons.drag_handle),
                       ),
                     ),
@@ -161,14 +166,14 @@ class _TabSettingsState extends ConsumerState<TabSettings> {
                     tooltip: s.more,
                     icon: Icon(pinned ? Icons.push_pin : Icons.more_vert),
                     itemBuilder: (_) => [
-                      PopupMenuItem(
+                      RoundedMenuItem(
                         value: 'pin',
                         child: Text(pinned ? s.tabsUnpin : s.tabsPin),
                       ),
                       if (query.isEmpty && i > 1)
-                        PopupMenuItem(value: 'up', child: Text(s.moveUp)),
+                        RoundedMenuItem(value: 'up', child: Text(s.moveUp)),
                       if (query.isEmpty && i < shown.length - 1)
-                        PopupMenuItem(value: 'down', child: Text(s.moveDown)),
+                        RoundedMenuItem(value: 'down', child: Text(s.moveDown)),
                     ],
                     onSelected: (value) {
                       if (value == 'pin') {

@@ -157,6 +157,7 @@ class SvoiDoDesign {
   static const panelCorner = Radius.circular(20);
   static const motion = Duration(milliseconds: 180);
   static const easing = Curves.easeOutCubic;
+  static const tabDuration = Duration(milliseconds: 190);
   static const menuDuration = Duration(milliseconds: 150);
   static const microDuration = Duration(milliseconds: 100);
   static AnimationStyle menuMotion(BuildContext context) =>

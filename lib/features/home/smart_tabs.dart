@@ -83,7 +83,7 @@ class SmartTabsState extends ConsumerState<SmartTabs>
     final id = next.contains(target) ? target! : allTab;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? const Duration(milliseconds: 1)
-        : const Duration(milliseconds: 190);
+        : SvoiDoDesign.tabDuration;
     if (listEquals(ids, next) &&
         active == id &&
         controller?.animationDuration == duration) {
@@ -428,7 +428,7 @@ class _Strip extends ConsumerWidget {
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(
                       minHeight: 50,
-                      minWidth: 48,
+                      minWidth: SvoiDoDesign.tapSize,
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,

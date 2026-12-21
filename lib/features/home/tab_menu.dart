@@ -53,7 +53,7 @@ Future<String?> showTabMenu(
                 child: Material(
                   key: const ValueKey('tab-menu-panel'),
                   color: theme.colorScheme.surfaceContainerHigh,
-                  borderRadius: BorderRadius.circular(18),
+                  borderRadius: SvoiDoDesign.controlRadius,
                   clipBehavior: Clip.antiAlias,
                   child: SingleChildScrollView(
                     padding: const EdgeInsets.symmetric(vertical: 6),
