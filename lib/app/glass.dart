@@ -1,4 +1,4 @@
-import 'dart:ui' show ImageFilter;
+import 'dart:ui' as ui show Gradient, ImageFilter;
 
 import 'package:material_ui/material_ui.dart';
 
@@ -94,34 +94,80 @@ class GlassScaffold extends StatelessWidget {
   }
 }
 
-/// Only the two edge bands sample the backdrop. Text and controls paint last.
+/// Paint the controls above the filter so their glyphs stay sharp. The feather
+/// extends into the viewport without taking space or intercepting scrolls.
 class GlassPanel extends StatelessWidget {
   const GlassPanel({required this.child, this.bottom = false, super.key});
   final Widget child;
   final bool bottom;
-  static final _blur = ImageFilter.blur(sigmaX: 10, sigmaY: 10);
+  static final _blur = ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9);
+
   @override
   Widget build(BuildContext context) {
-    final tint = Theme.of(context).colorScheme.surface;
-    return ClipRect(
-      child: BackdropFilter(
-        filter: _blur,
-        enabled: !MediaQuery.highContrastOf(context),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: bottom ? Alignment.bottomCenter : Alignment.topCenter,
-              end: bottom ? Alignment.topCenter : Alignment.bottomCenter,
-              colors: MediaQuery.highContrastOf(context)
-                  ? [tint, tint]
-                  : [tint.withValues(alpha: .77), tint.withValues(alpha: .44)],
+    final contrast = MediaQuery.highContrastOf(context);
+    final surface = Theme.of(context).colorScheme.surface;
+    final overlap = contrast ? 0.0 : 12.0;
+    return Stack(
+      fit: StackFit.passthrough,
+      clipBehavior: Clip.none,
+      children: [
+        Positioned.fill(
+          top: bottom ? -overlap : 0,
+          bottom: bottom ? 0 : -overlap,
+          child: IgnorePointer(
+            child: ClipRect(
+              child: BackdropFilter(
+                filter: _blur,
+                enabled: !contrast,
+                child: contrast
+                    ? ColoredBox(color: surface)
+                    : CustomPaint(painter: _BlurFade(bottom, surface)),
+              ),
             ),
           ),
-          child: child,
         ),
-      ),
+        Listener(behavior: HitTestBehavior.opaque, child: child),
+      ],
     );
   }
+}
+
+class _BlurFade extends CustomPainter {
+  const _BlurFade(this.bottom, this.surface);
+  final bool bottom;
+  final Color surface;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+    final bounds = Offset.zero & size;
+    final edge = bottom ? bounds.topCenter : bounds.bottomCenter;
+    final length = size.height.clamp(0.0, 24.0);
+    // Mask the filtered layer itself before it is composited over the original
+    // scene. Fading only the tint would leave a hard line in the blur.
+    canvas.drawRect(bounds, Paint()..color = surface.withValues(alpha: .30));
+    canvas.drawRect(
+      bounds,
+      Paint()
+        ..blendMode = BlendMode.dstIn
+        ..shader = ui.Gradient.linear(
+          edge,
+          edge.translate(0, bottom ? length : -length),
+          const [
+            Color(0x00000000),
+            Color(0x18000000),
+            Color(0x80000000),
+            Color(0xe7000000),
+            Color(0xff000000),
+          ],
+          const [0, .25, .5, .75, 1],
+        ),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_BlurFade old) =>
+      bottom != old.bottom || surface != old.surface;
 }
 
 List<Widget> glassSlivers(List<Widget> slivers) => [
