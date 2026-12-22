@@ -51,8 +51,8 @@ h2{font-size:clamp(38px,4vw,58px)}
 #sync{display:grid;grid-template-columns:1fr 1fr;gap:6%;align-items:center;padding:88px 0}
 .devices{min-height:530px}
 .devices:before{background:#ffe891}
-.devices img{width:45%;transform:rotate(-9deg) translateY(-5%)}
-.devices img+img{margin-left:-6%;transform:rotate(7deg) translateY(5%)}
+.devices img{width:44%;transform:rotate(-4deg) translateY(-4%)}
+.devices img+img{margin-left:6%;transform:rotate(4deg) translateY(4%)}
 ol{list-style:none;padding:0;counter-reset:steps;margin:26px 0 0}
 li{position:relative;padding-left:48px;margin-top:18px}
 li:before{counter-increment:steps;content:counter(steps);position:absolute;left:0;top:0;background:#dfecff;color:#164ec2;font-weight:800;width:32px;height:32px;display:grid;place-items:center;border-radius:50%}
