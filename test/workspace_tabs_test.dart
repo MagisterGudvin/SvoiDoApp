@@ -144,8 +144,11 @@ void main() {
       expect(t.getRect(wall), const Rect.fromLTWH(0, 0, 400, 850));
       expect(t.getRect(dock).bottom, 850 - 24 - 12);
       expect(
-        find.byTooltip('Profile menu'),
-        day ? findsOneWidget : findsNothing,
+        find.descendant(
+          of: dock,
+          matching: find.byKey(const ValueKey('dock-avatar')),
+        ),
+        findsOneWidget,
       );
       final title = find.byWidgetPredicate(
         (w) => w is Text && w.style == SvoiDoDesign.screenTitle,
@@ -279,7 +282,8 @@ void main() {
       await tab(3);
       expect(router.canPop(), isFalse);
     }
-    expect(find.text('Settings'), findsWidgets);
+    expect(find.text('Profile'), findsWidgets);
+    expect(find.text('Settings'), findsOneWidget);
     expect(find.byIcon(Icons.palette_outlined), findsOneWidget);
     await t.pumpWidget(const SizedBox.shrink());
     await t.pumpAndSettle();
@@ -418,10 +422,10 @@ void main() {
 
       expect(find.bySemanticsLabel(RegExp('Александр')), findsOneWidget);
       expect(
-        find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Настройки'),
+        find.byWidgetPredicate((w) => w is Tooltip && w.message == 'Профиль'),
         findsOneWidget,
       );
-      expect(find.bySemanticsLabel('Настройки'), findsOneWidget);
+      expect(find.bySemanticsLabel(RegExp('Профиль')), findsOneWidget);
       expect(
         t.getSize(find.byKey(const ValueKey('tab-3'))).height,
         greaterThanOrEqualTo(48),

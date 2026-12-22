@@ -75,6 +75,49 @@ void main() {
     },
   );
 
+  testWidgets('Profile updates the dock avatar across retained pages', (
+    t,
+  ) async {
+    await start(t, const SvoiDoApp());
+    final avatar = find.byKey(const ValueKey('dock-avatar'));
+    expect(
+      find.descendant(of: find.byType(AppBar), matching: avatar),
+      findsNothing,
+    );
+    expect(
+      find.descendant(
+        of: avatar,
+        matching: find.byIcon(Icons.person_outline_rounded),
+      ),
+      findsOneWidget,
+    );
+    await t.tap(avatar);
+    await t.pumpAndSettle();
+    expect(find.text('Settings'), findsOneWidget);
+    await t.tap(find.text('Display name'));
+    await t.pumpAndSettle();
+    await t.enterText(find.byType(TextField), 'мария');
+    await t.tap(find.text('Save name'));
+    await t.pumpAndSettle();
+    expect(find.text('мария'), findsOneWidget);
+    for (final index in [2, 0, 3]) {
+      await t.tap(find.byKey(ValueKey('tab-$index')));
+      await t.pumpAndSettle();
+      expect(
+        find.descendant(of: avatar, matching: find.text('М')),
+        findsOneWidget,
+      );
+      expect(t.getSize(avatar), const Size.square(24));
+    }
+    t.binding.platformDispatcher.accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(highContrast: true);
+    addTearDown(
+      t.binding.platformDispatcher.clearAccessibilityFeaturesTestValue,
+    );
+    await t.pumpAndSettle();
+    expect(find.byKey(const ValueKey('dock-shade')), findsNothing);
+  });
+
   testWidgets('Settings opens My data with progress until metadata arrives', (
     t,
   ) async {

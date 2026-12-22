@@ -67,9 +67,7 @@ void main() {
           await t.pumpAndSettle();
           expect(find.text('Get started'), findsNothing);
           expect(
-            find.bySemanticsLabel(
-              RegExp(linked ? 'Hello, Иван 🌙!' : 'Local profile'),
-            ),
+            find.bySemanticsLabel(RegExp(linked ? 'Иван 🌙' : 'Local profile')),
             findsOneWidget,
           );
           await t.tap(find.byKey(const ValueKey('smart-view/day')));

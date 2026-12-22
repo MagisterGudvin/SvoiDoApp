@@ -68,8 +68,7 @@ void main() {
 
     Future<void> settings() async {
       await tap(find.byKey(const ValueKey('tab-0')));
-      await tap(find.byTooltip('Profile menu'));
-      await tap(find.text('Settings').last);
+      await tap(find.byKey(const ValueKey('tab-3')));
       await tap(find.text('Import and export'));
     }
 
@@ -91,7 +90,6 @@ void main() {
     await settings();
     await tap(find.text('JSON backup'));
     expect(archive, isNotNull);
-    await tap(find.byType(BackButton));
     await tap(find.byType(BackButton));
     await tap(find.byKey(const ValueKey('tab-0')));
     await tap(find.byKey(const ValueKey('tasks-more')));

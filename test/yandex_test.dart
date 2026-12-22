@@ -82,17 +82,15 @@ void main() {
     await tap(find.text('Connect Yandex ID'));
     expect(find.textContaining('Could not reach'), findsOneWidget);
     await tap(find.text('Connect Yandex ID'));
-    expect(
-      find.bySemanticsLabel(RegExp('Hello, Новое имя 🌙!')),
-      findsOneWidget,
-    );
-    await tap(find.byTooltip('Profile menu'));
+    expect(find.bySemanticsLabel(RegExp('Новое имя 🌙')), findsOneWidget);
+    await tap(find.byKey(const ValueKey('tab-3')));
     await tap(find.text('Yandex Disk'));
     await tap(find.byTooltip('Refresh name and photo'));
     expect(find.text('Connect Yandex ID'), findsOneWidget);
     await tap(find.byType(BackButton));
+    await tap(find.byKey(const ValueKey('tab-0')));
     expect(find.bySemanticsLabel(RegExp('Local profile')), findsOneWidget);
-    expect(find.bySemanticsLabel(RegExp('Hello, Новое имя 🌙!')), findsNothing);
+    expect(find.bySemanticsLabel(RegExp('Новое имя 🌙')), findsNothing);
     await t.pumpWidget(const SizedBox.shrink());
     await t.pump();
     await db.close();
@@ -157,18 +155,23 @@ void main() {
         expect(find.text('Sign-in cancelled'), findsOneWidget);
         await tap(find.text('Continue on this device'));
       } else {
+        expect(find.bySemanticsLabel(RegExp('Ariadna')), findsOneWidget);
+        expect(photos, 1);
+        final avatar = find.byKey(const ValueKey('dock-avatar'));
         expect(
-          find.bySemanticsLabel(RegExp('Hello, Ariadna!')),
+          find.descendant(of: avatar, matching: find.text('A')),
           findsOneWidget,
         );
+        await tap(avatar);
+        expect(find.text('Ariadna'), findsOneWidget);
+        expect(find.text('Settings'), findsOneWidget);
         expect(photos, 1);
-        expect(find.text('A'), findsOneWidget);
-        await tap(find.byTooltip('Profile menu'));
         await tap(find.text('Yandex Disk'));
         await tap(find.text('Sign out on this device'));
         await tap(find.byType(BackButton));
+        await tap(find.byKey(const ValueKey('tab-0')));
       }
-      expect(find.bySemanticsLabel(RegExp('Hello, Ariadna!')), findsNothing);
+      expect(find.bySemanticsLabel(RegExp('Ariadna')), findsNothing);
       expect(find.bySemanticsLabel(RegExp('Local profile')), findsOneWidget);
       expect(await db.select(db.diskLink).get(), isEmpty);
       await tester.pumpWidget(const SizedBox.shrink());
@@ -274,7 +277,7 @@ void main() {
         await tester.pumpAndSettle();
       }
 
-      await tap(find.byTooltip('Profile menu'));
+      await tap(find.byKey(const ValueKey('tab-3')));
       await tap(find.text('Yandex Disk'));
       await tap(find.text('Connect Yandex ID'));
       expect(find.text('Sign-in cancelled'), findsOneWidget);
@@ -339,8 +342,7 @@ void main() {
       expect((await db.select(db.syncOperations).get()).length, queue);
       expect((await db.select(db.tasks).getSingle()).title, 'Local task');
       await tap(find.byType(BackButton));
-      await tap(find.byTooltip('Profile menu'));
-      await tap(find.text('Settings').last);
+      expect(find.text('Settings'), findsOneWidget);
       await tap(find.text('Pre-sync backup'));
       expect(find.textContaining('Tasks — 1, steps — 0'), findsOneWidget);
       await tap(find.text('Cancel'));

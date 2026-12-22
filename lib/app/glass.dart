@@ -74,6 +74,7 @@ class GlassScaffold extends StatelessWidget {
           ? null
           : GlassPanel(
               bottom: true,
+              dockShade: dock != null,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
@@ -97,9 +98,15 @@ class GlassScaffold extends StatelessWidget {
 /// Paint the controls above the filter so their glyphs stay sharp. The feather
 /// extends into the viewport without taking space or intercepting scrolls.
 class GlassPanel extends StatelessWidget {
-  const GlassPanel({required this.child, this.bottom = false, super.key});
+  const GlassPanel({
+    required this.child,
+    this.bottom = false,
+    this.dockShade = false,
+    super.key,
+  });
   final Widget child;
   final bool bottom;
+  final bool dockShade;
   static final _blur = ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9);
 
   @override
@@ -115,19 +122,48 @@ class GlassPanel extends StatelessWidget {
           top: bottom ? -overlap : 0,
           bottom: bottom ? 0 : -overlap,
           child: IgnorePointer(
-            child: ClipRect(
-              child: BackdropFilter(
-                filter: _blur,
-                enabled: !contrast,
-                child: contrast
-                    ? ColoredBox(color: surface)
-                    : CustomPaint(painter: _BlurFade(bottom, surface)),
-              ),
-            ),
+            child: dockShade
+                ? (contrast ? ColoredBox(color: surface) : const _DockShade())
+                : ClipRect(
+                    child: BackdropFilter(
+                      filter: _blur,
+                      enabled: !contrast,
+                      child: contrast
+                          ? ColoredBox(color: surface)
+                          : CustomPaint(painter: _BlurFade(bottom, surface)),
+                    ),
+                  ),
           ),
         ),
         Listener(behavior: HitTestBehavior.opaque, child: child),
       ],
+    );
+  }
+}
+
+/// Dim the scrolling content without sampling or blurring it.
+class _DockShade extends StatelessWidget {
+  const _DockShade();
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return DecoratedBox(
+      key: const ValueKey('dock-shade'),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: dark
+              ? const [Colors.transparent, Color(0x14000000), Color(0x4D000000)]
+              : const [
+                  Colors.transparent,
+                  Color(0x08000000),
+                  Color(0x22000000),
+                ],
+          stops: const [0, .38, 1],
+        ),
+      ),
     );
   }
 }

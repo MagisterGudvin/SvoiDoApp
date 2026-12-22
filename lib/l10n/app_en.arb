@@ -135,20 +135,12 @@
       }
     }
   },
-  "greet": "Hello, {name}!",
   "navLists": "Lists",
   "navPlan": "Plan",
   "editTask": "Edit task",
   "reminderTime": "Time",
   "undoClock": "Undo for {seconds}s",
   "listTotal": "{count, plural, one{{count} task} other{{count} tasks}}",
-  "@greet": {
-    "placeholders": {
-      "name": {
-        "type": "String"
-      }
-    }
-  },
   "@listTotal": {
     "placeholders": {
       "count": {
@@ -416,7 +408,7 @@
   "saveError": "Could not save your changes. Try again.",
   "localProfile": "Local profile",
   "syncOff": "Auto-sync is off",
-  "profileMenu": "Profile menu",
+  "profile": "Profile",
   "settings": "Settings",
   "displayName": "Display name",
   "search": "Search",
@@ -496,7 +488,6 @@
   "privacyBody5": "SvoiDo is by MagisterGudvin. The app and site use no advertising trackers or third-party behavioral analytics. For privacy questions, use the author’s GitHub profile @MagisterGudvin. Never include personal data, tokens, backups or task contents in public requests.",
   "chooseIcon": "Choose an icon",
   "saveTask": "Save task",
-  "account": "Account",
   "saveName": "Save name",
   "groupMenu": "Select group",
   "chooseList": "Select list",

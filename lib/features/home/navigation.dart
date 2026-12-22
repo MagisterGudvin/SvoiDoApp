@@ -1,3 +1,4 @@
+import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/home/tab_preferences.dart';
@@ -136,7 +137,7 @@ class WorkspaceFrame extends StatelessWidget {
     final tabs = [
       (s.tasksTitle, Icons.check_box_outlined, Icons.check_box_rounded),
       (s.navPlan, Icons.calendar_today_outlined, Icons.calendar_month_rounded),
-      (s.settings, Icons.settings_outlined, Icons.settings_rounded),
+      (s.profile, null, null),
     ];
     Widget destination(int i, bool compact) {
       final (label, icon, active) = tabs[i];
@@ -145,11 +146,13 @@ class WorkspaceFrame extends StatelessWidget {
       final ink = selected
           ? colors.onPrimaryContainer
           : colors.onSurfaceVariant;
-      final glyph = Icon(
-        selected ? active : icon,
-        color: selected ? colors.primary : ink,
-        size: 24,
-      );
+      final glyph = index == 3
+          ? const ProfileAvatar(dock: true, key: ValueKey('dock-avatar'))
+          : Icon(
+              selected ? active : icon,
+              color: selected ? colors.primary : ink,
+              size: 24,
+            );
       return Expanded(
         child: Semantics(
           label: compact ? label : null,
@@ -223,7 +226,7 @@ class WorkspaceFrame extends StatelessWidget {
                   child: DecoratedBox(
                     key: const ValueKey('workspace-dock'),
                     decoration: ShapeDecoration(
-                      color: colors.surfaceContainer.withValues(alpha: .78),
+                      color: colors.surfaceContainer,
                       shape: const StadiumBorder(),
                     ),
                     child: Padding(

@@ -43,7 +43,7 @@ void main() {
         await tester.pumpAndSettle();
       }
       await waitFor(find.byKey(const ValueKey('tab-0')));
-      await waitFor(find.byTooltip('Profile menu'));
+      await waitFor(find.byKey(const ValueKey('dock-avatar')));
       expect(find.bySemanticsLabel(RegExp('Local profile')), findsOneWidget);
       await tester.pumpAndSettle();
       await measureKeyboard(tester);

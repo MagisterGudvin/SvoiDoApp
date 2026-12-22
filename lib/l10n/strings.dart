@@ -871,12 +871,6 @@ abstract class Strings {
   /// **'Could not update the app. Check your connection and storage and try again.'**
   String get updateFailed;
 
-  /// No description provided for @greet.
-  ///
-  /// In en, this message translates to:
-  /// **'Hello, {name}!'**
-  String greet(String name);
-
   /// No description provided for @navLists.
   ///
   /// In en, this message translates to:
@@ -2432,11 +2426,11 @@ abstract class Strings {
   /// **'Auto-sync is off'**
   String get syncOff;
 
-  /// No description provided for @profileMenu.
+  /// No description provided for @profile.
   ///
   /// In en, this message translates to:
-  /// **'Profile menu'**
-  String get profileMenu;
+  /// **'Profile'**
+  String get profile;
 
   /// No description provided for @settings.
   ///
@@ -2911,12 +2905,6 @@ abstract class Strings {
   /// In en, this message translates to:
   /// **'Save task'**
   String get saveTask;
-
-  /// No description provided for @account.
-  ///
-  /// In en, this message translates to:
-  /// **'Account'**
-  String get account;
 
   /// No description provided for @saveName.
   ///

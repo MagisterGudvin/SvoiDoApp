@@ -3,6 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:svoido/app/design.dart';
+import 'package:svoido/app/providers.dart';
 
 const accountChannel = MethodChannel('app.svoido.android/yandex');
 
@@ -117,6 +119,61 @@ class AccountPhoto extends ConsumerWidget {
         frameBuilder: (_, child, frame, _) => frame == null ? fallback : child,
         errorBuilder: (_, _, _) => fallback,
       ),
+    );
+  }
+}
+
+/// The dock and the profile share one cached Yandex photo and local fallback.
+class ProfileAvatar extends ConsumerWidget {
+  const ProfileAvatar({this.dock = false, super.key});
+  final bool dock;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final identity = ref.watch(identityProvider).value;
+    final local = ref.watch(profileProvider.select((p) => p.value?.name));
+    final name = (identity?['name'] ?? local ?? '').trim();
+    final avatar = SizedBox.square(
+      dimension: dock ? 24 : 46,
+      child: FittedBox(
+        child: AccountPhoto(
+          identity?['account'],
+          identity?['avatar'],
+          fallback: Container(
+            width: 46,
+            height: 46,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(
+              shape: BoxShape.circle,
+              gradient: LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [Color(0xff1463f3), Color(0xff184cb3)],
+              ),
+            ),
+            child: name.isEmpty
+                ? const Icon(
+                    Icons.person_outline_rounded,
+                    color: Colors.white,
+                    size: 32,
+                  )
+                : Text(
+                    name.characters.first.toUpperCase(),
+                    textScaler: TextScaler.noScaling,
+                    style: const TextStyle(
+                      fontSize: 23,
+                      fontWeight: FontWeight.w600,
+                      color: Colors.white,
+                    ),
+                  ),
+          ),
+        ),
+      ),
+    );
+    return Semantics(
+      excludeSemantics: true,
+      label: dock ? (name.isEmpty ? context.words.localProfile : name) : null,
+      child: avatar,
     );
   }
 }

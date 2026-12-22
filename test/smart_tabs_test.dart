@@ -316,7 +316,18 @@ void main() {
           of: band,
           matching: find.byType(BackdropFilter),
         );
-        expect(t.widget<BackdropFilter>(blur).enabled, isTrue);
+        if ((panel.widget as GlassPanel).bottom) {
+          expect(blur, findsNothing);
+          expect(
+            find.descendant(
+              of: band,
+              matching: find.byKey(const ValueKey('dock-shade')),
+            ),
+            findsOneWidget,
+          );
+        } else {
+          expect(t.widget<BackdropFilter>(blur).enabled, isTrue);
+        }
         expect(content.overlaps(t.getRect(band)), isTrue);
       }
       final before = offset();

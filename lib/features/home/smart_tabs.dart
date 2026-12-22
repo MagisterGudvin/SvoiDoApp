@@ -233,7 +233,12 @@ class SmartTabsState extends ConsumerState<SmartTabs>
               backgroundColor: Colors.transparent,
               scrolledUnderElevation: 0,
               automaticallyImplyLeading: false,
-              title: const AccountHeader(),
+              title: Text(
+                s.tasksTitle,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: SvoiDoDesign.screenTitle,
+              ),
               actions: [
                 if (short)
                   IconButton(

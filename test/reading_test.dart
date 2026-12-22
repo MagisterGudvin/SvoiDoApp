@@ -88,8 +88,7 @@ void main() {
       addTearDown(tester.view.reset);
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       final db = await start(tester);
-      await tap(tester, find.byTooltip('Profile menu'));
-      await tap(tester, find.text('Settings').last);
+      await tap(tester, find.byKey(const ValueKey('tab-3')));
       await tap(tester, find.text('Appearance'));
       final slider = find.byType(Slider).first;
       await tester.ensureVisible(slider);

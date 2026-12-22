@@ -19,7 +19,7 @@ class SettingsScreen extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final s = context.words;
-    final identity = ref.watch(identityProvider).asData?.value;
+    final identity = ref.watch(identityProvider).value;
     final repo = ref.read(profilesProvider);
     final profile = ref.watch(profileProvider).asData?.value;
     if (profile == null) return const SizedBox.shrink();
@@ -56,19 +56,35 @@ class SettingsScreen extends ConsumerWidget {
       backgroundColor: Colors.transparent,
       appBar: SvoiDoDesign.pageBar(
         context,
-        s.settings,
+        s.profile,
         backgroundColor: Colors.transparent,
       ),
       body: GlassList(
         padding: const EdgeInsets.all(16),
         children: [
           section([
-            ListTile(
-              leading: const Icon(Icons.person_outline),
-              title: Text(identity == null ? s.displayName : s.localName),
-              subtitle: Text(
-                profile.name.isEmpty ? s.localProfile : profile.name,
+            if (identity != null)
+              ListTile(
+                leading: const ProfileAvatar(),
+                title: Text(
+                  identity['name'] ?? s.cloudProfile,
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                subtitle: Text(s.cloudTitle),
+                onTap: () => context.push('/cloud'),
               ),
+            ListTile(
+              leading: identity == null
+                  ? const ProfileAvatar()
+                  : const Icon(Icons.person_outline),
+              title: Text(
+                profile.name.isEmpty ? s.localProfile : profile.name,
+                style: identity == null
+                    ? Theme.of(context).textTheme.titleLarge
+                    : null,
+              ),
+              subtitle: Text(identity == null ? s.displayName : s.localName),
+              trailing: const Icon(Icons.edit_outlined, size: 20),
               onTap: () async {
                 final name = await showDialog<String>(
                   context: context,
@@ -79,20 +95,17 @@ class SettingsScreen extends ConsumerWidget {
                 }
               },
             ),
-            ListTile(
-              leading: AccountPhoto(
-                identity?["account"],
-                identity?["avatar"],
-                fallback: const YandexMark(),
+            if (identity == null)
+              ListTile(
+                leading: const YandexMark(),
+                title: Text(s.cloudTitle),
+                subtitle: Text(
+                  s.diskSettings,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                onTap: () => context.push('/cloud'),
               ),
-              title: Text(s.cloudTitle),
-              subtitle: Text(
-                identity?["name"] ?? s.diskSettings,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-              onTap: () => context.push('/cloud'),
-            ),
             ListTile(
               leading: const Icon(Icons.restore),
               title: Text(s.recoveryTitle),
@@ -102,6 +115,17 @@ class SettingsScreen extends ConsumerWidget {
               ),
             ),
           ]),
+          Padding(
+            padding: const EdgeInsets.only(left: 4, bottom: 10),
+            child: Semantics(
+              header: true,
+              child: Text(
+                s.settings,
+                style: Theme.of(context).textTheme.titleMedium
+                    ?.copyWith(fontWeight: FontWeight.w700),
+              ),
+            ),
+          ),
           section([
             ListTile(
               leading: const Icon(Icons.palette_outlined),

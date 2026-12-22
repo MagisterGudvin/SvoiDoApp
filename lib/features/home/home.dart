@@ -1,6 +1,5 @@
 import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/home/tab_settings.dart';
-import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:svoido/app/reading.dart';
 import 'package:svoido/features/home/list_symbols.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -11,77 +10,6 @@ import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 
 import 'package:svoido/features/tasks/task.dart';
-
-class AccountHeader extends ConsumerWidget {
-  const AccountHeader({super.key});
-
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final s = context.words, theme = Theme.of(context);
-    final colors = theme.colorScheme;
-    final profile = ref.watch(profileProvider).asData?.value;
-    if (profile == null) return const SizedBox.shrink();
-    final identity = ref.watch(identityProvider).asData?.value;
-    final display = identity?['name'] ?? profile.name;
-    final name = display.isEmpty ? s.localProfile : display;
-    final avatar = Container(
-      width: 46,
-      height: 46,
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xff1463f3), Color(0xff184cb3)],
-        ),
-        border: Border.all(color: colors.outlineVariant),
-      ),
-      child: display.isEmpty
-          ? const Icon(Icons.person_outline_rounded, color: Colors.white)
-          : Text(
-              name.characters.first.toUpperCase(),
-              style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
-            ),
-    );
-    return Tooltip(
-      message: s.profileMenu,
-      child: InkWell(
-        borderRadius: SvoiDoDesign.controlRadius,
-        child: Row(
-          children: [
-            ExcludeSemantics(
-              child: AccountPhoto(
-                identity?['account'],
-                identity?['avatar'],
-                fallback: avatar,
-              ),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                s.tasksTitle,
-                semanticsLabel: display.isEmpty ? name : s.greet(name),
-                maxLines: SvoiDoDesign.shortLandscape(context) ? 1 : 2,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.headlineSmall?.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-            ),
-          ],
-        ),
-        onTap: () async {
-          final route = await choose(context, s.account, [
-            (value: '/settings', label: s.settings),
-            (value: '/cloud', label: s.cloudTitle),
-          ]);
-          if (route != null && context.mounted) context.push(route);
-        },
-      ),
-    );
-  }
-}
 
 Future<String?> showListEditor(
   BuildContext context, {

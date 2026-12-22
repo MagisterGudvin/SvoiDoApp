@@ -421,11 +421,6 @@ class StringsRu extends Strings {
       'Не удалось обновить приложение. Проверьте сеть и свободное место, затем повторите попытку.';
 
   @override
-  String greet(String name) {
-    return 'Привет, $name!';
-  }
-
-  @override
   String get navLists => 'Списки';
 
   @override
@@ -1285,7 +1280,7 @@ class StringsRu extends Strings {
   String get syncOff => 'Без фоновой синхронизации';
 
   @override
-  String get profileMenu => 'Меню профиля';
+  String get profile => 'Профиль';
 
   @override
   String get settings => 'Настройки';
@@ -1530,9 +1525,6 @@ class StringsRu extends Strings {
 
   @override
   String get saveTask => 'Сохранить задачу';
-
-  @override
-  String get account => 'Аккаунт';
 
   @override
   String get saveName => 'Сохранить имя';

@@ -421,11 +421,6 @@ class StringsEn extends Strings {
       'Could not update the app. Check your connection and storage and try again.';
 
   @override
-  String greet(String name) {
-    return 'Hello, $name!';
-  }
-
-  @override
   String get navLists => 'Lists';
 
   @override
@@ -1272,7 +1267,7 @@ class StringsEn extends Strings {
   String get syncOff => 'Auto-sync is off';
 
   @override
-  String get profileMenu => 'Profile menu';
+  String get profile => 'Profile';
 
   @override
   String get settings => 'Settings';
@@ -1517,9 +1512,6 @@ class StringsEn extends Strings {
 
   @override
   String get saveTask => 'Save task';
-
-  @override
-  String get account => 'Account';
 
   @override
   String get saveName => 'Save name';

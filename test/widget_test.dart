@@ -293,9 +293,7 @@ void main() {
       await tester.tap(find.byTooltip('Закрыть'));
       await tester.pumpAndSettle();
       expect(find.text('Позвонить в библиотеку'), findsOneWidget);
-      await tester.tap(find.byTooltip('Меню профиля'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Настройки').last);
+      await tester.tap(find.byKey(const ValueKey('tab-3')));
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.text('Оформление'),
