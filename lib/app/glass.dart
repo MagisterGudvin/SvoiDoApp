@@ -69,7 +69,7 @@ class GlassScaffold extends StatelessWidget {
                       ),
               ),
             ),
-      body: _PanelScrollScope(child: body),
+      body: _PanelScrollScope(hasHeader: header != null, child: body),
       bottomNavigationBar: !hasBottom
           ? null
           : GlassPanel(
@@ -122,15 +122,17 @@ class GlassPanel extends StatelessWidget {
           top: bottom ? -overlap : 0,
           bottom: bottom ? 0 : -overlap,
           child: IgnorePointer(
-            child: dockShade
-                ? (contrast ? ColoredBox(color: surface) : const _DockShade())
+            child: !bottom || dockShade
+                ? (contrast
+                      ? ColoredBox(color: surface)
+                      : _PanelShade(bottom: bottom))
                 : ClipRect(
                     child: BackdropFilter(
                       filter: _blur,
                       enabled: !contrast,
                       child: contrast
                           ? ColoredBox(color: surface)
-                          : CustomPaint(painter: _BlurFade(bottom, surface)),
+                          : CustomPaint(painter: _FooterBlur(surface)),
                     ),
                   ),
           ),
@@ -142,18 +144,19 @@ class GlassPanel extends StatelessWidget {
 }
 
 /// Dim the scrolling content without sampling or blurring it.
-class _DockShade extends StatelessWidget {
-  const _DockShade();
+class _PanelShade extends StatelessWidget {
+  const _PanelShade({required this.bottom});
+  final bool bottom;
 
   @override
   Widget build(BuildContext context) {
     final dark = Theme.of(context).brightness == Brightness.dark;
     return DecoratedBox(
-      key: const ValueKey('dock-shade'),
+      key: ValueKey(bottom ? 'dock-shade' : 'header-shade'),
       decoration: BoxDecoration(
         gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
+          begin: bottom ? Alignment.topCenter : Alignment.bottomCenter,
+          end: bottom ? Alignment.bottomCenter : Alignment.topCenter,
           colors: dark
               ? const [Colors.transparent, Color(0x14000000), Color(0x4D000000)]
               : const [
@@ -168,16 +171,15 @@ class _DockShade extends StatelessWidget {
   }
 }
 
-class _BlurFade extends CustomPainter {
-  const _BlurFade(this.bottom, this.surface);
-  final bool bottom;
+class _FooterBlur extends CustomPainter {
+  const _FooterBlur(this.surface);
   final Color surface;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
     final bounds = Offset.zero & size;
-    final edge = bottom ? bounds.topCenter : bounds.bottomCenter;
+    final edge = bounds.topCenter;
     final length = size.height.clamp(0.0, 24.0);
     // Mask the filtered layer itself before it is composited over the original
     // scene. Fading only the tint would leave a hard line in the blur.
@@ -188,7 +190,7 @@ class _BlurFade extends CustomPainter {
         ..blendMode = BlendMode.dstIn
         ..shader = ui.Gradient.linear(
           edge,
-          edge.translate(0, bottom ? length : -length),
+          edge.translate(0, length),
           const [
             Color(0x00000000),
             Color(0x18000000),
@@ -202,8 +204,7 @@ class _BlurFade extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_BlurFade old) =>
-      bottom != old.bottom || surface != old.surface;
+  bool shouldRepaint(_FooterBlur old) => surface != old.surface;
 }
 
 List<Widget> glassSlivers(List<Widget> slivers) => [
@@ -246,7 +247,8 @@ class GlassList extends StatelessWidget {
 /// Scrollable.ensureVisible normally aligns to the very top of the viewport.
 /// Reveal focused controls in the clear space between the two panels instead.
 class _PanelScrollScope extends StatefulWidget {
-  const _PanelScrollScope({required this.child});
+  const _PanelScrollScope({required this.child, required this.hasHeader});
+  final bool hasHeader;
   final Widget child;
   @override
   State<_PanelScrollScope> createState() => _PanelScrollScopeState();
@@ -263,7 +265,21 @@ class _PanelScrollScopeState extends State<_PanelScrollScope> {
   @override
   Widget build(BuildContext context) {
     controller.insets = MediaQuery.paddingOf(context);
-    return PrimaryScrollController(controller: controller, child: widget.child);
+    // Fade the moving rows before they cross the title. Keep the wallpaper,
+    // toolbar and tap targets outside the mask.
+    final edge = widget.hasHeader ? controller.insets.top : -12.0;
+    return PrimaryScrollController(
+      controller: controller,
+      child: ShaderMask(
+        blendMode: BlendMode.dstIn,
+        shaderCallback: (bounds) => ui.Gradient.linear(
+          Offset(0, edge),
+          Offset(0, edge + 12),
+          const [Colors.transparent, Colors.black],
+        ),
+        child: widget.child,
+      ),
+    );
   }
 }
 

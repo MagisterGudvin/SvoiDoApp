@@ -6,7 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/glass.dart';
 
 void main() {
-  testWidgets('Both panel edges progressively lose contrast without a seam', (
+  testWidgets('Header and dock dim sharp stripes with mirrored gradients', (
     t,
   ) async {
     final key = GlobalKey();
@@ -39,6 +39,7 @@ void main() {
                           : Alignment.topCenter,
                       child: GlassPanel(
                         bottom: bottom,
+                        dockShade: bottom,
                         child: const SizedBox(width: 96, height: 72),
                       ),
                     ),
@@ -67,19 +68,56 @@ void main() {
         return (red(49, row) - red(53, row)).abs();
       }
 
-      expect(contrast(36), lessThan(15));
-      expect(contrast(59), lessThan(15));
-      expect(contrast(72), inInclusiveRange(100, 155));
+      expect(contrast(0), inInclusiveRange(218, 225));
+      expect(contrast(36), greaterThan(contrast(0)));
+      expect(contrast(72), greaterThan(contrast(36)));
       expect(contrast(84), 255);
-      for (var y = 37; y <= 84; y++) {
-        expect(
-          contrast(y) - contrast(y - 1),
-          inInclusiveRange(-3, 25),
-          reason: 'bottom=$bottom row=$y',
-        );
+      for (var y = 0; y <= 84; y++) {
+        expect(red(53, bottom ? 239 - y : y), 0);
+        expect(red(49, y), closeTo(red(49, 239 - y), 1));
       }
     }
   });
+
+  testWidgets(
+    'Scrolling rows fade below the toolbar and never show through its title',
+    (t) async {
+      final key = GlobalKey();
+      await t.pumpWidget(
+        MaterialApp(
+          home: RepaintBoundary(
+            key: key,
+            child: const GlassScaffold(
+              backgroundColor: Colors.black,
+              appBar: PreferredSize(
+                preferredSize: Size.fromHeight(56),
+                child: SizedBox.expand(),
+              ),
+              body: ColoredBox(color: Colors.white, child: SizedBox.expand()),
+            ),
+          ),
+        ),
+      );
+      await t.pumpAndSettle();
+      final boundary =
+          key.currentContext!.findRenderObject()! as RenderRepaintBoundary;
+      final pixels = await t.runAsync(() async {
+        final image = await boundary.toImage();
+        try {
+          final data = (await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          ))!;
+          return [
+            for (final y in [36, 48, 55, 62, 68])
+              data.getUint8((image.width * y + 10) * 4),
+          ];
+        } finally {
+          image.dispose();
+        }
+      });
+      expect(pixels, [0, 0, 0, inInclusiveRange(100, 160), 255]);
+    },
+  );
 
   testWidgets('Glass panels leave both ends and focused rows reachable', (
     t,
@@ -133,7 +171,8 @@ void main() {
     );
     await show(true);
     final filters = t.widgetList<BackdropFilter>(find.byType(BackdropFilter));
-    expect(filters.length, 2);
+    expect(filters.length, 1);
+    expect(find.byKey(const ValueKey("header-shade")), findsNothing);
     expect(filters.every((filter) => !filter.enabled), isTrue);
   });
 }

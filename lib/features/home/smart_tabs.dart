@@ -308,8 +308,7 @@ class SmartTabsState extends ConsumerState<SmartTabs>
           : Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12),
               child: Material(
-                color: Theme.of(context).colorScheme.surfaceContainer
-                    .withValues(alpha: .72),
+                color: Theme.of(context).colorScheme.surfaceContainer,
                 shape: const StadiumBorder(),
                 clipBehavior: Clip.antiAlias,
                 child: Row(
