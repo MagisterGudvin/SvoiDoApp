@@ -87,51 +87,14 @@ class StringsEn extends Strings {
   String get autoOff => 'Automatic backups are off';
 
   @override
-  String get plannerPanels => 'Week, list and focus widgets';
+  String get taskTimer => 'Task timer';
 
   @override
-  String get panelHelp =>
-      'Add a widget to your home screen, then tap its settings button.';
+  String get startExecution => 'Start task';
 
   @override
-  String get weekPanel => 'Week';
-
-  @override
-  String get focusPanel => 'Focus';
-
-  @override
-  String get panelPrivate => 'Hide task and list names';
-
-  @override
-  String get panelHideTimes => 'Hide reminder times';
-
-  @override
-  String get panelHideFocus => 'Hide task name';
-
-  @override
-  String get panelDone => 'Show completed tasks';
-
-  @override
-  String get panelGreen => 'Green accent';
-
-  @override
-  String get panelHeader => 'Header';
-
-  @override
-  String get panelRows => 'Rows';
-
-  @override
-  String get panelText => 'Text size';
-
-  @override
-  String get panelOpacity => 'Background opacity';
-
-  @override
-  String get panelCompact => 'Compact rows';
-
-  @override
-  String panelCount(Object n) {
-    return 'Tasks — $n';
+  String timerLocal(Object n) {
+    return 'On this device · $n min';
   }
 
   @override

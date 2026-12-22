@@ -12,6 +12,7 @@ import 'package:svoido/core/storage/open.dart';
 import 'package:svoido/features/tasks/focus.dart';
 import 'package:svoido/features/tasks/local_tasks.dart';
 import 'package:svoido/features/tasks/task.dart';
+import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:svoido/features/tasks/task_entry.dart';
 
 void main() {
@@ -112,4 +113,90 @@ void main() {
     await t.pumpAndSettle();
     await db.close();
   });
+
+  testWidgets(
+    'Task timer validates, persists and starts the configured interval once',
+    (t) async {
+      final db = WorkspaceDatabase(
+        DatabaseConnection(
+          NativeDatabase.memory(setup: configureSqlite),
+          closeStreamsSynchronously: true,
+        ),
+      );
+      await db.createLocalProfile();
+      await LocalTasks(db).createTask(
+        'timer',
+        TaskDraft(title: 'Read', note: 'Chapter one\n' * 100),
+      );
+      final messenger = t.binding.defaultBinaryMessenger;
+      final starts = <MethodCall>[];
+      messenger.setMockMethodCallHandler(reminderChannel, (call) async => true);
+      messenger.setMockMethodCallHandler(focusChannel, (call) async {
+        if (call.method == 'start') starts.add(call);
+        return {
+          'id': 'timer',
+          'length': 420000,
+          'elapsed': 0,
+          'running': false,
+        };
+      });
+      addTearDown(() async {
+        messenger.setMockMethodCallHandler(focusChannel, null);
+        messenger.setMockMethodCallHandler(reminderChannel, null);
+        await t.pumpWidget(const SizedBox.shrink());
+        await db.close();
+      });
+      await t.pumpWidget(
+        ProviderScope(
+          overrides: [databaseProvider.overrideWithValue(db)],
+          child: const SvoiDoApp(),
+        ),
+      );
+      await t.pumpAndSettle();
+      final router = GoRouter.of(t.element(find.text('My Day').first));
+      router.push('/task/timer');
+      await t.pumpAndSettle();
+      final tile = find.byType(TaskTimerTile);
+      await t.ensureVisible(tile);
+      await t.pumpAndSettle();
+      final toggle = find.descendant(of: tile, matching: find.byType(Switch));
+      await t.tap(toggle);
+      await t.pumpAndSettle();
+      final field = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(TextField),
+      );
+      final save = find.descendant(
+        of: find.byType(AlertDialog),
+        matching: find.byType(FilledButton),
+      );
+      await t.enterText(field, '1441');
+      await t.pump();
+      expect(t.widget<FilledButton>(save).onPressed, isNull);
+      await t.enterText(field, '7');
+      await t.pump();
+      await t.tap(save);
+      await t.pumpAndSettle();
+      expect((await db.select(db.taskTimers).getSingle()).minutes, 7);
+      final start = find.text('Start task');
+      await t.ensureVisible(start);
+      await t.pumpAndSettle();
+      await t.tap(start);
+      await t.pumpAndSettle();
+      expect(find.text('07:00'), findsOneWidget);
+      await t.dragFrom(const Offset(250, 400), const Offset(0, -1300));
+      await t.pumpAndSettle();
+      await t.dragFrom(const Offset(250, 150), const Offset(0, 1800));
+      await t.pumpAndSettle();
+      expect(starts.single.arguments['minutes'], 7);
+      expect(starts.single.arguments['id'], 'timer');
+      router.pop();
+      await t.pumpAndSettle();
+      await t.ensureVisible(toggle);
+      await t.pumpAndSettle();
+      await t.tap(toggle);
+      await t.pumpAndSettle();
+      expect(await db.select(db.taskTimers).get(), isEmpty);
+    },
+  );
 }

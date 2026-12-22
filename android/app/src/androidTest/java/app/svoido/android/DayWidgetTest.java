@@ -22,61 +22,16 @@ import static org.junit.Assert.*;
 
 public class DayWidgetTest {
     @Test
-    public void listPanelReservesRoomForScaledTextAndTapTargets() throws Exception {
-        Context base = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        Configuration config = new Configuration(base.getResources().getConfiguration());
-        config.fontScale = 2f;
-        Context c = base.createConfigurationContext(config);
-        org.json.JSONObject list = new org.json.JSONObject().put("kind", "list").put("rows", 7);
-        org.json.JSONObject compact = new org.json.JSONObject(list.toString()).put("compact", true);
-        List<Map<String,String>> rows = Collections.nCopies(7, Collections.singletonMap("text", "Проверка"));
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
-            View view = PlannerWidget.render(c, 1, list, "Список", rows, "view/inbox", 208,
-                null, Collections.emptyMap()).apply(c, new FrameLayout(c));
-            ViewGroup group = view.findViewById(R.id.panel_content);
-            assertEquals(3, group.getChildCount());
-            PlannerWidget.render(c, 1, compact, "Список", rows, "view/inbox", 208,
-                null, Collections.emptyMap()).reapply(c, view);
-            assertEquals(4, group.getChildCount());
-        });
-    }
-
-    @Test
-    public void plannerPanelsInflateAndResizeWithoutStaleActions() throws Exception {
-        Context c = InstrumentationRegistry.getInstrumentation().getTargetContext();
-        org.json.JSONObject week = new org.json.JSONObject().put("kind", "week");
-        org.json.JSONObject list = new org.json.JSONObject().put("kind", "list").put("rows", 2);
-        org.json.JSONObject focus = new org.json.JSONObject().put("kind", "focus");
-        Map<String,String> row = new HashMap<>();
-        row.put("text", "Проверка");
-        row.put("short", "1 · 2");
-        List<Map<String,String>> rows = Collections.nCopies(7, row);
-        Map<String,Object> clock = new HashMap<>();
-        clock.put("elapsed", 1000L);
-        clock.put("length", 60000L);
-        clock.put("running", false);
-        InstrumentationRegistry.getInstrumentation().runOnMainSync(() -> {
-            FrameLayout host = new FrameLayout(c);
-            View view = PlannerWidget.render(c, 1, week, "Неделя", rows, "view/planned", 400,
-                null, Collections.emptyMap()).apply(c, host);
-            ViewGroup group = view.findViewById(R.id.panel_content);
-            assertEquals(7, group.getChildCount());
-            PlannerWidget.render(c, 1, week, "Неделя", rows, "view/planned", 128,
-                null, Collections.emptyMap()).reapply(c, view);
-            assertEquals(3, group.getChildCount());
-            PlannerWidget.render(c, 1, list, "Список", rows, "view/inbox", 240,
-                null, Collections.emptyMap()).reapply(c, view);
-            assertEquals(2, group.getChildCount());
-            PlannerWidget.render(c, 1, focus, "Фокус", rows, "focus/a", 180,
-                new FocusTimer(c), clock).reapply(c, view);
-            assertEquals(View.VISIBLE, view.findViewById(R.id.panel_clock).getVisibility());
-            assertTrue(view.findViewById(R.id.panel_pause).isClickable());
-            assertTrue(view.findViewById(R.id.panel_stop).isClickable());
-            PlannerWidget.render(c, 1, focus, "Фокус", Collections.emptyList(), "day", 180,
-                null, Collections.emptyMap()).reapply(c, view);
-            assertEquals(View.GONE, view.findViewById(R.id.panel_clock).getVisibility());
-            assertEquals(0, group.getChildCount());
-        });
+    public void onlyDayAndQuickWidgetsAreRegistered() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        android.content.Intent widgets = new android.content.Intent(
+            android.appwidget.AppWidgetManager.ACTION_APPWIDGET_UPDATE).setPackage(context.getPackageName());
+        java.util.Set<String> names = new java.util.HashSet<>();
+        for (android.content.pm.ResolveInfo receiver : context.getPackageManager().queryBroadcastReceivers(widgets, 0)) {
+            names.add(receiver.activityInfo.name);
+        }
+        assertEquals(new java.util.HashSet<>(java.util.Arrays.asList(
+            DayWidget.class.getName(), QuickWidget.class.getName())), names);
     }
 
     @Test

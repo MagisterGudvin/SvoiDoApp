@@ -1,4 +1,3 @@
-import 'package:svoido/features/tasks/planner_panels.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:svoido/core/storage/database.dart';
@@ -43,6 +42,7 @@ List<Map<String, String>> alarmRows(Strings s, List<AlarmEntry> tasks) => [
       'finish': s.finish,
       'snooze': s.snooze,
       'open': s.openTask,
+      'start': t.minutes == null ? '' : s.startExecution,
     },
 ];
 
@@ -86,7 +86,6 @@ Future<void> runDayWidget(WorkspaceDatabase db) async {
         alarmRows(s, await tasks.watchAlarmSchedule().first),
       );
     }
-    if (action?['panels'] == 'true') await publishPanels(db, s, dayChannel);
     outcome = 'ok';
   } finally {
     try {

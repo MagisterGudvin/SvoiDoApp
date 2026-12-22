@@ -36,11 +36,19 @@ void main() {
     await repo.editTask('a', first, notes);
     await settle();
     expect(events, [
-      [(id: 'a', title: 'Read', time: time)],
+      [(id: 'a', title: 'Read', time: time, minutes: null)],
     ]);
     await repo.editTask('a', notes, draft('Call', notes.note));
     await settle();
     expect(events.last.single.title, 'Call');
+    await db
+        .into(db.taskTimers)
+        .insert(const TaskTimer(taskId: 'a', minutes: 35));
+    await settle();
+    expect(events.last.single.minutes, 35);
+    await db.delete(db.taskTimers).go();
+    await settle();
+    expect(events.last.single.minutes, isNull);
     await repo.setListDeleted(list, true);
     await settle();
     expect(events.last, isEmpty);
@@ -50,7 +58,7 @@ void main() {
     await repo.setCompleted('a', true);
     await settle();
     expect(events.last, isEmpty);
-    expect(events, hasLength(5));
+    expect(events, hasLength(7));
   });
   test(
     'Autumn DST, changing the time, cancellation and repeated saves',

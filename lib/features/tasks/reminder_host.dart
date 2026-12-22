@@ -1,9 +1,7 @@
-import 'package:svoido/features/tasks/planner_panels.dart';
 import 'package:svoido/features/tasks/task_entry.dart';
 import 'package:svoido/features/tasks/day_widget.dart';
 
 import 'dart:async';
-import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter/services.dart';
@@ -14,6 +12,7 @@ import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:svoido/features/tasks/task.dart';
+import 'package:svoido/features/tasks/focus.dart';
 
 class ReminderHost extends ConsumerStatefulWidget {
   const ReminderHost({required this.router, required this.child, super.key});
@@ -28,55 +27,44 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
   AppLifecycleListener? lifecycle;
   List<AlarmEntry>? latest;
   Locale? alarmLocale;
-  StreamSubscription<Object?>? panelChanges;
-  Timer? panelDelay;
   bool widgetInstalled = false;
-  void queuePanels() {
-    panelDelay?.cancel();
-    panelDelay = Timer(const Duration(milliseconds: 150), () async {
-      if (!mounted) return;
-      try {
-        await publishPanels(
-          ref.read(databaseProvider),
-          context.words,
-          reminderChannel,
-        );
-      } on Exception {
-        /* Refresh next time the launcher or workspace resumes. */
-      }
-    });
-  }
+  (String, String, List<TaskItem>)? lastPanel;
 
-  Future<void> checkPanels() async {
-    try {
-      final all = await reminderChannel.invokeMapMethod<String, String>(
-        'panels',
-      );
-      if (!mounted) return;
-      if (all == null ||
-          !all.values.any((raw) => jsonDecode(raw)['kind'] != 'focus')) {
-        await panelChanges?.cancel();
-        panelChanges = null;
+  StreamSubscription<TaskItem?>? sessionTask;
+
+  void watchSession() {
+    sessionTask?.cancel();
+    final id = activeFocus.value;
+    if (id == null) return;
+    sessionTask = ref.read(tasksProvider).watchTask(id).listen((item) async {
+      if (!mounted ||
+          activeFocus.value != id ||
+          (item != null && !item.deleted && !item.completed)) {
         return;
       }
-      final db = ref.read(databaseProvider);
-      panelChanges ??= db.tableUpdates().listen((changes) {
-        if (changes.any(
-          (e) =>
-              e.table == 'tasks' ||
-              e.table == 'task_lists' ||
-              e.table == 'local_identity',
-        )) {
-          queuePanels();
-        }
-      });
-      queuePanels();
-    } on Exception {
-      /* No widget on this launcher. */
-    }
+      try {
+        // Android also checks the ID, in case another session just started.
+        await focusChannel.invokeMethod<void>('stop', {'id': id});
+        if (activeFocus.value == id) activeFocus.value = null;
+        focusChanges.add(null);
+      } on PlatformException {
+        // Retry on resume.
+      }
+    }, onError: (_) => error());
   }
 
-  (String, String, List<TaskItem>)? lastPanel;
+  Future<void> restoreFocus() async {
+    try {
+      final session = await focusChannel.invokeMapMethod<String, dynamic>(
+        'state',
+      );
+      if (!mounted) return;
+      activeFocus.value = session?['id'] as String?;
+      if (sessionTask == null && activeFocus.value != null) watchSession();
+    } on PlatformException {
+      // The next resume reads Android's persisted state again.
+    }
+  }
 
   Future<void> checkWidget() async {
     try {
@@ -95,6 +83,11 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
   void initState() {
     super.initState();
     if (!Platform.isAndroid) return;
+    activeFocus.addListener(watchSession);
+    focusChannel.setMethodCallHandler((_) async {
+      focusChanges.add(null);
+      await restoreFocus();
+    });
     reminderChannel.setMethodCallHandler((call) async {
       if (call.method == 'incoming') await consume();
       if (call.method == "workspaceChanged" && mounted) {
@@ -148,7 +141,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
       }
       if (target != null &&
           RegExp(
-            r'^(?:(?:task|focus|list)/[a-zA-Z0-9_-]{1,160}|panel/[0-9]+|view/(?:inbox|planned))$',
+            r'^(?:(?:task|focus|list)/[a-zA-Z0-9_-]{1,160}|view/(?:inbox|planned))$',
           ).hasMatch(target)) {
         widget.router.push('/$target');
         return;
@@ -169,6 +162,20 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
       }
       if (info['action'] == 'finish') {
         await repo.setCompleted(id, true);
+      } else if (info['action'] == 'start') {
+        final db = ref.read(databaseProvider);
+        final preset = await (db.select(
+          db.taskTimers,
+        )..where((t) => t.taskId.equals(id))).getSingleOrNull();
+        if (!mounted) return;
+        if (preset == null) {
+          widget.router.push('/task/${Uri.encodeComponent(id)}');
+        } else {
+          widget.router.push(
+            '/focus/${Uri.encodeComponent(id)}',
+            extra: preset.minutes,
+          );
+        }
       } else {
         widget.router.push('/task/${Uri.encodeComponent(id)}');
       }
@@ -179,7 +186,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
 
   Future<void> refresh({bool startup = false}) async {
     unawaited(checkWidget());
-    unawaited(checkPanels());
+    unawaited(restoreFocus());
     await consume();
     // Never re-arm cached alarms before SQLite has removed obsolete records.
     if (!mounted || startup || latest == null) return;
@@ -217,11 +224,14 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
 
   @override
   void dispose() {
-    if (Platform.isAndroid) reminderChannel.setMethodCallHandler(null);
+    if (Platform.isAndroid) {
+      activeFocus.removeListener(watchSession);
+      sessionTask?.cancel();
+      focusChannel.setMethodCallHandler(null);
+      reminderChannel.setMethodCallHandler(null);
+    }
     lifecycle?.dispose();
     stream?.cancel();
-    panelDelay?.cancel();
-    panelChanges?.cancel();
     super.dispose();
   }
 

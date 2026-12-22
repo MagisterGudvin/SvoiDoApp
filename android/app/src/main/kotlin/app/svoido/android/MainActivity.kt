@@ -141,15 +141,6 @@ class MainActivity : FlutterActivity() {
                         intent.removeExtra(DayWidget.NAV)
                         result.success(target)
                     }
-                    "panels" -> result.success(PlannerWidget.configs(this))
-                    "setPanel" -> {
-                        PlannerWidget.configure(this, requireNotNull(call.argument<String>("id")), requireNotNull(call.argument<String>("config")))
-                        result.success(null)
-                    }
-                    "publishPanels" -> {
-                        PlannerWidget.publish(this, call.arguments<Map<String, Map<String, Any>>>()!!)
-                        result.success(null)
-                    }
                     "dayInstalled" -> result.success(DayWidget.installed(this))
                     "dayPanel" -> {
                         DayWidget.publish(this, call.arguments<Map<String, Any>>()!!)

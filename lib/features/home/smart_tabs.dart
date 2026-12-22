@@ -1,3 +1,4 @@
+import 'package:svoido/app/backdrop.dart';
 import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/home/tab_menu.dart';
 import 'package:svoido/features/tasks/composer.dart';
@@ -104,7 +105,10 @@ class SmartTabsState extends ConsumerState<SmartTabs>
       animationDuration: duration,
     )..addListener(changed);
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) remember();
+      if (mounted) {
+        ref.read(tabMotionProvider).value = (controller: controller!, ids: ids);
+        remember();
+      }
     });
   }
 

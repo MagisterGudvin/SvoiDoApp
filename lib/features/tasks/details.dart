@@ -1,5 +1,6 @@
 import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/tasks/workload.dart';
+import 'package:svoido/features/tasks/focus.dart';
 import 'package:go_router/go_router.dart';
 import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/tasks/schedule_picker.dart';
@@ -486,6 +487,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                             }
                           },
                   ),
+                  if (!widget.item.completed) TaskTimerTile(widget.item.id),
                   StepsPanel(taskId: widget.item.id),
                 ],
               ),

@@ -209,6 +209,7 @@ class WorkspaceFrame extends StatelessWidget {
       ),
       child: DayBackdrop(
         listId: appearanceId,
+        followTabs: current == 0 && dockPosition != null,
         child: WorkspaceDock(
           dock: Align(
             alignment: Alignment.bottomCenter,

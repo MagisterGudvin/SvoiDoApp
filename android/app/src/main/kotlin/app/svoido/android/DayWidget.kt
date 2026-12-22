@@ -54,7 +54,7 @@ class DayWidget : AppWidgetProvider() {
             .getAppWidgetIds(ComponentName(c, DayWidget::class.java)).isNotEmpty()
 
         fun schedule(c: Context, id: String = "", day: String = "") {
-            if (!installed(c) && !PlannerWidget.installed(c)) return
+            if (!installed(c)) return
             val data = Data.Builder().putBoolean("widget", true).putString("id", id).putString("day", day).build()
             val job = OneTimeWorkRequest.Builder(SyncWorker::class.java).setInputData(data).build()
             WorkManager.getInstance(c).enqueueUniqueWork("svoido.day", ExistingWorkPolicy.APPEND_OR_REPLACE, job)

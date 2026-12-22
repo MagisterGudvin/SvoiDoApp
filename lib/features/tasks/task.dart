@@ -81,7 +81,7 @@ typedef PersonalList = ({
 });
 typedef ListGroupItem = ({String id, String name});
 
-typedef AlarmEntry = ({String id, String title, String time});
+typedef AlarmEntry = ({String id, String title, String time, int? minutes});
 
 typedef UndoDelete = Future<void> Function();
 

@@ -57,6 +57,8 @@ class FocusTimer(private val context: Context) {
         if (since >= 0) elapsed += now - since
         if (command == "start") {
             require(task.isNotEmpty() && minutes in 0..1440)
+            // A second reminder must not replace a running or paused session.
+            if (id.isNotEmpty() && (length == 0L || elapsed < length)) return run("state", task)
             id = task
             length = minutes * 60000L
             elapsed = 0
@@ -66,7 +68,6 @@ class FocusTimer(private val context: Context) {
             alarms.cancel(action("end"))
             notices.cancel(NOTICE)
             store.edit().clear().apply()
-            PlannerWidget.focus(context)
             return emptyMap()
         }
         val finished = length > 0 && elapsed >= length
@@ -84,7 +85,6 @@ class FocusTimer(private val context: Context) {
                     now + length - elapsed, action("end"))
             }
             show(id, running, finished, length, elapsed)
-            PlannerWidget.focus(context)
         }
         return mapOf("id" to id, "length" to length, "elapsed" to elapsed, "running" to running)
     }

@@ -18,11 +18,12 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
   WorkspaceDatabase(super.executor);
 
   @override
-  int get schemaVersion => 12;
+  int get schemaVersion => 13;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
     onUpgrade: (migrator, from, to) async {
+      if (from < 13) await migrator.createTable(taskTimers);
       if (from < 12) {
         await transaction(() async {
           await migrator.createTable(taskEstimates);

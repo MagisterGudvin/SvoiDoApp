@@ -4556,6 +4556,221 @@ class AttachmentsCompanion extends UpdateCompanion<Attachment> {
   }
 }
 
+class TaskTimers extends Table with TableInfo<TaskTimers, TaskTimer> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  TaskTimers(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _taskIdMeta = const VerificationMeta('taskId');
+  late final GeneratedColumn<String> taskId = GeneratedColumn<String>(
+    'task_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    $customConstraints:
+        'NOT NULL PRIMARY KEY REFERENCES tasks(id)ON DELETE CASCADE',
+  );
+  static const VerificationMeta _minutesMeta = const VerificationMeta(
+    'minutes',
+  );
+  late final GeneratedColumn<int> minutes = GeneratedColumn<int>(
+    'minutes',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+    $customConstraints: 'NOT NULL CHECK (minutes BETWEEN 1 AND 1440)',
+  );
+  @override
+  List<GeneratedColumn> get $columns => [taskId, minutes];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'task_timers';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<TaskTimer> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('task_id')) {
+      context.handle(
+        _taskIdMeta,
+        taskId.isAcceptableOrUnknown(data['task_id']!, _taskIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_taskIdMeta);
+    }
+    if (data.containsKey('minutes')) {
+      context.handle(
+        _minutesMeta,
+        minutes.isAcceptableOrUnknown(data['minutes']!, _minutesMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_minutesMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {taskId};
+  @override
+  TaskTimer map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return TaskTimer(
+      taskId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}task_id'],
+      )!,
+      minutes: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}minutes'],
+      )!,
+    );
+  }
+
+  @override
+  TaskTimers createAlias(String alias) {
+    return TaskTimers(attachedDatabase, alias);
+  }
+
+  @override
+  bool get dontWriteConstraints => true;
+}
+
+class TaskTimer extends DataClass implements Insertable<TaskTimer> {
+  final String taskId;
+  final int minutes;
+  const TaskTimer({required this.taskId, required this.minutes});
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['task_id'] = Variable<String>(taskId);
+    map['minutes'] = Variable<int>(minutes);
+    return map;
+  }
+
+  TaskTimersCompanion toCompanion(bool nullToAbsent) {
+    return TaskTimersCompanion(taskId: Value(taskId), minutes: Value(minutes));
+  }
+
+  factory TaskTimer.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return TaskTimer(
+      taskId: serializer.fromJson<String>(json['task_id']),
+      minutes: serializer.fromJson<int>(json['minutes']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'task_id': serializer.toJson<String>(taskId),
+      'minutes': serializer.toJson<int>(minutes),
+    };
+  }
+
+  TaskTimer copyWith({String? taskId, int? minutes}) => TaskTimer(
+    taskId: taskId ?? this.taskId,
+    minutes: minutes ?? this.minutes,
+  );
+  TaskTimer copyWithCompanion(TaskTimersCompanion data) {
+    return TaskTimer(
+      taskId: data.taskId.present ? data.taskId.value : this.taskId,
+      minutes: data.minutes.present ? data.minutes.value : this.minutes,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskTimer(')
+          ..write('taskId: $taskId, ')
+          ..write('minutes: $minutes')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(taskId, minutes);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is TaskTimer &&
+          other.taskId == this.taskId &&
+          other.minutes == this.minutes);
+}
+
+class TaskTimersCompanion extends UpdateCompanion<TaskTimer> {
+  final Value<String> taskId;
+  final Value<int> minutes;
+  final Value<int> rowid;
+  const TaskTimersCompanion({
+    this.taskId = const Value.absent(),
+    this.minutes = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  TaskTimersCompanion.insert({
+    required String taskId,
+    required int minutes,
+    this.rowid = const Value.absent(),
+  }) : taskId = Value(taskId),
+       minutes = Value(minutes);
+  static Insertable<TaskTimer> custom({
+    Expression<String>? taskId,
+    Expression<int>? minutes,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (taskId != null) 'task_id': taskId,
+      if (minutes != null) 'minutes': minutes,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  TaskTimersCompanion copyWith({
+    Value<String>? taskId,
+    Value<int>? minutes,
+    Value<int>? rowid,
+  }) {
+    return TaskTimersCompanion(
+      taskId: taskId ?? this.taskId,
+      minutes: minutes ?? this.minutes,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (taskId.present) {
+      map['task_id'] = Variable<String>(taskId.value);
+    }
+    if (minutes.present) {
+      map['minutes'] = Variable<int>(minutes.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('TaskTimersCompanion(')
+          ..write('taskId: $taskId, ')
+          ..write('minutes: $minutes, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 class TaskEstimates extends Table with TableInfo<TaskEstimates, TaskEstimate> {
   @override
   final GeneratedDatabase attachedDatabase;
@@ -5034,6 +5249,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
   late final QuickDrafts quickDrafts = QuickDrafts(this);
   late final DiskLink diskLink = DiskLink(this);
   late final Attachments attachments = Attachments(this);
+  late final TaskTimers taskTimers = TaskTimers(this);
   late final TaskEstimates taskEstimates = TaskEstimates(this);
   late final LocalCompletions localCompletions = LocalCompletions(this);
   late final Index completionsByDay = Index(
@@ -5064,6 +5280,7 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
     quickDrafts,
     diskLink,
     attachments,
+    taskTimers,
     taskEstimates,
     localCompletions,
     completionsByDay,
@@ -5083,6 +5300,13 @@ abstract class _$WorkspaceDatabase extends GeneratedDatabase {
         limitUpdateKind: UpdateKind.delete,
       ),
       result: [TableUpdate('attachments', kind: UpdateKind.delete)],
+    ),
+    WritePropagation(
+      on: TableUpdateQuery.onTableName(
+        'tasks',
+        limitUpdateKind: UpdateKind.delete,
+      ),
+      result: [TableUpdate('task_timers', kind: UpdateKind.delete)],
     ),
     WritePropagation(
       on: TableUpdateQuery.onTableName(

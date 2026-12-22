@@ -1,5 +1,4 @@
 import 'package:svoido/app/glass.dart';
-import 'package:svoido/features/settings/panel_settings.dart';
 import 'package:svoido/features/tasks/smart_input.dart';
 import 'package:svoido/features/tasks/composer.dart';
 import 'package:svoido/features/settings/data_summary.dart';
@@ -227,12 +226,6 @@ class SettingsScreen extends ConsumerWidget {
                   });
                 }
               }),
-            ),
-            ListTile(
-              leading: const Icon(Icons.dashboard_customize_outlined),
-              title: Text(s.plannerPanels),
-              onTap: () =>
-                  saveAction(context, () => openPanelSettings(context)),
             ),
             const UpdateTile(),
             ListTile(

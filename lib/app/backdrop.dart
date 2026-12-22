@@ -10,10 +10,23 @@ import 'package:svoido/features/settings/appearance_store.dart';
 import 'package:svoido/features/settings/photo_store.dart';
 import 'package:svoido/features/settings/wall_settings.dart';
 
+typedef TabMotion = ({TabController controller, List<String> ids});
+final tabMotionProvider = Provider((ref) {
+  final value = ValueNotifier<TabMotion?>(null);
+  ref.onDispose(value.dispose);
+  return value;
+});
+
 class DayBackdrop extends ConsumerWidget {
-  const DayBackdrop({required this.child, this.listId, super.key});
+  const DayBackdrop({
+    required this.child,
+    this.listId,
+    this.followTabs = false,
+    super.key,
+  });
   final Widget child;
   final String? listId;
+  final bool followTabs;
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final settings = ref.watch(appearanceProvider(listId));
@@ -23,7 +36,91 @@ class DayBackdrop extends ConsumerWidget {
     return Wallpaper(
       style: style,
       loading: settings.isLoading && !settings.hasValue,
-      child: child,
+      child: Stack(
+        fit: StackFit.expand,
+        children: [
+          if (followTabs && !MediaQuery.disableAnimationsOf(context))
+            Positioned.fill(
+              child: IgnorePointer(
+                child: ValueListenableBuilder(
+                  valueListenable: ref.watch(tabMotionProvider),
+                  builder: (context, motion, _) {
+                    final animation = motion?.controller.animation;
+                    if (motion == null || animation == null) {
+                      return const SizedBox.shrink();
+                    }
+                    return AnimatedBuilder(
+                      animation: animation,
+                      builder: (context, _) {
+                        final c = motion.controller;
+                        final x = animation.value;
+                        final a = c.indexIsChanging
+                            ? c.previousIndex
+                            : x.floor();
+                        final b = c.indexIsChanging ? c.index : x.ceil();
+                        if (a == b || x == a || x == b) {
+                          return const SizedBox.shrink();
+                        }
+                        final direction =
+                            Directionality.of(context) == TextDirection.rtl
+                            ? -1
+                            : 1;
+                        return _TurningPage(
+                          from: motion.ids[a],
+                          to: motion.ids[b],
+                          progress: ((x - a) / (b - a)).clamp(0, 1),
+                          direction: direction * (b - a).sign,
+                        );
+                      },
+                    );
+                  },
+                ),
+              ),
+            ),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _TurningPage extends ConsumerWidget {
+  const _TurningPage({
+    required this.from,
+    required this.to,
+    required this.progress,
+    required this.direction,
+  });
+  final String from, to;
+  final double progress;
+  final int direction;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final light = Theme.of(context).brightness == Brightness.light;
+    final first = ref
+        .watch(appearanceProvider(from))
+        .asData
+        ?.value
+        .forLight(light);
+    final second = ref
+        .watch(appearanceProvider(to))
+        .asData
+        ?.value
+        .forLight(light);
+    if (first == null || second == null || first == second) {
+      return const SizedBox.shrink();
+    }
+    Widget page(AppearanceStyle style, double dx) => FractionalTranslation(
+      translation: Offset(dx * direction, 0),
+      child: Wallpaper(style: style, child: const SizedBox.expand()),
+    );
+    return ClipRect(
+      child: Stack(
+        key: const ValueKey('wallpaper-swipe'),
+        fit: StackFit.expand,
+        children: [page(first, -progress), page(second, 1 - progress)],
+      ),
     );
   }
 }

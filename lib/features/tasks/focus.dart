@@ -8,6 +8,7 @@ import 'package:svoido/app/glass.dart';
 import 'package:svoido/app/common.dart';
 import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
+import 'package:svoido/core/storage/database.dart' show TaskTimer;
 import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:svoido/features/tasks/steps.dart';
 import 'package:svoido/features/tasks/steps_panel.dart';
@@ -15,8 +16,13 @@ import 'package:svoido/features/tasks/task.dart';
 
 const focusChannel = MethodChannel('app.svoido.android/focus');
 
+// Screens can be stacked when a second reminder arrives.
+final focusChanges = StreamController<void>.broadcast();
+final activeFocus = ValueNotifier<String?>(null);
+
 class FocusScreen extends ConsumerStatefulWidget {
-  const FocusScreen(this.id, {super.key});
+  const FocusScreen(this.id, {this.initialMinutes, super.key});
+  final int? initialMinutes;
   final String id;
   @override
   ConsumerState<FocusScreen> createState() => _FocusState();
@@ -99,7 +105,13 @@ class _FocusState extends ConsumerState<FocusScreen> {
                   textAlign: TextAlign.center,
                   style: Theme.of(context).textTheme.headlineSmall,
                 ),
-                _ClockPanel(widget.id, draft.title, key: ValueKey(widget.id)),
+                if (!item.completed)
+                  _ClockPanel(
+                    widget.id,
+                    draft.title,
+                    widget.initialMinutes,
+                    key: ValueKey(widget.id),
+                  ),
                 if (draft.note.isNotEmpty) SelectableText(draft.note),
                 if (steps != null && steps.isNotEmpty) ...[
                   const SizedBox(height: 20),
@@ -145,14 +157,20 @@ String formatElapsed(int seconds) {
 }
 
 class _ClockPanel extends StatefulWidget {
-  const _ClockPanel(this.id, this.title, {super.key});
+  const _ClockPanel(this.id, this.title, this.initialMinutes, {super.key});
+  final int? initialMinutes;
   final String title;
   final String id;
   @override
   State<_ClockPanel> createState() => _ClockState();
 }
 
-class _ClockState extends State<_ClockPanel> {
+class _ClockState extends State<_ClockPanel>
+    with AutomaticKeepAliveClientMixin {
+  @override
+  bool get wantKeepAlive => true;
+  late final StreamSubscription<void> changes;
+
   final clock = Stopwatch();
   Timer? ticker;
   late final AppLifecycleListener life;
@@ -166,15 +184,20 @@ class _ClockState extends State<_ClockPanel> {
       onPause: () => ticker?.cancel(),
       onResume: () => command('state'),
     );
-    focusChannel.setMethodCallHandler((_) => command('state'));
-    command('state');
+    changes = focusChanges.stream.listen((_) => command('state'));
+    final minutes = widget.initialMinutes;
+    if (minutes != null) {
+      command('start', minutes);
+    } else {
+      command('state');
+    }
   }
 
   @override
   void dispose() {
     life.dispose();
     ticker?.cancel();
-    focusChannel.setMethodCallHandler(null);
+    changes.cancel();
     super.dispose();
   }
 
@@ -190,8 +213,10 @@ class _ClockState extends State<_ClockPanel> {
         'minutes': minutes,
         if (name == 'start') 'title': widget.title,
       });
-      if (!mounted) return;
       if (version != revision) return;
+      activeFocus.value = data?['id'] as String?;
+      if (name != 'state') focusChanges.add(null);
+      if (!mounted) return;
       ticker?.cancel();
       clock
         ..stop()
@@ -224,41 +249,13 @@ class _ClockState extends State<_ClockPanel> {
   }
 
   Future<void> custom() async {
-    var input = '';
-    final minutes = await showDialog<int>(
-      context: context,
-      builder: (dialog) => StatefulBuilder(
-        builder: (context, change) {
-          final n = int.tryParse(input) ?? 0;
-          return AlertDialog(
-            title: Text(context.words.focusMinutes),
-            content: TextField(
-              autofocus: true,
-              keyboardType: TextInputType.number,
-              maxLength: 4,
-              onChanged: (value) => change(() => input = value),
-            ),
-            actions: [
-              TextButton(
-                onPressed: () => Navigator.pop(dialog),
-                child: Text(context.words.cancel),
-              ),
-              FilledButton(
-                onPressed: n < 1 || n > 1440
-                    ? null
-                    : () => Navigator.pop(dialog, n),
-                child: Text(context.words.focusStart),
-              ),
-            ],
-          );
-        },
-      ),
-    );
+    final minutes = await pickTimerMinutes(context);
     if (mounted && minutes != null) await command('start', minutes);
   }
 
   @override
   Widget build(BuildContext context) {
+    super.build(context);
     final s = context.words;
     final total = elapsed + clock.elapsedMilliseconds;
     final done = active && length > 0 && total >= length;
@@ -283,14 +280,34 @@ class _ClockState extends State<_ClockPanel> {
       child: Column(
         children: [
           if (active) ...[
-            FittedBox(
-              child: Text(
-                done ? s.focusEnd : formatElapsed(seconds),
-                style: Theme.of(context).textTheme.displayMedium,
+            SizedBox.square(
+              dimension: length > 0 ? 208 : 110,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (length > 0)
+                    CircularProgressIndicator(
+                      strokeWidth: 8,
+                      strokeCap: StrokeCap.round,
+                      backgroundColor: Theme.of(context)
+                          .colorScheme
+                          .surfaceContainerHighest,
+                      value: (1 - total / length).clamp(0, 1),
+                    ),
+                  Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        done ? s.focusEnd : formatElapsed(seconds),
+                        style: Theme.of(context).textTheme.displayMedium,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
-            if (length > 0)
-              LinearProgressIndicator(value: (total / length).clamp(0, 1)),
+            const SizedBox(height: 12),
             Wrap(
               alignment: WrapAlignment.center,
               children: [
@@ -328,6 +345,112 @@ class _ClockState extends State<_ClockPanel> {
             ),
         ],
       ),
+    );
+  }
+}
+
+Future<int?> pickTimerMinutes(BuildContext context, {int? initial}) {
+  var input = initial?.toString() ?? '';
+  return showDialog<int>(
+    context: context,
+    builder: (dialog) => StatefulBuilder(
+      builder: (context, change) {
+        final n = int.tryParse(input) ?? 0;
+        return AlertDialog(
+          title: Text(context.words.focusMinutes),
+          content: TextFormField(
+            initialValue: input,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            maxLength: 4,
+            onChanged: (value) => change(() => input = value),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(dialog),
+              child: Text(context.words.cancel),
+            ),
+            FilledButton(
+              onPressed: n < 1 || n > 1440
+                  ? null
+                  : () => Navigator.pop(dialog, n),
+              child: Text(
+                initial == null ? context.words.focusStart : context.words.save,
+              ),
+            ),
+          ],
+        );
+      },
+    ),
+  );
+}
+
+final taskTimerProvider = StreamProvider.autoDispose.family<int?, String>((
+  ref,
+  id,
+) {
+  final db = ref.watch(databaseProvider);
+  return (db.select(db.taskTimers)..where((row) => row.taskId.equals(id)))
+      .watchSingleOrNull()
+      .map((row) => row?.minutes);
+});
+
+class TaskTimerTile extends ConsumerWidget {
+  const TaskTimerTile(this.id, {super.key});
+  final String id;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final s = context.words;
+    final preset = ref.watch(taskTimerProvider(id));
+    final minutes = preset.asData?.value;
+    final db = ref.read(databaseProvider);
+    Future<void> configure(bool enabled) async {
+      final next = enabled
+          ? await pickTimerMinutes(context, initial: minutes ?? 25)
+          : null;
+      if (!context.mounted || (enabled && next == null)) return;
+      await saveAction(context, () async {
+        if (next == null) {
+          await (db.delete(
+            db.taskTimers,
+          )..where((row) => row.taskId.equals(id))).go();
+        } else {
+          await db
+              .into(db.taskTimers)
+              .insertOnConflictUpdate(TaskTimer(taskId: id, minutes: next));
+        }
+      });
+    }
+
+    return Column(
+      children: [
+        ListTile(
+          leading: const Icon(Icons.timer_outlined),
+          title: Text(s.taskTimer),
+          subtitle: minutes == null ? null : Text(s.timerLocal(minutes)),
+          onTap: preset.hasError
+              ? () => ref.invalidate(taskTimerProvider(id))
+              : preset.hasValue
+              ? () => configure(true)
+              : null,
+          trailing: preset.hasError
+              ? const Icon(Icons.refresh)
+              : Switch(
+                  value: minutes != null,
+                  onChanged: preset.hasValue ? configure : null,
+                ),
+        ),
+        if (minutes != null)
+          OutlinedButton.icon(
+            icon: const Icon(Icons.play_arrow),
+            label: Text(s.startExecution),
+            onPressed: () => context.push(
+              '/focus/${Uri.encodeComponent(id)}',
+              extra: minutes,
+            ),
+          ),
+      ],
     );
   }
 }

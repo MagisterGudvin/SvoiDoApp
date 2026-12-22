@@ -42,17 +42,26 @@ class LocalTasks implements TaskRepository {
 
   @override
   Stream<List<AlarmEntry>> watchAlarmSchedule() {
-    // Android only needs these three fields. Note edits and star toggles
+    // Note edits and star toggles
     // should neither copy notes out of SQLite nor resend the schedule.
     final t = db.tasks;
+    final timers = db.taskTimers;
     return (db.selectOnly(t)
-          ..addColumns([t.id, t.title, t.reminder])
+          ..join([
+            leftOuterJoin(
+              timers,
+              timers.taskId.equalsExp(t.id),
+              useColumns: false,
+            ),
+          ])
+          ..addColumns([t.id, t.title, t.reminder, timers.minutes])
           ..where(_hasAlarm(t) & _visible(t)))
         .map(
           (row) => (
             id: row.read(t.id)!,
             title: row.read(t.title)!,
             time: row.read(t.reminder)!,
+            minutes: row.read(timers.minutes),
           ),
         )
         .watch()
@@ -449,6 +458,9 @@ class LocalTasks implements TaskRepository {
       final added =
           existsQuery(
             db.select(db.attachments)..where((a) => a.taskId.isIn(ids)),
+          ) |
+          existsQuery(
+            db.select(db.taskTimers)..where((e) => e.taskId.isIn(ids)),
           ) |
           existsQuery(
             db.select(db.taskEstimates)..where((e) => e.taskId.isIn(ids)),

@@ -87,51 +87,14 @@ class StringsRu extends Strings {
   String get autoOff => 'Автоматические копии выключены';
 
   @override
-  String get plannerPanels => 'Виджеты недели, списка и фокуса';
+  String get taskTimer => 'Таймер задачи';
 
   @override
-  String get panelHelp =>
-      'Добавьте виджет на рабочий стол, затем нажмите шестерёнку на нём.';
+  String get startExecution => 'Начать выполнение';
 
   @override
-  String get weekPanel => 'Неделя';
-
-  @override
-  String get focusPanel => 'Фокус';
-
-  @override
-  String get panelPrivate => 'Скрыть названия задач и списков';
-
-  @override
-  String get panelHideTimes => 'Скрыть время напоминаний';
-
-  @override
-  String get panelHideFocus => 'Скрыть название задачи';
-
-  @override
-  String get panelDone => 'Показывать выполненные';
-
-  @override
-  String get panelGreen => 'Зелёный акцент';
-
-  @override
-  String get panelHeader => 'Заголовок';
-
-  @override
-  String get panelRows => 'Число строк';
-
-  @override
-  String get panelText => 'Размер текста';
-
-  @override
-  String get panelOpacity => 'Непрозрачность фона';
-
-  @override
-  String get panelCompact => 'Компактные строки';
-
-  @override
-  String panelCount(Object n) {
-    return 'Задач — $n';
+  String timerLocal(Object n) {
+    return 'На этом устройстве · $n мин';
   }
 
   @override

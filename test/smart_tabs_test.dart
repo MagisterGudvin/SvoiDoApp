@@ -1,3 +1,5 @@
+import 'package:svoido/features/settings/appearance_store.dart';
+
 import 'dart:convert';
 
 import 'package:drift/drift.dart' show DatabaseConnection;
@@ -60,6 +62,7 @@ void main() {
       await db.createLocalProfile();
       final repo = LocalTasks(db);
       final id = await repo.createList('Home', 'icon:home:1', null);
+      await AppearanceStore(db).set(id, const AppearanceStyle(pattern: 2));
       final work = await repo.createList('Work', '', null);
       await repo.createTask(
         'a',
@@ -132,10 +135,13 @@ void main() {
       await t.pump();
       await drag.moveBy(const Offset(-110, 0));
       await t.pump();
+      await t.pump(const Duration(milliseconds: 16));
+      expect(find.byKey(const ValueKey('wallpaper-swipe')), findsOneWidget);
       expect(badge(id), isNot(inactive));
       expect(badge(allTab), isNot(active));
       await drag.cancel();
       await t.pumpAndSettle();
+      expect(find.byKey(const ValueKey('wallpaper-swipe')), findsNothing);
       await tap(tab(allTab));
       final journal = await db.select(db.syncOperations).get();
       for (final dx in [-285.0, 285.0]) {

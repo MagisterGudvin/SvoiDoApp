@@ -1,6 +1,5 @@
 import 'package:svoido/features/home/tab_preferences.dart';
 import 'package:svoido/features/home/smart_tabs.dart';
-import 'package:svoido/features/settings/panel_settings.dart';
 import 'package:svoido/features/tasks/focus.dart';
 import 'package:svoido/features/files/file_ui.dart';
 import 'package:svoido/features/home/navigation.dart';
@@ -52,10 +51,6 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
       return null;
     },
     routes: [
-      GoRoute(
-        path: '/panel/:id',
-        builder: (_, state) => PanelSettings(state.pathParameters['id']!),
-      ),
       GoRoute(
         path: '/',
         builder: (_, _) => WorkspaceTabs(
@@ -159,7 +154,10 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
       ),
       GoRoute(
         path: '/focus/:id',
-        builder: (_, state) => FocusScreen(state.pathParameters['id']!),
+        builder: (_, state) => FocusScreen(
+          state.pathParameters['id']!,
+          initialMinutes: state.extra as int?,
+        ),
       ),
       GoRoute(
         path: '/task/:id',

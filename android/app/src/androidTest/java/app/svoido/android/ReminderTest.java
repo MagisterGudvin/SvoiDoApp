@@ -20,6 +20,23 @@ import static org.junit.Assert.*;
 
 public class ReminderTest {
     @Test
+    public void repeatedStartKeepsThePausedSession() {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        FocusTimer timer = new FocusTimer(context);
+        timer.run("stop", "", 0, "");
+        try {
+            timer.run("start", "one", 30, "One");
+            timer.run("pause", "one", 0, "");
+            Map<String, Object> again = timer.run("start", "one", 5, "One");
+            assertEquals(false, again.get("running"));
+            assertEquals(1800000L, again.get("length"));
+            assertEquals("one", timer.run("start", "two", 10, "Two").get("id"));
+        } finally {
+            timer.run("stop", "one", 0, "");
+        }
+    }
+
+    @Test
     public void oneHourReminderIsSilentUntilDueAndDeliveredOnce() throws Exception {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         SharedPreferences cache = context.getSharedPreferences("scheduled", Context.MODE_PRIVATE);
@@ -35,6 +52,7 @@ public class ReminderTest {
         row.put("label", "Напоминание");
         row.put("time", new SimpleDateFormat("yyyy-MM-dd'T'HH:mm", Locale.US).format(new Date(due)));
         row.put("open", "Open");
+        row.put("start", "Start task");
         row.put("finish", "Complete");
         row.put("snooze", "Snooze");
         try {
@@ -64,6 +82,7 @@ public class ReminderTest {
                 }
             }
             assertNotNull(notification);
+            assertEquals("Start task", notification.actions[2].title.toString());
             assertEquals("Buy milk", notification.extras.getString(Notification.EXTRA_TITLE));
             manager.cancel(id, 1);
             reminders.receive(fire);

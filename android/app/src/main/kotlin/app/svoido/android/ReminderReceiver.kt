@@ -16,7 +16,6 @@ class ReminderReceiver : BroadcastReceiver() {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
                 alarms.restore()
-                PlannerWidget.focus(context)
                 if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
                     DayWidget.schedule(context)
                 }
@@ -134,7 +133,11 @@ class Reminders @JvmOverloads constructor(
                 .setContentIntent(open).setAutoCancel(true).setOnlyAlertOnce(true)
                 .addAction(0, entry.getString("finish"), pending(id, entry, "finish"))
                 .addAction(0, entry.getString("snooze"), pending(id, entry, "snooze"))
-                .addAction(0, entry.getString("open"), open).build()
+                .apply {
+                    val start = entry.optString("start")
+                    if (start.isEmpty()) addAction(0, entry.getString("open"), open)
+                    else addAction(0, start, pending(id, entry, "start"))
+                }.build()
             try { notices.notify(id, 1, notice) } catch (_: SecurityException) { return }
             entry.put("sent", true)
         }
