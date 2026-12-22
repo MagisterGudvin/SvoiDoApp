@@ -16,9 +16,12 @@ import 'package:svoido/app/providers.dart';
 import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/core/storage/open.dart';
 import 'package:svoido/features/tasks/local_tasks.dart';
+import 'package:svoido/features/tasks/focus.dart';
+import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:svoido/features/tasks/task.dart';
 import 'package:svoido/features/profile/local_profiles.dart';
 import 'package:svoido/features/profile/profile.dart';
+import 'package:svoido/features/profile/yandex_identity.dart';
 
 void main() {
   for (final theme in [DisplayTheme.dark, DisplayTheme.light]) {
@@ -196,9 +199,42 @@ void main() {
       await tap(find.byTooltip('Закрыть'));
       await tap(find.text('Завершить сборку SvoiDo'));
       await capture('edit');
+      final messenger = t.binding.defaultBinaryMessenger;
+      messenger.setMockMethodCallHandler(reminderChannel, (call) async => true);
+      messenger.setMockMethodCallHandler(
+        focusChannel,
+        (call) async => {
+          'id': 'Завершить сборку SvoiDo',
+          'length': 1500000,
+          'elapsed': 240000,
+          'running': true,
+        },
+      );
+      await db
+          .into(db.taskTimers)
+          .insert(
+            const TaskTimer(taskId: 'Завершить сборку SvoiDo', minutes: 25),
+          );
+      await t.pumpAndSettle();
+      final start = find.text('Начать выполнение');
+      await t.ensureVisible(start);
+      await t.pumpAndSettle();
+      await tap(start);
+      await capture('timer');
+      await tap(find.byType(BackButton));
+      messenger.setMockMethodCallHandler(focusChannel, null);
+      messenger.setMockMethodCallHandler(reminderChannel, null);
       await tap(find.byType(BackButton));
       await tap(find.byKey(const ValueKey('tab-3')));
       await capture('settings');
+      messenger.setMockMethodCallHandler(
+        accountChannel,
+        (call) async => {'state': 'local'},
+      );
+      await tap(find.text('Яндекс Диск'));
+      await capture('disk');
+      await tap(find.byType(BackButton));
+      messenger.setMockMethodCallHandler(accountChannel, null);
       await t.drag(find.byType(ListView).first, const Offset(0, -280));
       await t.pumpAndSettle();
       await capture('settings-scroll');

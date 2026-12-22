@@ -94,7 +94,7 @@ class MainActivity : FlutterActivity() {
         focusBridge?.setMethodCallHandler { call, result ->
             try {
                 result.success(timer.run(call.method, call.argument<String>("id").orEmpty(),
-                    call.argument<Int>("minutes") ?: 0, call.argument<String>("title").orEmpty()))
+                    call.argument<Int>("minutes") ?: 0))
             } catch (_: Exception) { result.error("focus", null, null) }
         }
         val updates = MethodChannel(flutterEngine.dartExecutor.binaryMessenger, "app.svoido.android/updates")

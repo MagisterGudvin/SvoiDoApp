@@ -108,7 +108,6 @@ class _FocusState extends ConsumerState<FocusScreen> {
                 if (!item.completed)
                   _ClockPanel(
                     widget.id,
-                    draft.title,
                     widget.initialMinutes,
                     key: ValueKey(widget.id),
                   ),
@@ -157,9 +156,8 @@ String formatElapsed(int seconds) {
 }
 
 class _ClockPanel extends StatefulWidget {
-  const _ClockPanel(this.id, this.title, this.initialMinutes, {super.key});
+  const _ClockPanel(this.id, this.initialMinutes, {super.key});
   final int? initialMinutes;
-  final String title;
   final String id;
   @override
   State<_ClockPanel> createState() => _ClockState();
@@ -211,7 +209,6 @@ class _ClockState extends State<_ClockPanel>
       final data = await focusChannel.invokeMapMethod<String, dynamic>(name, {
         'id': widget.id,
         'minutes': minutes,
-        if (name == 'start') 'title': widget.title,
       });
       if (version != revision) return;
       activeFocus.value = data?['id'] as String?;

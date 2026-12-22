@@ -15,6 +15,12 @@ class ReminderReceiver : BroadcastReceiver() {
         when (intent.action) {
             Intent.ACTION_BOOT_COMPLETED, Intent.ACTION_TIME_CHANGED,
             Intent.ACTION_TIMEZONE_CHANGED, Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
+                    // Only the retired launcher panels used these values.
+                    context.deleteSharedPreferences("planner_widgets")
+                    context.getSharedPreferences("focus", Context.MODE_PRIVATE)
+                        .edit().remove("title").apply()
+                }
                 alarms.restore()
                 if (intent.action == Intent.ACTION_BOOT_COMPLETED || intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
                     DayWidget.schedule(context)

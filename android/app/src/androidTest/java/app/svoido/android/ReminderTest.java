@@ -23,16 +23,24 @@ public class ReminderTest {
     public void repeatedStartKeepsThePausedSession() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
         FocusTimer timer = new FocusTimer(context);
-        timer.run("stop", "", 0, "");
+        timer.run("stop", "", 0);
         try {
-            timer.run("start", "one", 30, "One");
-            timer.run("pause", "one", 0, "");
-            Map<String, Object> again = timer.run("start", "one", 5, "One");
+            timer.run("start", "one", 30);
+            timer.run("pause", "one", 0);
+            SharedPreferences focus = context.getSharedPreferences("focus", Context.MODE_PRIVATE);
+            assertFalse(focus.contains("title"));
+            focus.edit().putString("title", "legacy").apply();
+            context.getSharedPreferences("planner_widgets", Context.MODE_PRIVATE)
+                .edit().putString("17", "legacy").commit();
+            new ReminderReceiver().onReceive(context, new Intent(Intent.ACTION_MY_PACKAGE_REPLACED));
+            assertTrue(context.getSharedPreferences("planner_widgets", Context.MODE_PRIVATE).getAll().isEmpty());
+            assertFalse(focus.contains("title"));
+            Map<String, Object> again = timer.run("start", "one", 5);
             assertEquals(false, again.get("running"));
             assertEquals(1800000L, again.get("length"));
-            assertEquals("one", timer.run("start", "two", 10, "Two").get("id"));
+            assertEquals("one", timer.run("start", "two", 10).get("id"));
         } finally {
-            timer.run("stop", "one", 0, "");
+            timer.run("stop", "one", 0);
         }
     }
 

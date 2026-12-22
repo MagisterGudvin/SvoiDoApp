@@ -35,17 +35,15 @@ class FocusTimer(private val context: Context) {
 
     fun matches(token: String?) = token != null && token == store.getString("token", null)
 
-    fun title() = store.getString("title", "").orEmpty()
-
-    fun action(name: String): PendingIntent {
+    private fun action(name: String): PendingIntent {
         val intent = Intent(context, FocusReceiver::class.java).setAction(name)
             .putExtra("token", store.getString("token", ""))
-        // Old launcher and notification buttons must never control a later session.
+        // Old notification buttons must never control a later session.
         store.getString("token", null)?.let { intent.addCategory(it) }
         return PendingIntent.getBroadcast(context, NOTICE, intent, FLAGS)
     }
 
-    fun run(command: String, task: String = "", minutes: Int = 0, title: String = ""): Map<String, Any> {
+    fun run(command: String, task: String = "", minutes: Int = 0): Map<String, Any> {
         val now = SystemClock.elapsedRealtime()
         var id = store.getString("id", "").orEmpty()
         if (id.isEmpty() && command != "start") return emptyMap()
@@ -75,9 +73,7 @@ class FocusTimer(private val context: Context) {
         val running = !finished && command != "pause" && (since >= 0 || command == "resume")
         if (command != "state" || (finished && since >= 0)) {
             alarms.cancel(action("end"))
-            store.edit().apply {
-                if (command == "start") putString("title", title.take(160))
-            }.putString("id", id).putLong("length", length).putInt("boot", boot)
+            store.edit().putString("id", id).putLong("length", length).putInt("boot", boot)
                 .putLong("since", if (running) now else -1L).putLong("elapsed", elapsed)
                 .putString("token", UUID.randomUUID().toString()).apply()
             if (running && length > 0) {
