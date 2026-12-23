@@ -18,6 +18,28 @@ void main() {
   });
   tearDown(() => db.close());
   test(
+    'Completion undo only affects new changes and respects newer actions',
+    () async {
+      for (final id in ['a', 'b']) {
+        await repo.createTask(id, TaskDraft(title: id));
+      }
+      await repo.setCompleted('a', true);
+      final first = (await repo.completeWithUndo({'a', 'b'}))!;
+      expect(first.count, 1);
+      expect(await repo.completeWithUndo({'b'}), isNull);
+      await repo.setImportant('b', true);
+      await first.undo();
+      expect((await repo.watchTask('a').first)!.completed, true);
+      expect((await repo.watchTask('b').first)!.completed, false);
+      expect((await repo.watchTask('b').first)!.draft.important, true);
+      final stale = (await repo.completeWithUndo({'b'}))!;
+      await repo.setCompleted('b', false);
+      await repo.setCompleted('b', true);
+      await expectLater(stale.undo(), throwsStateError);
+      expect((await repo.watchTask('b').first)!.completed, true);
+    },
+  );
+  test(
     'Overview ignores note edits but updates for completion and hidden lists',
     () async {
       final id = await repo.createList('Дом', '', null);

@@ -14,6 +14,7 @@ import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/features/tasks/composer.dart';
 import 'package:svoido/features/tasks/task.dart';
+import 'package:svoido/features/tasks/completion.dart';
 
 final _listsByIdProvider = Provider.autoDispose((ref) {
   final lists =
@@ -103,9 +104,12 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
     final repo = ref.read(tasksProvider), s = context.words;
     setState(() => busy = true);
     late UndoDelete undo;
+    CompletionUndo? completion;
     Future<void> run() async {
       if (action == TaskAction.trash) {
         undo = await repo.trashTasks(ids);
+      } else if (action == TaskAction.complete) {
+        completion = await repo.completeWithUndo(ids);
       } else {
         await repo.applyTasks(ids, action, today: today);
       }
@@ -139,6 +143,16 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
         s.undoFailed,
         undo,
         subject: '× ${ids.length}',
+      );
+    } else if (completion case final result?) {
+      showTaskUndo(
+        messenger,
+        s.tasksCompleted,
+        s.undo,
+        s.undoFailed,
+        result.undo,
+        subject: '× ${result.count}',
+        icon: Icons.check_circle_outline,
       );
     } else if (!suggesting) {
       messenger.showSnackBar(
@@ -999,10 +1013,7 @@ class _TaskRow extends ConsumerWidget {
                   ),
                   onPressed: previewStar != null
                       ? toggle
-                      : () => saveAction(
-                          context,
-                          () => repo.setCompleted(item.id, !item.completed),
-                        ),
+                      : () => toggleCompletion(context, repo, item),
                 ),
               ),
             Expanded(

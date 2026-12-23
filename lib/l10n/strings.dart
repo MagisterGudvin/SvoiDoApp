@@ -97,6 +97,84 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @taskCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Task completed'**
+  String get taskCompleted;
+
+  /// No description provided for @tasksCompleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Tasks completed'**
+  String get tasksCompleted;
+
+  /// No description provided for @recoveryHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Recover tasks from a copy saved before syncing with Disk.'**
+  String get recoveryHint;
+
+  /// No description provided for @appearanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the theme, background, colors and list tabs.'**
+  String get appearanceHint;
+
+  /// No description provided for @languageHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the language for menus and actions.'**
+  String get languageHint;
+
+  /// No description provided for @transferHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Import tasks from a file or save a copy.'**
+  String get transferHint;
+
+  /// No description provided for @smartHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Suggest dates and times from titles such as “tomorrow at 9:00”.'**
+  String get smartHint;
+
+  /// No description provided for @keepListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep the same list for the next task.'**
+  String get keepListHint;
+
+  /// No description provided for @reviewHintSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'Show a morning plan and an evening review of unfinished tasks in My Day.'**
+  String get reviewHintSettings;
+
+  /// No description provided for @partTimesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Set the times used for morning, afternoon, evening and night.'**
+  String get partTimesHint;
+
+  /// No description provided for @dataHint.
+  ///
+  /// In en, this message translates to:
+  /// **'View task statistics and storage usage.'**
+  String get dataHint;
+
+  /// No description provided for @widgetListHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose where to save tasks added from the widget.'**
+  String get widgetListHint;
+
+  /// No description provided for @privacyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Learn where data is stored and what is shared during sync.'**
+  String get privacyHint;
+
   /// No description provided for @tasksTitle.
   ///
   /// In en, this message translates to:

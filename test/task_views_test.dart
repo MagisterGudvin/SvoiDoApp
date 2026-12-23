@@ -140,6 +140,15 @@ void main() {
         expect(find.byType(SnackBar), findsNothing);
       }
       await tester.tap(find.byTooltip('Complete'));
+      for (var i = 0; i < 6; i++) {
+        await tester.pump(const Duration(milliseconds: 100));
+      }
+      expect(find.text('Task completed'), findsOneWidget);
+      expect((await db.select(db.tasks).getSingle()).completed, true);
+      await tester.tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      expect((await db.select(db.tasks).getSingle()).completed, false);
+      await tester.tap(find.byTooltip('Complete'));
       await tester.pumpAndSettle();
       expect((await db.select(db.tasks).getSingle()).completed, true);
       await tester.tap(find.text('Completed (1)'));
@@ -213,6 +222,8 @@ void main() {
     expect(find.text('Completed (1)'), findsNothing);
     await tester.tap(find.text('Pack bag'));
     await tester.pumpAndSettle();
+    expect(find.byType(BackdropFilter), findsNothing);
+    expect(find.byKey(const ValueKey('dock-shade')), findsOneWidget);
     await tester.tap(find.text('Add a step'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField), 'Pack charger');

@@ -109,6 +109,7 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.restore),
               title: Text(s.recoveryTitle),
+              subtitle: Text(s.recoveryHint),
               onTap: () => showDialog<void>(
                 context: context,
                 builder: (_) => const _RecoveryDialog(),
@@ -121,7 +122,7 @@ class SettingsScreen extends ConsumerWidget {
               header: true,
               child: Text(
                 s.settings,
-                style: Theme.of(context).textTheme.titleMedium
+                style: Theme.of(context).textTheme.headlineSmall
                     ?.copyWith(fontWeight: FontWeight.w700),
               ),
             ),
@@ -130,13 +131,15 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.palette_outlined),
               title: Text(s.appearance),
-              subtitle: Text(themes[profile.theme]!),
+              subtitle: Text('${themes[profile.theme]!} · ${s.appearanceHint}'),
               onTap: () => context.push('/appearance'),
             ),
             ListTile(
               leading: const Icon(Icons.language),
               title: Text(s.language),
-              subtitle: Text(languages[profile.language]!),
+              subtitle: Text(
+                '${languages[profile.language]!} · ${s.languageHint}',
+              ),
               onTap: () async {
                 final v = await choose(context, s.language, [
                   for (final e in languages.entries)
@@ -152,15 +155,17 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.import_export_rounded),
               title: Text(s.dataTransfer),
+              subtitle: Text(s.transferHint),
               onTap: () => context.push('/transfer'),
             ),
             for (final item in {
-              'smart': s.smartInput,
-              'keepList': s.keepList,
-              'review': s.reviewDay,
+              'smart': (s.smartInput, s.smartHint),
+              'keepList': (s.keepList, s.keepListHint),
+              'review': (s.reviewDay, s.reviewHintSettings),
             }.entries)
               SwitchListTile(
-                title: Text(item.value),
+                title: Text(item.value.$1),
+                subtitle: Text(item.value.$2),
                 value:
                     ref.watch(inputOption(item.key)).asData?.value ??
                     (item.key != 'review'),
@@ -176,6 +181,7 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.schedule),
               title: Text(s.partTimes),
+              subtitle: Text(s.partTimesHint),
               onTap: () async {
                 final times =
                     ref.read(suggestedTimes).asData?.value ?? defaultTimes;
@@ -211,12 +217,14 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.storage_outlined),
               title: Text(s.myDataTitle),
+              subtitle: Text(s.dataHint),
               onTap: () => Navigator.of(context)
                   .push(MaterialPageRoute(builder: (_) => const DataSummary())),
             ),
             ListTile(
               leading: const Icon(Icons.widgets_outlined),
               title: Text(s.quickWidget),
+              subtitle: Text(s.widgetListHint),
               onTap: () => saveAction(context, () async {
                 final widgets =
                     await inputChannel.invokeMapMethod<String, String>(
@@ -255,6 +263,7 @@ class SettingsScreen extends ConsumerWidget {
             ListTile(
               leading: const Icon(Icons.lock_outline),
               title: Text(s.privacyPolicy),
+              subtitle: Text(s.privacyHint),
               trailing: const Icon(Icons.chevron_right),
               onTap: () => context.push("/privacy"),
             ),

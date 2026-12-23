@@ -194,9 +194,15 @@ void main() {
         of: task,
         matching: find.byType(TaskCardSurface),
       );
-      await tap(
-        find.descendant(of: card, matching: find.byTooltip('Complete')),
+      final complete = find.descendant(
+        of: card,
+        matching: find.byTooltip('Complete'),
       );
+      await tap(complete);
+      await waitFor(find.text('Task completed'));
+      await tap(find.text('Undo'));
+      await tester.pumpAndSettle();
+      await tap(complete);
       await tester.pumpAndSettle();
       final completed = find.textContaining('Completed (');
       await waitFor(completed);

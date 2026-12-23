@@ -10,6 +10,51 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get taskCompleted => 'Задача выполнена';
+
+  @override
+  String get tasksCompleted => 'Задачи выполнены';
+
+  @override
+  String get recoveryHint =>
+      'Восстановите задачи из копии, сделанной перед обменом с Диском.';
+
+  @override
+  String get appearanceHint => 'Тема, фон, цвета и вкладки списков.';
+
+  @override
+  String get languageHint => 'Меняет язык меню и команд приложения.';
+
+  @override
+  String get transferHint => 'Перенесите задачи из файла или сохраните копию.';
+
+  @override
+  String get smartHint =>
+      'Предлагать дату и время из названия, например «завтра в 9:00».';
+
+  @override
+  String get keepListHint => 'Добавлять следующую задачу в тот же список.';
+
+  @override
+  String get reviewHintSettings =>
+      'Показывать план утром и оставшиеся задачи вечером в разделе «Мой день».';
+
+  @override
+  String get partTimesHint =>
+      'Укажите, какое время подставлять для слов «утром», «днём», «вечером» и «ночью».';
+
+  @override
+  String get dataHint => 'Посмотрите статистику задач и объём данных.';
+
+  @override
+  String get widgetListHint =>
+      'Выберите список для задач, добавленных через виджет.';
+
+  @override
+  String get privacyHint =>
+      'Узнайте, где хранятся данные и что передаётся при синхронизации.';
+
+  @override
   String get tasksTitle => 'Задачи';
 
   @override

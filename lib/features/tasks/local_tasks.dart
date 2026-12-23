@@ -665,6 +665,36 @@ class LocalTasks implements TaskRepository {
   }
 
   @override
+  Future<CompletionUndo?> completeWithUndo(Set<String> ids) {
+    final selected = ids.toList(growable: false);
+    return db.transaction(() async {
+      // Undo must leave tasks that were already complete untouched.
+      final changed = <String>{};
+      for (var start = 0; start < selected.length; start += 256) {
+        final chunk = selected.skip(start).take(256);
+        final rows =
+            await (db.selectOnly(db.tasks)
+                  ..addColumns([db.tasks.id])
+                  ..where(db.tasks.id.isIn(chunk) & db.tasks.completed.not()))
+                .get();
+        final open = rows.map((r) => r.read(db.tasks.id)!).toSet();
+        changed.addAll(chunk.where(open.contains));
+      }
+      if (changed.isEmpty) return null;
+      final undo = await db.reversibleFlag(
+        'task',
+        changed,
+        'completed',
+        (value) => applyTasks(
+          changed,
+          value ? TaskAction.complete : TaskAction.reopen,
+        ),
+      );
+      return (count: changed.length, undo: undo);
+    });
+  }
+
+  @override
   Future<void> setCompleted(String id, bool value) => db.transaction(() async {
     final row = await _inVisibleLists(
       db.select(db.tasks)..where((t) => t.id.equals(id) & t.deleted.not()),

@@ -10,6 +10,52 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get taskCompleted => 'Task completed';
+
+  @override
+  String get tasksCompleted => 'Tasks completed';
+
+  @override
+  String get recoveryHint =>
+      'Recover tasks from a copy saved before syncing with Disk.';
+
+  @override
+  String get appearanceHint =>
+      'Choose the theme, background, colors and list tabs.';
+
+  @override
+  String get languageHint => 'Choose the language for menus and actions.';
+
+  @override
+  String get transferHint => 'Import tasks from a file or save a copy.';
+
+  @override
+  String get smartHint =>
+      'Suggest dates and times from titles such as “tomorrow at 9:00”.';
+
+  @override
+  String get keepListHint => 'Keep the same list for the next task.';
+
+  @override
+  String get reviewHintSettings =>
+      'Show a morning plan and an evening review of unfinished tasks in My Day.';
+
+  @override
+  String get partTimesHint =>
+      'Set the times used for morning, afternoon, evening and night.';
+
+  @override
+  String get dataHint => 'View task statistics and storage usage.';
+
+  @override
+  String get widgetListHint =>
+      'Choose where to save tasks added from the widget.';
+
+  @override
+  String get privacyHint =>
+      'Learn where data is stored and what is shared during sync.';
+
+  @override
   String get tasksTitle => 'Tasks';
 
   @override

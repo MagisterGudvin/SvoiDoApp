@@ -225,6 +225,9 @@ void main() {
     expect((await repo.watchReminders().first).single.id, child);
     expect((await steps.watch(child).first).single.completed, false);
     await repo.setCompleted('t', false);
+    final completion = (await repo.completeWithUndo({'t'}))!;
+    expect((await repo.watchReminders().first).single.id, child);
+    await completion.undo();
     expect((await repo.watchReminders().first).single.id, 't');
     expect((await repo.watchCounts('2026-01-31').first)['all'], 1);
     await repo.setCompleted('t', true);

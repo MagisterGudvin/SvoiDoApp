@@ -11,6 +11,7 @@ import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/features/tasks/composer.dart';
 import 'package:svoido/features/tasks/task.dart';
+import 'package:svoido/features/tasks/completion.dart';
 import 'package:svoido/features/tasks/steps_panel.dart';
 
 class TaskDetailsScreen extends ConsumerWidget {
@@ -233,6 +234,7 @@ class _EditorState extends ConsumerState<_TaskEditor> {
         if (await confirmDiscard(context) && mounted) leave();
       },
       child: GlassScaffold(
+        shadeFooter: true,
         appBar: SvoiDoDesign.pageBar(
           context,
           s.editTask,
@@ -324,11 +326,10 @@ class _EditorState extends ConsumerState<_TaskEditor> {
                       tooltip: completed ? s.reopen : s.finish,
                       onPressed: busy || dirty
                           ? null
-                          : () => saveAction(
+                          : () => toggleCompletion(
                               context,
-                              () => ref
-                                  .read(tasksProvider)
-                                  .setCompleted(widget.item.id, !completed),
+                              ref.read(tasksProvider),
+                              widget.item,
                             ),
                       icon: Icon(
                         completed

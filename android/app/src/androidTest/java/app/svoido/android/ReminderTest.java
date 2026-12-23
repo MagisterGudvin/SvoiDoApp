@@ -19,6 +19,56 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class ReminderTest {
+    private Notification waitForTimer(Context context, int action) throws Exception {
+        NotificationManager manager = context.getSystemService(NotificationManager.class);
+        for (int i = 0; i < 100; i++) {
+            boolean found = false;
+            for (StatusBarNotification status : manager.getActiveNotifications()) {
+                Notification n = status.getNotification();
+                if (!context.getString(R.string.focus_name).equals(
+                        n.extras.getString(Notification.EXTRA_TITLE))) continue;
+                found = true;
+                if (action != 0 && n.actions != null && n.actions.length > 0 &&
+                        context.getString(action).contentEquals(n.actions[0].title)) return n;
+            }
+            if (action == 0 && !found) return null;
+            Thread.sleep(100);
+        }
+        throw new AssertionError("Missing timer transition for " + action);
+    }
+
+    @Test
+    public void timerNotificationControlsAndExpiry() throws Exception {
+        Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        FocusTimer timer = new FocusTimer(context);
+        timer.run("stop", "", 0);
+        try {
+            timer.run("start", "notice", 1);
+            Notification running = waitForTimer(context, R.string.focus_pause);
+            assertNotNull(running.contentIntent);
+            assertTrue((running.flags & Notification.FLAG_ONGOING_EVENT) != 0);
+            running.actions[0].actionIntent.send();
+            Notification paused = waitForTimer(context, R.string.focus_resume);
+            assertEquals(false, timer.run("state", "notice", 0).get("running"));
+            paused.actions[0].actionIntent.send();
+            waitForTimer(context, R.string.focus_pause);
+            assertEquals(true, timer.run("state", "notice", 0).get("running"));
+            // Advance the persisted elapsed time instead of waiting a minute.
+            context.getSharedPreferences("focus", Context.MODE_PRIVATE).edit()
+                .putLong("elapsed", 60000L).commit();
+            timer.run("end", "notice", 0);
+            Notification done = waitForTimer(context, R.string.focus_stop);
+            assertEquals(1, done.actions.length);
+            assertEquals(context.getString(R.string.focus_done),
+                done.extras.getCharSequence(Notification.EXTRA_TEXT).toString());
+            done.actions[0].actionIntent.send();
+            waitForTimer(context, 0);
+            assertTrue(timer.run("state", "", 0).isEmpty());
+        } finally {
+            timer.run("stop", "", 0);
+        }
+    }
+
     @Test
     public void repeatedStartKeepsThePausedSession() {
         Context context = InstrumentationRegistry.getInstrumentation().getTargetContext();
@@ -132,6 +182,9 @@ public class ReminderTest {
             }
             assertNotNull("Missing system notification", notification);
             assertEquals(3, notification.actions.length);
+            assertEquals("Complete", notification.actions[0].title.toString());
+            assertEquals("Snooze", notification.actions[1].title.toString());
+            assertEquals("Open", notification.actions[2].title.toString());
             assertNotNull(notification.contentIntent);
             notification.actions[1].actionIntent.send();
             for (int i = 0; i < 50; i++) {

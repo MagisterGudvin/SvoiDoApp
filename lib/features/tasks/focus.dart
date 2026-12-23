@@ -13,6 +13,7 @@ import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:svoido/features/tasks/steps.dart';
 import 'package:svoido/features/tasks/steps_panel.dart';
 import 'package:svoido/features/tasks/task.dart';
+import 'package:svoido/features/tasks/completion.dart';
 
 const focusChannel = MethodChannel('app.svoido.android/focus');
 
@@ -30,7 +31,7 @@ class FocusScreen extends ConsumerStatefulWidget {
 
 class _FocusState extends ConsumerState<FocusScreen> {
   bool busy = false;
-  Future<void> advance({bool defer = false, bool finish = false}) async {
+  Future<void> advance({bool defer = false, String? finishTitle}) async {
     if (busy) return;
     setState(() => busy = true);
     final repo = ref.read(tasksProvider);
@@ -38,7 +39,9 @@ class _FocusState extends ConsumerState<FocusScreen> {
     final router = GoRouter.of(context);
     String? next;
     final ok = await saveAction(context, () async {
-      if (finish) await repo.setCompleted(widget.id, true);
+      if (finishTitle != null) {
+        await completeTask(context, repo, widget.id, finishTitle);
+      }
       if (defer) {
         await repo.applyTasks(
           {widget.id},
@@ -124,7 +127,9 @@ class _FocusState extends ConsumerState<FocusScreen> {
                 const SizedBox(height: 20),
                 if (!item.completed) ...[
                   FilledButton.icon(
-                    onPressed: busy ? null : () => advance(finish: true),
+                    onPressed: busy
+                        ? null
+                        : () => advance(finishTitle: draft.title),
                     icon: const Icon(Icons.check),
                     label: Text(s.finish),
                   ),

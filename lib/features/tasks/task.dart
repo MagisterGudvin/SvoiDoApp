@@ -83,6 +83,7 @@ typedef ListGroupItem = ({String id, String name});
 
 typedef AlarmEntry = ({String id, String title, String time, int? minutes});
 
+typedef CompletionUndo = ({int count, Future<void> Function() undo});
 typedef UndoDelete = Future<void> Function();
 
 abstract interface class TaskRepository {
@@ -117,6 +118,7 @@ abstract interface class TaskRepository {
   Future<UndoDelete> createBatch(List<TaskDraft> tasks, List<String> steps);
   Future<void> createTask(String id, TaskDraft draft);
   Future<void> editTask(String id, TaskDraft original, TaskDraft draft);
+  Future<CompletionUndo?> completeWithUndo(Set<String> ids);
   Future<void> setCompleted(String id, bool value);
   Future<void> setImportant(String id, bool value);
   Future<void> setDeleted(String id, bool value);

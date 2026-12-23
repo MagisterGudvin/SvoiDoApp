@@ -20,6 +20,7 @@ class GlassScaffold extends StatelessWidget {
     this.bottomNavigationBar,
     this.resizeToAvoidBottomInset,
     this.workspace = false,
+    this.shadeFooter = false,
     super.key,
   });
   final Widget body;
@@ -27,7 +28,7 @@ class GlassScaffold extends StatelessWidget {
   final Widget? strip, bottomNavigationBar;
   final Color? backgroundColor;
   final bool? resizeToAvoidBottomInset;
-  final bool workspace;
+  final bool workspace, shadeFooter;
 
   @override
   Widget build(BuildContext context) {
@@ -74,7 +75,7 @@ class GlassScaffold extends StatelessWidget {
           ? null
           : GlassPanel(
               bottom: true,
-              dockShade: dock != null,
+              dockShade: dock != null || shadeFooter,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [

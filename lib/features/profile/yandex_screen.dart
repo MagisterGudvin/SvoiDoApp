@@ -227,6 +227,15 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     final width = MediaQuery.sizeOf(context).width;
     final labelSize = MediaQuery.textScalerOf(context).scale(16);
     // Allow for page gutters, the leading icon or trailing switch, and padding.
+    final actionStyle = ButtonStyle(
+      minimumSize: const WidgetStatePropertyAll(Size(0, SvoiDoDesign.tapSize)),
+      padding: const WidgetStatePropertyAll(
+        EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      ),
+      textStyle: WidgetStatePropertyAll(
+        theme.textTheme.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+      ),
+    );
     final shortAction = width - 92 < labelSize * 10;
     final shortSwitch = width - 132 < labelSize * 10;
     final connected = state == 'connected';
@@ -375,6 +384,7 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                     account != null &&
                     ref.watch(profileProvider).asData?.value != null)
                   FilledButton.icon(
+                    style: actionStyle,
                     onPressed: busy || error == 'wrongAccount'
                         ? null
                         : synchronize,
@@ -386,20 +396,24 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                   ),
                 if (connected)
                   OutlinedButton.icon(
+                    style: actionStyle,
                     onPressed: busy ? null : () => request('checkDisk'),
                     icon: const Icon(Icons.folder_outlined),
                     label: Text(s.diskCheck, textAlign: TextAlign.center),
                   )
                 else if (state == 'local' || state == 'expired')
                   FilledButton.icon(
+                    style: actionStyle,
                     onPressed: busy ? null : () => request('connect'),
                     icon: const YandexMark(),
                     label: Text(s.connectYandex, textAlign: TextAlign.center),
                   )
                 else if (state == null && error != null)
-                  OutlinedButton(
+                  OutlinedButton.icon(
+                    style: actionStyle,
                     onPressed: busy ? null : () => request('status'),
-                    child: Text(s.accountRetry, textAlign: TextAlign.center),
+                    icon: const Icon(Icons.refresh),
+                    label: Text(s.accountRetry, textAlign: TextAlign.center),
                   ),
                 if (connected && account != null && pendingCount != null)
                   Card(
@@ -469,12 +483,15 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                     ),
                   ),
                 if (connected || state == 'expired' || error == 'storage')
-                  TextButton(
+                  OutlinedButton.icon(
+                    style: actionStyle,
                     onPressed: busy ? null : () => request('disconnect'),
-                    child: Text(s.accountExit, textAlign: TextAlign.center),
+                    icon: const Icon(Icons.logout_rounded),
+                    label: Text(s.accountExit, textAlign: TextAlign.center),
                   ),
                 if (ref.watch(profileProvider).asData?.value == null)
-                  OutlinedButton(
+                  OutlinedButton.icon(
+                    style: actionStyle,
                     onPressed: busy && state != null
                         ? null
                         : () async {
@@ -484,12 +501,15 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
                             );
                             if (ok && context.mounted) context.go('/');
                           },
-                    child: Text(s.useDevice, textAlign: TextAlign.center),
+                    icon: const Icon(Icons.phone_android_rounded),
+                    label: Text(s.useDevice, textAlign: TextAlign.center),
                   )
                 else
-                  OutlinedButton(
+                  OutlinedButton.icon(
+                    style: actionStyle,
                     onPressed: busy ? null : () => context.pop(),
-                    child: Text(s.back, textAlign: TextAlign.center),
+                    icon: const Icon(Icons.arrow_back_rounded),
+                    label: Text(s.back, textAlign: TextAlign.center),
                   ),
               ],
             ),

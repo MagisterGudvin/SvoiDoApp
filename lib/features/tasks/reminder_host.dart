@@ -12,6 +12,7 @@ import 'package:svoido/app/design.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/features/tasks/schedule_picker.dart';
 import 'package:svoido/features/tasks/task.dart';
+import 'package:svoido/features/tasks/completion.dart';
 import 'package:svoido/features/tasks/focus.dart';
 
 class ReminderHost extends ConsumerStatefulWidget {
@@ -161,7 +162,7 @@ class _ReminderHostState extends ConsumerState<ReminderHost> {
         return;
       }
       if (info['action'] == 'finish') {
-        await repo.setCompleted(id, true);
+        await completeTask(context, repo, id, item.draft.title);
       } else if (info['action'] == 'start') {
         final db = ref.read(databaseProvider);
         final preset = await (db.select(

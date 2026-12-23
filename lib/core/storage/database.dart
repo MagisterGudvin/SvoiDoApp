@@ -95,6 +95,13 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
     String type,
     Set<String> ids,
     Future<void> Function(bool deleted) change,
+  ) => reversibleFlag(type, ids, 'deleted', change);
+
+  Future<Future<void> Function()> reversibleFlag(
+    String type,
+    Set<String> ids,
+    String field,
+    Future<void> Function(bool value) change,
   ) => transaction(() async {
     await change(true);
     final cursor = (await customSelect(
@@ -106,9 +113,12 @@ class WorkspaceDatabase extends _$WorkspaceDatabase {
         variables: [Variable(cursor), Variable(type)],
       ).get();
       for (final row in newer) {
-        if (ids.contains(row.read<String>('entity_id')) &&
-            jsonDecode(row.read<String>('fields'))['deleted'] != null) {
-          throw StateError('superseded_delete');
+        if (!ids.contains(row.read<String>('entity_id'))) continue;
+        final fields = jsonDecode(row.read<String>('fields'));
+        if (fields[field] != null || fields['deleted'] != null) {
+          throw StateError(
+            field == 'deleted' ? 'superseded_delete' : 'superseded_completion',
+          );
         }
       }
       await change(false);
