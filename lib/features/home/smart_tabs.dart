@@ -481,17 +481,9 @@ class _Strip extends ConsumerWidget {
                               final weight = progress.clamp(0.0, 1.0);
                               final fill = Color.lerp(
                                 colors.surfaceContainerHighest,
-                                colors.primary,
+                                colors.primaryContainer,
                                 weight,
                               )!;
-                              // Interpolating both inks can make the number invisible mid-swipe.
-                              final ink = weight == 0
-                                  ? colors.onSurfaceVariant
-                                  : weight == 1
-                                  ? colors.onPrimary
-                                  : fill.computeLuminance() > .179
-                                  ? Colors.black
-                                  : Colors.white;
                               return Container(
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 6,
@@ -506,7 +498,7 @@ class _Strip extends ConsumerWidget {
                                   style: TextStyle(
                                     fontSize: 12,
                                     fontWeight: FontWeight.w700,
-                                    color: ink,
+                                    color: colors.onSurfaceVariant,
                                   ),
                                 ),
                               );

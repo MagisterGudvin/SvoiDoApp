@@ -129,6 +129,12 @@ void main() {
         return (chip.decoration! as ShapeDecoration).color!;
       }
 
+      Color? numberColor(String key) => t
+          .widget<Text>(find.descendant(of: tab(key), matching: find.text('1')))
+          .style!
+          .color;
+      final ink = numberColor(allTab);
+      expect(numberColor(id), ink);
       final active = badge(allTab), inactive = badge(id);
       final drag = await t.startGesture(const Offset(330, 400));
       await drag.moveBy(const Offset(-30, 0));
@@ -139,6 +145,8 @@ void main() {
       expect(find.byKey(const ValueKey('wallpaper-swipe')), findsOneWidget);
       expect(badge(id), isNot(inactive));
       expect(badge(allTab), isNot(active));
+      expect(numberColor(id), ink);
+      expect(numberColor(allTab), ink);
       await drag.cancel();
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('wallpaper-swipe')), findsNothing);

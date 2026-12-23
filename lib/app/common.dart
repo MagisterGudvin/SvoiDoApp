@@ -27,7 +27,7 @@ class CreateButton extends StatelessWidget {
       style: FilledButton.styleFrom(
         backgroundColor: colors.primaryContainer,
         foregroundColor: colors.onPrimaryContainer,
-      ),
+      ).copyWith(overlayColor: SvoiDoDesign.touchOverlay),
       onPressed: onPressed,
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
@@ -233,7 +233,7 @@ Future<void> showTaskUndo(
             style: TextButton.styleFrom(
               foregroundColor: colors.onPrimaryContainer,
               padding: const EdgeInsets.symmetric(horizontal: 4),
-            ),
+            ).copyWith(overlayColor: SvoiDoDesign.touchOverlay),
             onPressed: () async {
               if (used) return;
               used = true;

@@ -493,7 +493,7 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
                       IconButton.filled(
                         style: IconButton.styleFrom(
                           foregroundColor: theme.colorScheme.onPrimary,
-                        ),
+                        ).copyWith(overlayColor: SvoiDoDesign.touchOverlay),
                         tooltip: s.addTask,
                         icon: const Icon(Icons.add_rounded),
                         onPressed: openComposer,

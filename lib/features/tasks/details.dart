@@ -239,7 +239,8 @@ class _EditorState extends ConsumerState<_TaskEditor> {
           actions: [
             if (landscape)
               IconButton.filled(
-                style: IconButton.styleFrom(foregroundColor: colors.onPrimary),
+                style: IconButton.styleFrom(foregroundColor: colors.onPrimary)
+                    .copyWith(overlayColor: SvoiDoDesign.touchOverlay),
                 tooltip: s.save,
                 icon: const Icon(Icons.check_rounded),
                 onPressed: onSave,

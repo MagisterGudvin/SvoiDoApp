@@ -274,6 +274,12 @@ class SvoiDoDesign {
     );
   }
 
+  // Keep keyboard focus and mouse hover, including on controls with local styles.
+  static final touchOverlay = WidgetStateProperty.resolveWith<Color?>(
+    (states) =>
+        states.contains(WidgetState.pressed) ? Colors.transparent : null,
+  );
+
   static ThemeData _buildTheme(
     Brightness brightness, {
     bool amoled = false,
@@ -346,16 +352,32 @@ class SvoiDoDesign {
         color: scheme.surfaceContainer,
       ),
       listTileTheme: const ListTileThemeData(shape: panel),
-      highlightColor: primary.withValues(alpha: .05),
-      splashColor: primary.withValues(alpha: dark ? .10 : .07),
+      splashFactory: NoSplash.splashFactory,
+      highlightColor: Colors.transparent,
+      splashColor: Colors.transparent,
+      tabBarTheme: TabBarThemeData(overlayColor: touchOverlay),
+      chipTheme: const ChipThemeData(pressElevation: 0),
+      switchTheme: SwitchThemeData(overlayColor: touchOverlay),
+      sliderTheme: SliderThemeData(
+        overlayColor: WidgetStateColor.resolveWith(
+          (states) =>
+              states.contains(WidgetState.focused) ||
+                  states.contains(WidgetState.hovered)
+              ? primary.withValues(alpha: .1)
+              : Colors.transparent,
+        ),
+      ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           minimumSize: const Size(64, tapSize),
           shape: const RoundedRectangleBorder(borderRadius: controlRadius),
-        ),
+        ).copyWith(overlayColor: touchOverlay),
       ),
       datePickerTheme: DatePickerThemeData(
+        dayOverlayColor: touchOverlay,
+        yearOverlayColor: touchOverlay,
+        rangeSelectionOverlayColor: touchOverlay,
         backgroundColor: scheme.surfaceContainer,
         shape: floating,
       ),
@@ -364,6 +386,7 @@ class SvoiDoDesign {
         shape: floating,
       ),
       checkboxTheme: CheckboxThemeData(
+        overlayColor: touchOverlay,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(4)),
       ),
       snackBarTheme: SnackBarThemeData(
@@ -387,14 +410,15 @@ class SvoiDoDesign {
         elevation: 3,
       ),
       iconButtonTheme: IconButtonThemeData(
-        style: IconButton.styleFrom(minimumSize: const Size.square(tapSize)),
+        style: IconButton.styleFrom(minimumSize: const Size.square(tapSize))
+            .copyWith(overlayColor: touchOverlay),
       ),
       textButtonTheme: TextButtonThemeData(
         style: TextButton.styleFrom(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
           minimumSize: const Size(64, tapSize),
           shape: const RoundedRectangleBorder(borderRadius: controlRadius),
-        ),
+        ).copyWith(overlayColor: touchOverlay),
       ),
       colorScheme: scheme,
       scaffoldBackgroundColor: scheme.surface,
@@ -425,11 +449,11 @@ class SvoiDoDesign {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           minimumSize: const Size(64, tapSize),
           shape: const RoundedRectangleBorder(borderRadius: controlRadius),
-        ),
+        ).copyWith(overlayColor: touchOverlay),
       ),
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         elevation: 0,
-        highlightElevation: 3,
+        highlightElevation: 0,
         shape: const CircleBorder(),
         backgroundColor: primary,
         foregroundColor: scheme.onPrimary,
