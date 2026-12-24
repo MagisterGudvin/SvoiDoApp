@@ -9,6 +9,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/app.dart';
+import 'package:svoido/app/common.dart';
+import 'package:svoido/app/design.dart';
 import 'package:svoido/app/glass.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/core/storage/database.dart';
@@ -62,7 +64,8 @@ void main() {
       await db.createLocalProfile();
       final repo = LocalTasks(db);
       final id = await repo.createList('Home', 'icon:home:1', null);
-      await AppearanceStore(db).set(id, const AppearanceStyle(pattern: 2));
+      await AppearanceStore(db)
+          .set(id, const AppearanceStyle(pattern: 2, accent: 2));
       final work = await repo.createList('Work', '', null);
       await repo.createTask(
         'a',
@@ -136,6 +139,27 @@ void main() {
       final ink = numberColor(allTab);
       expect(numberColor(id), ink);
       final active = badge(allTab), inactive = badge(id);
+      ColorScheme palette(Type type) =>
+          Theme.of(t.element(find.byType(type))).colorScheme;
+      final initial = palette(TabBar);
+      final destination = SvoiDoDesign.theme(
+        initial.brightness,
+        accent: 2,
+      ).colorScheme;
+      expect(destination.primary, isNot(initial.primary));
+      void checkSwipeColor() {
+        final x = strip.controller!.animation!.value;
+        expect(x, inExclusiveRange(0, 1));
+        final expected = ColorScheme.lerp(initial, destination, x);
+        expect(palette(TabBar).primary, expected.primary);
+        expect(
+          palette(CreateButton).primaryContainer,
+          expected.primaryContainer,
+        );
+        expect(palette(TabBar).primary, isNot(initial.primary));
+        expect(palette(TabBar).primary, isNot(destination.primary));
+      }
+
       final drag = await t.startGesture(const Offset(330, 400));
       await drag.moveBy(const Offset(-30, 0));
       await t.pump();
@@ -147,15 +171,25 @@ void main() {
       expect(badge(allTab), isNot(active));
       expect(numberColor(id), ink);
       expect(numberColor(allTab), ink);
+      checkSwipeColor();
+      await drag.moveBy(const Offset(55, 0));
+      await t.pump();
+      await t.pump(const Duration(milliseconds: 16));
+      checkSwipeColor();
       await drag.cancel();
       await t.pumpAndSettle();
       expect(find.byKey(const ValueKey('wallpaper-swipe')), findsNothing);
+      expect(palette(TabBar).primary, initial.primary);
       await tap(tab(allTab));
       final journal = await db.select(db.syncOperations).get();
       for (final dx in [-285.0, 285.0]) {
         await t.drag(find.text('Tea'), Offset(dx, 0));
         await t.pumpAndSettle();
         expect(page().listId, dx < 0 ? id : null);
+        expect(
+          palette(TabBar).primary,
+          dx < 0 ? destination.primary : initial.primary,
+        );
         expect(await db.select(db.syncOperations).get(), journal);
         expect(find.byType(SnackBar), findsNothing);
       }
@@ -179,6 +213,7 @@ void main() {
       }
       await t.pumpAndSettle();
       expect(page().listId, id);
+      expect(palette(TabBar).primary, destination.primary);
       for (var i = 0; i < 6; i++) {
         await t.flingFrom(
           const Offset(190, 400),

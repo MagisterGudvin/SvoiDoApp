@@ -25,6 +25,8 @@ class CreateButton extends StatelessWidget {
     const gap = SvoiDoDesign.compactGap;
     return FilledButton.tonal(
       style: FilledButton.styleFrom(
+        // The tab controller already supplies the intermediate colors.
+        animationDuration: Duration.zero,
         backgroundColor: colors.primaryContainer,
         foregroundColor: colors.onPrimaryContainer,
       ).copyWith(overlayColor: SvoiDoDesign.touchOverlay),

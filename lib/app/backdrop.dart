@@ -11,6 +11,23 @@ import 'package:svoido/features/settings/photo_store.dart';
 import 'package:svoido/features/settings/wall_settings.dart';
 
 typedef TabMotion = ({TabController controller, List<String> ids});
+
+// A tap can jump over several pages. Only its endpoints participate.
+// A drag, including a reversal, always blends the two pages in the viewport.
+extension TabMotionProgress on TabMotion {
+  ({String from, String to, double progress, int direction}) get frame {
+    final x = controller.animation!.value.clamp(0.0, ids.length - 1.0);
+    final a = controller.indexIsChanging ? controller.previousIndex : x.floor();
+    final b = controller.indexIsChanging ? controller.index : x.ceil();
+    return (
+      from: ids[a],
+      to: ids[b],
+      progress: a == b ? 0.0 : ((x - a) / (b - a)).clamp(0.0, 1.0),
+      direction: (b - a).sign,
+    );
+  }
+}
+
 final tabMotionProvider = Provider((ref) {
   final value = ValueNotifier<TabMotion?>(null);
   ref.onDispose(value.dispose);
@@ -52,13 +69,8 @@ class DayBackdrop extends ConsumerWidget {
                     return AnimatedBuilder(
                       animation: animation,
                       builder: (context, _) {
-                        final c = motion.controller;
-                        final x = animation.value;
-                        final a = c.indexIsChanging
-                            ? c.previousIndex
-                            : x.floor();
-                        final b = c.indexIsChanging ? c.index : x.ceil();
-                        if (a == b || x == a || x == b) {
+                        final frame = motion.frame;
+                        if (frame.progress == 0 || frame.progress == 1) {
                           return const SizedBox.shrink();
                         }
                         final direction =
@@ -66,10 +78,10 @@ class DayBackdrop extends ConsumerWidget {
                             ? -1
                             : 1;
                         return _TurningPage(
-                          from: motion.ids[a],
-                          to: motion.ids[b],
-                          progress: ((x - a) / (b - a)).clamp(0, 1),
-                          direction: direction * (b - a).sign,
+                          from: frame.from,
+                          to: frame.to,
+                          progress: frame.progress,
+                          direction: direction * frame.direction,
                         );
                       },
                     );

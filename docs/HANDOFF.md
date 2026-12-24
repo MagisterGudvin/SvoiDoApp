@@ -1,5 +1,9 @@
 # Состояние проекта
 
+## После 0.19.2 · цвета вкладок
+
+В lib/app/task_theme.dart находятся taskPresentation и TaskTabTheme. Тема общих панелей зависит от TabMotion.frame. Внутренний Theme над TabBarView изолирует содержимое от покадровой смены цветов. Версия не менялась.
+
 ## После 0.19.2 · обзор дня
 
 todayProvider и reviewPeriodProvider используют общий источник локального времени. В тестах время задаётся через localClockProvider. Закрытие обзора хранится по дате и периоду. Для переноса на завтра применяется withSelection с onlyOpen.

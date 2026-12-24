@@ -1,3 +1,4 @@
+import 'package:svoido/app/task_theme.dart';
 import 'package:svoido/app/backdrop.dart';
 import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/home/tab_menu.dart';
@@ -210,7 +211,7 @@ class SmartTabsState extends ConsumerState<SmartTabs>
 
     final short = SvoiDoDesign.shortLandscape(context);
     final modal = current()?.selecting == true || current()?.suggesting == true;
-    return GlassScaffold(
+    final scaffold = GlassScaffold(
       workspace: true,
       backgroundColor: Colors.transparent,
       bottomNavigationBar: short || modal
@@ -332,29 +333,33 @@ class SmartTabsState extends ConsumerState<SmartTabs>
                 ),
               ),
             ),
-      body: TabBarView(
-        key: ValueKey((c, pageRevision)),
-        physics: modal ? const NeverScrollableScrollPhysics() : null,
-        controller: c,
-        children: [
-          for (final key in ids)
-            KeyedSubtree(
-              key: ValueKey(key),
-              child: widget.page(
-                tabScope(key),
-                lists[key]?.id,
-                keys.putIfAbsent(key, () => GlobalKey<TaskViewState>()),
-                memory.putIfAbsent(
-                  key,
-                  () => TaskViewMemory(() {
-                    if (mounted && active == key) setState(() {});
-                  }),
+      body: Theme(
+        data: Theme.of(context),
+        child: TabBarView(
+          key: ValueKey((c, pageRevision)),
+          physics: modal ? const NeverScrollableScrollPhysics() : null,
+          controller: c,
+          children: [
+            for (final key in ids)
+              KeyedSubtree(
+                key: ValueKey(key),
+                child: widget.page(
+                  tabScope(key),
+                  lists[key]?.id,
+                  keys.putIfAbsent(key, () => GlobalKey<TaskViewState>()),
+                  memory.putIfAbsent(
+                    key,
+                    () => TaskViewMemory(() {
+                      if (mounted && active == key) setState(() {});
+                    }),
+                  ),
                 ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
+    return TaskTabTheme(motion: (controller: c, ids: ids), child: scaffold);
   }
 }
 
