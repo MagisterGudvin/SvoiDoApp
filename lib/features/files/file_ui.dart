@@ -184,7 +184,7 @@ class _AttachmentsState extends ConsumerState<AttachmentsPanel> {
 
 class TransferScreen extends ConsumerStatefulWidget {
   const TransferScreen({this.onSelect, super.key});
-  final ValueChanged<int>? onSelect;
+  final DockSelection? onSelect;
   @override
   ConsumerState<TransferScreen> createState() => _TransferState();
 }
@@ -485,8 +485,8 @@ class _TransferState extends ConsumerState<TransferScreen> {
     if (select == null) return screen;
     return WorkspaceFrame(
       current: 3,
-      onSelect: (i) {
-        if (!busy) select(i);
+      onSelect: (i, colors) {
+        if (!busy) select(i, colors);
       },
       child: screen,
     );

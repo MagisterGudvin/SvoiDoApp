@@ -17,7 +17,7 @@ export 'yandex_identity.dart' show accountChannel;
 
 class CloudInfoScreen extends ConsumerStatefulWidget {
   const CloudInfoScreen({this.signIn = false, this.onSelect, super.key});
-  final ValueChanged<int>? onSelect;
+  final DockSelection? onSelect;
   final bool signIn;
   @override
   ConsumerState<CloudInfoScreen> createState() => _CloudState();
@@ -521,8 +521,8 @@ class _CloudState extends ConsumerState<CloudInfoScreen> {
     if (select == null) return screen;
     return WorkspaceFrame(
       current: 3,
-      onSelect: (i) {
-        if (!busy) select(i);
+      onSelect: (i, colors) {
+        if (!busy) select(i, colors);
       },
       child: screen,
     );

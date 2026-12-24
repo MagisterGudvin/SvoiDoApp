@@ -1,5 +1,9 @@
 # Состояние проекта
 
+## После 0.19.2 · акцент дока
+
+Цвет дока определяется в контексте GlassScaffold. При переключении разделов DockSelection передаёт текущую палитру в WorkspaceTabsState.select, а dockMotion управляет положением и цветом за 190 мс.
+
 ## После 0.19.2 · цвета вкладок
 
 В lib/app/task_theme.dart находятся taskPresentation и TaskTabTheme. Тема общих панелей зависит от TabMotion.frame. Внутренний Theme над TabBarView изолирует содержимое от покадровой смены цветов. Версия не менялась.

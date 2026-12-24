@@ -152,6 +152,15 @@ void main() {
         expect(x, inExclusiveRange(0, 1));
         final expected = ColorScheme.lerp(initial, destination, x);
         expect(palette(TabBar).primary, expected.primary);
+        final dockIcon = find.descendant(
+          of: find.byKey(const ValueKey('tab-0')),
+          matching: find.byType(Icon),
+        );
+        expect(t.widget<Icon>(dockIcon).color, expected.primary);
+        final indicator = t.widget<DecoratedBox>(
+          find.byKey(const ValueKey('dock-indicator')),
+        );
+        expect(indicator.decoration, SvoiDoDesign.tabIndicator(expected));
         expect(
           palette(CreateButton).primaryContainer,
           expected.primaryContainer,

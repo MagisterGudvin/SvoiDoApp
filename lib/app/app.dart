@@ -29,9 +29,9 @@ final _routerProvider = Provider.autoDispose.family<GoRouter, bool>((
   final workspace = GlobalKey<WorkspaceTabsState>();
   final tasks = GlobalKey<SmartTabsState>();
   late final GoRouter router;
-  void selectTab(int index) {
+  void selectTab(int index, ColorScheme colors) {
     FocusManager.instance.primaryFocus?.unfocus();
-    workspace.currentState?.select(index);
+    workspace.currentState?.select(index, colors);
     router.go('/');
   }
 
@@ -178,7 +178,7 @@ class _StyledTasks extends ConsumerWidget {
     this.viewKey,
     this.memory,
   });
-  final ValueChanged<int>? onSelect;
+  final DockSelection? onSelect;
   final bool compose, dashboard;
   final GlobalKey<TaskViewState>? viewKey;
   final TaskViewMemory? memory;

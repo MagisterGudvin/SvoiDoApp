@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/app.dart';
+import 'package:svoido/app/design.dart';
+import 'package:svoido/features/settings/appearance_store.dart';
 import 'package:svoido/app/providers.dart';
 import 'package:svoido/core/storage/database.dart';
 import 'package:svoido/core/storage/open.dart';
@@ -17,6 +19,7 @@ void main() {
     WidgetTester t,
     Widget child, {
     Future<(int?, int?)> Function()? sizes,
+    bool distinctColors = false,
   }) async {
     final db = WorkspaceDatabase(
       DatabaseConnection(
@@ -25,6 +28,11 @@ void main() {
       ),
     );
     await db.createLocalProfile();
+    if (distinctColors) {
+      final store = AppearanceStore(db);
+      await store.set('view/all', const AppearanceStyle(accent: 2));
+      await store.set('view/planned', const AppearanceStyle(accent: 3));
+    }
     addTearDown(() async {
       await t.pumpWidget(const SizedBox.shrink());
       await db.close();
@@ -74,6 +82,38 @@ void main() {
       await t.pumpAndSettle();
     },
   );
+
+  testWidgets('Dock follows section colors through interrupted transitions', (
+    t,
+  ) async {
+    await start(t, const SvoiDoApp(), distinctColors: true);
+    Finder tab(int i) => find.byKey(ValueKey('tab-$i'));
+    final pill = find.byKey(const ValueKey('dock-indicator'));
+    Color color() =>
+        (t.widget<DecoratedBox>(pill).decoration as ShapeDecoration).color!;
+    Color accent(int i) => SvoiDoDesign.tabIndicator(
+      SvoiDoDesign.theme(Brightness.dark, accent: i).colorScheme,
+    ).color!;
+    expect(color(), accent(2));
+    await t.tap(tab(2));
+    await t.pump();
+    expect(color(), accent(2));
+    await t.pump(const Duration(milliseconds: 75));
+    final mid = color();
+    expect(mid, isNot(accent(2)));
+    expect(mid, isNot(accent(3)));
+    await t.tap(tab(3));
+    await t.pump();
+    expect(color(), mid);
+    await t.pumpAndSettle();
+    expect(color(), accent(1));
+    await t.tap(tab(2));
+    await t.pumpAndSettle();
+    expect(color(), accent(3));
+    await t.tap(tab(0));
+    await t.pumpAndSettle();
+    expect(color(), accent(2));
+  });
 
   testWidgets('Profile updates the dock avatar across retained pages', (
     t,

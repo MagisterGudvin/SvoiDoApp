@@ -9,6 +9,8 @@ import 'package:svoido/features/updates/updates.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:svoido/app/design.dart';
 
+typedef DockSelection = void Function(int index, ColorScheme visibleColors);
+
 class WorkspaceTabs extends ConsumerStatefulWidget {
   const WorkspaceTabs({required this.pages, super.key});
   final List<Widget> pages;
@@ -22,7 +24,9 @@ double _dockPosition(int index) => index <= 1 ? 0 : (index - 1) / 2;
 class WorkspaceTabsState extends ConsumerState<WorkspaceTabs>
     with SingleTickerProviderStateMixin {
   // Each scaffold hosts its own dock. Keep motion alive across page changes.
-  late final dock = AnimationController(vsync: this);
+  late final dock = AnimationController(vsync: this, value: 1);
+  double startPosition = 0;
+  ColorScheme? startColors;
   late final AppLifecycleListener lifecycle;
   @override
   void initState() {
@@ -55,18 +59,17 @@ class WorkspaceTabsState extends ConsumerState<WorkspaceTabs>
   int current = 0;
   final visited = {0};
 
-  void select(int index) {
+  void select(int index, [ColorScheme? visibleColors]) {
     if (current == index) return;
     FocusManager.instance.primaryFocus?.unfocus();
-    final target = _dockPosition(index);
+    // A second tap can interrupt either direction, even at the target position.
+    startPosition += (_dockPosition(current) - startPosition) * dock.value;
+    startColors = visibleColors;
     if (MediaQuery.disableAnimationsOf(context)) {
-      dock.value = target;
+      dock.value = 1;
     } else {
-      dock.animateTo(
-        target,
-        duration: SvoiDoDesign.tabDuration,
-        curve: Curves.ease,
-      );
+      dock.value = 0;
+      dock.animateTo(1, duration: SvoiDoDesign.tabDuration, curve: Curves.ease);
     }
     setState(() {
       current = index;
@@ -82,7 +85,11 @@ class WorkspaceTabsState extends ConsumerState<WorkspaceTabs>
     },
     child: WorkspaceFrame(
       current: current,
-      dockPosition: dock.view,
+      dockMotion: (
+        progress: dock.view,
+        from: startPosition,
+        colors: startColors,
+      ),
       appearanceId: switch (current) {
         0 => ref.watch(tabsProvider.select((p) => p?.last)) ?? allTab,
         2 => 'view/planned',
@@ -119,21 +126,30 @@ class WorkspaceFrame extends StatelessWidget {
     required this.child,
     this.inlineInput = false,
     this.appearanceId,
-    this.dockPosition,
+    this.dockMotion,
     super.key,
   });
-  final Animation<double>? dockPosition;
+  final ({Animation<double> progress, double from, ColorScheme? colors})?
+  dockMotion;
   final int current;
-  final ValueChanged<int> onSelect;
+  final DockSelection onSelect;
   final Widget child;
   final bool inlineInput;
   final String? appearanceId;
 
-  @override
-  Widget build(BuildContext context) {
-    final s = context.words, colors = Theme.of(context).colorScheme;
-    final position =
-        dockPosition ?? AlwaysStoppedAnimation(_dockPosition(current));
+  // Resolve the palette inside the active scaffold. The task tab theme
+  // already tracks the finger, so it needs no second implicit animation.
+  Widget _dock(BuildContext context, Widget? _) {
+    final target = Theme.of(context).colorScheme;
+    final motion = dockMotion;
+    final t = motion?.progress.value ?? 1.0;
+    final from = motion?.colors;
+    final colors = from == null || t == 1 || from == target
+        ? target
+        : ColorScheme.lerp(from, target, t);
+    final end = _dockPosition(current);
+    final position = end + ((motion?.from ?? end) - end) * (1 - t);
+    final s = context.words;
     final tabs = [
       (s.tasksTitle, Icons.check_box_outlined, Icons.check_box_rounded),
       (s.navPlan, Icons.calendar_today_outlined, Icons.calendar_month_rounded),
@@ -161,7 +177,7 @@ class WorkspaceFrame extends StatelessWidget {
           child: InkWell(
             key: ValueKey('tab-$index'),
             customBorder: const StadiumBorder(),
-            onTap: () => onSelect(index),
+            onTap: () => onSelect(index, colors),
             child: compact
                 ? Tooltip(
                     message: label,
@@ -200,6 +216,68 @@ class WorkspaceFrame extends StatelessWidget {
       );
     }
 
+    return Align(
+      alignment: Alignment.bottomCenter,
+      heightFactor: 1,
+      child: SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: DecoratedBox(
+              key: const ValueKey('workspace-dock'),
+              decoration: ShapeDecoration(
+                color: colors.surfaceContainer,
+                shape: const StadiumBorder(),
+              ),
+              child: Padding(
+                padding: const EdgeInsets.all(4),
+                child: Stack(
+                  children: [
+                    Positioned.fill(
+                      child: Align(
+                        alignment: AlignmentDirectional(2 * position - 1, 0),
+                        child: FractionallySizedBox(
+                          widthFactor: 1 / tabs.length,
+                          heightFactor: 1,
+                          child: DecoratedBox(
+                            key: const ValueKey('dock-indicator'),
+                            decoration: SvoiDoDesign.tabIndicator(colors),
+                          ),
+                        ),
+                      ),
+                    ),
+                    Material(
+                      type: MaterialType.transparency,
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final tabWidth = constraints.maxWidth / tabs.length;
+                          final compact =
+                              MediaQuery.textScalerOf(context).scale(12) * 5.5 >
+                              tabWidth;
+                          return Row(
+                            children: [
+                              for (var i = 0; i < tabs.length; i++)
+                                destination(i, compact),
+                            ],
+                          );
+                        },
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final colors = Theme.of(context).colorScheme;
     // Paint once, including the gaps around the dock and the gesture inset.
     final frame = AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -212,73 +290,19 @@ class WorkspaceFrame extends StatelessWidget {
       ),
       child: DayBackdrop(
         listId: appearanceId,
-        followTabs: current == 0 && dockPosition != null,
+        followTabs: current == 0 && dockMotion != null,
         child: WorkspaceDock(
-          dock: Align(
-            alignment: Alignment.bottomCenter,
-            heightFactor: 1,
-            child: SafeArea(
-              top: false,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 440),
-                  child: DecoratedBox(
-                    key: const ValueKey('workspace-dock'),
-                    decoration: ShapeDecoration(
-                      color: colors.surfaceContainer,
-                      shape: const StadiumBorder(),
-                    ),
-                    child: Padding(
-                      padding: const EdgeInsets.all(4),
-                      child: Stack(
-                        children: [
-                          Positioned.fill(
-                            child: AnimatedBuilder(
-                              animation: position,
-                              builder: (_, child) => Align(
-                                alignment: AlignmentDirectional(
-                                  2 * position.value - 1,
-                                  0,
-                                ),
-                                child: child,
-                              ),
-                              child: FractionallySizedBox(
-                                widthFactor: 1 / tabs.length,
-                                heightFactor: 1,
-                                child: DecoratedBox(
-                                  key: const ValueKey('dock-indicator'),
-                                  decoration: SvoiDoDesign.tabIndicator(colors),
-                                ),
-                              ),
-                            ),
-                          ),
-                          Material(
-                            type: MaterialType.transparency,
-                            child: LayoutBuilder(
-                              builder: (context, constraints) {
-                                final tabWidth =
-                                    constraints.maxWidth / tabs.length;
-                                final compact =
-                                    MediaQuery.textScalerOf(context).scale(12) *
-                                        5.5 >
-                                    tabWidth;
-                                return Row(
-                                  children: [
-                                    for (var i = 0; i < tabs.length; i++)
-                                      destination(i, compact),
-                                  ],
-                                );
-                              },
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ),
+          dock: Builder(
+            builder: (context) {
+              final motion = dockMotion;
+              if (motion == null || !TickerMode.valuesOf(context).enabled) {
+                return _dock(context, null);
+              }
+              return AnimatedBuilder(
+                animation: motion.progress,
+                builder: _dock,
+              );
+            },
           ),
           child: child,
         ),
