@@ -89,15 +89,6 @@ void main() {
       addTearDown(tester.platformDispatcher.clearAllTestValues);
       final db = await start(tester);
       await tap(tester, find.byKey(const ValueKey('tab-3')));
-      await tap(tester, find.text('Appearance'));
-      final slider = find.byType(Slider).first;
-      await tester.ensureVisible(slider);
-      await tester.pumpAndSettle();
-      await tester.drag(slider, const Offset(300, 0));
-      await tester.pumpAndSettle();
-      expect(find.text('Text size · 130%'), findsOneWidget);
-      await tap(tester, find.text('Spacious'));
-      expect(await db.select(db.appearanceSettings).get(), isEmpty);
       Future<void> scrollTo(String name) async {
         await tester.scrollUntilVisible(
           find.text(name),
@@ -108,6 +99,15 @@ void main() {
         await tap(tester, find.text(name));
       }
 
+      await scrollTo('Appearance');
+      final slider = find.byType(Slider).first;
+      await tester.ensureVisible(slider);
+      await tester.pumpAndSettle();
+      await tester.drag(slider, const Offset(300, 0));
+      await tester.pumpAndSettle();
+      expect(find.text('Text size · 130%'), findsOneWidget);
+      await tap(tester, find.text('Spacious'));
+      expect(await db.select(db.appearanceSettings).get(), isEmpty);
       await scrollTo('Save');
       final saved = readVisual(
         (await db.select(db.appearanceSettings).getSingle()).visual,
@@ -116,7 +116,7 @@ void main() {
       final element = tester.element(find.byType(Scaffold).first);
       expect(MediaQuery.textScalerOf(element).scale(10), closeTo(17.55, .001));
       expect(ReadingLayout.spacingOf(element), 1);
-      await tap(tester, find.text('Appearance'));
+      await scrollTo('Appearance');
       await scrollTo('Reset appearance');
       await scrollTo('Save');
       expect(
