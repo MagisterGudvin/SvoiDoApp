@@ -6,17 +6,19 @@
 
 Планировщик задач для Android, который работает без интернета и регистрации.
 
-**[Скачать APK · 0.19.1](https://github.com/MagisterGudvin/SvoiDoApp/releases/download/v0.19.1/SvoiDo-0.19.1-37.apk)** · [Сайт приложения](https://magistergudvin.github.io/SvoiDoApp/) · [Все версии](https://github.com/MagisterGudvin/SvoiDoApp/releases)
+**[Скачать APK · 0.19.2](https://github.com/MagisterGudvin/SvoiDoApp/releases/download/v0.19.2/SvoiDo-0.19.2-38.apk)** · [Сайт приложения](https://magistergudvin.github.io/SvoiDoApp/) · [Все версии](https://github.com/MagisterGudvin/SvoiDoApp/releases)
 
-Android 7.0 и новее · 65,6 МиБ · Русский и английский
+Android 7.0 и новее · 65,7 МиБ · Русский и английский
 
 <img src="docs/previews/modern-tabs-light.png" width="23%" alt="Задачи и вкладки списков"> <img src="docs/previews/modern-plan-dark.png" width="23%" alt="План со сроками"> <img src="docs/previews/modern-timer-light.png" width="23%" alt="Таймер задачи"> <img src="docs/previews/modern-settings-dark.png" width="23%" alt="Профиль и настройки">
 
 </div>
 
-## Что нового в 0.19.1
+## Что нового в 0.19.2
 
-Нажмите на аватар в нижней панели, чтобы открыть **«Профиль»**. Здесь можно изменить имя, подключить Яндекс Диск, настроить оформление и проверить обновления. При прокрутке верхняя и нижняя панели слегка затемняют фон, а строки списка плавно исчезают перед заголовком.
+Если случайно завершили задачу, нажмите **«Отменить»** внизу экрана. При групповом выборе вернутся только задачи, которые вы только что завершили.
+
+В профиле появились пояснения к настройкам. При смене списка счётчики больше не вспыхивают, а под кнопкой «Сохранить» в редакторе задач появилось лёгкое затемнение.
 
 ## Как организовать день
 
