@@ -1,3 +1,4 @@
+import 'package:svoido/features/home/task_pane.dart';
 import 'package:svoido/features/profile/yandex_identity.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:svoido/app/glass.dart';
@@ -56,11 +57,19 @@ class WorkspaceTabsState extends ConsumerState<WorkspaceTabs>
     super.dispose();
   }
 
+  final layout = GlobalKey<AdaptiveWorkspaceState>();
   int current = 0;
   final visited = {0};
 
   void select(int index, [ColorScheme? visibleColors]) {
     if (current == index) return;
+    final state = layout.currentState;
+    if (state?.session != null) {
+      state!.close().then((ok) {
+        if (ok && mounted) select(index, visibleColors);
+      });
+      return;
+    }
     FocusManager.instance.primaryFocus?.unfocus();
     // A second tap can interrupt either direction, even at the target position.
     startPosition += (_dockPosition(current) - startPosition) * dock.value;
@@ -83,37 +92,41 @@ class WorkspaceTabsState extends ConsumerState<WorkspaceTabs>
     onPopInvokedWithResult: (p, _) {
       if (!p && current == 1) select(0);
     },
-    child: WorkspaceFrame(
+    child: AdaptiveWorkspace(
+      key: layout,
       current: current,
-      dockMotion: (
-        progress: dock.view,
-        from: startPosition,
-        colors: startColors,
-      ),
-      appearanceId: switch (current) {
-        0 => ref.watch(tabsProvider.select((p) => p?.last)) ?? allTab,
-        2 => 'view/planned',
-        _ => null,
-      },
-      onSelect: select,
-      child: IndexedStack(
-        index: current,
-        children: [
-          for (var i = 0; i < widget.pages.length; i++)
-            if (!visited.contains(i))
-              const SizedBox.shrink()
-            else
-              HeroMode(
-                enabled: i == current,
-                child: TickerMode(
+      child: WorkspaceFrame(
+        current: current,
+        dockMotion: (
+          progress: dock.view,
+          from: startPosition,
+          colors: startColors,
+        ),
+        appearanceId: switch (current) {
+          0 => ref.watch(tabsProvider.select((p) => p?.last)) ?? allTab,
+          2 => 'view/planned',
+          _ => null,
+        },
+        onSelect: select,
+        child: IndexedStack(
+          index: current,
+          children: [
+            for (var i = 0; i < widget.pages.length; i++)
+              if (!visited.contains(i))
+                const SizedBox.shrink()
+              else
+                HeroMode(
                   enabled: i == current,
-                  child: ExcludeFocus(
-                    excluding: i != current,
-                    child: widget.pages[i],
+                  child: TickerMode(
+                    enabled: i == current,
+                    child: ExcludeFocus(
+                      excluding: i != current,
+                      child: widget.pages[i],
+                    ),
                   ),
                 ),
-              ),
-        ],
+          ],
+        ),
       ),
     ),
   );

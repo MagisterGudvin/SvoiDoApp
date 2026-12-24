@@ -10,6 +10,9 @@ class StringsEn extends Strings {
   StringsEn([String locale = 'en']) : super(locale);
 
   @override
+  String get selectTaskHint => 'Select a task from the list';
+
+  @override
   String get taskCompleted => 'Task completed';
 
   @override

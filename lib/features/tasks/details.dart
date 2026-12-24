@@ -14,8 +14,27 @@ import 'package:svoido/features/tasks/task.dart';
 import 'package:svoido/features/tasks/completion.dart';
 import 'package:svoido/features/tasks/steps_panel.dart';
 
+class TaskEditSession {
+  TaskEditSession(this.id, this.onClosed);
+  final String id;
+  final VoidCallback onClosed;
+  final _key = GlobalKey<_EditorState>();
+
+  Future<bool> canLeave() async {
+    final editor = _key.currentState;
+    if (editor == null) return true;
+    if (editor.busy) return false;
+    return !editor.dirty || await confirmDiscard(editor.context);
+  }
+
+  void requestClose() async {
+    if (await canLeave()) onClosed();
+  }
+}
+
 class TaskDetailsScreen extends ConsumerWidget {
-  const TaskDetailsScreen(this.id, {super.key});
+  const TaskDetailsScreen(this.id, {this.session, super.key});
+  final TaskEditSession? session;
   final String id;
   @override
   Widget build(BuildContext context, WidgetRef ref) => LoadView(
@@ -24,17 +43,26 @@ class TaskDetailsScreen extends ConsumerWidget {
     data: (item) {
       if (item == null || item.deleted) {
         return Scaffold(
-          appBar: AppBar(),
+          appBar: AppBar(
+            leading: session == null
+                ? null
+                : BackButton(onPressed: session!.onClosed),
+          ),
           body: Center(child: Text(context.words.notFound)),
         );
       }
-      return _TaskEditor(item, key: ValueKey(item.id));
+      return _TaskEditor(
+        item,
+        session: session,
+        key: session?._key ?? ValueKey(item.id),
+      );
     },
   );
 }
 
 class _TaskEditor extends ConsumerStatefulWidget {
-  const _TaskEditor(this.item, {super.key});
+  const _TaskEditor(this.item, {this.session, super.key});
+  final TaskEditSession? session;
   final TaskItem item;
   @override
   ConsumerState<_TaskEditor> createState() => _EditorState();
@@ -81,6 +109,10 @@ class _EditorState extends ConsumerState<_TaskEditor> {
   }
 
   void leave() {
+    if (widget.session != null) {
+      widget.session!.onClosed();
+      return;
+    }
     setState(() => allowPop = true);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) Navigator.pop(context);
@@ -127,7 +159,9 @@ class _EditorState extends ConsumerState<_TaskEditor> {
     }
     final expected = baseline;
     final s = context.words,
-        messenger = ScaffoldMessenger.of(context),
+        messenger = widget.session == null
+            ? ScaffoldMessenger.of(context)
+            : ScaffoldMessenger.of(Navigator.of(context).context),
         repo = ref.read(tasksProvider),
         id = widget.item.id;
     final confirm = await showDialog<bool>(
@@ -159,7 +193,11 @@ class _EditorState extends ConsumerState<_TaskEditor> {
       if (mounted) setState(() => busy = false);
       return;
     }
-    if (nav.mounted && nav.canPop()) nav.pop();
+    if (widget.session != null) {
+      widget.session!.onClosed();
+    } else if (nav.mounted && nav.canPop()) {
+      nav.pop();
+    }
     if (messenger.mounted) {
       showTaskUndo(
         messenger,
@@ -228,9 +266,9 @@ class _EditorState extends ConsumerState<_TaskEditor> {
         ? null
         : () => dirty ? save() : leave();
     return PopScope(
-      canPop: allowPop || (!dirty && !busy),
+      canPop: widget.session != null || allowPop || (!dirty && !busy),
       onPopInvokedWithResult: (p, _) async {
-        if (p || busy) return;
+        if (widget.session != null || p || busy) return;
         if (await confirmDiscard(context) && mounted) leave();
       },
       child: GlassScaffold(
@@ -238,6 +276,9 @@ class _EditorState extends ConsumerState<_TaskEditor> {
         appBar: SvoiDoDesign.pageBar(
           context,
           s.editTask,
+          leading: widget.session == null
+              ? null
+              : BackButton(onPressed: widget.session!.requestClose),
           actions: [
             if (landscape)
               IconButton.filled(

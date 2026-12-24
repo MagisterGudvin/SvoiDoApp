@@ -97,6 +97,12 @@ abstract class Strings {
     Locale('ru'),
   ];
 
+  /// No description provided for @selectTaskHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Select a task from the list'**
+  String get selectTaskHint;
+
   /// No description provided for @taskCompleted.
   ///
   /// In en, this message translates to:

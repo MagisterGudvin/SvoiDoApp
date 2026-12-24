@@ -1,3 +1,4 @@
+import 'package:svoido/features/home/task_pane.dart';
 import 'package:svoido/app/glass.dart';
 import 'package:svoido/features/tasks/workload.dart';
 import 'package:svoido/features/tasks/input_settings.dart';
@@ -101,6 +102,13 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
     if (busy) return;
     final ids = single == null ? selected.toSet() : {single};
     if (ids.isEmpty) return;
+    final editing = TaskPane.of(context)?.session;
+    if (action == TaskAction.trash &&
+        editing != null &&
+        ids.contains(editing.id)) {
+      if (!await editing.canLeave() || !mounted) return;
+      editing.onClosed();
+    }
     final repo = ref.read(tasksProvider), s = context.words;
     setState(() => busy = true);
     late UndoDelete undo;
@@ -454,7 +462,9 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
         );
     // Only a transient mode can intercept Back on an inactive tab.
     final intercept =
-        (selecting || suggesting) && TickerMode.valuesOf(context).enabled;
+        TaskPane.of(context)?.id == null &&
+        (selecting || suggesting) &&
+        TickerMode.valuesOf(context).enabled;
     return PopScope(
       canPop: !intercept,
       onPopInvokedWithResult: (p, _) {
@@ -934,7 +944,11 @@ class TaskViewState extends ConsumerState<TaskListScreen> {
           return Padding(
             key: ValueKey(item.id),
             padding: const EdgeInsets.only(bottom: 8),
-            child: TaskCardSurface(opacity: widget.cardOpacity, child: row),
+            child: TaskCardSurface(
+              active: TaskPane.of(context)?.id == item.id,
+              opacity: widget.cardOpacity,
+              child: row,
+            ),
           );
         },
       ),
@@ -1005,6 +1019,7 @@ class _TaskRow extends ConsumerWidget {
     final s = context.words, repo = ref.read(tasksProvider), draft = item.draft;
     final theme = Theme.of(context);
     final ink = theme.colorScheme.onSurfaceVariant;
+    final open = TaskPane.of(context)?.open;
     final subStyle = theme.textTheme.bodySmall?.copyWith(color: ink);
     Widget metadata(IconData icon, String label) => Text.rich(
       TextSpan(
@@ -1029,6 +1044,8 @@ class _TaskRow extends ConsumerWidget {
           ? toggle
           : item.deleted
           ? null
+          : open != null
+          ? () => open(item.id)
           : () => context.push('/task/${item.id}'),
       child: Padding(
         padding: EdgeInsets.symmetric(

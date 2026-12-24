@@ -141,21 +141,29 @@ class TaskCardSurface extends StatelessWidget {
   const TaskCardSurface({
     required this.child,
     required this.opacity,
+    this.active = false,
     this.borderRadius,
     super.key,
   });
   final Widget child;
   final int opacity;
+  final bool active;
   final BorderRadius? borderRadius;
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     return Material(
-      color: colors.surfaceContainer.withValues(alpha: opacity / 100),
+      color: active
+          ? colors.primaryContainer
+          : colors.surfaceContainer.withValues(alpha: opacity / 100),
       shape: RoundedRectangleBorder(
         borderRadius:
             borderRadius ?? const BorderRadius.all(SvoiDoDesign.cardCorner),
-        side: BorderSide(color: colors.outlineVariant.withValues(alpha: .64)),
+        side: BorderSide(
+          color: active
+              ? colors.primary
+              : colors.outlineVariant.withValues(alpha: .64),
+        ),
       ),
       clipBehavior: Clip.antiAlias,
       child: child,

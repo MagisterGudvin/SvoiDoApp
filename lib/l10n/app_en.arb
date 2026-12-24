@@ -1,4 +1,5 @@
 {
+  "selectTaskHint": "Select a task from the list",
   "taskCompleted": "Task completed",
   "tasksCompleted": "Tasks completed",
   "recoveryHint": "Recover tasks from a copy saved before syncing with Disk.",

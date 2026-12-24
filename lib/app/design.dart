@@ -66,18 +66,26 @@ class SvoiDoDesign {
   static PreferredSizeWidget pageBar(
     BuildContext context,
     String label, {
+    Widget? leading,
     List<Widget>? actions,
     Color? backgroundColor,
   }) {
     if (shortLandscape(context)) {
       return AppBar(
+        leading: leading,
         backgroundColor: backgroundColor,
         title: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
         actions: actions,
       );
     }
-    if (fitsToolbar(context, label, actions: actions?.length ?? 0)) {
+    if (fitsToolbar(
+      context,
+      label,
+      extra: leading == null ? 0 : kToolbarHeight,
+      actions: actions?.length ?? 0,
+    )) {
       return AppBar(
+        leading: leading,
         centerTitle: false,
         titleSpacing: gutter,
         backgroundColor: backgroundColor,
@@ -98,6 +106,7 @@ class SvoiDoDesign {
           SizedBox(
             height: toolbar + top,
             child: AppBar(
+              leading: leading,
               toolbarHeight: toolbar,
               actions: actions,
               backgroundColor: backgroundColor,

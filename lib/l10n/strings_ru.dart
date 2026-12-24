@@ -10,6 +10,9 @@ class StringsRu extends Strings {
   StringsRu([String locale = 'ru']) : super(locale);
 
   @override
+  String get selectTaskHint => 'Выберите задачу в списке';
+
+  @override
   String get taskCompleted => 'Задача выполнена';
 
   @override
