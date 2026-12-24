@@ -38,7 +38,11 @@ class StringsEn extends Strings {
 
   @override
   String get reviewHintSettings =>
-      'Show a morning plan and an evening review of unfinished tasks in My Day.';
+      'In My Day, show the morning plan from 5 am to noon and the daily summary from 6 pm to midnight.';
+
+  @override
+  String get reviewChanged =>
+      'The day or tasks have changed. Check the list before moving tasks.';
 
   @override
   String get partTimesHint =>

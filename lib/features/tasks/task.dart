@@ -90,8 +90,9 @@ abstract interface class TaskRepository {
   Future<T> withSelection<T>(
     Set<String> ids,
     TaskQuery query,
-    Future<T> Function() action,
-  );
+    Future<T> Function() action, {
+    bool onlyOpen = false,
+  });
   Future<UndoDelete> trashTasks(Set<String> ids, {TaskItem? expected});
   Future<UndoDelete> trashList(String id);
   Stream<List<TaskItem>> watchReminders();

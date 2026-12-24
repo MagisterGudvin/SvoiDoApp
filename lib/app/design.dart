@@ -572,8 +572,9 @@ String scopeName(Strings s, TaskScope scope) => switch (scope) {
 
 Future<bool> saveAction(
   BuildContext context,
-  Future<void> Function() action,
-) async {
+  Future<void> Function() action, {
+  String? conflictMessage,
+}) async {
   try {
     await action();
     return true;
@@ -587,7 +588,7 @@ Future<bool> saveAction(
                 : error is FormatException && error.message == 'name'
                 ? context.words.longName
                 : error is TaskConflict
-                ? context.words.taskConflict
+                ? conflictMessage ?? context.words.taskConflict
                 : context.words.saveError,
           ),
         ),

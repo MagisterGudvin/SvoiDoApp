@@ -1,3 +1,5 @@
+import 'package:svoido/features/tasks/input_settings.dart';
+
 import 'dart:convert';
 
 import 'package:svoido/features/tasks/workload.dart';
@@ -281,6 +283,107 @@ void main() {
       container.dispose();
     },
   );
+  testWidgets('My Day review follows the clock, tasks and dismissal', (
+    t,
+  ) async {
+    var now = DateTime(2026, 12, 12, 4, 59, 59);
+    var dismissed = '';
+    t.binding.defaultBinaryMessenger.setMockMethodCallHandler(inputChannel, (
+      call,
+    ) async {
+      switch (call.method) {
+        case 'read':
+          return true;
+        case 'dismissed':
+          return dismissed;
+        case 'dismiss':
+          dismissed = call.arguments as String;
+      }
+      return null;
+    });
+    await t.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseProvider.overrideWithValue(db),
+          localClockProvider.overrideWithValue(() => now),
+        ],
+        child: const SvoiDoApp(),
+      ),
+    );
+    await t.pumpAndSettle();
+    await t.tap(find.byKey(const ValueKey('smart-view/day')));
+    await t.pumpAndSettle();
+    final card = find.byKey(const ValueKey('day-review'));
+    Future<void> at(int hour) async {
+      now = DateTime(2026, 12, 12, hour);
+      await t.pump(const Duration(minutes: 1));
+      await t.pumpAndSettle();
+    }
+
+    await repo.createTask(
+      'a',
+      const TaskDraft(title: 'Alpha', myDay: day, reminder: '2026-12-12T10:00'),
+    );
+    await t.pumpAndSettle();
+    expect(card, findsNothing);
+    await at(5);
+    expect(find.text('Before noon · 1'), findsOneWidget);
+    expect(
+      t.getTopLeft(card).dy - t.getBottomLeft(find.textContaining('Today,')).dy,
+      greaterThanOrEqualTo(12),
+    );
+    await at(12);
+    expect(card, findsNothing);
+    await repo.setDeleted('a', true);
+    await at(18);
+    expect(card, findsNothing);
+    await repo.setDeleted('a', false);
+    await t.pumpAndSettle();
+    expect(find.text('Completed · 0 / 1'), findsOneWidget);
+    final move = find.text('Move to tomorrow’s plan');
+    await t.tap(move);
+    await t.pumpAndSettle();
+    await repo.setCompleted('a', true);
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Move to tomorrow’s plan'));
+    await t.pumpAndSettle();
+    expect((await db.select(db.tasks).getSingle()).myDay, day);
+    expect(find.text('Completed · 1 / 1'), findsOneWidget);
+    expect(move, findsNothing);
+    await t.tap(find.descendant(of: card, matching: find.byTooltip('Close')));
+    await t.pumpAndSettle();
+    expect(dismissed, '$day-pm');
+    expect(card, findsNothing);
+    await repo.setCompleted('a', false);
+    await t.pumpAndSettle();
+    expect(card, findsNothing);
+    now = DateTime(2026, 12, 13, 19);
+    await repo.createTask(
+      'b',
+      const TaskDraft(
+        title: 'Beta',
+        myDay: '2026-12-13',
+        dueDay: '2026-12-13',
+        reminder: '2026-12-13T21:00',
+      ),
+    );
+    await t.pump(const Duration(minutes: 1));
+    await t.pumpAndSettle();
+    await t.tap(move);
+    await t.pumpAndSettle();
+    await t.tap(find.widgetWithText(FilledButton, 'Move to tomorrow’s plan'));
+    await t.pumpAndSettle();
+    final moved = await (db.select(
+      db.tasks,
+    )..where((t) => t.id.equals('b'))).getSingle();
+    expect(
+      (moved.myDay, moved.dueDay, moved.reminder),
+      ('2026-12-14', '2026-12-13', '2026-12-13T21:00'),
+    );
+    expect(card, findsNothing);
+    await t.pumpWidget(const SizedBox.shrink());
+    await t.pump();
+  });
   testWidgets('Pick suggestions, sort, multi-select and undo trash', (
     tester,
   ) async {

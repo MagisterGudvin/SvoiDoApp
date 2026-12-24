@@ -1,5 +1,9 @@
 # Состояние проекта
 
+## После 0.19.2 · обзор дня
+
+todayProvider и reviewPeriodProvider используют общий источник локального времени. В тестах время задаётся через localClockProvider. Закрытие обзора хранится по дате и периоду. Для переноса на завтра применяется withSelection с onlyOpen.
+
 ## 0.19.2 (38)
 
 [SvoiDo 0.19.2 (38)](https://github.com/MagisterGudvin/SvoiDoApp/releases/tag/v0.19.2) опубликован из eaec01e. SHA-256 APK — `7bb9b9caa514987817f1d1fb0cc0a90347ad14a53ce7f4c7b48b617bf0022c95`. Подпись сохранена.

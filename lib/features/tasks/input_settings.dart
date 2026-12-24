@@ -12,7 +12,7 @@ final inputOption = FutureProvider.family<bool, String>((ref, key) async {
   }
 });
 
-final dismissedReview = FutureProvider.autoDispose((ref) async {
+final dismissedReview = FutureProvider((ref) async {
   try {
     return await inputChannel.invokeMethod<String>('dismissed');
   } on MissingPluginException {

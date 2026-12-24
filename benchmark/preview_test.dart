@@ -69,7 +69,7 @@ void main() {
           child: ProviderScope(
             overrides: [
               databaseProvider.overrideWithValue(db),
-              todayProvider.overrideWith((_) => Stream.value(day)),
+              localClockProvider.overrideWithValue(() => DateTime.parse(day)),
             ],
             child: const SvoiDoApp(),
           ),

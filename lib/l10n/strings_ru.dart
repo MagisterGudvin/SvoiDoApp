@@ -37,7 +37,11 @@ class StringsRu extends Strings {
 
   @override
   String get reviewHintSettings =>
-      'Показывать план утром и оставшиеся задачи вечером в разделе «Мой день».';
+      'В «Моём дне» с 5:00 до 12:00 показывать утренний план, с 18:00 до полуночи — итоги дня.';
+
+  @override
+  String get reviewChanged =>
+      'День или задачи изменились. Проверьте список перед переносом.';
 
   @override
   String get partTimesHint =>

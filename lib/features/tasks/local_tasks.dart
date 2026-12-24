@@ -148,11 +148,13 @@ class LocalTasks implements TaskRepository {
   Future<T> withSelection<T>(
     Set<String> ids,
     TaskQuery query,
-    Future<T> Function() action,
-  ) => db.transaction(() async {
+    Future<T> Function() action, {
+    bool onlyOpen = false,
+  }) => db.transaction(() async {
     final rows = _filtered(query)
       ..where(_visible)
       ..where((t) => t.id.isIn(ids));
+    if (onlyOpen) rows.where((t) => t.completed.not());
     if ((await _cards(rows).get()).length != ids.length) throw TaskConflict();
     return action();
   });

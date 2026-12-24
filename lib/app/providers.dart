@@ -49,19 +49,22 @@ final countsProvider = StreamProvider.autoDispose
 final localClockProvider = Provider<DateTime Function()>((ref) => DateTime.now);
 
 /// Re-read the local calendar both at midnight and after suspension/time-zone changes.
-final todayProvider = StreamProvider<String>((ref) {
+final _localTime = StreamProvider<DateTime>((ref) {
   final clock = ref.watch(localClockProvider);
-  final controller = StreamController<String>();
+  final controller = StreamController<DateTime>();
   Timer? timer;
   void publish() {
     final now = clock();
-    controller.add(calendarDay(now));
+    controller.add(now);
     timer?.cancel();
-    final midnight = DateTime(now.year, now.month, now.day + 1);
+    final nextHour = DateTime(now.year, now.month, now.day, now.hour + 1);
     // Android may change the clock or time zone without pausing the app.
-    final remaining = midnight.difference(now);
+    final remaining = nextHour.difference(now);
     const interval = Duration(minutes: 1);
-    timer = Timer(remaining < interval ? remaining : interval, publish);
+    timer = Timer(
+      remaining > Duration.zero && remaining < interval ? remaining : interval,
+      publish,
+    );
   }
 
   final listener = AppLifecycleListener(
@@ -76,4 +79,18 @@ final todayProvider = StreamProvider<String>((ref) {
   });
   publish();
   return controller.stream.distinct();
+});
+
+// Keep one lifecycle listener and timer. Only notify lists when the date changes.
+final todayProvider = Provider(
+  (ref) => ref.watch(_localTime).whenData(calendarDay),
+);
+
+enum ReviewPeriod { morning, evening }
+
+final reviewPeriodProvider = Provider((ref) {
+  final hour = ref.watch(_localTime).asData?.value.hour;
+  if (hour == null || hour < 5) return null;
+  if (hour < 12) return ReviewPeriod.morning;
+  return hour >= 18 ? ReviewPeriod.evening : null;
 });
